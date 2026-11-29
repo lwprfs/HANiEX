@@ -181,6 +181,14 @@ object SiteNetworks {
             cloudflareFronted = true,
         ),
         SiteNetworkProfile(
+            siteType = SiteType.STRAWBERRYFIELDS,
+            displayName = "Strawberry Fields",
+            catalogKey = null,
+            defaultUrls = { listOf("https://www.strawberry-fields.org") },
+            trailingSlash = false,
+            cloudflareFronted = false,
+        ),
+        SiteNetworkProfile(
             siteType = SiteType.COSER,
             displayName = "Coser",
             catalogKey = null,

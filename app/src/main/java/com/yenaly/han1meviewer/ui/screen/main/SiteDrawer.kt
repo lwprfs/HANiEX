@@ -78,6 +78,10 @@ import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.SitesHub.Buondua.ui.navigation.BuonduaHistoryRoute
 import com.yenaly.han1meviewer.SitesHub.Buondua.ui.navigation.BuonduaSearchRoute
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.common.CosplayteleConstants
+import com.yenaly.han1meviewer.SitesHub.StrawberryFields.common.StrawberryFieldsConstants
+import com.yenaly.han1meviewer.SitesHub.StrawberryFields.ui.navigation.StrawberryFieldsHistoryRoute
+import com.yenaly.han1meviewer.SitesHub.StrawberryFields.ui.navigation.StrawberryFieldsListRoute
+import com.yenaly.han1meviewer.SitesHub.StrawberryFields.ui.navigation.StrawberryFieldsSearchRoute
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.ui.navigation.CosplayteleHistoryRoute
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.ui.navigation.CosplayteleListRoute
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.ui.navigation.CosplayteleSearchRoute
@@ -537,6 +541,43 @@ fun siteDrawerSections(context: Context, site: SiteType, loggedIn: Boolean): Lis
                 library,
                 listOf(
                     entry(str(R.string.watch_history), history, CosplayteleHistoryRoute),
+                ),
+            ),
+        )
+
+        SiteType.STRAWBERRYFIELDS -> listOf(
+            SiteDrawerSection(
+                browse,
+                listOf(
+                    home,
+                    checkIn,
+                    entry(str(R.string.search), R.drawable.ic_baseline_search_24, StrawberryFieldsSearchRoute()),
+                    entry(
+                        str(R.string.strawberryfields_drawer_videos), R.drawable.ic_drawer_photos,
+                        StrawberryFieldsListRoute(StrawberryFieldsConstants.SECTION_VIDEOS.path, StrawberryFieldsConstants.SECTION_VIDEOS.title),
+                    ),
+                    entry(
+                        str(R.string.strawberryfields_drawer_models), R.drawable.ic_drawer_creator,
+                        StrawberryFieldsListRoute(StrawberryFieldsConstants.SECTION_MODELS.path, StrawberryFieldsConstants.SECTION_MODELS.title),
+                    ),
+                    entry(
+                        str(R.string.strawberryfields_drawer_trending_sets), history,
+                        StrawberryFieldsListRoute(StrawberryFieldsConstants.SECTION_TRENDING_SETS.path, StrawberryFieldsConstants.SECTION_TRENDING_SETS.title),
+                    ),
+                    entry(
+                        str(R.string.strawberryfields_drawer_trending_videos), R.drawable.ic_drawer_label,
+                        StrawberryFieldsListRoute(StrawberryFieldsConstants.SECTION_TRENDING_VIDEOS.path, StrawberryFieldsConstants.SECTION_TRENDING_VIDEOS.title),
+                    ),
+                    entry(
+                        str(R.string.strawberryfields_drawer_top_sets), R.drawable.ic_drawer_category,
+                        StrawberryFieldsListRoute(StrawberryFieldsConstants.SECTION_TOP_SETS.path, StrawberryFieldsConstants.SECTION_TOP_SETS.title),
+                    ),
+                ),
+            ),
+            SiteDrawerSection(
+                library,
+                listOf(
+                    entry(str(R.string.watch_history), history, StrawberryFieldsHistoryRoute),
                 ),
             ),
         )

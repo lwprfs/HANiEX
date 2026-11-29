@@ -325,6 +325,7 @@ object DatabaseRepo {
             SiteType.XHAMSTER -> "xHamster"
             SiteType.BUONDUA -> "Buondua"
             SiteType.COSPLAYTELE -> "Cosplaytele"
+            SiteType.STRAWBERRYFIELDS -> "Strawberry Fields"
             SiteType.COSER -> "Coser"
             SiteType.FULLVIDEOS -> "FullVideos"
             SiteType.FUCKINGSESSION -> "FuckingSession"

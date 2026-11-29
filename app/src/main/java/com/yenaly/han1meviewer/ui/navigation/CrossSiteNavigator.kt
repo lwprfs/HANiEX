@@ -73,6 +73,7 @@ object CrossSiteNavigator {
         SiteType.XHAMSTER -> applicationContext.getString(R.string.site_xhamster_name)
         SiteType.BUONDUA -> "Buondua"
         SiteType.COSPLAYTELE -> "Cosplaytele"
+        SiteType.STRAWBERRYFIELDS -> "Strawberry Fields"
         SiteType.COSER -> "Coser"
         SiteType.FULLVIDEOS -> "FullVideos"
         SiteType.FUCKINGSESSION -> "FuckingSession"

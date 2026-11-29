@@ -30,7 +30,9 @@ import com.yenaly.han1meviewer.SitesHub.XHamster.data.local.XHamsterHistoryEntit
 import com.yenaly.han1meviewer.SitesHub.Buondua.data.local.BuonduaDatabase
 import com.yenaly.han1meviewer.SitesHub.Buondua.data.local.BuonduaHistoryEntity
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.local.CosplayteleDatabase
+import com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.local.StrawberryFieldsDatabase
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.local.CosplayteleHistoryEntity
+import com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.local.StrawberryFieldsHistoryEntity
 import com.yenaly.han1meviewer.SitesHub.Coomer.data.local.CoomerDatabase
 import com.yenaly.han1meviewer.SitesHub.Coomer.data.local.CoomerHistoryEntity
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.data.local.LeakGalleryDatabase
@@ -88,6 +90,7 @@ object BackupManager {
         XHAMSTER_HISTORY(R.string.backup_section_xhamster_history, Group.DATA),
         BUONDUA_HISTORY(R.string.backup_section_buondua_history, Group.DATA),
         COSPLAYTELE_HISTORY(R.string.backup_section_cosplaytele_history, Group.DATA),
+        STRAWBERRYFIELDS_HISTORY(R.string.backup_section_strawberryfields_history, Group.DATA),
         COSER_HISTORY(R.string.backup_section_coser_history, Group.DATA),
         FULLVIDEOS_HISTORY(R.string.backup_section_fullvideos_history, Group.DATA),
         FUCKINGSESSION_HISTORY(R.string.backup_section_fuckingsession_history, Group.DATA),
@@ -151,6 +154,7 @@ object BackupManager {
         val xHamsterHistories: List<XHamsterHistoryEntity>? = null,
         val buonduaHistories: List<BuonduaHistoryEntity>? = null,
         val cosplayteleHistories: List<CosplayteleHistoryEntity>? = null,
+        val strawberryFieldsHistories: List<StrawberryFieldsHistoryEntity>? = null,
         val coserHistories: List<CoserHistoryEntity>? = null,
         val fullVideosHistories: List<FullVideosHistoryEntity>? = null,
         val fuckingSessionHistories: List<FuckingSessionHistoryEntity>? = null,
@@ -317,6 +321,11 @@ object BackupManager {
                 deleteAll(); insertAll(it)
             }
         }
+        backup.strawberryFieldsHistories?.takeIf { Section.STRAWBERRYFIELDS_HISTORY in sections }?.let {
+            StrawberryFieldsDatabase.getInstance(context).strawberryFieldsHistoryDao().apply {
+                deleteAll(); insertAll(it)
+            }
+        }
         backup.coserHistories?.takeIf { Section.COSER_HISTORY in sections }?.let {
             CoserDatabase.getInstance(context).coserHistoryDao().apply {
                 deleteAll(); insertAll(it)
@@ -453,6 +462,8 @@ object BackupManager {
                 BuonduaDatabase.getInstance(context).buonduaHistoryDao().getAllHistorySync() else null,
             cosplayteleHistories = if (Section.COSPLAYTELE_HISTORY in sections)
                 CosplayteleDatabase.getInstance(context).cosplayteleHistoryDao().getAllHistorySync() else null,
+            strawberryFieldsHistories = if (Section.STRAWBERRYFIELDS_HISTORY in sections)
+                StrawberryFieldsDatabase.getInstance(context).strawberryFieldsHistoryDao().getAllHistorySync() else null,
             coserHistories = if (Section.COSER_HISTORY in sections)
                 CoserDatabase.getInstance(context).coserHistoryDao().getAllHistorySync() else null,
             fullVideosHistories = if (Section.FULLVIDEOS_HISTORY in sections)

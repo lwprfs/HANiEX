@@ -5,6 +5,7 @@ import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.SitesHub.Coomer.data.repository.CoomerHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.Coser.data.repository.CoserHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.repository.CosplayteleHistoryRepo
+import com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.repository.StrawberryFieldsHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.local.FapFolderHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.data.repository.FuckingSessionHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.FullVideos.data.repository.FullVideosHistoryRepo
@@ -136,6 +137,10 @@ object LocalWatchRecorder {
             SiteType.COSPLAYTELE -> {
                 CosplayteleHistoryRepo.init(application)
                 CosplayteleHistoryRepo.upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
+            }
+            SiteType.STRAWBERRYFIELDS -> {
+                StrawberryFieldsHistoryRepo.init(application)
+                StrawberryFieldsHistoryRepo.upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
             }
 
             SiteType.COSER -> {

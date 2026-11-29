@@ -109,6 +109,11 @@ private fun siteScreenContents(site: SiteType, rowKey: String): IntArray = when 
         R.string.cosplaytele_viewer_tap, R.string.cosplaytele_troubleshooting,
         R.string.cosplaytele_reset_defaults,
     )
+    SiteType.STRAWBERRYFIELDS -> intArrayOf(
+        R.string.strawberryfields_photo_columns,
+        R.string.strawberryfields_viewer_tap, 
+        R.string.strawberryfields_reset_defaults,
+    )
     SiteType.LEAKGALLERY -> intArrayOf(
         R.string.leakgallery_default_section, R.string.leakgallery_photo_columns,
         R.string.leakgallery_viewer_tap, R.string.leakgallery_troubleshooting,

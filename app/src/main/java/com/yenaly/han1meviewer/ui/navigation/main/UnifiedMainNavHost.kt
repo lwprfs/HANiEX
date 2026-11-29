@@ -8,6 +8,7 @@ import com.yenaly.han1meviewer.SitesHub.SupJav.ui.navigation.SupJavNavHost
 import com.yenaly.han1meviewer.SitesHub.RouVideo.ui.navigation.RouVideoNavHost
 import com.yenaly.han1meviewer.SitesHub.Buondua.ui.navigation.BuonduaNavHost
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.ui.navigation.CosplayteleNavHost
+import com.yenaly.han1meviewer.SitesHub.StrawberryFields.ui.navigation.StrawberryFieldsNavHost
 import com.yenaly.han1meviewer.SitesHub.Coomer.ui.navigation.CoomerNavHost
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.ui.navigation.LeakGalleryNavHost
 import com.yenaly.han1meviewer.SitesHub.Coser.ui.navigation.CoserNavHost
@@ -138,6 +139,14 @@ fun UnifiedMainNavHost(
             }
             SiteType.COSPLAYTELE -> {
                 CosplayteleNavHost(
+                    activity = activity,
+                    navigator = navigator,
+                    navigationState = navigationState,
+                    onDestinationChanged = onDestinationChanged,
+                )
+            }
+            SiteType.STRAWBERRYFIELDS -> {
+                StrawberryFieldsNavHost(
                     activity = activity,
                     navigator = navigator,
                     navigationState = navigationState,

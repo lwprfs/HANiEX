@@ -15,8 +15,11 @@ import com.yenaly.han1meviewer.SitesHub.Coser.ui.navigation.CoserHomeRoute
 import com.yenaly.han1meviewer.SitesHub.Coser.ui.navigation.CoserPostRoute
 import com.yenaly.han1meviewer.SitesHub.Coser.ui.navigation.CoserSearchRoute
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.ui.navigation.CosplayteleHomeRoute
+import com.yenaly.han1meviewer.SitesHub.StrawberryFields.ui.navigation.StrawberryFieldsHomeRoute
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.ui.navigation.CosplaytelePostRoute
+import com.yenaly.han1meviewer.SitesHub.StrawberryFields.ui.navigation.StrawberryFieldsPostRoute
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.ui.navigation.CosplayteleSearchRoute
+import com.yenaly.han1meviewer.SitesHub.StrawberryFields.ui.navigation.StrawberryFieldsSearchRoute
 import com.yenaly.han1meviewer.SitesHub.FapFolder.ui.navigation.FapFolderHomeRoute
 import com.yenaly.han1meviewer.SitesHub.FapFolder.ui.navigation.FapFolderPostRoute
 import com.yenaly.han1meviewer.SitesHub.FapFolder.ui.navigation.FapFolderSearchRoute
@@ -77,6 +80,7 @@ fun siteHomeKey(site: SiteType): NavKey = when (site) {
     SiteType.XHAMSTER -> XHamsterHomeRoute
     SiteType.BUONDUA -> BuonduaHomeRoute
     SiteType.COSPLAYTELE -> CosplayteleHomeRoute
+    SiteType.STRAWBERRYFIELDS -> StrawberryFieldsHomeRoute
     SiteType.COSER -> CoserHomeRoute
     SiteType.FULLVIDEOS -> FullVideosHomeRoute
     SiteType.FUCKINGSESSION -> FuckingSessionHomeRoute
@@ -136,6 +140,7 @@ fun siteVideoKey(
     SiteType.XHAMSTER -> XHamsterVideoRoute(videoCode = videoCode, resumePosition = resumePosition)
     SiteType.BUONDUA -> BuonduaAlbumRoute(videoCode = videoCode)
     SiteType.COSPLAYTELE -> CosplaytelePostRoute(slug = videoCode, resumePosition = resumePosition)
+    SiteType.STRAWBERRYFIELDS -> StrawberryFieldsPostRoute(slug = videoCode, resumePosition = resumePosition)
     SiteType.COSER -> CoserPostRoute(slug = videoCode, resumePosition = resumePosition)
     SiteType.FULLVIDEOS -> FullVideosVideoRoute(videoCode = videoCode, resumePosition = resumePosition)
     SiteType.FUCKINGSESSION -> FuckingSessionVideoRoute(videoCode = videoCode, resumePosition = resumePosition)
@@ -158,6 +163,7 @@ fun siteSearchKey(site: SiteType, query: String?): NavKey = when (site) {
     SiteType.XHAMSTER -> XHamsterSearchRoute(query = query)
     SiteType.BUONDUA -> BuonduaSearchRoute(query = query)
     SiteType.COSPLAYTELE -> CosplayteleSearchRoute(query = query)
+    SiteType.STRAWBERRYFIELDS -> StrawberryFieldsSearchRoute(query = query)
     SiteType.COSER -> CoserSearchRoute(query = query)
     SiteType.FULLVIDEOS -> FullVideosSearchRoute(query = query)
     SiteType.FUCKINGSESSION -> FuckingSessionSearchRoute(query = query)

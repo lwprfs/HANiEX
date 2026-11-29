@@ -26,6 +26,7 @@ import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.SitesHub.Coomer.ui.navigation.CoomerSettingsRoute
 import com.yenaly.han1meviewer.SitesHub.Coser.ui.navigation.CoserSettingsRoute
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.ui.navigation.CosplayteleSettingsRoute
+import com.yenaly.han1meviewer.SitesHub.StrawberryFields.ui.navigation.StrawberryFieldsSettingsRoute
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.remote.FapFolderNetwork
 import com.yenaly.han1meviewer.SitesHub.FapFolder.ui.navigation.FapFolderAccountRoute
 import com.yenaly.han1meviewer.SitesHub.FapFolder.ui.navigation.FapFolderCookiesRoute
@@ -114,6 +115,7 @@ fun siteMainRows(site: SiteType): List<SiteSettingsRow> {
         SiteType.SUPJAV -> playback(R.string.supjav_settings_playback_title, R.string.supjav_settings_playback_summary, SupJavSettingsRoute)
         SiteType.XHAMSTER -> playback(R.string.xhamster_settings_title, R.string.xhamster_settings_summary, XHamsterSettingsRoute)
         SiteType.COSPLAYTELE -> playback(R.string.cosplaytele_settings_title, R.string.cosplaytele_settings_summary, CosplayteleSettingsRoute)
+        SiteType.STRAWBERRYFIELDS -> playback(R.string.strawberryfields_settings_title, R.string.strawberryfields_settings_summary, StrawberryFieldsSettingsRoute)
         SiteType.COSER -> playback(R.string.coser_settings_title, R.string.coser_settings_summary, CoserSettingsRoute)
         SiteType.FULLVIDEOS -> playback(R.string.fullvideos_settings_playback_title, R.string.fullvideos_settings_playback_summary, FullVideosSettingsRoute)
         SiteType.FUCKINGSESSION -> playback(R.string.fuckingsession_settings_playback_title, R.string.fuckingsession_settings_playback_summary, FuckingSessionSettingsRoute)
@@ -217,6 +219,9 @@ private fun siteResetAction(site: SiteType): (suspend () -> Unit)? = when (site)
     }
     SiteType.COSPLAYTELE -> {
         { com.yenaly.han1meviewer.SitesHub.Cosplaytele.common.CosplayteleSettings.resetToDefaults() }
+    }
+    SiteType.STRAWBERRYFIELDS -> {
+        { com.yenaly.han1meviewer.SitesHub.StrawberryFields.common.StrawberryFieldsSettings.resetToDefaults() }
     }
     SiteType.FULLVIDEOS -> {
         { com.yenaly.han1meviewer.SitesHub.FullVideos.common.FullVideosSettings.resetToDefaults() }

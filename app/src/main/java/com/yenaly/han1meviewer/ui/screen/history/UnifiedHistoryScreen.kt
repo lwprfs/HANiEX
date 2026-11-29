@@ -58,6 +58,7 @@ import com.yenaly.han1meviewer.SitesHub.SupJav.data.repository.SupJavHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.RouVideo.data.repository.RouVideoHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.Buondua.data.repository.BuonduaHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.repository.CosplayteleHistoryRepo
+import com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.repository.StrawberryFieldsHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.Coomer.data.repository.CoomerHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.data.repository.LeakGalleryHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.Coser.data.repository.CoserHistoryRepo
@@ -137,6 +138,7 @@ class UnifiedHistoryViewModel(application: Application) : AndroidViewModel(appli
         XHamsterHistoryRepo.init(application)
         BuonduaHistoryRepo.init(application)
         CosplayteleHistoryRepo.init(application)
+        StrawberryFieldsHistoryRepo.init(application)
         CoserHistoryRepo.init(application)
         FullVideosHistoryRepo.init(application)
         FuckingSessionHistoryRepo.init(application)
@@ -326,6 +328,22 @@ class UnifiedHistoryViewModel(application: Application) : AndroidViewModel(appli
                         it.lastPosition >= it.totalDuration - 3_000L,
             )
         }).sortedByDescending { it.watchDate }
+    }.combine(safe(StrawberryFieldsHistoryRepo.loadAll())) { base, strawberryfields ->
+        (base + strawberryfields.map {
+            UnifiedHistoryItem(
+                site = SiteType.STRAWBERRYFIELDS,
+                code = it.videoCode,
+                title = it.title,
+                coverUrl = it.coverUrl,
+                watchDate = it.watchDate,
+                positionMs = it.lastPosition,
+                durationMs = it.totalDuration,
+                path = null,
+                subtitle = null,
+                completed = it.totalDuration > 0 &&
+                        it.lastPosition >= it.totalDuration - 3_000L,
+            )
+        }).sortedByDescending { it.watchDate }
     }.combine(safe(CoserHistoryRepo.loadAll())) { base, coser ->
         (base + coser.map {
             UnifiedHistoryItem(
@@ -477,6 +495,7 @@ class UnifiedHistoryViewModel(application: Application) : AndroidViewModel(appli
                     SiteType.XHAMSTER -> XHamsterHistoryRepo.deleteByVideoCode(item.code)
                     SiteType.BUONDUA -> BuonduaHistoryRepo.deleteByVideoCode(item.code)
                     SiteType.COSPLAYTELE -> CosplayteleHistoryRepo.deleteByVideoCode(item.code)
+                    SiteType.STRAWBERRYFIELDS -> StrawberryFieldsHistoryRepo.deleteByVideoCode(item.code)
                     SiteType.COSER -> CoserHistoryRepo.deleteByVideoCode(item.code)
                     SiteType.FULLVIDEOS -> FullVideosHistoryRepo.deleteByVideoCode(item.code)
                     SiteType.FUCKINGSESSION -> FuckingSessionHistoryRepo.deleteByVideoCode(item.code)
@@ -505,6 +524,7 @@ class UnifiedHistoryViewModel(application: Application) : AndroidViewModel(appli
                 if (site == null || site == SiteType.XHAMSTER) XHamsterHistoryRepo.deleteAll()
                 if (site == null || site == SiteType.BUONDUA) BuonduaHistoryRepo.deleteAll()
                 if (site == null || site == SiteType.COSPLAYTELE) CosplayteleHistoryRepo.deleteAll()
+                if (site == null || site == SiteType.STRAWBERRYFIELDS) StrawberryFieldsHistoryRepo.deleteAll()
                 if (site == null || site == SiteType.COSER) CoserHistoryRepo.deleteAll()
                 if (site == null || site == SiteType.FULLVIDEOS) FullVideosHistoryRepo.deleteAll()
                 if (site == null || site == SiteType.FUCKINGSESSION) FuckingSessionHistoryRepo.deleteAll()
@@ -568,6 +588,7 @@ private val filterSites = listOf(
     SiteType.XHAMSTER,
     SiteType.BUONDUA,
     SiteType.COSPLAYTELE,
+    SiteType.STRAWBERRYFIELDS,
     SiteType.COSER,
     SiteType.FULLVIDEOS,
     SiteType.FUCKINGSESSION,

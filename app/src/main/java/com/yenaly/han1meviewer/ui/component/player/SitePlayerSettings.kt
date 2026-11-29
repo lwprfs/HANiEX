@@ -22,6 +22,7 @@ object SitePlayerSettings {
         SiteType.ROUVIDEO,
         SiteType.XHAMSTER,
         SiteType.COSPLAYTELE,
+        SiteType.STRAWBERRYFIELDS,
         SiteType.COSER,
         SiteType.FULLVIDEOS,
         SiteType.FUCKINGSESSION,
@@ -45,6 +46,7 @@ object SitePlayerSettings {
         SiteType.XHAMSTER -> applicationContext.getString(R.string.site_xhamster_name)
         SiteType.BUONDUA -> "Buondua"
         SiteType.COSPLAYTELE -> "Cosplaytele"
+        SiteType.STRAWBERRYFIELDS -> "Strawberry Fields"
         SiteType.COSER -> "Coser"
         SiteType.FULLVIDEOS -> "FullVideos"
         SiteType.FUCKINGSESSION -> "FuckingSession"
