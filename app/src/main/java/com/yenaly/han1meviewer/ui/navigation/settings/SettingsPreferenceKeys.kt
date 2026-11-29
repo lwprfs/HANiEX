@@ -89,5 +89,4 @@ object SettingsPreferenceKeys {
     const val LAST_UPDATE_POPUP_TIME = "last_update_popup_time"
     const val DISABLE_COMMENTS = "disable_comments"
     const val USE_LOCK_SCREEN = "use_lock_screen"
-    const val APP_LANGUAGE = "app_language"
 }
