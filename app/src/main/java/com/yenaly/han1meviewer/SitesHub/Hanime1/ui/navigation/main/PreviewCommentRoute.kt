@@ -266,7 +266,7 @@ fun PreviewCommentRouteScreen(
     }
 
     val scrollBehavior = rememberPinnedAppBarScrollBehavior()
-    // 切月份会重建列表，但 contentOffset 不会自动归零，顶栏会一直保持染色
+
     LaunchedEffect(currentDateCode) {
         scrollBehavior.state.contentOffset = 0f
     }

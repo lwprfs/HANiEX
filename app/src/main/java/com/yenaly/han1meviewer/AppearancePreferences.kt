@@ -11,13 +11,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/**
- * 影响全局外观的设置快照。
- *
- * 主题色、纯黑、字体缩放、显示大小都不属于系统 Configuration，单纯读取
- * [SharedPreferences] 不会触发 Compose 重组。这里集中监听这些 key，并以
- * [StateFlow] 的形式提供给 Compose 主题，避免为了刷新界面重建 Activity。
- */
 data class AppearanceState(
     val darkMode: String,
     val themeColor: String,
@@ -60,11 +53,6 @@ object AppearancePreferences {
         }
     }
 
-    /**
-     * 在主进程的 Application.onCreate 中调用一次。
-     *
-     * 监听器由本单例强引用，避免 SharedPreferences 只持有弱引用时被回收。
-     */
     fun init(context: Context) {
         if (::prefs.isInitialized) return
         prefs = PreferenceManager.getDefaultSharedPreferences(context.applicationContext)

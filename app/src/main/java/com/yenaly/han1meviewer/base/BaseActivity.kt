@@ -32,8 +32,7 @@ open class BaseFragmentActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         setUiStyle()
         super.onCreate(savedInstanceState)
-        // 把设置里的语言同步给 AppCompat/框架：API < 33 时 setApplicationLocales
-        // 只保存静态状态，必须在 delegate 挂上后调用，否则系统语言变化会盖掉显式语言。
+
         AppLocale.syncApplicationLocales(this)
     }
 
@@ -44,8 +43,7 @@ open class BaseFragmentActivity : AppCompatActivity() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         AppLocale.syncDefaultLocale(newConfig)
-        // 系统配置变更会把 Resources 重置回 attach 时的 override，运行时覆盖需重新套用；
-        // 放在 super 之后，uiMode 才是 AppCompat 更新过的值。
+
         AppLocale.applyRuntimeConfiguration(this)
     }
 }

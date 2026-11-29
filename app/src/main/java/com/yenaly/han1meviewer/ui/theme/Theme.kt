@@ -43,9 +43,7 @@ fun HanimeTheme(
     val isDark = darkTheme ?: when (appearance.darkMode) {
         "always_on" -> true
         "always_off" -> false
-        // 取系统模式，而不是 Activity 当前被 AppCompat 覆盖过的 uiMode：
-        // 从 always_on/off 切到 follow_system 时能立即拿到系统真实状态，
-        // 不用等下一次 applyDarkModeFromPreferences 更新配置。
+
         else -> (Resources.getSystem().configuration.uiMode and
                 Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
     }
@@ -65,8 +63,6 @@ fun HanimeTheme(
         else presetColorScheme
     val colorScheme = animateColorScheme(targetColorScheme)
 
-    // 取系统原始值，而不是 Activity 的 Configuration：AppLocale.wrap 会把旧的
-    // 字体/密度覆盖写进 Activity，切换设置后不重建时那份值已经过期。
     val systemMetrics = Resources.getSystem().displayMetrics
     val fontScale = remember(configuration, appearance.fontScale) {
         AppFontScale.resolve(
@@ -78,8 +74,6 @@ fun HanimeTheme(
 
     SyncSystemBars(backgroundColor = colorScheme.background)
 
-    // 运行时覆盖分两路：LocalContext/LocalConfiguration 让主内容立刻读到新配置；
-    // applyRuntimeConfiguration 写回 Activity Resources，覆盖不走 LocalContext 的 Dialog/Popup/BottomSheet。
     val inspection = LocalInspectionMode.current
     val baseContext = LocalContext.current
     val runtimeConfigContext = remember(
@@ -99,13 +93,12 @@ fun HanimeTheme(
             AppLocale.configurationContext(baseContext, runtimeConfigContext)
         }
     }
-    // 深拷贝：Resources.getConfiguration() 是会被原地修改的活对象，不能直接当 LocalConfiguration。
+
     val runtimeConfiguration = remember(runtimeConfigContext, inspection, configuration) {
         if (inspection) configuration
         else Configuration(runtimeConfigContext.resources.configuration)
     }
 
-    // 设置变化时写回；系统配置变更由 BaseFragmentActivity.onConfigurationChanged 负责。
     LaunchedEffect(runtimeConfigContext) {
         if (!inspection) {
             AppLocale.applyRuntimeConfiguration(baseContext)
@@ -116,9 +109,7 @@ fun HanimeTheme(
         LocalContext provides localContext,
         LocalConfiguration provides runtimeConfiguration,
     ) {
-        // 密度同时兼容「显示大小」：以系统 density 为输入，而不是当前窗口已经
-        // 被 AppLocale.wrap 调整过的 density，这样开/关设置时不会叠加。
-        // 折叠 / 分屏等不重建 Activity 的窗口尺寸变化也在这里刷新。
+
         BoxWithConstraints {
             val resolvedDensity = if (compatEnabled) {
                 val displayWidthPx = remember(LocalConfiguration.current) {
@@ -160,10 +151,6 @@ private fun AppMaterialTheme(
 private val ThemeColorAnimationSpec: AnimationSpec<Color> =
     tween(durationMillis = 320, easing = FastOutSlowInEasing)
 
-/**
- * 把整套 Material ColorScheme 从当前值补间到目标值，避免主题色/夜间模式突变。
- * 初始组合时 [animateColorAsState] 直接以目标值为起点，不会启动动画。
- */
 @Composable
 private fun animateColorScheme(target: ColorScheme): ColorScheme = target.copy(
     primary = animateSchemeColor(target.primary, "primary"),
@@ -248,11 +235,6 @@ private fun animateSchemeColor(target: Color, label: String): Color =
         label = label,
     ).value
 
-/**
- * 主题切换不再重建 Activity，`enableEdgeToEdge` 初始化时算好的系统栏图标颜色
- * 不会自动更新。这里跟随动画中的背景亮度，在跨过中间灰时切换一次，避免
- * 颜色还在过渡时图标就突然反色。
- */
 @Composable
 private fun SyncSystemBars(backgroundColor: Color) {
     val lightIcons = backgroundColor.luminance() > 0.5f
@@ -267,10 +249,6 @@ private fun SyncSystemBars(backgroundColor: Color) {
     }
 }
 
-/**
- * 纯黑（OLED）模式：保留主题色的同时，将背景与表面色替换为纯黑，
- * 以在 OLED 屏幕上实现熄屏省电效果。
- */
 private fun ColorScheme.toPureBlackColorScheme(): ColorScheme = copy(
     background = Color.Black,
     surface = Color.Black,

@@ -212,11 +212,9 @@ fun SettingsCategoryRouteScreen(
         onDarkModeChange = { value ->
             if (value != Preferences.useDarkMode) {
                 saveString(SettingsPreferenceKeys.USE_DARK_MODE, value)
-                // 立即刷新设置项状态；follow_system 与 always_off 在浅色系统下
-                // 可能不会触发配置变化，必须手动刷新才能看到选择变化
+
                 refreshKey++
-                // MainActivity 已声明 uiMode，AppCompat 会原地更新资源而不是重建；
-                // 先等待弹窗关闭再切换，避免切换瞬间压在弹窗动画上
+
                 coroutineScope.runAfterUiSettles {
                     ThemeUtils.applyDarkModeFromPreferences(context)
                 }
@@ -366,8 +364,7 @@ fun SettingsCategoryRouteScreen(
             if (old != value) {
                 Preferences.preferenceSp.edit { putString(SettingsPreferenceKeys.APP_LANGUAGE, value) }
                 refreshKey++
-                // MainActivity 声明了 locale|layoutDirection，AppCompat / 框架会
-                // 原地更新 Resources，不再重建 Activity。
+
                 AppLocale.applyAppLanguage(value)
             }
         },

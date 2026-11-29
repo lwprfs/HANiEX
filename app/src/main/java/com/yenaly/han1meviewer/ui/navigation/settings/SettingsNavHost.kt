@@ -131,7 +131,7 @@ private fun SettingsSinglePaneScaffold(
     content: @Composable () -> Unit,
 ) {
     val scrollBehavior = rememberPinnedAppBarScrollBehavior()
-    // 切换设置页会替换整个列表，但 contentOffset 不会自动归零，顶栏会一直保持染色
+
     LaunchedEffect(currentScreen) {
         scrollBehavior.state.contentOffset = 0f
     }
