@@ -49,9 +49,8 @@ fun VideoCardItem(
     isWatched: Boolean = false,
     isPlaying: Boolean = false,
     onClickVideosItem: (String) -> Unit,
-    onLongClickVideosItem: (String, String) -> Unit = { _, _ -> },
-
     playlistSite: SiteType? = null,
+    onLongClickVideosItem: (String, String) -> Unit = { _, _ -> },
 ) {
     val playlistLongClick = rememberPlaylistLongPress(
         site = playlistSite,
