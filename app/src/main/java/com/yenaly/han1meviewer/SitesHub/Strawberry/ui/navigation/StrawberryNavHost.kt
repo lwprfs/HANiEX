@@ -37,6 +37,13 @@ import com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryAuthPro
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryNetwork
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryTorChecker
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.TorFailure
+import com.yenaly.han1meviewer.SitesHub.Strawberry.common.StrawberryConstants
+import com.yenaly.han1meviewer.SitesHub.Strawberry.ui.account.StrawberryCreatorStatusScreen
+import com.yenaly.han1meviewer.SitesHub.Strawberry.ui.account.StrawberryPasswordScreen
+import com.yenaly.han1meviewer.SitesHub.Strawberry.ui.account.StrawberrySiteSettingsScreen
+import com.yenaly.han1meviewer.SitesHub.Strawberry.ui.categories.StrawberryCategoriesScreen
+import com.yenaly.han1meviewer.SitesHub.Strawberry.ui.listing.StrawberryListingScreen
+import com.yenaly.han1meviewer.SitesHub.Strawberry.ui.page.StrawberryInfoPageScreen
 import com.yenaly.han1meviewer.SitesHub.Strawberry.ui.announcement.StrawberryAnnouncementsScreen
 import com.yenaly.han1meviewer.SitesHub.Strawberry.ui.auth.StrawberryLoginScreen
 import com.yenaly.han1meviewer.SitesHub.Strawberry.ui.auth.StrawberryRegisterScreen
@@ -169,7 +176,71 @@ fun StrawberryNavHost(
         onDispose { SiteChromeVisibility.navigationSuiteSuppressed = false }
     }
 
+    val openPath: (String, String?) -> Unit = { target, label ->
+        StrawberryLinkResolver.resolve(target, label)?.let { navigator.navigateSafely(it) }
+    }
+
     val entryProvider = entryProvider<NavKey> {
+        screen<StrawberryListingRoute> { route ->
+            val spec = StrawberryListingKind.spec(route.kind, route.id)
+            val title = route.title ?: when (route.kind) {
+                StrawberryListingKind.NEW -> stringResource(R.string.strawberry_new)
+                StrawberryListingKind.POPULAR -> stringResource(R.string.strawberry_popular)
+                StrawberryListingKind.TOP -> stringResource(R.string.strawberry_top)
+                StrawberryListingKind.SHARE -> stringResource(R.string.strawberry_feed)
+                StrawberryListingKind.TAPE -> stringResource(R.string.strawberry_tape)
+                StrawberryListingKind.USER_FILES -> stringResource(R.string.strawberry_files)
+                StrawberryListingKind.USER_LIKES -> stringResource(R.string.strawberry_likes)
+                StrawberryListingKind.USER_BOOKMARKS -> stringResource(R.string.strawberry_bookmarks)
+                else -> stringResource(R.string.strawberry_categories)
+            }
+            if (spec != null) {
+                StrawberryListingScreen(
+                    title = title,
+                    path = spec.first,
+                    extraQuery = spec.second,
+                    onBack = { navigator.goBack() },
+                    onOpenVideo = { id -> navigator.navigateSafely(StrawberryVideoRoute(id)) },
+                    onLoadFailure = recoverableError,
+                )
+            }
+        }
+
+        screen<StrawberryCategoriesRoute> {
+            StrawberryCategoriesScreen(
+                onBack = { navigator.goBack() },
+                onOpenCategory = { id, name ->
+                    navigator.navigateSafely(
+                        StrawberryListingRoute(StrawberryListingKind.CATEGORY, name, id)
+                    )
+                },
+            )
+        }
+
+        screen<StrawberryPageRoute> { route ->
+            StrawberryInfoPageScreen(
+                title = route.title,
+                path = route.path,
+                onBack = { navigator.goBack() },
+                onOpenLink = { link -> openPath(link.url, link.label) },
+            )
+        }
+
+        screen<StrawberrySiteSettingsRoute> {
+            StrawberrySiteSettingsScreen(
+                onBack = { navigator.goBack() },
+                onOpenPath = { target, label -> openPath(target, label) },
+            )
+        }
+
+        screen<StrawberryPasswordRoute> {
+            StrawberryPasswordScreen(onBack = { navigator.goBack() })
+        }
+
+        screen<StrawberryCreatorStatusRoute> {
+            StrawberryCreatorStatusScreen(onBack = { navigator.goBack() })
+        }
+
         screen<StrawberryGateRoute> {
             StrawberryGateContent(
                 state = activeState,
@@ -193,11 +264,23 @@ fun StrawberryNavHost(
                     onOpenVideo = { id -> navigator.navigateSafely(StrawberryVideoRoute(id)) },
                     onOpenSearch = { q -> navigator.navigateSafely(StrawberrySearchRoute(query = q)) },
                     onOpenTag = { t -> navigator.navigateSafely(StrawberryTagRoute(t)) },
-                    onOpenTags = { navigator.navigateSafely(StrawberryTagsIndexRoute) },
-                    onOpenPictures = { navigator.navigateSafely(StrawberryPicturesRoute) },
+                    onOpenTags = { navigator.navigateSafely(StrawberryCategoriesRoute) },
+                    onOpenPictures = {
+                        navigator.navigateSafely(StrawberryListingRoute(StrawberryListingKind.TAPE))
+                    },
                     onOpenUser = { u -> navigator.navigateSafely(StrawberryUserRoute(u)) },
                     onOpenHistory = { navigator.navigateSafely(StrawberryHistoryRoute) },
-                    onOpenAnnouncement = { navigator.navigateSafely(StrawberryAnnouncementsRoute) },
+                    onOpenAnnouncement = {
+                        navigator.navigateSafely(StrawberryPageRoute(StrawberryConstants.Paths.NEWS))
+                    },
+                    onOpenCategory = { id, name ->
+                        navigator.navigateSafely(
+                            StrawberryListingRoute(StrawberryListingKind.CATEGORY, name, id)
+                        )
+                    },
+                    onOpenListing = { kind ->
+                        navigator.navigateSafely(StrawberryListingRoute(kind))
+                    },
                     onLoadFailure = recoverableError,
                     viewModel = homeViewModel,
                 )
@@ -265,6 +348,7 @@ fun StrawberryNavHost(
                 onBack = { navigator.goBack() },
                 onOpenVideo = { id -> navigator.navigateSafely(StrawberryVideoRoute(id)) },
                 onLoadFailure = recoverableError,
+                onOpenLink = { link -> openPath(link.url, link.label) },
             )
         }
 
@@ -280,9 +364,11 @@ fun StrawberryNavHost(
         }
 
         screen<StrawberryChatRoute> {
-            StrawberryChatScreen(
+            StrawberryInfoPageScreen(
+                title = stringResource(R.string.drawer_chat),
+                path = "chat/",
                 onBack = { navigator.goBack() },
-                onOpenUser = { u -> navigator.navigateSafely(StrawberryUserRoute(u)) },
+                onOpenLink = { link -> openPath(link.url, link.label) },
             )
         }
 
@@ -295,9 +381,11 @@ fun StrawberryNavHost(
                 onBack = { navigator.goBack() },
                 onOpenCookies = { navigator.navigateSafely(StrawberryCookieRoute) },
                 onOpenLogin = { navigator.navigateSafely(StrawberryLoginRoute) },
-                onOpenAnnouncements = { navigator.navigateSafely(StrawberryAnnouncementsRoute) },
+                onOpenAnnouncements = {
+                    navigator.navigateSafely(StrawberryPageRoute(StrawberryConstants.Paths.NEWS))
+                },
                 onOpenChat = { navigator.navigateSafely(StrawberryChatRoute) },
-                onOpenTags = { navigator.navigateSafely(StrawberryTagsIndexRoute) },
+                onOpenTags = { navigator.navigateSafely(StrawberryCategoriesRoute) },
                 onLoggedOut = {
                     StrawberryProfileCache.invalidate()
                     gateState = StrawberryGateState.ContentError(

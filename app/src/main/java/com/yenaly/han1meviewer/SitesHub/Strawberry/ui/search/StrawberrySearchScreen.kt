@@ -386,6 +386,7 @@ private fun SearchTopBar(
     onClear: () -> Unit,
     onSearch: () -> Unit,
     onOpenFilters: () -> Unit,
+    showFilterButton: Boolean = false,
     onOpenHistory: () -> Unit,
     focusRequester: FocusRequester,
 ) {
@@ -462,12 +463,15 @@ private fun SearchTopBar(
                     tint = MaterialTheme.colorScheme.primary,
                 )
             }
-            IconButton(onClick = onOpenFilters) {
-                Icon(
-                    imageVector = Icons.Default.FilterList,
-                    contentDescription = stringResource(R.string.strawberry_filters),
-                    tint = MaterialTheme.colorScheme.onSurface,
-                )
+
+            if (showFilterButton) {
+                IconButton(onClick = onOpenFilters) {
+                    Icon(
+                        imageVector = Icons.Default.FilterList,
+                        contentDescription = stringResource(R.string.strawberry_filters),
+                        tint = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
             }
             IconButton(onClick = onOpenHistory) {
                 Icon(

@@ -78,6 +78,7 @@ fun StrawberryUserScreen(
     onBack: () -> Unit,
     onOpenVideo: (String) -> Unit,
     onLoadFailure: (String) -> Unit = {},
+    onOpenLink: (com.yenaly.han1meviewer.SitesHub.Strawberry.data.model.StrawberryLink) -> Unit = {},
 ) {
     var state by remember {
         mutableStateOf<VideoLoadingState<StrawberryUserProfile>>(VideoLoadingState.Loading)
@@ -166,7 +167,14 @@ fun StrawberryUserScreen(
     Scaffold(
         topBar = {
             SiteTopAppBar(
-                title = { Text("@$username", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = {
+                    Text(
+                        (state as? VideoLoadingState.Success)?.info?.displayName?.takeIf { it.isNotBlank() }
+                            ?: "ID $username",
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
                 navigationIcon = { SiteBackButton(onClick = onBack) },
             )
         },
@@ -198,7 +206,7 @@ fun StrawberryUserScreen(
                         enableItemAnimation = false,
                     ) {
                         item(span = { GridItemSpan(maxLineSpan) }) {
-                            UserHeader(profile = profile)
+                            UserHeader(profile = profile, onOpenLink = onOpenLink)
                         }
                         items(videos, key = { it.videoId }) { card ->
                             StrawberryVideoCardItem(
@@ -241,31 +249,68 @@ fun StrawberryUserScreen(
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun UserHeader(profile: StrawberryUserProfile) {
+private fun UserHeader(
+    profile: StrawberryUserProfile,
+    onOpenLink: (com.yenaly.han1meviewer.SitesHub.Strawberry.data.model.StrawberryLink) -> Unit,
+) {
     val youLabel = stringResource(R.string.strawberry_you)
     val followingLabel = stringResource(R.string.site_following)
     val chips = buildList {
         if (profile.isCurrentUser) add(SocialChip(youLabel, SocialTone.Accent))
         if (profile.isFollowing) add(SocialChip(followingLabel, SocialTone.Positive))
     }
+    val lastOnlineLabel = stringResource(R.string.strawberry_last_online)
+    val tokensLabel = stringResource(R.string.strawberry_tokens)
+    val goldLabel = stringResource(R.string.strawberry_gold_tokens)
+    val balanceLabel = stringResource(R.string.strawberry_balance)
+    val details = buildList {
+        profile.lastOnline?.let { add("$lastOnlineLabel: $it") }
+
+        if (profile.isCurrentUser) {
+            profile.tokens?.let { add("$tokensLabel: $it") }
+            profile.goldTokens?.let { add("$goldLabel: $it") }
+            profile.currency?.let { add("$balanceLabel: $it") }
+        }
+    }.joinToString("\n").ifBlank { profile.bio }
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         SocialProfileHeader(
             name = profile.displayName.ifBlank { profile.username },
-            username = "@${profile.username}",
+            username = "ID ${profile.username}",
             avatarUrl = profile.avatarUrl,
             chips = chips,
-            bio = profile.bio,
+            bio = details,
             stats = listOf(
                 SocialStat(stringResource(R.string.site_followers), profile.followerCount?.toLong()),
                 SocialStat(stringResource(R.string.site_following), profile.followingCount?.toLong()),
-                SocialStat(stringResource(R.string.fap_tab_videos), profile.videoCount?.toLong()),
-                SocialStat(stringResource(R.string.drawer_pictures), profile.pictureCount?.toLong()),
+                SocialStat(stringResource(R.string.strawberry_likes), profile.likesCount?.toLong()),
+                SocialStat(stringResource(R.string.strawberry_bookmarks), profile.bookmarksCount?.toLong()),
+                SocialStat(stringResource(R.string.strawberry_files), profile.videoCount?.toLong()),
             ),
         )
+        val links = profile.actions.filter { l ->
+            profile.isCurrentUser || !(l.path.startsWith("/money") || l.path.startsWith("/user/settings") ||
+                l.path.startsWith("/user/mail"))
+        }
+        if (links.isNotEmpty()) {
+            androidx.compose.foundation.layout.FlowRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                links.forEach { link ->
+                    androidx.compose.material3.AssistChip(
+                        onClick = { onOpenLink(link) },
+                        label = { Text(link.label, maxLines = 1) },
+                    )
+                }
+            }
+        }
         Text(
             text = stringResource(R.string.strawberry_uploads),
             style = MaterialTheme.typography.titleMedium,

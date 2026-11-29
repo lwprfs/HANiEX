@@ -5,10 +5,10 @@ import com.yenaly.han1meviewer.util.logId
 import android.util.Log
 import com.yenaly.han1meviewer.SitesHub.Strawberry.common.StrawberryQuality
 import com.yenaly.han1meviewer.SitesHub.Strawberry.common.StrawberryThumbCache
-import com.yenaly.han1meviewer.SitesHub.Strawberry.data.model.StrawberryQualityLink
+import com.yenaly.han1meviewer.SitesHub.Strawberry.data.model.StrawberryComment
+import com.yenaly.han1meviewer.SitesHub.Strawberry.data.model.StrawberryCommentForm
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.model.StrawberryVideoCard
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.model.StrawberryVideoDetail
-import com.yenaly.han1meviewer.SitesHub.Strawberry.data.model.StrawberryVideoTag
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.model.StreamResult
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.parser.StrawberryHtmlUtils.cleanText
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.parser.StrawberryHtmlUtils.parseTrailingNumber
@@ -20,77 +20,137 @@ import org.jsoup.nodes.Element
 object StrawberryWatchParser {
 
     private const val TAG = "StrawberryWatchParser"
-    private const val DEFAULT_QUALITY = "240"
 
     private val durationAttrRegex = Regex("""data-duration=["']([\d.]+)["']""")
-    private val watchQueryQualityRegex = Regex("""[?&]quality=([^&]+)""")
+
+    private val PLAYER_SELECTORS = listOf(
+        "video.video_palyer", "video.video_player", "video#watch-video", "video",
+    )
+
+    private fun counterOf(el: Element?): Int? =
+        el?.text()?.let { Regex("""\d[\d,]*""").find(it)?.value }
+            ?.replace(",", "")?.toIntOrNull()
 
     fun parseWatchPage(html: String, baseUrl: String): StrawberryVideoDetail? {
         val doc = Jsoup.parse(html, baseUrl)
         val fileBlock = doc.selectFirst(".file_block")
+        val videoEl = mainVideo(doc)
+        val sourceSrc = videoEl?.select("source")?.firstNotNullOfOrNull { source ->
+            source.attr("src").takeIf { it.isNotBlank() }
+                ?: source.attr("data-savepage-src").takeIf { it.isNotBlank() }
+        } ?: videoEl?.attr("src")?.takeIf { it.isNotBlank() }
+        val downloadHref = doc.selectFirst("a.file_load[href*=load_files_load.php]")
+            ?.absUrl("href")?.takeIf { it.isNotBlank() }
 
-        val lockedMarker = fileBlock?.selectFirst(".file_locked, .file_premium, .file_paid") != null
-        val hasPlayer = doc.selectFirst("video") != null ||
-                doc.selectFirst("a.file_load[href*=load_files_load.php]") != null
-        if (lockedMarker || (!hasPlayer && fileBlock == null)) return null
-        val titleElement = doc.selectFirst("h1.watch-title")
-            ?: doc.selectFirst("h1.h1")
-            ?: doc.selectFirst("h1")
-        if (titleElement == null) {
+        if (fileBlock == null && videoEl == null) return null
+
+        val titleElement = fileBlock?.selectFirst("h1, h2")
+            ?: doc.selectFirst("h1.watch-title, h1.h1, h1")
+        val title = cleanText(titleElement?.text())
+            .ifBlank { cleanText(doc.title()) }
+        if (title.isBlank()) {
             Log.w(TAG, "Strawberry file page missing title")
             return null
         }
 
-        val title = cleanText(titleElement.text())
         val videoId = extractVideoId(doc, baseUrl)
+        val lockedMarker = fileBlock?.selectFirst(
+            ".file_locked, .file_premium, .file_paid, img[src*=locked]"
+        ) != null
+        val resolvedSource = sourceSrc?.let { resolveUrl(it, baseUrl) }
+        val isLocked = lockedMarker || resolvedSource == null
 
-        val infoCard = doc.selectFirst("div.watch-info-card")
-        val fileUser = doc.selectFirst("div.file_user")
-        val uploaderAnchor = infoCard?.selectFirst("a.watch-uploader-name")
-            ?: fileUser?.selectFirst("a.file_login")
-        val uploaderName = uploaderAnchor?.text()?.trim()?.takeIf { it.isNotBlank() }
+        val fileUser = doc.selectFirst(".file_user")
+        val uploaderAnchor = fileUser?.selectFirst("a.file_login") ?: fileUser?.selectFirst("a[href*=/id]")
+        val uploaderName = uploaderAnchor?.text()?.let(::cleanText)?.takeIf { it.isNotBlank() }
         val uploaderUrl = uploaderAnchor?.absUrl("href")?.takeIf { it.isNotBlank() }
+        val verified = fileUser?.selectFirst(
+            "img[src*=verif], img[src*=check], [class*=verif], [class*=check]"
+        ) != null
 
-        val statsText = infoCard?.selectFirst("span.watch-stats")?.text()?.trim().orEmpty()
-        val statsParts = statsText.split("·").map { it.trim() }
-        val viewsRaw = statsParts.getOrNull(0)?.takeIf { it.isNotBlank() }
-            ?: doc.selectFirst("div.file_info_eye .file_info_count")?.text()?.trim()
-                ?.takeIf { it.isNotBlank() }
-        val views = parseViews(viewsRaw)
-        val duration = statsParts.getOrNull(1)?.takeIf { it.isNotBlank() }
-        val fileSize = statsParts.getOrNull(2)?.takeIf { it.isNotBlank() }
-            ?: doc.selectFirst("div.file_size")?.text()?.trim()?.takeIf { it.isNotBlank() }
+        val uploadedAt = doc.selectFirst(".file_time")?.text()?.let(::cleanText)?.takeIf { it.isNotBlank() }
+        val fileSize = doc.selectFirst(".file_size")?.text()?.let(::cleanText)?.takeIf { it.isNotBlank() }
 
-        val favoriteButton = infoCard?.selectFirst("button#favorite-btn")
-        val favoriteCount = favoriteButton
-            ?.selectFirst("span#favorite-count")
-            ?.text()?.let(::parseTrailingNumber)
-            ?: doc.selectFirst("a.file_book")?.text()?.let(::parseTrailingNumber)
-        val isFavorited = favoriteButton?.attr("aria-pressed")?.equals("true", true) == true
-
-        val tags = parseVideoTags(doc)
-        val qualityLinks = parseQualityLinks(doc, baseUrl)
-        val currentQuality = detectServedQuality(doc, baseUrl, qualityLinks)
-        val qualityLinksByQuality = qualityLinks.associate { it.quality to it.url }
-        val currentStream = parseCurrentStreamFromDoc(doc, baseUrl, currentQuality)
-            ?: doc.selectFirst("a.file_load[href*=load_files_load.php]")?.absUrl("href")
-                ?.takeIf { it.isNotBlank() }
-                ?.let { StreamResult(currentQuality, it, mimeForFile(title), false) }
-        val streamUrlByQuality = linkedMapOf<String, String>()
-        if (currentStream != null) streamUrlByQuality[currentQuality] = currentStream.url
-        collectAllStreams(doc, baseUrl).forEach { (q, url) ->
-            streamUrlByQuality.putIfAbsent(q, url)
+        val infoRows = doc.select(".file_info_eye")
+        var viewsRaw: String? = null
+        var downloads: Int? = null
+        val unclassified = mutableListOf<String>()
+        for (row in infoRows) {
+            val count = row.selectFirst(".file_info_count")?.text()?.let(::cleanText)
+                ?.takeIf { it.isNotBlank() } ?: continue
+            val marker = (row.html()).lowercase()
+            when {
+                marker.contains("icon_eye") || marker.contains("view") -> viewsRaw = count
+                marker.contains("icon_load") || marker.contains("download") ->
+                    downloads = count.replace(",", "").toIntOrNull()
+                else -> unclassified += count
+            }
         }
-        val currentMediaType = currentStream?.mediaType
+        if (viewsRaw == null) viewsRaw = unclassified.getOrNull(0)
+        if (downloads == null) downloads = unclassified.getOrNull(1)?.replace(",", "")?.toIntOrNull()
+        val views = parseViews(viewsRaw)
 
-        val recommended = parseRecommended(doc, baseUrl)
-        val coverUrl = resolveCoverUrl(doc, baseUrl, videoId)
+        val categoryAnchor = doc.select(".file_info_param a[href]")
+            .firstOrNull { Regex("""folder\d+""").containsMatchIn(it.attr("href")) }
+            ?: doc.select("a[href*=/folder]").firstOrNull()
+        val categoryId = categoryAnchor?.attr("href")
+            ?.let { Regex("""folder(\d+)""").find(it)?.groupValues?.getOrNull(1) }
+        val categoryName = categoryAnchor?.text()?.let(::cleanText)?.takeIf { it.isNotBlank() }
+
+        val likeUrl = doc.selectFirst("a.file_like")?.absUrl("href")?.takeIf { it.isNotBlank() }
+        val dislikeUrl = doc.selectFirst("a.file_dlike")?.absUrl("href")?.takeIf { it.isNotBlank() }
+        val bookAnchor = doc.selectFirst("a.file_book")
+        val bookmarkUrl = bookAnchor?.absUrl("href")?.takeIf { it.isNotBlank() }
+        val tokenUrl = doc.selectFirst("a.file_token")?.absUrl("href")?.takeIf { it.isNotBlank() }
+        val favoriteCount = counterOf(bookAnchor)
+        val isFavorited = bookAnchor?.className()?.lowercase()?.contains("active") == true
+
+        val streamUrl = resolvedSource
+        val mediaType = videoEl?.select("source")?.firstOrNull()?.attr("type")
+            ?.takeIf { it.isNotBlank() } ?: streamUrl?.let(::guessMime)
+        val streams = linkedMapOf<String, String>()
+        if (streamUrl != null) streams[StrawberryQuality.ORIGINAL] = streamUrl
+
+        val posterRaw = videoEl?.attr("poster")?.takeIf { it.isNotBlank() }
+        val coverUrl = resolveCover(posterRaw, baseUrl)
+            ?: resolveCoverUrl(doc, baseUrl, videoId)
+
+        val formEl = doc.selectFirst(".form_upload form") ?: doc.selectFirst("form.form_upload")
+            ?: doc.select("form").firstOrNull { it.attr("action").contains("add_comm") }
+        val commentForm = formEl?.let { f ->
+            val action = f.absUrl("action").takeIf { it.isNotBlank() } ?: return@let null
+            val answer = f.selectFirst("input[name=answer]")?.attr("value").orEmpty()
+            val submit = f.selectFirst("input[name=submit]")
+            StrawberryCommentForm(
+                actionUrl = action,
+                answerToken = answer,
+                textField = f.selectFirst("textarea[name]")?.attr("name") ?: "text",
+                submitField = submit?.attr("name") ?: "submit",
+                submitValue = submit?.attr("value")?.takeIf { it.isNotBlank() } ?: "Add",
+            )
+        }
+        val comments = doc.select(".comm_all").firstOrNull()?.children()?.mapNotNull { c ->
+            val author = c.selectFirst("a[href*=/id]") ?: return@mapNotNull null
+            val clone = c.clone()
+            clone.select("a[href*=/id]").remove()
+            val body = cleanText(clone.text())
+            if (body.isBlank()) return@mapNotNull null
+            StrawberryComment(
+                author = cleanText(author.text()).takeIf { it.isNotBlank() },
+                authorUrl = author.absUrl("href").takeIf { it.isNotBlank() },
+                time = null,
+                body = body,
+            )
+        }.orEmpty()
+
+        val notice = doc.selectFirst(".info_notif")?.text()?.let(::cleanText)?.takeIf { it.isNotBlank() }
+
+        val recommended = parseRecommended(doc, baseUrl).filter { it.videoId != videoId }
 
         Log.d(
             TAG,
-            "parseWatchPage: id=${videoId.logId()} quality=$currentQuality " +
-                    "streams=${streamUrlByQuality.keys} type=$currentMediaType " +
-                    "qualityLinks=${qualityLinksByQuality.keys}",
+            "parseWatchPage: id=${videoId.logId()} locked=$isLocked " +
+                "hasSource=${streamUrl != null} type=$mediaType",
         )
 
         return StrawberryVideoDetail(
@@ -100,23 +160,37 @@ object StrawberryWatchParser {
             uploaderUrl = uploaderUrl,
             views = views,
             viewsRaw = viewsRaw,
-            duration = duration,
+            duration = null,
             fileSize = fileSize,
             favoriteCount = favoriteCount,
             isFavorited = isFavorited,
-            tags = tags,
-            qualityLinks = qualityLinks,
-            qualityLinksByQuality = qualityLinksByQuality,
-            streamUrlByQuality = streamUrlByQuality,
-            currentQuality = currentQuality,
-            currentMediaType = currentMediaType,
+            tags = emptyList(),
+            qualityLinks = emptyList(),
+            qualityLinksByQuality = emptyMap(),
+            streamUrlByQuality = streams,
+            currentQuality = StrawberryQuality.ORIGINAL,
+            currentMediaType = mediaType,
             recommendedVideos = recommended,
             coverUrl = coverUrl,
+            downloadUrl = downloadHref,
+            uploadedAt = uploadedAt,
+            downloadCount = downloads,
+            categoryName = categoryName,
+            categoryId = categoryId,
+            isVerifiedUploader = verified,
+            likeUrl = likeUrl,
+            dislikeUrl = dislikeUrl,
+            bookmarkUrl = bookmarkUrl,
+            sendTokensUrl = tokenUrl,
+            premiumNotice = notice,
+            comments = comments,
+            commentForm = commentForm,
+            isLocked = isLocked,
         )
     }
 
     private fun resolveCoverUrl(doc: Document, baseUrl: String, videoId: String): String {
-        val poster = listOf("video#watch-video", "video#watch-video-fallback", "video[poster]")
+        val poster = listOf("video.video_palyer", "video[poster]")
             .firstNotNullOfOrNull { sel ->
                 doc.selectFirst(sel)?.attr("poster")?.takeIf { it.isNotBlank() }
             }
@@ -146,13 +220,8 @@ object StrawberryWatchParser {
     ): StreamResult? {
         val doc = Jsoup.parse(html, baseUrl)
         if (quality == StrawberryQuality.HLS) return parseHlsFromDoc(doc, baseUrl)
+
         return parseCurrentStreamFromDoc(doc, baseUrl, quality)
-            ?: doc.selectFirst("a.file_load[href*=load_files_load.php]")?.absUrl("href")
-                ?.takeIf { it.isNotBlank() }
-                ?.let {
-                    val title = doc.selectFirst("h1")?.text().orEmpty()
-                    StreamResult(quality, it, mimeForFile(title), false)
-                }
     }
 
     private fun parseCurrentStreamFromDoc(
@@ -160,10 +229,7 @@ object StrawberryWatchParser {
         baseUrl: String,
         quality: String,
     ): StreamResult? {
-        val videoEl = doc.selectFirst("video#watch-video")
-            ?: doc.selectFirst("video#watch-video-fallback")
-            ?: doc.selectFirst("video")
-            ?: return null
+        val videoEl = mainVideo(doc) ?: return null
 
         val hlsAttr = videoEl.attr("data-hls-src").takeIf { it.isNotBlank() }
 
@@ -200,9 +266,7 @@ object StrawberryWatchParser {
     }
 
     private fun mainVideo(doc: Document): Element? =
-        doc.selectFirst("video#watch-video")
-            ?: doc.selectFirst("video#watch-video-fallback")
-            ?: doc.selectFirst("video")
+        PLAYER_SELECTORS.firstNotNullOfOrNull { doc.selectFirst(it) }
 
     fun parseHlsFromDoc(doc: Document, baseUrl: String): StreamResult? {
         val videoEl = mainVideo(doc) ?: return null
@@ -221,45 +285,6 @@ object StrawberryWatchParser {
         )
     }
 
-    private fun collectAllStreams(doc: Document, baseUrl: String): Map<String, String> {
-        val out = linkedMapOf<String, String>()
-        val videoEl = mainVideo(doc) ?: return out
-        for (source in videoEl.select("source")) {
-            val raw = source.attr("src").takeIf { it.isNotBlank() }
-                ?: source.attr("data-savepage-src").takeIf { it.isNotBlank() }
-                ?: continue
-            val abs = resolveUrl(raw, baseUrl) ?: continue
-            if (abs.contains(".m3u8", true) || abs.contains("/hls/", true)) continue
-            val q = qualityOfStreamUrl(abs) ?: StrawberryQuality.ORIGINAL
-            out.putIfAbsent(q, abs)
-        }
-        parseHlsFromDoc(doc, baseUrl)?.let { out[StrawberryQuality.HLS] = it.url }
-        return out
-    }
-
-    private fun detectServedQuality(
-        doc: Document,
-        baseUrl: String,
-        links: List<StrawberryQualityLink>,
-    ): String {
-        links.firstOrNull { it.isActive }?.quality?.let { return it }
-
-        val videoEl = doc.selectFirst("video#watch-video")
-            ?: doc.selectFirst("video#watch-video-fallback")
-            ?: doc.selectFirst("video")
-        if (videoEl != null) {
-            for (source in videoEl.select("source")) {
-                val raw = source.attr("src").takeIf { it.isNotBlank() }
-                    ?: source.attr("data-savepage-src").takeIf { it.isNotBlank() }
-                    ?: continue
-                qualityOfStreamUrl(raw)?.let { return it }
-            }
-            if (videoEl.attr("data-hls-src").isNotBlank()) return "original"
-        }
-
-        return extractQualityFromPageUrl(baseUrl) ?: DEFAULT_QUALITY
-    }
-
     fun qualityOfStreamUrl(url: String): String? {
         val streamq = Regex("""/streamq/\d+/(\d+)""", RegexOption.IGNORE_CASE).find(url)
         if (streamq != null) return streamq.groupValues[1]
@@ -272,10 +297,6 @@ object StrawberryWatchParser {
             return "original"
         }
         return null
-    }
-
-    private fun extractQualityFromPageUrl(url: String): String? {
-        return watchQueryQualityRegex.find(url)?.groupValues?.getOrNull(1)
     }
 
     private fun guessMime(url: String): String? = when {
@@ -319,85 +340,8 @@ object StrawberryWatchParser {
         return ""
     }
 
-    private fun parseVideoTags(doc: Document): List<StrawberryVideoTag> {
-        return doc.select("ul#tag-list li.tag-pill").mapNotNull { element: Element ->
-            val id = element.id().removePrefix("tag-").takeIf { it.isNotBlank() }
-                ?: return@mapNotNull null
-            val name = element.selectFirst("span.tag-name")?.text()?.let(::cleanText)
-                ?: return@mapNotNull null
-            val score = element.selectFirst("span.tag-score")
-                ?.text()?.toIntOrNull() ?: 0
-            StrawberryVideoTag(tagId = id, name = name, score = score)
-        }
-    }
-
-    private fun parseQualityLinks(doc: Document, baseUrl: String): List<StrawberryQualityLink> {
-        return doc.select("nav.quality-links a.quality-link").mapNotNull { anchor ->
-            val href = anchor.absUrl("href").takeIf { it.isNotBlank() }
-                ?: resolveUrl(anchor.attr("href"), baseUrl)
-                ?: return@mapNotNull null
-            val quality = Regex("""[?&]quality=([^&]+)""")
-                .find(href)?.groupValues?.getOrNull(1)
-                ?: return@mapNotNull null
-            val fullText = anchor.text().trim()
-            val label = fullText.substringBefore('(').trim().ifBlank { quality }
-            val sizeLabel = fullText.substringAfter('(', "").substringBefore(')').trim()
-                .takeIf { it.isNotBlank() }?.let { "($it)" }
-            val isActive = anchor.hasClass("is-active") ||
-                    anchor.attr("aria-current") == "page"
-            StrawberryQualityLink(
-                quality = quality,
-                label = label,
-                url = href,
-                sizeLabel = sizeLabel,
-                isActive = isActive,
-            )
-        }
-    }
-
-    private fun mimeForFile(title: String): String = when (title.substringAfterLast('.', "").lowercase()) {
-        "mp4", "m4v" -> "video/mp4"
-        "webm" -> "video/webm"
-        "mkv" -> "video/x-matroska"
-        "mov" -> "video/quicktime"
-        "avi" -> "video/x-msvideo"
-        "mpg", "mpeg" -> "video/mpeg"
-        else -> "application/octet-stream"
-    }
-
-    private fun parseRecommended(doc: Document, baseUrl: String): List<StrawberryVideoCard> {
-        val sidebar = doc.selectFirst("div.watch-sidebar-videos")
-            ?: doc.selectFirst("div.sidebar-card.watch-sidebar-videos")
-            ?: return StrawberryListingParser.parseVideoCards(doc, baseUrl)
-        return sidebar.select("a.sidebar-item").mapNotNull { anchor ->
-            runCatching {
-                val href = anchor.absUrl("href").takeIf { it.isNotBlank() }
-                    ?: return@runCatching null
-                val videoId = StrawberryHtmlUtils.extractVideoId(href)
-                    ?: return@runCatching null
-                val title = anchor.selectFirst("span.sidebar-title")?.text()?.let(::cleanText)
-                    ?: return@runCatching null
-                val uploader = anchor.selectFirst("span.sidebar-uploader")?.text()
-                    ?.trim()?.takeIf { it.isNotBlank() }
-                val thumb = anchor.selectFirst("span.sidebar-thumb-wrap img")
-                val thumbUrl = thumb?.absUrl("src")?.takeIf { it.isNotBlank() } ?: ""
-                val preview = thumb?.attr("data-preview")?.takeIf { it.isNotBlank() }
-                val duration = anchor.selectFirst("span.thumb-duration-sm")?.text()?.trim()
-                StrawberryThumbCache.put(videoId, thumbUrl)
-                StrawberryVideoCard(
-                    videoId = videoId,
-                    title = title,
-                    thumbUrl = thumbUrl,
-                    previewUrl = preview,
-                    duration = duration,
-                    uploaderName = uploader,
-                    viewsRaw = null,
-                    views = null,
-                )
-            }.onFailure { Log.w(TAG, "Failed rec card: ${it.message}") }
-                .getOrNull()
-        }
-    }
+    private fun parseRecommended(doc: Document, baseUrl: String): List<StrawberryVideoCard> =
+        StrawberryListingParser.parseVideoCards(doc, baseUrl)
 
     fun parseDataDurationSeconds(html: String): Long? {
         val match = durationAttrRegex.find(html) ?: return null

@@ -134,6 +134,8 @@ class StrawberryHomeViewModel(application: Application) : AndroidViewModel(appli
                                 totalMembers = info.totalMembers,
                                 announcementTitle = info.announcement?.title,
                                 announcementUrl = info.announcement?.url,
+                                categories = info.categories,
+                                hiddenLockedCount = info.hiddenLockedCount,
                             )
                         )
                     }
@@ -296,4 +298,6 @@ data class StrawberryHomeUiData(
     val totalMembers: Int?,
     val announcementTitle: String?,
     val announcementUrl: String?,
+    val categories: List<com.yenaly.han1meviewer.SitesHub.Strawberry.data.model.StrawberryCategory> = emptyList(),
+    val hiddenLockedCount: Int = 0,
 )

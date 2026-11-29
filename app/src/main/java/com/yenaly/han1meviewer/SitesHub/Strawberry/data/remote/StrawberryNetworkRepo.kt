@@ -1,7 +1,19 @@
 package com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote
 
 import android.util.Log
+import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SitesHub.Strawberry.common.StrawberryConstants
+import com.yenaly.han1meviewer.SitesHub.Strawberry.data.model.StrawberryCategory
+import com.yenaly.han1meviewer.SitesHub.Strawberry.data.model.StrawberryFormPage
+import com.yenaly.han1meviewer.SitesHub.Strawberry.data.model.StrawberryInfoPage
+import com.yenaly.han1meviewer.SitesHub.Strawberry.data.model.StrawberryListingFilters
+import com.yenaly.han1meviewer.SitesHub.Strawberry.data.model.StrawberryListingPage
+import com.yenaly.han1meviewer.SitesHub.Strawberry.data.model.StrawberrySubmitResult
+import com.yenaly.han1meviewer.SitesHub.Strawberry.data.parser.StrawberryPageParser
+import com.yenaly.han1meviewer.util.applicationContext
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.local.StrawberryProfileCache
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.model.StrawberryAnnouncementEntry
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.model.StrawberryPageInfo
@@ -93,13 +105,8 @@ object StrawberryNetworkRepo {
         emit(WebsiteState.Loading)
         try {
             val result = retryWithBackoff {
-                val response = StrawberryNetwork.service.getHomePage(
+                val response = StrawberryNetwork.service.getRootPage(
                     page = page.takeIf { it > 1 },
-                    query = query?.takeIf { it.isNotBlank() },
-                    field = field?.takeIf { it.isNotBlank() },
-                    length = length?.takeIf { it.isNotBlank() && it != StrawberryConstants.LENGTH_ANY },
-                    date = date?.takeIf { it.isNotBlank() && it != StrawberryConstants.DATE_ANY },
-                    sort = sort?.takeIf { it.isNotBlank() && it != StrawberryConstants.SORT_NEWEST },
                 )
                 val html = response.toHtmlOrThrow()
                 StrawberryListingParser.parseHomePage(html, StrawberryNetwork.baseUrl)
@@ -123,18 +130,13 @@ object StrawberryNetworkRepo {
         emit(PageLoadingState.Loading)
         try {
             val result = retryWithBackoff {
-                val response = StrawberryNetwork.service.getHomePage(
+                val response = StrawberryNetwork.service.getRootPage(
                     page = page.takeIf { it > 1 },
-                    query = query?.takeIf { it.isNotBlank() },
-                    field = field?.takeIf { it.isNotBlank() },
-                    length = length?.takeIf { it.isNotBlank() && it != StrawberryConstants.LENGTH_ANY },
-                    date = date?.takeIf { it.isNotBlank() && it != StrawberryConstants.DATE_ANY },
-                    sort = sort?.takeIf { it.isNotBlank() && it != StrawberryConstants.SORT_NEWEST },
                 )
                 val html = response.toHtmlOrThrow()
                 val doc = Jsoup.parse(html, StrawberryNetwork.baseUrl)
                 val cards = StrawberryListingParser.parseVideoCards(doc, StrawberryNetwork.baseUrl)
-                val pageInfo = StrawberryListingParser.parsePaginator(doc, StrawberryNetwork.baseUrl)
+                val pageInfo = StrawberryListingParser.parsePaginator(doc, StrawberryNetwork.baseUrl, page)
                 if (cards.isEmpty()) PageLoadingState.NoMoreData
                 else PageLoadingState.Success(cards to pageInfo)
             }
@@ -156,13 +158,29 @@ object StrawberryNetworkRepo {
         emit(PageLoadingState.Loading)
         try {
             val result = retryWithBackoff {
-                val response = StrawberryNetwork.service.searchFiles(query, page.takeIf { it > 1 })
-
-                val html = response.toHtmlOrThrow()
-                val doc = Jsoup.parse(html, StrawberryNetwork.baseUrl)
-                val cards = StrawberryListingParser.parseVideoCards(doc, StrawberryNetwork.baseUrl)
-                val pageInfo = StrawberryListingParser.parsePaginator(doc, StrawberryNetwork.baseUrl)
-                val heading = StrawberryListingParser.parseHeading(html, StrawberryNetwork.baseUrl)
+                val base = StrawberryNetwork.baseUrl
+                var html: String? = null
+                if (page <= 1) {
+                    html = runCatching {
+                        StrawberryNetwork.service.postForm(
+                            url = StrawberryConstants.Paths.SEARCH_RESULT,
+                            fields = mapOf("text" to query, "submit" to "Search"),
+                        ).takeIf { it.isSuccessful }?.body()?.string()
+                    }.getOrNull()?.takeIf { StrawberryListingParser.parseVideoCards(it, base).isNotEmpty() }
+                }
+                if (html == null) {
+                    html = StrawberryNetwork.service.getPage(
+                        path = StrawberryConstants.Paths.SEARCH_RESULT,
+                        query = buildMap {
+                            put("text", query)
+                            if (page > 1) put("page", page.toString())
+                        },
+                    ).toHtmlOrThrow()
+                }
+                val doc = Jsoup.parse(html, base)
+                val cards = StrawberryListingParser.parseVideoCards(doc, base)
+                val pageInfo = StrawberryListingParser.parsePaginator(doc, base, page)
+                val heading = StrawberryListingParser.parseHeading(html, base)
                 if (cards.isEmpty()) PageLoadingState.NoMoreData
                 else PageLoadingState.Success(
                     StrawberrySearchResult(
@@ -196,11 +214,6 @@ object StrawberryNetworkRepo {
                 val response = StrawberryNetwork.service.getTagPage(
                     tagName = tagName,
                     page = page.takeIf { it > 1 },
-                    query = query?.takeIf { it.isNotBlank() },
-                    field = field?.takeIf { it.isNotBlank() },
-                    length = length?.takeIf { it.isNotBlank() && it != StrawberryConstants.LENGTH_ANY },
-                    date = date?.takeIf { it.isNotBlank() && it != StrawberryConstants.DATE_ANY },
-                    sort = sort?.takeIf { it.isNotBlank() && it != StrawberryConstants.SORT_NEWEST },
                 )
                 val html = response.toHtmlOrThrow()
                 val doc = Jsoup.parse(html, StrawberryNetwork.baseUrl)
@@ -353,6 +366,13 @@ object StrawberryNetworkRepo {
                     retryDetail
                 }
 
+                if (detail.isLocked) {
+                    return@retryWithBackoff VideoLoadingState.Error(
+                        IllegalStateException(
+                            applicationContext.getString(R.string.strawberry_video_locked),
+                        ),
+                    )
+                }
                 val normalized = if (detail.videoId.isBlank()) {
                     detail.copy(videoId = videoId)
                 } else {
@@ -426,52 +446,183 @@ object StrawberryNetworkRepo {
         baseUrl: String,
         requestedUsername: String,
     ): StrawberryUserProfile? {
-        val header = doc.selectFirst("div.profile-header") ?: return null
-        val pageTitleEl = header.selectFirst("h1.page-title") ?: return null
-        val displayName = pageTitleEl.text().trim().removePrefix("@").trim()
-        if (displayName.isBlank()) return null
-
-        val currentUsername = StrawberryListingParser.parseCurrentUsername(doc)
+        val currentId = StrawberryListingParser.parseCurrentUsername(doc)
             ?: StrawberryProfileCache.getCurrentUsername()
-        val isCurrentUser = currentUsername != null &&
-                currentUsername.equals(displayName, ignoreCase = true)
+        val profile = StrawberryPageParser.parseProfile(doc, baseUrl, requestedUsername, currentId)
+            ?: return null
+        if (currentId != null) StrawberryProfileCache.setCurrentUsername(currentId)
+        return profile
+    }
 
-        val avatarUrl = StrawberryListingParser.parseUserAvatar(doc)
-        val bio = StrawberryListingParser.parseUserBio(doc)
-        val followerCount = StrawberryListingParser.parseUserFollowerCount(doc)
-        val followingCount = StrawberryListingParser.parseUserFollowingCount(doc)
-        val videoCount = StrawberryListingParser.parseUserVideoCount(doc)
-        val pictureCount = StrawberryListingParser.parseUserPictureCount(doc)
-        val isFollowing = header.selectFirst("form[action*=unfollow]") != null
+    fun getListing(
+        path: String,
+        page: Int = 1,
+        filters: StrawberryListingFilters = StrawberryListingFilters(),
+        extraQuery: Map<String, String> = emptyMap(),
+    ) = flow {
+        emit(PageLoadingState.Loading)
+        try {
+            val result = retryWithBackoff {
+                val query = buildMap {
+                    putAll(extraQuery)
+                    putAll(filters.toQuery())
+                    if (page > 1) put("page", page.toString())
+                }
+                val response = StrawberryNetwork.service.getPage(path, query)
+                val html = response.toHtmlOrThrow()
+                if (StrawberryListingParser.isLoginRequiredPage(html)) {
+                    throw StrawberryHttpException(401, "Sign in to view this page.")
+                }
+                val doc = Jsoup.parse(html, StrawberryNetwork.baseUrl)
+                val listing = StrawberryPageParser.parseListing(doc, StrawberryNetwork.baseUrl, page)
+                if (listing.cards.isEmpty() && page > 1) PageLoadingState.NoMoreData
+                else PageLoadingState.Success(listing)
+            }
+            emit(result)
+        } catch (e: Exception) {
+            Log.e(TAG, "getListing($path) failed", e)
+            emit(PageLoadingState.Error(e))
+        }
+    }.flowOn(Dispatchers.IO)
 
-        val videosRoot = doc.selectFirst("div.video-grid")
-        val videos = videosRoot?.let { StrawberryListingParser.parseVideoCards(doc, baseUrl) }.orEmpty()
-        val pictures = videosRoot?.let { StrawberryListingParser.parsePictureCards(doc, baseUrl) }.orEmpty()
-        val pageInfo = StrawberryListingParser.parsePaginator(doc, baseUrl)
+    fun getCategories() = flow {
+        emit(WebsiteState.Loading)
+        try {
+            val result = retryWithBackoff {
+                val html = StrawberryNetwork.service.getRootPage().toHtmlOrThrow()
+                StrawberryPageParser.parseCategories(Jsoup.parse(html, StrawberryNetwork.baseUrl))
+            }
+            emit(WebsiteState.Success(result))
+        } catch (e: Exception) {
+            Log.e(TAG, "getCategories failed", e)
+            emit(WebsiteState.Error(e))
+        }
+    }.flowOn(Dispatchers.IO)
 
-        if (currentUsername == null && isCurrentUser) {
-            StrawberryProfileCache.setCurrentUsername(displayName)
+    fun getInfoPage(path: String, query: Map<String, String> = emptyMap()) = flow {
+        emit(WebsiteState.Loading)
+        try {
+            val result = retryWithBackoff {
+                val html = StrawberryNetwork.service.getPage(path, query).toHtmlOrThrow()
+                if (StrawberryListingParser.isLoginRequiredPage(html)) {
+                    throw StrawberryHttpException(401, "Sign in to view this page.")
+                }
+                StrawberryPageParser.parseInfoPage(
+                    Jsoup.parse(html, StrawberryNetwork.baseUrl),
+                    StrawberryNetwork.baseUrl,
+                )
+            }
+            emit(WebsiteState.Success(result))
+        } catch (e: Exception) {
+            Log.e(TAG, "getInfoPage($path) failed", e)
+            emit(WebsiteState.Error(e))
+        }
+    }.flowOn(Dispatchers.IO)
+
+    fun getFormPage(path: String, formSelector: String = "form") = flow {
+        emit(WebsiteState.Loading)
+        try {
+            val result = retryWithBackoff {
+                val html = StrawberryNetwork.service.getPage(path).toHtmlOrThrow()
+                if (StrawberryListingParser.isLoginRequiredPage(html)) {
+                    throw StrawberryHttpException(401, "Sign in to view this page.")
+                }
+                val url = StrawberryNetwork.baseUrl.trimEnd('/') + "/" + path.trimStart('/')
+                StrawberryPageParser.parseFormPage(Jsoup.parse(html, url), url, formSelector)
+            }
+            emit(WebsiteState.Success(result))
+        } catch (e: Exception) {
+            Log.e(TAG, "getFormPage($path) failed", e)
+            emit(WebsiteState.Error(e))
+        }
+    }.flowOn(Dispatchers.IO)
+
+    private fun submitResult(response: Response<ResponseBody>): StrawberrySubmitResult {
+        val code = response.code()
+
+        val html = response.body()?.string().orEmpty()
+        if (code !in 200..399) {
+            return StrawberrySubmitResult(false, "HTTP $code")
+        }
+        val message = runCatching {
+            StrawberryPageParser.parseFlashMessage(Jsoup.parse(html, StrawberryNetwork.baseUrl))
+        }.getOrNull()
+        return StrawberrySubmitResult(true, message)
+    }
+
+    suspend fun submitForm(url: String, fields: Map<String, String>): StrawberrySubmitResult =
+        kotlinx.coroutines.withContext(Dispatchers.IO) {
+            runCatching { submitResult(StrawberryNetwork.service.postForm(url, fields)) }
+                .getOrElse { StrawberrySubmitResult(false, it.message) }
         }
 
-        Log.d(
-            TAG,
-            "parseUserProfile: isCurrentUser=$isCurrentUser videos=${videos.size}",
-        )
+    suspend fun changePassword(old: String, new: String, confirm: String): StrawberrySubmitResult =
+        kotlinx.coroutines.withContext(Dispatchers.IO) {
+            runCatching {
+                val path = StrawberryConstants.Paths.PASSWORD
+                val html = StrawberryNetwork.service.getPage(path).toHtmlOrThrow()
+                val url = StrawberryNetwork.baseUrl.trimEnd('/') + "/" + path
+                val form = StrawberryPageParser.parseFormPage(Jsoup.parse(html, url), url).form
+                val fields = linkedMapOf(
+                    "old" to old,
+                    "new" to new,
+                    "new2" to confirm,
+                    (form?.submitName ?: "submit") to (form?.submitValue ?: "Change"),
+                )
+                form?.fields
+                    ?.filter { it.type == "hidden" }
+                    ?.forEach { fields[it.name] = it.value }
+                submitResult(StrawberryNetwork.service.postForm(form?.actionUrl ?: url, fields))
+            }.getOrElse { StrawberrySubmitResult(false, it.message) }
+        }
 
-        return StrawberryUserProfile(
-            username = displayName,
-            displayName = displayName,
-            bio = bio,
-            avatarUrl = avatarUrl,
-            followerCount = followerCount,
-            followingCount = followingCount,
-            videoCount = videoCount,
-            pictureCount = pictureCount,
-            isFollowing = isFollowing,
-            isCurrentUser = isCurrentUser,
-            videos = videos,
-            pictures = pictures,
-            pageInfo = pageInfo,
+    suspend fun submitCreatorVerification(
+        bytes: ByteArray,
+        fileName: String,
+        mimeType: String?,
+    ): StrawberrySubmitResult = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        runCatching {
+            val path = StrawberryConstants.Paths.CREATOR_STATUS
+            val html = StrawberryNetwork.service.getPage(path).toHtmlOrThrow()
+            val url = StrawberryNetwork.baseUrl.trimEnd('/') + "/" + path
+            val form = StrawberryPageParser.parseFormPage(Jsoup.parse(html, url), url).form
+            val fileBody = bytes.toRequestBody((mimeType ?: "application/octet-stream").toMediaTypeOrNull())
+            val part = MultipartBody.Part.createFormData("file", fileName, fileBody)
+            val submit = (form?.submitValue ?: "Verification")
+                .toRequestBody("text/plain".toMediaTypeOrNull())
+            submitResult(StrawberryNetwork.service.postFile(form?.actionUrl ?: url, part, submit))
+        }.getOrElse { StrawberrySubmitResult(false, it.message) }
+    }
+
+    suspend fun postComment(detail: StrawberryVideoDetail, text: String): StrawberrySubmitResult {
+        val form = detail.commentForm
+            ?: return StrawberrySubmitResult(false, "Comment form not available")
+        return submitForm(
+            form.actionUrl,
+            mapOf(
+                form.textField to text,
+                "answer" to form.answerToken,
+                form.submitField to form.submitValue,
+            ),
         )
+    }
+
+    suspend fun performFileAction(actionUrl: String): StrawberrySubmitResult =
+        kotlinx.coroutines.withContext(Dispatchers.IO) {
+            runCatching {
+                val r = StrawberryNetwork.service.getPage(actionUrl)
+                val code = r.code()
+                r.body()?.close()
+                StrawberrySubmitResult(code in 200..399, if (code in 200..399) null else "HTTP $code")
+            }.getOrElse { StrawberrySubmitResult(false, it.message) }
+        }
+
+    suspend fun setLanguage(lang: String): Boolean = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        runCatching {
+            val r = StrawberryNetwork.service.setLanguage(lang)
+            val ok = r.code() in 200..399
+            r.body()?.close()
+            ok
+        }.getOrDefault(false)
     }
 }

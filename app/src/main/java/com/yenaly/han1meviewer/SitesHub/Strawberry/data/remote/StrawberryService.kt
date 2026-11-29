@@ -1,7 +1,13 @@
 package com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote
 
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Response
+import retrofit2.http.FieldMap
+import retrofit2.http.Multipart
+import retrofit2.http.Part
+import retrofit2.http.QueryMap
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.FormUrlEncoded
@@ -16,6 +22,36 @@ interface StrawberryService {
 
         const val TAPE_PATH = "obmen/" + "se" + "x" + ".php"
     }
+
+    @GET("/")
+    suspend fun getRootPage(
+        @Query("page") page: Int? = null,
+        @QueryMap filters: Map<String, String> = emptyMap(),
+    ): Response<ResponseBody>
+
+    @GET
+    suspend fun getPage(
+        @Url path: String,
+        @QueryMap query: Map<String, String> = emptyMap(),
+    ): Response<ResponseBody>
+
+    @FormUrlEncoded
+    @POST
+    suspend fun postForm(
+        @Url url: String,
+        @FieldMap fields: Map<String, String>,
+    ): Response<ResponseBody>
+
+    @Multipart
+    @POST
+    suspend fun postFile(
+        @Url url: String,
+        @Part file: MultipartBody.Part,
+        @Part("submit") submit: RequestBody,
+    ): Response<ResponseBody>
+
+    @GET("user/lang_edit.php")
+    suspend fun setLanguage(@Query("lang") lang: String): Response<ResponseBody>
 
     @GET("obmen/new.php")
     suspend fun getHomePage(

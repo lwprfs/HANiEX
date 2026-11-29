@@ -52,8 +52,8 @@ object StrawberryStreamFetcher {
                 Log.w(TAG, "no usable HLS master for ${videoId.logId()}")
                 return null
             }
-            val videoEl = doc.selectFirst("video#watch-video")
-                ?: doc.selectFirst("video#watch-video-fallback")
+            val videoEl = doc.selectFirst("video.video_palyer")
+                ?: doc.selectFirst("video.video_player")
                 ?: doc.selectFirst("video")
 
             if (videoEl != null) {
@@ -121,7 +121,10 @@ object StrawberryStreamFetcher {
     }
 
     private suspend fun probeMediaUrl(url: String): Boolean = withContext(Dispatchers.IO) {
-        if (url.contains("/streamq/", ignoreCase = true)) {
+
+        if (url.contains("/streamq/", ignoreCase = true) ||
+            url.contains("load_files_load.php", ignoreCase = true)
+        ) {
             return@withContext true
         }
         runCatching {

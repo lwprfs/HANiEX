@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -90,6 +91,8 @@ fun StrawberryHomeScreen(
     onOpenUser: (String) -> Unit,
     onOpenHistory: () -> Unit,
     onOpenAnnouncement: () -> Unit,
+    onOpenCategory: (String, String) -> Unit = { _, _ -> },
+    onOpenListing: (String) -> Unit = {},
     onLoadFailure: (String) -> Unit = {},
     viewModel: StrawberryHomeViewModel = viewModel(),
 ) {
@@ -185,6 +188,8 @@ fun StrawberryHomeScreen(
                                 data = null,
                                 onOpenTag = onOpenTag,
                                 onOpenUser = onOpenUser,
+                                onOpenCategory = onOpenCategory,
+                                onOpenListing = onOpenListing,
                             )
                         }
                     }
@@ -200,6 +205,8 @@ fun StrawberryHomeScreen(
                                 data = null,
                                 onOpenTag = onOpenTag,
                                 onOpenUser = onOpenUser,
+                                onOpenCategory = onOpenCategory,
+                                onOpenListing = onOpenListing,
                             )
                         }
                     }
@@ -211,6 +218,8 @@ fun StrawberryHomeScreen(
                             data = state.info,
                             onOpenTag = onOpenTag,
                             onOpenUser = onOpenUser,
+                            onOpenCategory = onOpenCategory,
+                            onOpenListing = onOpenListing,
                         )
                     }
                 }
@@ -319,18 +328,37 @@ private fun HomeHeader(
     data: StrawberryHomeUiData?,
     onOpenTag: (String) -> Unit,
     onOpenUser: (String) -> Unit,
+    onOpenCategory: (String, String) -> Unit,
+    onOpenListing: (String) -> Unit,
 ) {
     if (data == null) return
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 4.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            StatPill(label = stringResource(R.string.fap_tab_videos), value = data.totalVideos?.toString() ?: "—")
-            StatPill(label = stringResource(R.string.drawer_pictures), value = data.totalPictures?.toString() ?: "—")
-            StatPill(label = stringResource(R.string.strawberry_members), value = data.totalMembers?.toString() ?: "—")
+        androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            val quick = listOf(
+                "new" to R.string.strawberry_new,
+                "popular" to R.string.strawberry_popular,
+                "top" to R.string.strawberry_top,
+                "share" to R.string.strawberry_feed,
+                "tape" to R.string.strawberry_tape,
+            )
+            items(quick.size) { i ->
+                androidx.compose.material3.AssistChip(
+                    onClick = { onOpenListing(quick[i].first) },
+                    label = { Text(stringResource(quick[i].second)) },
+                )
+            }
+        }
+        if (data.categories.isNotEmpty()) {
+            androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                items(data.categories.size) { i ->
+                    val c = data.categories[i]
+                    androidx.compose.material3.FilterChip(
+                        selected = false,
+                        onClick = { onOpenCategory(c.id, c.name) },
+                        label = { Text(c.name) },
+                    )
+                }
+            }
         }
         data.announcementTitle?.let { title ->
             Surface(

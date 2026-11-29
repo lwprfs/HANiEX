@@ -25,6 +25,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.compose.foundation.clickable
+import kotlinx.coroutines.launch
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.History
@@ -469,7 +470,8 @@ private fun VideoDetailContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable(enabled = detail.uploaderName != null) {
-                            val path = detail.uploaderUrl?.trimEnd('/')?.substringAfterLast('/')
+                            val path = com.yenaly.han1meviewer.SitesHub.Strawberry.common
+                                .StrawberryUrlUtils.extractUsername(detail.uploaderUrl)
                             if (!path.isNullOrBlank()) onOpenUser(path)
                         }
                         .padding(12.dp),
@@ -504,6 +506,8 @@ private fun VideoDetailContent(
                             detail.viewsRaw?.let { add(it) }
                             detail.duration?.let { add(it) }
                             detail.fileSize?.let { add(it) }
+                            detail.uploadedAt?.let { add(it) }
+                            detail.downloadCount?.let { add("↓ $it") }
                         }.joinToString(" · ")
                         if (meta.isNotBlank()) {
                             Text(
@@ -533,6 +537,14 @@ private fun VideoDetailContent(
                     }
                 }
             }
+        }
+
+        item(key = "actions") {
+            StrawberryFileActions(detail = detail)
+        }
+
+        item(key = "comments") {
+            StrawberryComments(detail = detail, onOpenUser = onOpenUser)
         }
 
         if (detail.tags.isNotEmpty()) {
@@ -667,4 +679,135 @@ private fun formatMillis(ms: Long): String {
     val m = (total % 3600) / 60
     val s = total % 60
     return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%d:%02d".format(m, s)
+}
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun StrawberryFileActions(detail: StrawberryVideoDetail) {
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val doneText = stringResource(R.string.strawberry_action_done)
+    val failedText = stringResource(R.string.strawberry_action_failed)
+    fun run(url: String?) {
+        if (url.isNullOrBlank()) return
+        scope.launch {
+            val r = com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryNetworkRepo
+                .performFileAction(url)
+            com.yenaly.han1meviewer.ui.component.GlobalToasts.show(
+                if (r.ok) doneText else (r.message ?: failedText),
+                level = if (r.ok) com.yenaly.han1meviewer.ui.component.GlobalToasts.ToastLevel.SUCCESS
+                else com.yenaly.han1meviewer.ui.component.GlobalToasts.ToastLevel.INFO,
+            )
+        }
+    }
+    androidx.compose.foundation.layout.FlowRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (detail.likeUrl != null) {
+            FilledTonalButton(onClick = { run(detail.likeUrl) }) {
+                Text(stringResource(R.string.strawberry_like))
+            }
+        }
+        if (detail.dislikeUrl != null) {
+            FilledTonalButton(onClick = { run(detail.dislikeUrl) }) {
+                Text(stringResource(R.string.strawberry_dislike))
+            }
+        }
+        if (detail.bookmarkUrl != null) {
+            FilledTonalButton(onClick = { run(detail.bookmarkUrl) }) {
+                Icon(
+                    imageVector = Icons.Default.StarBorder,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(detail.favoriteCount?.let { "${stringResource(R.string.strawberry_bookmark)} $it" }
+                    ?: stringResource(R.string.strawberry_bookmark))
+            }
+        }
+    }
+    detail.categoryName?.let { name ->
+        Text(
+            text = name,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+        )
+    }
+}
+
+@Composable
+private fun StrawberryComments(
+    detail: StrawberryVideoDetail,
+    onOpenUser: (String) -> Unit,
+) {
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var text by androidx.compose.runtime.saveable.rememberSaveable(detail.videoId) {
+        androidx.compose.runtime.mutableStateOf("")
+    }
+    var posting by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val sentText = stringResource(R.string.strawberry_comment_posted)
+    val failedText = stringResource(R.string.strawberry_action_failed)
+
+    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Text(
+            text = stringResource(R.string.strawberry_comments),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+        )
+        if (detail.comments.isEmpty()) {
+            Text(
+                text = stringResource(R.string.strawberry_no_comments),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+        }
+        detail.comments.forEach { c ->
+            Column(modifier = Modifier.padding(top = 8.dp)) {
+                c.author?.let { name ->
+                    Text(
+                        text = name,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.clickable {
+                            com.yenaly.han1meviewer.SitesHub.Strawberry.common.StrawberryUrlUtils
+                                .extractUsername(c.authorUrl)?.let(onOpenUser)
+                        },
+                    )
+                }
+                Text(text = c.body, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        if (detail.commentForm != null) {
+            androidx.compose.material3.OutlinedTextField(
+                value = text,
+                onValueChange = { text = it },
+                label = { Text(stringResource(R.string.strawberry_add_comment)) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+            )
+            FilledTonalButton(
+                enabled = text.isNotBlank() && !posting,
+                onClick = {
+                    posting = true
+                    scope.launch {
+                        val r = com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote
+                            .StrawberryNetworkRepo.postComment(detail, text.trim())
+                        posting = false
+                        if (r.ok) text = ""
+                        com.yenaly.han1meviewer.ui.component.GlobalToasts.show(
+                            if (r.ok) sentText else (r.message ?: failedText),
+                            level = if (r.ok) com.yenaly.han1meviewer.ui.component.GlobalToasts.ToastLevel.SUCCESS
+                            else com.yenaly.han1meviewer.ui.component.GlobalToasts.ToastLevel.INFO,
+                        )
+                    }
+                },
+                modifier = Modifier.padding(top = 6.dp),
+            ) { Text(stringResource(R.string.strawberry_post_comment)) }
+        }
+    }
 }
