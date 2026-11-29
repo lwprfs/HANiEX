@@ -151,7 +151,6 @@ object UpdateManager {
         }
     }
 
-    /** Applies a patch ZIP picked from storage; on success the rebuilt APK is ready to install. */
     fun applyLocalPatch(context: Context, uri: Uri, displayName: String, latest: Latest?) {
         val localBusy = _localPatch.value is LocalPatchState.Working ||
                 _localPatch.value is LocalPatchState.Downloading
@@ -203,7 +202,6 @@ object UpdateManager {
         }
     }
 
-    /** Storage downloader: saves the patch that matches the installed build to a chosen location. */
     fun saveMatchedPatch(delta: Latest.Delta, uri: Uri) {
         if (_localPatch.value is LocalPatchState.Working || _localPatch.value is LocalPatchState.Downloading) return
         _localPatch.value = LocalPatchState.Downloading(0)

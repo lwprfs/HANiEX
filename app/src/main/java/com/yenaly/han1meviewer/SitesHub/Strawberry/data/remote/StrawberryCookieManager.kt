@@ -24,7 +24,7 @@ object StrawberryCookieManager {
 
     private const val CAPTCHA_SESSION_PREFIX = "eyJjYXB0Y2hh"
 
-    private val requiredCookieNames = setOf("session_id")
+    private val requiredCookieNames = setOf("id", "session_id")
 
     private val junkCookieNames = setOf(
         "path", "domain", "expires", "max-age",
@@ -41,7 +41,13 @@ object StrawberryCookieManager {
         get() = _cookiesFlow.value
 
     val hasCookies: Boolean
-        get() = _cookiesFlow.value.isNotBlank()
+        get() {
+            val raw = _cookiesFlow.value
+            if (raw.isBlank()) return false
+            return runCatching { parseToCookies(raw, StrawberryNetwork.baseUrl) }
+                .getOrDefault(emptyList())
+                .any { it.name in requiredCookieNames && it.value.isNotBlank() }
+        }
 
     val hasAdPass: Boolean
         get() = _cookiesFlow.value.contains("ad_pass=")
@@ -136,7 +142,7 @@ object StrawberryCookieManager {
             return StrawberryCookieValidationResult(
                 false,
                 cookies.size,
-                "Missing required session cookie (${requiredCookieNames.joinToString(" / ")})",
+                "Missing login cookie (${requiredCookieNames.joinToString(" / ")}). Copy the cookies after signing in.",
             )
         }
         return StrawberryCookieValidationResult(true, cookies.size, "OK")

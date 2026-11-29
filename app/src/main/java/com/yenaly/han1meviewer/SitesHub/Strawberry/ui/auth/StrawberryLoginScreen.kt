@@ -41,8 +41,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -52,7 +50,6 @@ import com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryAuthRep
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryCookieManager
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.ui.component.GlobalToasts
-import com.yenaly.han1meviewer.ui.screen.RetryableImage
 import com.yenaly.han1meviewer.util.applicationContext
 import kotlinx.coroutines.launch
 
@@ -73,6 +70,7 @@ fun StrawberryLoginScreen(
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var captchaNonce by remember { mutableStateOf(0L) }
     var preserveErrorOnRefresh by remember { mutableStateOf(false) }
+    val captchaRequired = challenge?.captchaRequired ?: true
 
     fun refreshChallenge() {
         captchaLoading = true
@@ -181,55 +179,53 @@ fun StrawberryLoginScreen(
                 ),
             )
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = stringResource(R.string.strawberry_quick_check_enter_the_equation_result),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f),
-                )
-                IconButton(onClick = { captchaNonce = System.currentTimeMillis() }) {
-                    Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.strawberry_refresh_captcha))
-                }
-            }
-
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 80.dp, max = 120.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (captchaLoading || challenge == null) {
-                    CircularProgressIndicator(modifier = Modifier.size(24.dp))
-                } else {
-                    RetryableImage(
-                        model = "${challenge!!.captchaImageUrl}?v=$captchaNonce",
-                        contentDescription = stringResource(R.string.strawberry_captcha),
-                        modifier = Modifier
-                            .heightIn(max = 120.dp)
-                            .fillMaxWidth(),
-                        placeholder = painterResource(R.drawable.h_chan_loading),
-                        error = painterResource(R.drawable.h_chan_load_failed),
-                        contentScale = ContentScale.Fit,
+            if (captchaRequired) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = stringResource(R.string.strawberry_captcha),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
                     )
+                    IconButton(onClick = { captchaNonce = System.currentTimeMillis() }) {
+                        Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.strawberry_refresh_captcha))
+                    }
                 }
-            }
 
-            OutlinedTextField(
-                value = captchaAnswer,
-                onValueChange = { captchaAnswer = it.filter(Char::isDigit) },
-                label = { Text(stringResource(R.string.strawberry_captcha_answer)) },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                enabled = !submitting,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Number,
-                    imeAction = ImeAction.Done,
-                ),
-                keyboardActions = KeyboardActions(onDone = { doLogin() }),
-            )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 80.dp, max = 120.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (captchaLoading) {
+                        CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                    } else if (challenge == null) {
+                        StrawberryCaptchaImage(bytes = null)
+                    } else {
+                        StrawberryCaptchaImage(
+                            bytes = challenge!!.captchaImage,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+
+                OutlinedTextField(
+                    value = captchaAnswer,
+                    onValueChange = { captchaAnswer = it },
+                    label = { Text(stringResource(R.string.strawberry_captcha_answer)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    enabled = !submitting,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Ascii,
+                        imeAction = ImeAction.Done,
+                    ),
+                    keyboardActions = KeyboardActions(onDone = { doLogin() }),
+                )
+            }
 
             errorMessage?.let {
                 Text(
@@ -243,7 +239,7 @@ fun StrawberryLoginScreen(
                 onClick = { doLogin() },
                 enabled = !submitting && !captchaLoading && challenge != null &&
                         username.isNotBlank() && password.isNotBlank() &&
-                        captchaAnswer.isNotBlank(),
+                        (captchaAnswer.isNotBlank() || !captchaRequired),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 if (submitting) {

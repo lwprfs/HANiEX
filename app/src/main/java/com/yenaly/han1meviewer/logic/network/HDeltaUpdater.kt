@@ -186,13 +186,8 @@ internal object HDeltaUpdater {
         data object NoInstalledApk : LocalResult
     }
 
-    /** Installed build prefix (first 16 hex chars of SHA-256), or null for split/unreadable installs. */
     fun installedPrefixOrNull(): String? = installedApk()?.let { installedSha(it).take(16) }
 
-    /**
-     * Applies a patch ZIP picked from local/other storage. The patch is matched to the installed
-     * APK first by `update.json` (baseSha256), then by the `base-<16 hex>` part of the file name.
-     */
     suspend fun applyLocal(uri: Uri, displayName: String, target: File): LocalResult =
         withContext(Dispatchers.IO) {
             val context = applicationContext
@@ -273,7 +268,6 @@ internal object HDeltaUpdater {
             }
         }
 
-    /** Downloads a published patch ZIP straight into a user-chosen document (SAF) location. */
     suspend fun downloadToUri(
         url: String,
         uri: Uri,

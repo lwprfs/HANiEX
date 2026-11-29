@@ -112,7 +112,10 @@ object StrawberryNetwork {
                 val body = runCatching {
                     if (code in 200..299) response.peekBody(128 * 1024).string() else null
                 }.getOrNull()
-                runCatching { persistJarIfChanged(url, code, body) }
+                val contentType = response.header("Content-Type").orEmpty()
+                if (!contentType.startsWith("image/", ignoreCase = true)) {
+                    runCatching { persistJarIfChanged(url, code, body) }
+                }
                 response
             }
             .cookieJar(getOrCreateCookieJar())
@@ -140,7 +143,8 @@ object StrawberryNetwork {
                 body.contains("<title>Login", ignoreCase = true)
             ) return
             if (body.contains("login.php", ignoreCase = true) &&
-                !body.contains("nav-username", ignoreCase = true)
+                !body.contains("nav-username", ignoreCase = true) &&
+                !body.contains("/exit.php", ignoreCase = true)
             ) return
         }
         val jar = _cookieJar ?: return

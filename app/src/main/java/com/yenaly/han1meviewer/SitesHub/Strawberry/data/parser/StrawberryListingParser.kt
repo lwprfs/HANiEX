@@ -309,8 +309,10 @@ object StrawberryListingParser {
     }
 
     fun isLoginRequiredPage(html: String): Boolean {
-        return html.contains("action=\"/login\"", ignoreCase = true) &&
-                !html.contains("user-modal-name")
+        if (html.contains("user-modal-name") || html.contains("/exit.php", ignoreCase = true)) return false
+        return html.contains("action=\"/login\"", ignoreCase = true) ||
+                (html.contains("login.php", ignoreCase = true) &&
+                        html.contains("type=\"password\"", ignoreCase = true))
     }
 
     fun parseConnLabel(doc: Document): String? =
