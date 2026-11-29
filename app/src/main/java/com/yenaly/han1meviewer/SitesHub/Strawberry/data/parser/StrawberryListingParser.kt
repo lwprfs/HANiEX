@@ -107,11 +107,9 @@ object StrawberryListingParser {
     fun parseVideoCards(doc: Document, baseUrl: String): List<StrawberryVideoCard> {
         return doc.select("a.file_list[href]").mapNotNull { element ->
 
-            val markerText = (element.className() + " " + element.text()).lowercase()
-            val paid = listOf("paid", "premium", "locked", "diamond", "vip", "gold only", "members only")
-                .any(markerText::contains) || element.selectFirst(
-                ".file_token, .file_locked, .file_premium, .paid, .premium, .locked, " +
-                    "img[src*=diamond], img[src*=locked], img[src*=gold_tokens]"
+            val paid = element.selectFirst(
+                ".file_locked, .file_premium, .paid, .premium, .locked, " +
+                    "img[src*=locked], .file_list_format img[src*=diamond]"
             ) != null
             if (paid) return@mapNotNull null
             runCatching {
@@ -119,14 +117,18 @@ object StrawberryListingParser {
                 val videoId = StrawberryHtmlUtils.extractVideoId(href) ?: return@runCatching null
 
                 val isVideo = element.selectFirst(
-                    "img.file_list_img_vid, img[src*=video.png], img[src*=videoes_gen.png], img[src*=videoes_men_gen.png]"
+                    "img.file_list_img_vid, img[src*=video.png]"
                 ) != null
                 if (!isVideo) return@runCatching null
                 val title = element.selectFirst(".files_cat_name")?.text()?.let(::cleanText)
                     ?: element.selectFirst("img")?.attr("alt")?.let(::cleanText)
                     ?: return@runCatching null
-                val img = element.selectFirst("img.file_list_img") ?: element.selectFirst("img")
+                val img = element.selectFirst("img.file_list_img_vid")
+                    ?: element.selectFirst("img[class^=file_list_img]")
+                    ?: element.selectFirst("img")
                 val thumbUrl = img?.absUrl("src")?.takeIf { it.isNotBlank() }.orEmpty()
+                val animUrl = element.selectFirst("img.file_list_img_anim")
+                    ?.absUrl("src")?.takeIf { it.isNotBlank() }
                 val viewsRaw = element.selectFirst(".file_list_view")?.text()?.trim()
                     ?.takeIf { it.isNotBlank() }
                 val views = viewsRaw?.let(::parseViews)
@@ -135,7 +137,7 @@ object StrawberryListingParser {
                     videoId = videoId,
                     title = title,
                     thumbUrl = thumbUrl,
-                    previewUrl = null,
+                    previewUrl = animUrl,
                     duration = null,
                     uploaderName = null,
                     viewsRaw = viewsRaw,
@@ -188,10 +190,44 @@ object StrawberryListingParser {
         )
     }
 
+    private fun parseSitePaginator(doc: Document): StrawberryPageInfo? {
+        val nav = doc.selectFirst("div.navigation") ?: return null
+        val pageParam = Regex("""[?&]page=(\d+)""")
+        val anchors = nav.select("a.page[href]")
+        val current = nav.selectFirst("b.page")?.text()?.trim()?.toIntOrNull() ?: 1
+
+        fun pageOf(a: Element?): Int? =
+            a?.attr("href")?.let { pageParam.find(it)?.groupValues?.get(1)?.toIntOrNull() }
+
+        val nextAnchor = anchors.firstOrNull { it.text().trim().equals("Next", ignoreCase = true) }
+        val prevAnchor = anchors.firstOrNull {
+            val t = it.text().trim()
+            t == "<" || t.equals("Prev", ignoreCase = true) || t.equals("Previous", ignoreCase = true)
+        }
+        val lastAnchor = anchors.firstOrNull { it.text().trim() == ">>" }
+
+        val fromForm = doc.selectFirst("form.page_goto input[name=page]")
+            ?.attr("max")?.toIntOrNull()
+        val fromLast = pageOf(lastAnchor)
+        val fromNumbers = anchors.mapNotNull { it.text().trim().toIntOrNull() }.maxOrNull()
+        val total = maxOf(
+            fromForm ?: fromLast ?: fromNumbers ?: current,
+            current,
+        )
+
+        return StrawberryPageInfo(
+            current = current,
+            total = total,
+            nextUrl = nextAnchor?.absUrl("href")?.takeIf { it.isNotBlank() },
+            prevUrl = prevAnchor?.absUrl("href")?.takeIf { it.isNotBlank() },
+            lastUrl = lastAnchor?.absUrl("href")?.takeIf { it.isNotBlank() },
+        )
+    }
+
     fun parsePaginator(doc: Document, baseUrl: String): StrawberryPageInfo? {
         val pagination = doc.selectFirst("nav.pagination")
             ?: doc.selectFirst("nav[aria-label=Pagination]")
-            ?: return null
+            ?: return parseSitePaginator(doc)
 
         val jumpForm = pagination.selectFirst("form.page-jump")
         val jumpInput = jumpForm?.selectFirst("input[name=page]")

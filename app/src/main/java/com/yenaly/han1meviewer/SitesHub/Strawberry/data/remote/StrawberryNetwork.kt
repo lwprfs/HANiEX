@@ -66,6 +66,50 @@ object StrawberryNetwork {
             return _client!!
         }
 
+    @Volatile
+    private var _imageClient: OkHttpClient? = null
+    @Volatile
+    private var _imageClientParent: OkHttpClient? = null
+
+    fun imageClient(): OkHttpClient {
+        val parent = sharedOkHttpClient
+        _imageClient?.let { if (_imageClientParent === parent) return it }
+        return synchronized(this) {
+            _imageClient?.let { if (_imageClientParent === parent) return@synchronized it }
+            val built = parent.newBuilder()
+                .connectTimeout(40, TimeUnit.SECONDS)
+                .readTimeout(60, TimeUnit.SECONDS)
+                .dispatcher(
+                    okhttp3.Dispatcher().apply {
+                        maxRequests = 16
+                        maxRequestsPerHost = 6
+                    }
+                )
+                .addNetworkInterceptor { chain ->
+                    val req = chain.request().newBuilder()
+                        .header("Accept", "image/avif,image/webp,image/apng,image/*,*/*;q=0.8")
+                        .header("Sec-Fetch-Dest", "image")
+                        .header("Sec-Fetch-Mode", "no-cors")
+                        .build()
+                    val resp = chain.proceed(req)
+                    val isImage = resp.header("Content-Type").orEmpty()
+                        .startsWith("image/", ignoreCase = true)
+                    if (resp.isSuccessful && isImage) {
+
+                        resp.newBuilder()
+                            .removeHeader("Pragma")
+                            .removeHeader("Expires")
+                            .header("Cache-Control", "public, max-age=86400")
+                            .build()
+                    } else resp
+                }
+                .build()
+            _imageClient = built
+            _imageClientParent = parent
+            built
+        }
+    }
+
     private fun createService(base: String): StrawberryService {
         val client = createOkHttpClient(base)
         _client = client

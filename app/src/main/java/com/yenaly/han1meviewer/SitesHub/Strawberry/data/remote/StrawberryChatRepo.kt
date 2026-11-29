@@ -19,26 +19,29 @@ object StrawberryChatRepo {
         data object LoginRequired : ChatPostResult
     }
 
+    private fun chatUrl(base: String, page: Int): String =
+        if (page <= 1) "$base/chat/" else "$base/chat/index.php?page=$page"
+
     suspend fun fetchChatPage(page: Int = 1): Result<StrawberryChatPage> =
         withContext(Dispatchers.IO) {
             runCatching {
                 val base = StrawberryNetwork.baseUrl.trimEnd('/')
-                val url = if (page <= 1) "$base/chat" else "$base/chat?page=$page"
                 val request = Request.Builder()
-                    .url(url)
+                    .url(chatUrl(base, page))
                     .header("Accept", "text/html")
-                    .header("Referer", "$base/chat")
+                    .header("Referer", "$base/chat/")
                     .build()
                 StrawberryNetwork.sharedOkHttpClient.newCall(request).execute().use { resp ->
                     if (!resp.isSuccessful) {
                         throw IllegalStateException("Chat load failed (HTTP ${resp.code})")
                     }
-                    val html = resp.body.string().orEmpty()
-                    if (StrawberryChatParser.detectLoginRequired(html)) {
-                        throw IllegalStateException("Your session expired. Please sign in again.")
-                    }
+                    val html = resp.body.string()
                     StrawberryChatParser.parseChatPage(html, base)
-                        ?: throw IllegalStateException("Could not parse the chat page.")
+                        ?: if (StrawberryChatParser.detectLoginRequired(html)) {
+                            throw IllegalStateException("Your session expired. Please sign in again.")
+                        } else {
+                            throw IllegalStateException("Could not parse the chat page.")
+                        }
                 }
             }
         }
@@ -51,30 +54,34 @@ object StrawberryChatRepo {
             }
             try {
                 val base = StrawberryNetwork.baseUrl.trimEnd('/')
-                val chatUrl = "$base/chat"
+                val url = chatUrl(base, 1)
 
                 val chatPage = fetchChatPage(1).getOrElse { e ->
-                    Log.e(TAG, "Failed to fetch chat page for CSRF", e)
+                    Log.e(TAG, "Failed to fetch chat page for form token", e)
                     return@withContext ChatPostResult.NetworkError(e)
+                }
+                if (chatPage.csrfToken.isBlank()) {
+
+                    return@withContext ChatPostResult.LoginRequired
                 }
 
                 val form = FormBody.Builder()
-                    .add("csrf_token", chatPage.csrfToken)
-                    .add("next", "/chat")
-                    .add("body", trimmed)
+                    .add("text", trimmed)
+                    .add("answer", chatPage.csrfToken)
+                    .add("submit", "Send")
                     .build()
 
                 val request = Request.Builder()
-                    .url("$base/chat/send")
+                    .url(url)
                     .header("Accept", "text/html")
-                    .header("Referer", chatUrl)
+                    .header("Referer", url)
                     .header("Origin", base)
                     .post(form)
                     .build()
 
                 StrawberryNetwork.sharedOkHttpClient.newCall(request).execute().use { resp ->
                     val code = resp.code
-                    val finalHtml = resp.body.string().orEmpty()
+                    val finalHtml = resp.body.string()
 
                     if (code == 401 || code == 403) {
                         return@withContext ChatPostResult.LoginRequired
@@ -89,7 +96,6 @@ object StrawberryChatRepo {
                             "Failed to send (HTTP $code). Try again."
                         )
                     }
-
                     if (StrawberryChatParser.detectLoginRequired(finalHtml)) {
                         return@withContext ChatPostResult.LoginRequired
                     }
@@ -102,7 +108,6 @@ object StrawberryChatRepo {
                     if (!serverError.isNullOrBlank()) {
                         return@withContext ChatPostResult.FormError(serverError)
                     }
-
                     ChatPostResult.Success
                 }
             } catch (e: Exception) {

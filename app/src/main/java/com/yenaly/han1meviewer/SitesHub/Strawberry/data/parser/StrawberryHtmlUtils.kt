@@ -5,12 +5,23 @@ import org.jsoup.nodes.Element
 internal object StrawberryHtmlUtils {
 
     private val viewsRegex = Regex("""([\d.,]+)\s*(views?)""", RegexOption.IGNORE_CASE)
+    private val suffixRegex = Regex("""^([\d.]+)\s*([kKmM\u041a\u043a\u041c\u043c]?)$""")
     private val durationRegex = Regex("""^(\d+):(\d{2})(?::(\d{2}))?$""")
     private val countRegex = Regex("""[\d,]+""")
 
     fun parseViews(raw: String?): Long? {
         if (raw.isNullOrBlank()) return null
         val cleaned = raw.replace(",", "").trim()
+
+        suffixRegex.matchEntire(cleaned)?.let { m ->
+            val n = m.groupValues[1].toDoubleOrNull() ?: return null
+            val mult = when (m.groupValues[2].lowercase()) {
+                "k", "\u043a" -> 1_000.0
+                "m", "\u043c" -> 1_000_000.0
+                else -> 1.0
+            }
+            return (n * mult).toLong()
+        }
         val match = viewsRegex.find(cleaned) ?: return cleaned.toLongOrNull()
         val number = match.groupValues[1].toDoubleOrNull() ?: return null
         return number.toLong()

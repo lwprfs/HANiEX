@@ -28,10 +28,11 @@ object StrawberryWatchParser {
     fun parseWatchPage(html: String, baseUrl: String): StrawberryVideoDetail? {
         val doc = Jsoup.parse(html, baseUrl)
         val fileBlock = doc.selectFirst(".file_block")
-        val paidMarker = fileBlock?.selectFirst(
-            ".file_locked, .file_premium, .file_paid, .paid, .premium, img[src*=locked], img[src*=diamond]"
-        ) != null || fileBlock?.text()?.contains(Regex("\\b(paid|premium|members only|locked)\\b", RegexOption.IGNORE_CASE)) == true
-        if (paidMarker) return null
+
+        val lockedMarker = fileBlock?.selectFirst(".file_locked, .file_premium, .file_paid") != null
+        val hasPlayer = doc.selectFirst("video") != null ||
+                doc.selectFirst("a.file_load[href*=load_files_load.php]") != null
+        if (lockedMarker || (!hasPlayer && fileBlock == null)) return null
         val titleElement = doc.selectFirst("h1.watch-title")
             ?: doc.selectFirst("h1.h1")
             ?: doc.selectFirst("h1")
@@ -44,21 +45,27 @@ object StrawberryWatchParser {
         val videoId = extractVideoId(doc, baseUrl)
 
         val infoCard = doc.selectFirst("div.watch-info-card")
+        val fileUser = doc.selectFirst("div.file_user")
         val uploaderAnchor = infoCard?.selectFirst("a.watch-uploader-name")
+            ?: fileUser?.selectFirst("a.file_login")
         val uploaderName = uploaderAnchor?.text()?.trim()?.takeIf { it.isNotBlank() }
         val uploaderUrl = uploaderAnchor?.absUrl("href")?.takeIf { it.isNotBlank() }
 
         val statsText = infoCard?.selectFirst("span.watch-stats")?.text()?.trim().orEmpty()
         val statsParts = statsText.split("·").map { it.trim() }
         val viewsRaw = statsParts.getOrNull(0)?.takeIf { it.isNotBlank() }
+            ?: doc.selectFirst("div.file_info_eye .file_info_count")?.text()?.trim()
+                ?.takeIf { it.isNotBlank() }
         val views = parseViews(viewsRaw)
         val duration = statsParts.getOrNull(1)?.takeIf { it.isNotBlank() }
         val fileSize = statsParts.getOrNull(2)?.takeIf { it.isNotBlank() }
+            ?: doc.selectFirst("div.file_size")?.text()?.trim()?.takeIf { it.isNotBlank() }
 
         val favoriteButton = infoCard?.selectFirst("button#favorite-btn")
         val favoriteCount = favoriteButton
             ?.selectFirst("span#favorite-count")
             ?.text()?.let(::parseTrailingNumber)
+            ?: doc.selectFirst("a.file_book")?.text()?.let(::parseTrailingNumber)
         val isFavorited = favoriteButton?.attr("aria-pressed")?.equals("true", true) == true
 
         val tags = parseVideoTags(doc)
@@ -256,6 +263,8 @@ object StrawberryWatchParser {
     fun qualityOfStreamUrl(url: String): String? {
         val streamq = Regex("""/streamq/\d+/(\d+)""", RegexOption.IGNORE_CASE).find(url)
         if (streamq != null) return streamq.groupValues[1]
+
+        if (url.contains("load_files_load.php", ignoreCase = true)) return "original"
         if (url.contains("/hls/", ignoreCase = true) ||
             url.contains(".m3u8", ignoreCase = true) ||
             Regex("""/stream/[a-f0-9]{16,}""", RegexOption.IGNORE_CASE).containsMatchIn(url)

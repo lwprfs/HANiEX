@@ -193,6 +193,7 @@ object StrawberryStreamFetcher {
 
     private fun qualityOf(url: String): String? {
         streamQualityRegex.find(url)?.let { return it.groupValues[1] }
+        if (url.contains("load_files_load.php", ignoreCase = true)) return "original"
         if (originalStreamRegex.containsMatchIn(url)) return "original"
         if (hlsQualityRegex.containsMatchIn(url) ||
             url.contains(".m3u8", ignoreCase = true)
@@ -217,6 +218,7 @@ object StrawberryStreamFetcher {
         url.contains(".m3u8", ignoreCase = true) -> "application/vnd.apple.mpegurl"
         url.contains(".mp4", ignoreCase = true) -> "video/mp4"
         url.contains("/streamq/", ignoreCase = true) -> "video/mp4"
+        url.contains("load_files_load.php", ignoreCase = true) -> "video/mp4"
         else -> null
     }
 }

@@ -5,6 +5,8 @@ import com.yenaly.han1meviewer.SitesHub.Strawberry.data.model.StrawberryChatMess
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.model.StrawberryChatPage
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
+import org.jsoup.nodes.Element
+import org.jsoup.nodes.TextNode
 
 object StrawberryChatParser {
 
@@ -12,59 +14,70 @@ object StrawberryChatParser {
 
     fun parseChatPage(html: String, baseUrl: String): StrawberryChatPage? {
         val doc = Jsoup.parse(html, baseUrl)
-        val section = doc.selectFirst("section#chat-section") ?: run {
-            Log.w(TAG, "Chat section not found")
+        val list = doc.selectFirst("div.comm_list_all")
+        val form = doc.selectFirst("form.form_upload:has(textarea[name=text])")
+
+        if (list == null && form == null) {
+            Log.w(TAG, "Chat markup not found (no comm_list_all / form_upload)")
             return null
         }
 
-        val csrfToken = section.selectFirst("form#chat-form input[name=csrf_token]")
-            ?.attr("value")
-            ?.takeIf { it.isNotBlank() }
-            ?: doc.selectFirst("form[action=\"/chat/send\"] input[name=csrf_token]")
-                ?.attr("value")
-                ?.takeIf { it.isNotBlank() }
-            ?: run {
-                Log.w(TAG, "CSRF token not found on chat page")
-                return null
-            }
-
-        val latestId = section.attr("data-latest-id").takeIf { it.isNotBlank() }
-        val onLastPage = section.attr("data-on-last-page")
-            .equals("true", ignoreCase = true)
+        val formToken = form?.selectFirst("input[name=answer]")?.attr("value").orEmpty()
 
         val messages = parseMessages(doc, baseUrl)
-        val formError = doc.selectFirst("p#chat-send-error")
+
+        val nav = doc.selectFirst("div.navigation")
+        val hasNext = nav?.select("a.page")?.any {
+            it.text().trim().equals("Next", ignoreCase = true)
+        } == true
+        val onLastPage = nav == null || !hasNext
+
+        val formError = doc.selectFirst("main .notic_red, main .error, main .err, main .error_text")
             ?.text()?.trim()?.takeIf { it.isNotBlank() }
 
         return StrawberryChatPage(
             messages = messages,
-            csrfToken = csrfToken,
-            latestId = latestId,
+
+            csrfToken = formToken,
+            latestId = messages.firstOrNull()?.id,
             onLastPage = onLastPage,
             formError = formError,
         )
     }
 
     fun parseMessages(doc: Document, baseUrl: String): List<StrawberryChatMessage> {
-        return doc.select("div.comment-item.chat-message").mapNotNull { el ->
+        val seen = HashMap<String, Int>()
+        return doc.select("div.comm_list_all > div.comm_list").mapNotNull { el ->
             runCatching {
-                val rawId = el.id().removePrefix("chat-msg-").takeIf { it.isNotBlank() }
-                    ?: return@runCatching null
-                val meta = el.selectFirst("p.comment-meta")
-                val authorAnchor = meta?.selectFirst("a[href^=/user/]")
-                val author = authorAnchor?.text()?.trim()?.takeIf { it.isNotBlank() }
+                val authorAnchor = el.selectFirst("a.comm_user")
                 val authorUrl = authorAnchor?.absUrl("href")?.takeIf { it.isNotBlank() }
-                val tsEl = meta?.selectFirst("span.chat-timestamp")
-                val tsLabel = tsEl?.text()?.trim()?.takeIf { it.isNotBlank() }
-                val tsRaw = tsEl?.attr("data-ts")?.takeIf { it.isNotBlank() }
-                val body = el.selectFirst("p.comment-body")?.text()?.trim().orEmpty()
+                val author = authorAnchor?.selectFirst("div.comm_user_name")
+                    ?.let { nameEl ->
+
+                        nameEl.textNodes().joinToString(" ") { it.text() }.trim()
+                            .ifBlank { nameEl.text().trim() }
+                    }
+                    ?.takeIf { it.isNotBlank() }
+
+                val timeLabel = el.selectFirst("div.mail_who_time")?.text()?.trim()
+                    ?.takeIf { it.isNotBlank() }
+
+                val bodyEl = el.selectFirst("div.mail_who_text") ?: el.selectFirst("div.comm_text")
+                val body = bodyEl?.let(::textWithBreaks).orEmpty()
                 if (body.isBlank()) return@runCatching null
+
+                val answerToken = el.selectFirst("a.chat_answer")?.attr("href")
+                    ?.substringAfter("answer=", "")?.takeIf { it.isNotBlank() }
+                val baseId = (answerToken ?: "${authorUrl}|${timeLabel}|${body}").hashCode().toString()
+                val n = seen.merge(baseId, 1, Int::plus) ?: 1
+                val id = if (n == 1) baseId else "$baseId-$n"
+
                 StrawberryChatMessage(
-                    id = rawId,
+                    id = id,
                     author = author,
                     authorUrl = authorUrl,
-                    timestampLabel = tsLabel,
-                    timestampRaw = tsRaw,
+                    timestampLabel = timeLabel,
+                    timestampRaw = null,
                     body = body,
                 )
             }.onFailure { Log.w(TAG, "Failed parsing chat message: ${it.message}") }
@@ -72,11 +85,20 @@ object StrawberryChatParser {
         }
     }
 
-    fun detectLoginRequired(html: String): Boolean =
-        html.contains("action=\"/login\"", ignoreCase = true) &&
-                !html.contains("user-modal-name", ignoreCase = true)
+    private fun textWithBreaks(el: Element): String {
+        val clone = el.clone()
+        clone.select("br").forEach { it.replaceWith(TextNode("\n")) }
+        return clone.wholeText().lines().joinToString("\n") { it.trim() }.trim()
+    }
+
+    fun detectLoginRequired(html: String): Boolean {
+        if (html.contains("/exit.php", ignoreCase = true)) return false
+        return html.contains("login.php", ignoreCase = true) &&
+                html.contains("type=\"password\"", ignoreCase = true)
+    }
 
     fun detectRateLimited(html: String): Boolean =
         html.contains("too many requests", ignoreCase = true) ||
-                html.contains("rate limit", ignoreCase = true)
+                html.contains("rate limit", ignoreCase = true) ||
+                html.contains("too fast", ignoreCase = true)
 }

@@ -184,7 +184,7 @@ private fun ChatMessageRow(
             modifier = Modifier
                 .size(32.dp)
                 .clickable(enabled = !message.author.isNullOrBlank()) {
-                    message.author?.let(onOpenUser)
+                    (message.authorUrl?.let(com.yenaly.han1meviewer.SitesHub.Strawberry.common.StrawberryUrlUtils::extractUsername) ?: message.author)?.let(onOpenUser)
                 },
         ) {
             Box(contentAlignment = Alignment.Center) {
@@ -209,7 +209,12 @@ private fun ChatMessageRow(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
                             .weight(1f, fill = false)
-                            .clickable { onOpenUser(name) },
+                            .clickable {
+                                onOpenUser(
+                                    message.authorUrl?.let(com.yenaly.han1meviewer.SitesHub.Strawberry.common.StrawberryUrlUtils::extractUsername)
+                                        ?: name
+                                )
+                            },
                     )
                 }
                 message.timestampLabel?.let { ts ->

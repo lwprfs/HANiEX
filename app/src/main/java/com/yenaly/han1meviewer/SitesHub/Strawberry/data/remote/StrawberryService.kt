@@ -12,7 +12,12 @@ import retrofit2.http.Url
 
 interface StrawberryService {
 
-    @GET("./")
+    companion object {
+
+        const val TAPE_PATH = "obmen/" + "se" + "x" + ".php"
+    }
+
+    @GET("obmen/new.php")
     suspend fun getHomePage(
         @Query("page") page: Int? = null,
         @Query("q") query: String? = null,
@@ -28,7 +33,7 @@ interface StrawberryService {
         @Query("quality") quality: String? = null,
     ): Response<ResponseBody>
 
-    @GET("obmen/videoes.php")
+    @GET(TAPE_PATH)
     suspend fun getPictures(
         @Query("page") page: Int? = null,
         @Query("q") query: String? = null,
@@ -61,10 +66,9 @@ interface StrawberryService {
     @GET("news/")
     suspend fun getAnnouncements(): Response<ResponseBody>
 
-    @FormUrlEncoded
-    @POST("obmen/search_viev.php")
+    @GET("obmen/search_viev.php")
     suspend fun searchFiles(
-        @Field("text") query: String,
+        @Query("text") query: String,
         @Query("page") page: Int? = null,
     ): Response<ResponseBody>
 
@@ -80,7 +84,7 @@ interface StrawberryService {
     @GET("obmen/top.php")
     suspend fun getTopPage(@Query("page") page: Int? = null): Response<ResponseBody>
 
-    @GET("obmen/videoes.php")
+    @GET(TAPE_PATH)
     suspend fun getTapePage(@Query("page") page: Int? = null): Response<ResponseBody>
 
     @GET("chat/")

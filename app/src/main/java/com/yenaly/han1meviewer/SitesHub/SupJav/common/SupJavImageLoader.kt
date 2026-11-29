@@ -88,8 +88,24 @@ object SupJavImageLoader {
             .build()
     }
 
+    private fun isStrawberryHost(host: String): Boolean = runCatching {
+        com.yenaly.han1meviewer.SitesHub.Strawberry.common.StrawberryUrlUtils.isStrawberryHost(host) ||
+            host.equals(
+                com.yenaly.han1meviewer.SitesHub.Strawberry.common.StrawberryConstants.getPrimaryHost(),
+                ignoreCase = true,
+            )
+    }.getOrDefault(false)
+
     private val callFactory = Call.Factory { request ->
-        val client = if (isSupJavHost(request.url.host)) supJavClient else otherClient
+        val host = request.url.host
+        val client = when {
+            isSupJavHost(host) -> supJavClient
+
+            isStrawberryHost(host) -> runCatching {
+                com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryNetwork.imageClient()
+            }.getOrDefault(otherClient)
+            else -> otherClient
+        }
         client.newCall(request)
     }
 
