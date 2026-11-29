@@ -107,6 +107,8 @@ fun WumaobiVideoGrid(
                         subtitle = video.currentArtist?.takeIf { it.isNotBlank() },
                         topEndBadge = video.genre?.takeIf { it.isNotBlank() },
                         imageLoader = imageLoader,
+                        playlistCode = video.videoCode,
+                        playlistSite = com.yenaly.han1meviewer.SiteType.WUMAOBI,
                     )
                 }
                 if (state.isLoadingMore) {

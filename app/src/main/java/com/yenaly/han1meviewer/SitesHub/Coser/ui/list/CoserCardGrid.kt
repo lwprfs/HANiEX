@@ -137,6 +137,8 @@ fun CoserCardGrid(
                 imageLoader = imageLoader,
                 contentScale = ContentScale.Crop,
                 imageCard = true,
+                playlistCode = card.slug,
+                playlistSite = com.yenaly.han1meviewer.SiteType.COSER,
             )
         }
         if (state.isLoadingMore) {

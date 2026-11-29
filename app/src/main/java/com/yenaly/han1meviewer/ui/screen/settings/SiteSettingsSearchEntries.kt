@@ -11,6 +11,7 @@ import com.yenaly.han1meviewer.ui.navigation.settings.SiteSettingsSection
 import com.yenaly.han1meviewer.ui.navigation.settings.buildSiteSettingsItems
 import com.yenaly.han1meviewer.ui.navigation.settings.siteAccountRows
 import com.yenaly.han1meviewer.ui.navigation.settings.siteMainRows
+import com.yenaly.han1meviewer.ui.component.CardPlaylistPrefs
 import com.yenaly.han1meviewer.ui.screen.SiteCardSettings
 import com.yenaly.han1meviewer.ui.screen.SiteHomeSettings
 import com.yenaly.han1meviewer.ui.screen.SiteImageCardSettings
@@ -169,6 +170,7 @@ private fun siteScreenContents(site: SiteType, rowKey: String): IntArray = when 
 
 private fun layoutSearchTitles(site: SiteType): List<Int> = buildList {
     if (site.isHanimeFamily()) add(R.string.home_category_layout)
+    if (site in CardPlaylistPrefs.sites) add(R.string.card_playlist_title)
     val grid = site in SiteLayoutSettings.gridColumnSites
     val cards = site in SiteCardSettings.sites
     val shorts = site in SiteShortsCardSettings.sites

@@ -31,6 +31,8 @@ import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterSettings
 import com.yenaly.han1meviewer.SitesHub.XHamster.common.rememberXHamsterFlag
+import com.yenaly.han1meviewer.ui.component.CardPlaylistPrefs
+import com.yenaly.han1meviewer.ui.component.CardPlaylistSiteSetting
 import com.yenaly.han1meviewer.ui.component.ChoiceDialog
 import com.yenaly.han1meviewer.ui.component.SettingHintText
 import com.yenaly.han1meviewer.ui.component.SettingNavigationItem
@@ -108,6 +110,13 @@ fun SiteLayoutCardsScreen(site: SiteType) {
             SettingSectionHeader(siteLabel)
             SettingHintText(stringResource(R.string.site_settings_intro, siteLabel))
             SettingHintText(summaryText)
+        }
+
+        if (site in CardPlaylistPrefs.sites) {
+            item(key = "card_playlist") {
+                HubSectionTitle(stringResource(R.string.local_playlists))
+                CardPlaylistSiteSetting(site, resetTick)
+            }
         }
 
         if (hasGridColumns || hasCardOptions) {

@@ -92,7 +92,7 @@ fun ThumbnailWithVideoFallback(
     var frame by remember(videoUri) { mutableStateOf(videoUri?.let { LocalVideoThumbnail.peek(it) }) }
     LaunchedEffect(videoUri, needFallback) {
         if (needFallback && frame == null) {
-            frame = LocalVideoThumbnail.load(context, videoUri!!)
+            frame = LocalVideoThumbnail.load(context, videoUri)
         }
     }
 

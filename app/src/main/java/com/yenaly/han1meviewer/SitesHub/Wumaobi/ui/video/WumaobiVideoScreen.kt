@@ -718,6 +718,8 @@ private fun WumaobiVideoContent(
                             views = item.views,
                             imageLoader = com.yenaly.han1meviewer.SitesHub.Wumaobi.common.WumaobiImageLoader
                                 .get(LocalContext.current),
+                            playlistCode = item.videoCode,
+                            playlistSite = com.yenaly.han1meviewer.SiteType.WUMAOBI,
                         )
                     }
                     repeat((relatedColumns - info.related.size % relatedColumns) % relatedColumns) {

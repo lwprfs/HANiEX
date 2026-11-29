@@ -1756,4 +1756,21 @@ hanime1.me以外のドメインは、特定の時間帯にhanime1.meにリダイ
     <string name="strawberryfields_pages_top_models_desc">高評価のモデルを見る</string>
     <string name="strawberryfields_drawer_videos">動画</string>
     <string name="backup_section_strawberryfields_history">Strawberry Fields の閲覧履歴</string>
+
+    <!-- ===== privacy / downloads / card playlist long-press ===== -->
+    <string name="hide_app_preview">アプリのプレビューを隠してスクリーンショットを禁止</string>
+    <string name="hide_app_preview_sum">最近使ったアプリで画面を隠し、スクリーンショットと画面録画をブロックします。</string>
+    <string name="download_wifi_only">Wi-Fi のみでダウンロード</string>
+    <string name="download_wifi_only_summary">モバイルデータ通信中はダウンロードキューを一時停止し、Wi-Fi に接続すると自動で再開します。</string>
+    <string name="card_playlist_title">カード長押しでプレイリストに追加</string>
+    <string name="card_playlist_summary">動画カードを長押しするとローカルプレイリストに追加できます。</string>
+    <string name="card_playlist_site_summary">%1$s の動画カードを長押ししたときの動作。</string>
+    <string name="card_playlist_message">動画カードを長押ししたときの動作を選択します。</string>
+    <string name="card_playlist_ask">毎回確認（プレイリスト選択ダイアログを表示）</string>
+    <string name="card_playlist_ask_short">毎回確認</string>
+    <string name="card_playlist_off">オフ</string>
+    <string name="card_playlist_follow_app">アプリの設定に従う</string>
+    <string name="card_playlist_add_to">「%1$s」に直接追加</string>
+    <string name="card_playlist_added_to">「%1$s」に追加しました</string>
+    <string name="card_playlist_already_in">すでに「%1$s」にあります</string>
 </resources>

@@ -237,7 +237,7 @@ fun OfflineMediaScreen(kind: OfflineKind, onBack: () -> Unit) {
     val title = if (selecting) {
         stringResource(R.string.offl_selected_fmt, selected.size, displayOrder.size)
     } else if (inFolderPage) {
-        openFolder!!.title
+        openFolder.title
     } else {
         stringResource(if (kind == OfflineKind.PHOTOS) R.string.offl_photos_title else R.string.offl_shorts_title)
     }

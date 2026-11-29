@@ -58,6 +58,7 @@ import com.yenaly.han1meviewer.SitesHub.XHamster.ui.navigation.XHamsterAccountSe
 import com.yenaly.han1meviewer.SitesHub.XHamster.ui.navigation.XHamsterPrivacyRoute
 import com.yenaly.han1meviewer.SitesHub.XHamster.ui.navigation.XHamsterSettingsRoute
 import com.yenaly.han1meviewer.SitesHub.XXXTube.ui.navigation.XXXTubeSettingsRoute
+import com.yenaly.han1meviewer.ui.component.CardPlaylistPrefs
 import com.yenaly.han1meviewer.ui.component.player.SitePlayerSettings
 import com.yenaly.han1meviewer.ui.component.social.SiteSocialStyle
 import com.yenaly.han1meviewer.ui.navigation.CrossSiteNavigator
@@ -176,6 +177,7 @@ fun siteAccountRows(site: SiteType, contentAvailable: Boolean): List<SiteSetting
 fun hasSiteLayoutSettings(site: SiteType): Boolean =
 
     site.isHanimeFamily() ||
+        site in CardPlaylistPrefs.sites ||
         site in SiteLayoutSettings.gridColumnSites ||
         site in SiteCardSettings.sites ||
         site in SiteShortsCardSettings.sites ||
@@ -243,6 +245,7 @@ private fun siteResetAction(site: SiteType): (suspend () -> Unit)? = when (site)
 
 fun canResetSite(site: SiteType): Boolean =
     siteResetAction(site) != null ||
+        site in CardPlaylistPrefs.sites ||
         site in SiteLayoutSettings.gridColumnSites ||
         site in SiteCardSettings.sites ||
         site in SiteShortsCardSettings.sites ||
@@ -252,6 +255,7 @@ fun canResetSite(site: SiteType): Boolean =
 
 suspend fun resetSiteSettings(site: SiteType) {
     SiteLayoutSettings.reset(site)
+    CardPlaylistPrefs.resetSite(site)
     siteResetAction(site)?.invoke()
 }
 

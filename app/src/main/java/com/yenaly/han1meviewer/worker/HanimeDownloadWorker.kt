@@ -147,10 +147,13 @@ class HanimeDownloadWorker(
 
         inline fun build(
             constraintsRequired: Boolean = true,
+            unmeteredOnly: Boolean = false,
             action: OneTimeWorkRequest.Builder.() -> Unit = {}
         ): OneTimeWorkRequest {
             val constraints = Constraints.Builder()
-                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .setRequiredNetworkType(
+                    if (unmeteredOnly) NetworkType.UNMETERED else NetworkType.CONNECTED
+                )
                 .setRequiresStorageNotLow(true)
                 .build()
             return OneTimeWorkRequestBuilder<HanimeDownloadWorker>()

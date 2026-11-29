@@ -442,6 +442,8 @@ private fun AlbumContent(
                     topEndBadge = rel.duration,
                     imageLoader = imageLoader,
                     contentScale = ContentScale.Crop,
+                    playlistCode = rel.videoCode,
+                    playlistSite = com.yenaly.han1meviewer.SiteType.BUONDUA,
                 )
             }
         }

@@ -78,6 +78,7 @@ internal fun buildHomeSettingsUiState(
         updateInstallerLabel = updateInstallerLabel,
         useAnalytics = Preferences.isAnalyticsEnabled,
         useLockScreen = Preferences.preferenceSp.getBoolean(SettingsPreferenceKeys.USE_LOCK_SCREEN, false),
+        hideAppPreview = Preferences.hideAppPreview,
         fakeLauncherIconName = currentItem.name,
         updateSummary = updateSummary,
         cacheSummary = cacheSummary,

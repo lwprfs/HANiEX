@@ -289,7 +289,6 @@ private fun VideoRowContent(
                         val path = HentaiMamaNetwork.normalizeUrl("/${video.videoCode}")
                         onNavigateToVideo(video.videoCode, path)
                     },
-                    onLongClick = { _, _ -> },
                 )
             }
         }

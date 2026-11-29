@@ -188,7 +188,7 @@ private fun VideoGridItem(video: HanimeInfo, onVideo: (String, String) -> Unit) 
         videoItem = video,
         isHorizontalCard = true,
         onClickVideosItem = { code -> onVideo(code, "/en/$code") },
-        onLongClickVideosItem = { _, _ -> },
+        playlistSite = com.yenaly.han1meviewer.SiteType.MISSAV,
     )
 }
 

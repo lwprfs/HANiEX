@@ -3837,4 +3837,21 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="strawberryfields_pages_top_models_desc">瀏覽高票模特兒</string>
     <string name="strawberryfields_drawer_videos">影片</string>
     <string name="backup_section_strawberryfields_history">Strawberry Fields 瀏覽歷史</string>
+
+    <!-- ===== privacy / downloads / card playlist long-press ===== -->
+    <string name="hide_app_preview">隱藏應用程式預覽並禁止截圖</string>
+    <string name="hide_app_preview_sum">在最近使用的應用程式中隱藏畫面，並阻止截圖與螢幕錄影。</string>
+    <string name="download_wifi_only">僅在 Wi-Fi 下載</string>
+    <string name="download_wifi_only_summary">使用行動數據時暫停下載佇列，連上 Wi-Fi 後自動繼續。</string>
+    <string name="card_playlist_title">長按卡片加入播放清單</string>
+    <string name="card_playlist_summary">長按影片卡片即可加入本機播放清單。</string>
+    <string name="card_playlist_site_summary">長按 %1$s 的影片卡片時的行為。</string>
+    <string name="card_playlist_message">選擇長按影片卡片時要做什麼。</string>
+    <string name="card_playlist_ask">每次詢問（顯示播放清單選擇視窗）</string>
+    <string name="card_playlist_ask_short">每次詢問</string>
+    <string name="card_playlist_off">關閉</string>
+    <string name="card_playlist_follow_app">跟隨應用程式設定</string>
+    <string name="card_playlist_add_to">直接加入「%1$s」</string>
+    <string name="card_playlist_added_to">已加入「%1$s」</string>
+    <string name="card_playlist_already_in">已在「%1$s」中</string>
 </resources>

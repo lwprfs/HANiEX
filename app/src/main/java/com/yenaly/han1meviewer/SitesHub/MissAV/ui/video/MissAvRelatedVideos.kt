@@ -79,7 +79,7 @@ fun MissAvRelatedVideos(
                         onClickVideosItem = {
                             onNavigateToVideo(video.videoCode, "/en/${video.videoCode}")
                         },
-                        onLongClickVideosItem = { _, _ -> },
+                        playlistSite = com.yenaly.han1meviewer.SiteType.MISSAV,
                     )
                 }
             }

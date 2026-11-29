@@ -714,6 +714,8 @@ private fun FuckingSessionVideoContent(
                             isWatched = item.videoCode in watched,
                             imageLoader = com.yenaly.han1meviewer.SitesHub.FuckingSession.common.FuckingSessionImageLoader
                                 .get(LocalContext.current),
+                            playlistCode = item.videoCode,
+                            playlistSite = com.yenaly.han1meviewer.SiteType.FUCKINGSESSION,
                         )
                     }
                     repeat((relatedColumns - info.related.size % relatedColumns) % relatedColumns) {

@@ -40,6 +40,7 @@ import com.yenaly.han1meviewer.ui.screen.settings.HomeSettingsScreen
 import com.yenaly.han1meviewer.ui.screen.settings.dialog.LicenseDialog
 import com.yenaly.han1meviewer.ui.viewmodel.AppViewModel
 import com.yenaly.han1meviewer.util.ActivityManager
+import com.yenaly.han1meviewer.util.ScreenSecurity
 import com.yenaly.han1meviewer.util.ThemeUtils
 import com.yenaly.han1meviewer.util.browse
 import com.yenaly.han1meviewer.util.folderSize
@@ -355,6 +356,11 @@ fun SettingsCategoryRouteScreen(
                 }
             }
             saveBoolean(SettingsPreferenceKeys.USE_LOCK_SCREEN, value)
+            refreshKey++
+        },
+        onHideAppPreviewChange = { value ->
+            saveBoolean(SettingsPreferenceKeys.HIDE_APP_PREVIEW, value)
+            ScreenSecurity.applyToCurrent()
             refreshKey++
         },
         onOpenPlayerSettings = onNavigateToPlayerSettings,

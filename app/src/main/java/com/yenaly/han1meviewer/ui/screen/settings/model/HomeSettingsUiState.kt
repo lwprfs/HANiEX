@@ -31,6 +31,7 @@ data class HomeSettingsUiState(
     val updateInstallerLabel: String,
     val useAnalytics: Boolean,
     val useLockScreen: Boolean,
+    val hideAppPreview: Boolean,
     val fakeLauncherIconName: String,
     val updateSummary: String,
     val cacheSummary: String,

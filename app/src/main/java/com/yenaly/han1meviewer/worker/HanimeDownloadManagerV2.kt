@@ -2,6 +2,9 @@ package com.yenaly.han1meviewer.worker
 
 import com.yenaly.han1meviewer.util.logId
 
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 import android.util.Log
 import androidx.work.ExistingWorkPolicy
 import androidx.work.WorkInfo
@@ -60,6 +63,10 @@ object HanimeDownloadManagerV2 {
         data class Finished(val videoCode: String, val token: Long) : DownloadMsg()
 
         data object Pump : DownloadMsg()
+
+        data object NetworkChanged : DownloadMsg()
+
+        data object WifiPolicyChanged : DownloadMsg()
     }
 
     private enum class Exit { NONE, PAUSE, REQUEUE, DELETE }
@@ -138,6 +145,56 @@ object HanimeDownloadManagerV2 {
             is DownloadMsg.Delete -> onDelete(msg.args)
             is DownloadMsg.Finished -> onFinished(msg)
             DownloadMsg.Pump -> pump()
+            DownloadMsg.NetworkChanged -> onNetworkChanged()
+            DownloadMsg.WifiPolicyChanged -> onWifiPolicyChanged()
+        }
+    }
+
+    private fun isOnUnmeteredNetwork(): Boolean {
+        val cm = applicationContext.getSystemService(ConnectivityManager::class.java) ?: return true
+        val network = cm.activeNetwork ?: return false
+        val caps = cm.getNetworkCapabilities(network) ?: return false
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+    }
+
+    private fun waitingForWifi() = Preferences.downloadWifiOnly && !isOnUnmeteredNetwork()
+
+    private val networkCallbackRegistered = AtomicBoolean(false)
+
+    private fun registerNetworkCallback() {
+        if (!networkCallbackRegistered.compareAndSet(false, true)) return
+        val cm = applicationContext.getSystemService(ConnectivityManager::class.java) ?: return
+        runCatching {
+            cm.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: Network) {
+                    downloadChannel.trySend(DownloadMsg.NetworkChanged)
+                }
+
+                override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
+                    downloadChannel.trySend(DownloadMsg.NetworkChanged)
+                }
+
+                override fun onLost(network: Network) {
+                    downloadChannel.trySend(DownloadMsg.NetworkChanged)
+                }
+            })
+        }.onFailure { Log.e(TAG, "registerDefaultNetworkCallback failed", it) }
+    }
+
+    private suspend fun onNetworkChanged() {
+        val waiting = waitingForWifi()
+        slots.values.filter { it.exit == Exit.NONE }.forEach { slot ->
+            val code = slot.args.videoCode
+            if (waiting) DatabaseRepo.HanimeDownload.markQueued(code)
+            else DatabaseRepo.HanimeDownload.markDownloading(code)
+        }
+    }
+
+    private suspend fun onWifiPolicyChanged() {
+        slots.values.filter { it.exit == Exit.NONE }.toList().forEach { slot ->
+            slot.exit = Exit.REQUEUE
+            DatabaseRepo.HanimeDownload.markQueued(slot.args.videoCode)
+            cancelWork(slot.args)
         }
     }
 
@@ -310,7 +367,15 @@ object HanimeDownloadManagerV2 {
         slot.job = scope.launch {
             try {
 
-                DatabaseRepo.HanimeDownload.markDownloading(args.videoCode)
+                if (waitingForWifi()) {
+
+                    if (DatabaseRepo.HanimeDownload.find(args.videoCode, args.quality.orEmpty()) == null) {
+                        awaitWorkCompletion(startWork(args, redownload = redownload, waiting = true))
+                    }
+                    DatabaseRepo.HanimeDownload.markQueued(args.videoCode)
+                } else {
+                    DatabaseRepo.HanimeDownload.markDownloading(args.videoCode)
+                }
 
                 if (slot.exit != Exit.NONE) return@launch
                 val workId = startWork(args, redownload)
@@ -349,6 +414,7 @@ object HanimeDownloadManagerV2 {
     suspend fun init() {
         if (!initialized.compareAndSet(false, true)) return
         Log.d(TAG, "init")
+        registerNetworkCallback()
         cancelStrayWork()
         val pending = DownloadDatabase.instance.hanimeDownloadDao.loadAllDownloadingHanimeOnce()
 
@@ -405,6 +471,10 @@ object HanimeDownloadManagerV2 {
         }.forEach { stopTask(it) }
     }
 
+    fun onWifiOnlyChanged() {
+        downloadChannel.trySend(DownloadMsg.WifiPolicyChanged)
+    }
+
     fun deleteTask(entity: HanimeDownloadEntity) {
         downloadChannel.trySend(DownloadMsg.Delete(HanimeDownloadWorker.Args.fromEntity(entity)))
     }
@@ -414,7 +484,11 @@ object HanimeDownloadManagerV2 {
         redownload: Boolean = false,
         waiting: Boolean = false,
         delete: Boolean = false,
-    ): UUID = HanimeDownloadWorker.build(constraintsRequired = !delete) {
+    ): UUID = HanimeDownloadWorker.build(
+        constraintsRequired = !delete,
+
+        unmeteredOnly = Preferences.downloadWifiOnly && !waiting && !delete,
+    ) {
         setInputData(
             workDataOf(
                 HanimeDownloadWorker.QUALITY to args.quality,

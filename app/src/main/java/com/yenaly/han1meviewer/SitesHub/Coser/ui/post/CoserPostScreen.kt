@@ -688,6 +688,8 @@ private fun RelatedCard(
         bottomStartBadge = bottom,
         imageLoader = imageLoader,
         contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+        playlistCode = card.slug,
+        playlistSite = com.yenaly.han1meviewer.SiteType.COSER,
     )
 }
 

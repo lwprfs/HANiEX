@@ -50,7 +50,7 @@ fun HentaiMamaVideoCard(
     videoItem: VideoItemType,
     modifier: Modifier = Modifier,
     onClick: (String) -> Unit,
-    onLongClick: (String, String) -> Unit,
+    onLongClick: ((String, String) -> Unit)? = null,
 ) {
     val aspectRatio by HentaiMamaCardSettings.effectiveAspectRatioState
     val context = LocalContext.current
@@ -69,7 +69,9 @@ fun HentaiMamaVideoCard(
         imageLoader = imageLoader,
         placeholder = ColorPainter(MaterialTheme.colorScheme.surfaceVariant),
         onClick = { onClick(videoItem.videoCode) },
-        onLongClick = { onLongClick(videoItem.videoCode, videoItem.title) },
+        onLongClick = onLongClick?.let { callback -> { callback(videoItem.videoCode, videoItem.title) } },
+        playlistCode = videoItem.videoCode,
+        playlistSite = com.yenaly.han1meviewer.SiteType.HENTAIMAMA,
     )
 }
 

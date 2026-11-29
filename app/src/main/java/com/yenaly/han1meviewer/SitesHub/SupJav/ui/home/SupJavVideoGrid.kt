@@ -102,6 +102,8 @@ fun SupJavVideoGrid(
                         onClick = { onOpenVideo(video.videoCode) },
                         aspectRatio = 320f / 216f,
                         imageLoader = imageLoader,
+                        playlistCode = video.videoCode,
+                        playlistSite = com.yenaly.han1meviewer.SiteType.SUPJAV,
                     )
                 }
                 if (state.isLoadingMore) {

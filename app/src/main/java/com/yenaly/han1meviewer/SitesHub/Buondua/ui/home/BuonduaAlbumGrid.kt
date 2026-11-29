@@ -94,6 +94,8 @@ fun BuonduaAlbumGrid(
                 subtitle = album.genre,
                 imageLoader = imageLoader,
                 imageCard = true,
+                playlistCode = album.videoCode,
+                playlistSite = com.yenaly.han1meviewer.SiteType.BUONDUA,
             )
         }
         if (state.isLoadingMore) {

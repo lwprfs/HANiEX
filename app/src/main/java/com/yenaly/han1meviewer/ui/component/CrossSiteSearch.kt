@@ -298,6 +298,8 @@ fun CrossSiteResultsGrid(
             aspectRatio = aspectFor(hit.site),
             topEndBadge = CrossSiteNavigator.siteLabel(hit.site),
             imageLoader = imageLoaderFor(context, hit.site),
+            playlistCode = hit.videoCode,
+            playlistSite = hit.site,
         )
     }
 

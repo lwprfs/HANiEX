@@ -135,7 +135,7 @@ object StrawberryPageParser {
     }
 
     fun parseInfoPage(doc: Document, baseUrl: String): StrawberryInfoPage {
-        val body = (doc.body() ?: doc).clone()
+        val body = doc.body().clone()
         stripShell(body)
         val title = body.selectFirst("h1, h2, .title, .page_title")?.text()?.let(::cleanText)
             ?.takeIf { it.isNotBlank() }
@@ -181,7 +181,7 @@ object StrawberryPageParser {
         val form = doc.select(formSelector).firstOrNull { f ->
             f.select("input[type=password], input[type=file]").isNotEmpty()
         } ?: doc.selectFirst(formSelector)
-        val body = (doc.body() ?: doc).clone()
+        val body = doc.body().clone()
         stripShell(body)
         body.select("form").remove()
         val notice = body.select("*").firstNotNullOfOrNull { el ->
@@ -220,7 +220,7 @@ object StrawberryPageParser {
             ?: doc.selectFirst("h1, h2")?.text()?.let(::cleanText)?.takeIf { it.isNotBlank() }
             ?: return null
 
-        val body = (doc.body() ?: doc).clone()
+        val body = doc.body().clone()
         stripShell(body)
         val text = cleanText(body.text())
 
@@ -274,7 +274,7 @@ object StrawberryPageParser {
     }
 
     fun parseFlashMessage(doc: Document): String? {
-        val body = (doc.body() ?: doc).clone()
+        val body = doc.body().clone()
         stripShell(body)
         body.select("form, a").remove()
         return body.select("*").firstNotNullOfOrNull { el ->

@@ -706,6 +706,8 @@ private fun FullVideosVideoContent(
                             views = item.views,
                             imageLoader = com.yenaly.han1meviewer.SitesHub.FullVideos.common.FullVideosImageLoader
                                 .get(LocalContext.current),
+                            playlistCode = item.videoCode,
+                            playlistSite = com.yenaly.han1meviewer.SiteType.FULLVIDEOS,
                         )
                     }
                     repeat((relatedColumns - info.related.size % relatedColumns) % relatedColumns) {

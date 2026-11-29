@@ -698,6 +698,8 @@ private fun SupJavVideoContent(
                             aspectRatio = 320f / 216f,
                             imageLoader = com.yenaly.han1meviewer.SitesHub.SupJav.common.SupJavImageLoader
                                 .get(LocalContext.current),
+                            playlistCode = item.videoCode,
+                            playlistSite = com.yenaly.han1meviewer.SiteType.SUPJAV,
                         )
                     }
                     repeat((relatedColumns - info.related.size % relatedColumns) % relatedColumns) {

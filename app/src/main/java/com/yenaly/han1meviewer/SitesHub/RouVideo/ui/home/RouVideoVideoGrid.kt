@@ -59,6 +59,8 @@ fun RouVideoCardItem(
         topEndBadge = RouVideoFormat.badge(card),
         bottomStartBadge = card.code,
         imageLoader = RouVideoImageLoader.get(context),
+        playlistCode = card.id,
+        playlistSite = com.yenaly.han1meviewer.SiteType.ROUVIDEO,
     )
 }
 

@@ -3796,4 +3796,21 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="strawberryfields_pages_top_models_desc">Browse top voted models</string>
     <string name="strawberryfields_drawer_videos">Videos</string>
     <string name="backup_section_strawberryfields_history">Strawberry Fields history</string>
+
+    <!-- ===== privacy / downloads / card playlist long-press ===== -->
+    <string name="hide_app_preview">Hide app preview and block screenshots</string>
+    <string name="hide_app_preview_sum">Hides the app in the recent-apps screen and blocks screenshots and screen recording.</string>
+    <string name="download_wifi_only">Download on Wi-Fi only</string>
+    <string name="download_wifi_only_summary">Pauses the download queue on mobile data and resumes it automatically on Wi-Fi.</string>
+    <string name="card_playlist_title">Long-press card to add to playlist</string>
+    <string name="card_playlist_summary">Long-press a video card to add it to a local playlist.</string>
+    <string name="card_playlist_site_summary">What happens when you long-press a video card on %1$s.</string>
+    <string name="card_playlist_message">Choose what a long-press on a video card does.</string>
+    <string name="card_playlist_ask">Ask me every time (show playlist pop-up)</string>
+    <string name="card_playlist_ask_short">Ask me</string>
+    <string name="card_playlist_off">Off</string>
+    <string name="card_playlist_follow_app">Follow app setting</string>
+    <string name="card_playlist_add_to">Add straight to “%1$s”</string>
+    <string name="card_playlist_added_to">Added to “%1$s”</string>
+    <string name="card_playlist_already_in">Already in “%1$s”</string>
 </resources>

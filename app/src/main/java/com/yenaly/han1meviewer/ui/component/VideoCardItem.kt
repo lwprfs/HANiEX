@@ -34,6 +34,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.yenaly.han1meviewer.R
+import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.logic.model.VideoItemType
 import com.yenaly.han1meviewer.ui.preview.ComponentPreview
 import com.yenaly.han1meviewer.ui.preview.fakeVideosItem
@@ -48,8 +49,16 @@ fun VideoCardItem(
     isWatched: Boolean = false,
     isPlaying: Boolean = false,
     onClickVideosItem: (String) -> Unit,
-    onLongClickVideosItem: (String, String) -> Unit,
+    onLongClickVideosItem: (String, String) -> Unit = { _, _ -> },
+
+    playlistSite: SiteType? = null,
 ) {
+    val playlistLongClick = rememberPlaylistLongPress(
+        site = playlistSite,
+        videoCode = videoItem.videoCode,
+        title = videoItem.title,
+        coverUrl = videoItem.coverUrl,
+    )
     val iconSize = dimensionResource(id = R.dimen.view_view_and_time_icon_size)
     val imageAspectRatio = if (isHorizontalCard) 16f / 9f else 3f / 4f
     Surface(
@@ -58,7 +67,8 @@ fun VideoCardItem(
             .combinedClickable(
                 enabled = !isPlaying,
                 onClick = { onClickVideosItem(videoItem.videoCode) },
-                onLongClick = { onLongClickVideosItem(videoItem.videoCode, videoItem.title) },
+                onLongClick = playlistLongClick
+                    ?: { onLongClickVideosItem(videoItem.videoCode, videoItem.title) },
             ),
         shape = MaterialTheme.shapes.medium,
         tonalElevation = 1.dp,

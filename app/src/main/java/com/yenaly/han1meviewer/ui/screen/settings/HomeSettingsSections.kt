@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.R
+import com.yenaly.han1meviewer.ui.component.CardPlaylistGlobalSetting
 import com.yenaly.han1meviewer.ui.component.DefaultSiteSwitchOptions
 import com.yenaly.han1meviewer.ui.component.SettingNavigationItem
 import com.yenaly.han1meviewer.ui.component.SettingSectionHeader
@@ -189,6 +190,7 @@ internal fun AnimatedLazyListScope.playbackSettings(
                 onCheckedChange = onDisableMobileDataWarningChange,
             )
         }
+        item { CardPlaylistGlobalSetting() }
         item { SettingsGroupTitle(stringResource(R.string.settings_group_player)) }
         item {
             SettingNavigationItem(
@@ -305,6 +307,7 @@ internal fun AnimatedLazyListScope.privacySettings(
     onOpenFakeLauncherIcon: () -> Unit,
     onUseAnalyticsChange: (Boolean) -> Unit,
     onUseLockScreenChange: (Boolean) -> Unit,
+    onHideAppPreviewChange: (Boolean) -> Unit,
 ) {
         item { SettingsGroupTitle(stringResource(R.string.privacy)) }
         item {
@@ -323,6 +326,15 @@ internal fun AnimatedLazyListScope.privacySettings(
                 checked = state.useLockScreen,
                 iconRes = R.drawable.ic_setting_applock,
                 onCheckedChange = onUseLockScreenChange,
+            )
+        }
+        item {
+            SettingSwitchItem(
+                title = stringResource(R.string.hide_app_preview),
+                summary = stringResource(R.string.hide_app_preview_sum),
+                checked = state.hideAppPreview,
+                iconRes = R.drawable.ic_setting_applock,
+                onCheckedChange = onHideAppPreviewChange,
             )
         }
         item {

@@ -570,7 +570,7 @@ object StrawberryAuthRepo {
             if (txt.isNotBlank()) return txt
         }
 
-        val scope = doc.selectFirst("main") ?: doc.body() ?: return null
+        val scope = doc.selectFirst("main") ?: doc.body()
         return scope.select("div, p, b, span, font, li")
             .filter { it.children().none { c -> c.tagName() in setOf("div", "p", "form", "input", "ul") } }
             .map { it.text().trim() }

@@ -685,7 +685,6 @@ private fun DisplayResults(
                     HentaiMamaVideoCard(
                         videoItem = video,
                         onClick = { onNavigateToVideo(video.videoCode) },
-                        onLongClick = { _, _ -> },
                     )
                 }
             }

@@ -6,6 +6,7 @@ import android.content.Context
 import android.os.Bundle
 import androidx.startup.Initializer
 import com.yenaly.han1meviewer.util.ActivityManager
+import com.yenaly.han1meviewer.util.ScreenSecurity
 import com.yenaly.han1meviewer.util.applicationContext
 import java.lang.ref.WeakReference
 
@@ -16,12 +17,15 @@ open class BaseApplication : Application(), Application.ActivityLifecycleCallbac
         registerActivityLifecycleCallbacks(this)
     }
 
-    override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
+    override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
+        ScreenSecurity.apply(activity)
+    }
 
     override fun onActivityStarted(activity: Activity) = Unit
 
     override fun onActivityResumed(activity: Activity) {
         ActivityManager.currentActivity = WeakReference(activity)
+        ScreenSecurity.apply(activity)
     }
 
     override fun onActivityPaused(activity: Activity) = Unit

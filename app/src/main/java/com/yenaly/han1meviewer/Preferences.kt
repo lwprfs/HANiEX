@@ -511,6 +511,12 @@ object Preferences {
     val disableMobileDataWarning: Boolean
         get() = preferenceSp.getBoolean(SettingsPreferenceKeys.DISABLE_MOBILE_DATA_WARNING,false)
 
+    val hideAppPreview: Boolean
+        get() = preferenceSp.getBoolean(SettingsPreferenceKeys.HIDE_APP_PREVIEW, false)
+
+    val downloadWifiOnly: Boolean
+        get() = preferenceSp.getBoolean(SettingsPreferenceKeys.DOWNLOAD_WIFI_ONLY, false)
+
     val appFontScale: AppFontScale
         get() = AppFontScale.fromKey(
             preferenceSp.getString(SettingsPreferenceKeys.APP_FONT_SCALE, AppFontScale.DEFAULT.key)

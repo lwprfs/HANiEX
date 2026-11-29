@@ -105,6 +105,8 @@ fun FullVideosVideoGrid(
                         duration = video.duration,
                         reviews = video.reviews,
                         imageLoader = imageLoader,
+                        playlistCode = video.videoCode,
+                        playlistSite = com.yenaly.han1meviewer.SiteType.FULLVIDEOS,
                     )
                 }
                 if (state.isLoadingMore) {

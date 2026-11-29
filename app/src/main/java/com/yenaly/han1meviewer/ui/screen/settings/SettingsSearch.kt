@@ -71,6 +71,7 @@ internal val SettingsSearchIndex: List<SettingsSearchEntry> = listOf(
     SettingsSearchEntry(SettingsCategory.Playback, R.string.resume_playback_title, R.string.resume_playback_summary),
     SettingsSearchEntry(SettingsCategory.Playback, R.string.show_played_indicator, R.string.show_played_indicator_summary),
     SettingsSearchEntry(SettingsCategory.Playback, R.string.disable_mobile_data_warning, R.string.disable_mobile_data_warning_summary),
+    SettingsSearchEntry(SettingsCategory.Playback, R.string.card_playlist_title, R.string.card_playlist_summary),
     SettingsSearchEntry(SettingsCategory.Playback, R.string.player_settings, destination = PlayerSettingsRoute),
     SettingsSearchEntry(SettingsCategory.Playback, R.string.player_fullscreen_orientation, destination = PlayerSettingsRoute),
     SettingsSearchEntry(SettingsCategory.Playback, R.string.player_media_title, R.string.player_media_summary, destination = MediaControlsSettingsRoute),
@@ -78,6 +79,7 @@ internal val SettingsSearchIndex: List<SettingsSearchEntry> = listOf(
 
     SettingsSearchEntry(SettingsCategory.Download, R.string.download_path),
     SettingsSearchEntry(SettingsCategory.Download, R.string.pref_export_downloads_title, R.string.pref_export_downloads_summary),
+    SettingsSearchEntry(SettingsCategory.Download, R.string.download_wifi_only, R.string.download_wifi_only_summary),
     SettingsSearchEntry(SettingsCategory.Download, R.string.download_count_limit),
     SettingsSearchEntry(SettingsCategory.Download, R.string.download_speed_limit),
     SettingsSearchEntry(SettingsCategory.Download, R.string.download_auto_group, R.string.download_auto_group_summary),
@@ -93,6 +95,7 @@ internal val SettingsSearchIndex: List<SettingsSearchEntry> = listOf(
 
     SettingsSearchEntry(SettingsCategory.Privacy, R.string.analytics_title, R.string.analytics_summary),
     SettingsSearchEntry(SettingsCategory.Privacy, R.string.use_lock_screen, R.string.use_lock_screen_sum),
+    SettingsSearchEntry(SettingsCategory.Privacy, R.string.hide_app_preview, R.string.hide_app_preview_sum),
     SettingsSearchEntry(SettingsCategory.Privacy, R.string.fake_app_icon, R.string.select_fake_icon),
 
     SettingsSearchEntry(SettingsCategory.Data, R.string.hist_all_sites_title, destination = UnifiedHistoryRoute),

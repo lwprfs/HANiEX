@@ -131,6 +131,8 @@ fun CosplayteleCardGrid(
                 bottomStartBadge = video,
                 imageLoader = imageLoader,
                 contentScale = ContentScale.Crop,
+                playlistCode = card.slug,
+                playlistSite = com.yenaly.han1meviewer.SiteType.COSPLAYTELE,
             )
         }
         if (state.isLoadingMore) {

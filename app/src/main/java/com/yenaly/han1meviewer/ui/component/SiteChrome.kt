@@ -61,6 +61,7 @@ import androidx.compose.runtime.Composable
 import com.yenaly.han1meviewer.ui.screen.SiteCardSettings
 import com.yenaly.han1meviewer.ui.screen.SiteImageCardSettings
 import com.yenaly.han1meviewer.Preferences
+import com.yenaly.han1meviewer.SiteType
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -313,8 +314,20 @@ fun SiteVideoCard(
     placeholder: androidx.compose.ui.graphics.painter.Painter? = null,
 
     imageCard: Boolean = false,
+
+    playlistCode: String? = null,
+    playlistSite: SiteType? = null,
+    playlistWebUrl: String? = null,
 ) {
     val site = if (LocalInspectionMode.current) null else Preferences.siteType
+    val playlistLongClick = rememberPlaylistLongPress(
+        site = playlistSite ?: site,
+        videoCode = playlistCode,
+        title = title,
+        coverUrl = coverUrl,
+        webUrl = playlistWebUrl,
+    )
+    val effectiveLongClick = onLongClick ?: playlistLongClick
     val imageSite = if (imageCard) site?.takeIf { it in SiteImageCardSettings.sites } else null
     if (imageSite != null) {
         val show = { detail: SiteImageCardSettings.Detail -> SiteImageCardSettings.isShown(imageSite, detail) }
@@ -323,7 +336,7 @@ fun SiteVideoCard(
             coverUrl = coverUrl,
             onClick = onClick,
             modifier = modifier,
-            onLongClick = onLongClick,
+            onLongClick = effectiveLongClick,
             aspectRatio = SiteImageCardSettings.aspect(imageSite).ratio ?: aspectRatio,
             views = views,
             duration = duration,
@@ -348,7 +361,7 @@ fun SiteVideoCard(
         coverUrl = coverUrl,
         onClick = onClick,
         modifier = modifier,
-        onLongClick = onLongClick,
+        onLongClick = effectiveLongClick,
         aspectRatio = (site
             ?.takeIf { it in SiteCardSettings.sites }
             ?.let { SiteCardSettings.aspect(it).ratio }) ?: aspectRatio,

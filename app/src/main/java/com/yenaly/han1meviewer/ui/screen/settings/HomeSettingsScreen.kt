@@ -51,6 +51,7 @@ fun HomeSettingsScreen(
     onUpdateInstallerChange: (String) -> Unit,
     onUseAnalyticsChange: (Boolean) -> Unit,
     onUseLockScreenChange: (Boolean) -> Unit,
+    onHideAppPreviewChange: (Boolean) -> Unit,
     onThemeColorChange: (String) -> Unit,
     onPureBlackDarkModeChange: (Boolean) -> Unit,
     onHomeCategoryPreferencesChange: (List<String>, Set<String>) -> Unit,
@@ -280,6 +281,7 @@ fun HomeSettingsScreen(
                     onOpenFakeLauncherIcon = onOpenFakeLauncherIcon,
                     onUseAnalyticsChange = onUseAnalyticsChange,
                     onUseLockScreenChange = onUseLockScreenChange,
+                    onHideAppPreviewChange = onHideAppPreviewChange,
                 )
             }
 

@@ -21,6 +21,7 @@ data class DownloadSettingsUiState(
     val downloadSpeedLimitSummary: String,
     val downloadAutoGroup: Boolean = true,
     val collapseDownloadedGroup: Boolean = false,
+    val downloadWifiOnly: Boolean = false,
 )
 
 @Composable
@@ -35,6 +36,7 @@ fun DownloadSettingsScreen(
     onDownloadSpeedLimitChange: (Int) -> Unit,
     onDownloadAutoGroupChange: (Boolean) -> Unit,
     onCollapseDownloadedGroupChange: (Boolean) -> Unit,
+    onDownloadWifiOnlyChange: (Boolean) -> Unit = {},
 ) {
     LazyColumn(
         contentPadding = PaddingValues(vertical = 8.dp),
@@ -55,6 +57,16 @@ fun DownloadSettingsScreen(
                 summary = stringResource(R.string.pref_export_downloads_summary),
                 iconRes = R.drawable.baseline_export_24,
                 onClick = onImportDownloadedFiles,
+            )
+        }
+
+        item {
+            SettingSwitchItem(
+                title = stringResource(R.string.download_wifi_only),
+                summary = stringResource(R.string.download_wifi_only_summary),
+                checked = state.downloadWifiOnly,
+                iconRes = R.drawable.ic_baseline_language_24,
+                onCheckedChange = onDownloadWifiOnlyChange,
             )
         }
 

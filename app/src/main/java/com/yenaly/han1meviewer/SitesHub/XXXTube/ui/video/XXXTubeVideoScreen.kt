@@ -708,6 +708,8 @@ private fun XXXTubeVideoContent(
                             isWatched = item.videoCode in watched,
                             imageLoader = com.yenaly.han1meviewer.SitesHub.XXXTube.common.XXXTubeImageLoader
                                 .get(LocalContext.current),
+                            playlistCode = item.videoCode,
+                            playlistSite = com.yenaly.han1meviewer.SiteType.XXXTUBE,
                         )
                     }
                     repeat((relatedColumns - info.related.size % relatedColumns) % relatedColumns) {

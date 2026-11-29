@@ -109,6 +109,8 @@ fun XXXTubeVideoGrid(
                         uploadTime = video.uploadTime,
                         isWatched = video.videoCode in watched,
                         imageLoader = imageLoader,
+                        playlistCode = video.videoCode,
+                        playlistSite = com.yenaly.han1meviewer.SiteType.XXXTUBE,
                     )
                 }
                 if (state.isLoadingMore) {

@@ -147,6 +147,13 @@ fun DownloadSettingsRouteScreen(
             }
             refreshKey++
         },
+        onDownloadWifiOnlyChange = { checked ->
+            Preferences.preferenceSp.edit {
+                putBoolean(SettingsPreferenceKeys.DOWNLOAD_WIFI_ONLY, checked)
+            }
+            HanimeDownloadManagerV2.onWifiOnlyChanged()
+            refreshKey++
+        },
     )
 
     if (!Preferences.isUsePrivateStorage) {
@@ -319,6 +326,7 @@ private fun buildDownloadSettingsUiState(context: Context): DownloadSettingsUiSt
                 ].toDownloadSpeedPrettyString(context),
                 downloadAutoGroup = Preferences.downloadAutoGroup,
                 collapseDownloadedGroup = Preferences.collapseDownloadedGroup,
+                downloadWifiOnly = Preferences.downloadWifiOnly,
             )
         )?.name ?: uri.toString()
     }
@@ -338,5 +346,6 @@ private fun buildDownloadSettingsUiState(context: Context): DownloadSettingsUiSt
             .toDownloadSpeedPrettyString(context),
         downloadAutoGroup = Preferences.downloadAutoGroup,
         collapseDownloadedGroup = Preferences.collapseDownloadedGroup,
+        downloadWifiOnly = Preferences.downloadWifiOnly,
     )
 }
