@@ -149,6 +149,7 @@ sealed interface SettingsScreenDestination {
     val screenClassName: String
     val category: SettingsCategory?
     val titleArg: String? get() = null
+    val showToolbar: Boolean get() = true
 
     data object Home : SettingsScreenDestination {
         override val titleRes: Int = R.string.settings

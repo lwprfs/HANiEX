@@ -30,6 +30,7 @@ import com.yenaly.han1meviewer.logic.BackupManager
 import com.yenaly.han1meviewer.ui.component.BackupSectionDialog
 import com.yenaly.han1meviewer.logic.state.WebsiteState
 import com.yenaly.han1meviewer.base.AppFontScale
+import com.yenaly.han1meviewer.base.AppLocale
 import com.yenaly.han1meviewer.ui.activity.MainActivity
 import com.yenaly.han1meviewer.ui.component.ConfirmDialog
 import com.yenaly.han1meviewer.ui.component.GlobalToasts
@@ -97,10 +98,6 @@ fun SettingsCategoryRouteScreen(
         mutableStateOf<Set<BackupManager.Section>>(BackupManager.Section.entries.toSet())
     }
     var importSections by remember { mutableStateOf<Set<BackupManager.Section>?>(null) }
-
-    fun recreateAfterDialogDismiss() {
-        coroutineScope.runAfterUiSettles { activity.recreate() }
-    }
 
     val backupExportSuccess = stringResource(R.string.backup_export_success)
     val backupExportFailed = stringResource(R.string.backup_export_failed)
@@ -215,9 +212,11 @@ fun SettingsCategoryRouteScreen(
         onDarkModeChange = { value ->
             if (value != Preferences.useDarkMode) {
                 saveString(SettingsPreferenceKeys.USE_DARK_MODE, value)
-
+                // 立即刷新设置项状态；follow_system 与 always_off 在浅色系统下
+                // 可能不会触发配置变化，必须手动刷新才能看到选择变化
                 refreshKey++
-
+                // MainActivity 已声明 uiMode，AppCompat 会原地更新资源而不是重建；
+                // 先等待弹窗关闭再切换，避免切换瞬间压在弹窗动画上
                 coroutineScope.runAfterUiSettles {
                     ThemeUtils.applyDarkModeFromPreferences(context)
                 }
@@ -298,13 +297,11 @@ fun SettingsCategoryRouteScreen(
         onThemeColorChange = { key ->
             saveString(SettingsPreferenceKeys.THEME_COLOR, key)
             refreshKey++
-            recreateAfterDialogDismiss()
         },
         onPureBlackDarkModeChange = { enabled ->
             if (enabled != Preferences.pureBlackDarkMode) {
                 saveBoolean(SettingsPreferenceKeys.PURE_BLACK_DARK_MODE, enabled)
                 refreshKey++
-                recreateAfterDialogDismiss()
             }
         },
         onHomeCategoryPreferencesChange = { order, hiddenKeys ->
@@ -369,7 +366,9 @@ fun SettingsCategoryRouteScreen(
             if (old != value) {
                 Preferences.preferenceSp.edit { putString(SettingsPreferenceKeys.APP_LANGUAGE, value) }
                 refreshKey++
-                recreateAfterDialogDismiss()
+                // MainActivity 声明了 locale|layoutDirection，AppCompat / 框架会
+                // 原地更新 Resources，不再重建 Activity。
+                AppLocale.applyAppLanguage(value)
             }
         },
         onAppFontScaleChange = { key ->
@@ -379,14 +378,12 @@ fun SettingsCategoryRouteScreen(
                     putString(SettingsPreferenceKeys.APP_FONT_SCALE, pref.key)
                 }
                 refreshKey++
-                recreateAfterDialogDismiss()
             }
         },
         onIgnoreSystemDisplaySizeChange = { enabled ->
             if (enabled != Preferences.ignoreSystemDisplaySize) {
                 saveBoolean(SettingsPreferenceKeys.IGNORE_SYSTEM_DISPLAY_SIZE, enabled)
                 refreshKey++
-                recreateAfterDialogDismiss()
             }
         },
         onCheckUpdate = {

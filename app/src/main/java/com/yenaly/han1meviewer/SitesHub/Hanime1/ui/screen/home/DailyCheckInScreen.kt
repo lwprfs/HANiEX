@@ -7,8 +7,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.TopAppBarDefaults.pinnedScrollBehavior
-import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -37,6 +35,7 @@ import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home.dailycheckin.Dail
 import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home.dailycheckin.createCalendarEvent
 import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home.dailycheckin.updateReportWindowMode
 import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.viewmodel.CheckInCalendarViewModel
+import com.yenaly.han1meviewer.ui.component.appbar.rememberPinnedAppBarScrollBehavior
 import kotlinx.coroutines.flow.distinctUntilChanged
 import java.time.LocalDate
 import java.time.YearMonth
@@ -157,7 +156,7 @@ fun DailyCheckInScreen(
         }
     }
 
-    val scrollBehavior = pinnedScrollBehavior(rememberTopAppBarState())
+    val scrollBehavior = rememberPinnedAppBarScrollBehavior()
     HanimeScaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         title = stringResource(R.string.has_mastur),
