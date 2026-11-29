@@ -520,6 +520,7 @@ private fun StrawberryGateContent(
         onSwitchSite = { activity.requestSiteSwitch() },
         onOpenCookies = { navigator.navigateSingleTop(StrawberryCookieRoute) },
         onRetry = onRetry,
+        onOpenLogin = { navigator.navigateSingleTop(StrawberryLoginRoute) },
         onOpenSettings = { navigator.navigateSingleTop(StrawberrySettingsRoute) },
     )
 }

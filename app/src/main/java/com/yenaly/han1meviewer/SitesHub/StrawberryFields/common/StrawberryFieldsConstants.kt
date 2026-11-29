@@ -70,7 +70,6 @@ object StrawberryFieldsConstants {
         return "$BASE_URL/$page?id=${encode(id)}"
     }
 
-    /** Turns "gallery.php?id=X" (relative or absolute) into a card slug. */
     fun slugFromHref(href: String): String? {
         val prefix = when {
             href.contains("gallery.php?id=") -> PREFIX_GALLERY

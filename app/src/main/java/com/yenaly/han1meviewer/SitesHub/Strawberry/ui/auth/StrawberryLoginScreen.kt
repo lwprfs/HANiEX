@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryAuthRepo
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryCookieManager
+import com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryCredentialsStore
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.ui.component.GlobalToasts
 import com.yenaly.han1meviewer.util.applicationContext
@@ -63,8 +64,8 @@ fun StrawberryLoginScreen(
     val scope = rememberCoroutineScope()
     var challenge by remember { mutableStateOf<StrawberryAuthRepo.CaptchaChallenge?>(null) }
     var captchaLoading by remember { mutableStateOf(true) }
-    var username by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
+    var username by remember { mutableStateOf(StrawberryCredentialsStore.username()) }
+    var password by remember { mutableStateOf(StrawberryCredentialsStore.password()) }
     var captchaAnswer by remember { mutableStateOf("") }
     var submitting by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
@@ -109,6 +110,7 @@ fun StrawberryLoginScreen(
                 submitting = false
                 when (result) {
                     is StrawberryAuthRepo.AuthResult.Success -> {
+                        StrawberryCredentialsStore.save(username.trim(), password)
                         GlobalToasts.show(
                             applicationContext.getString(R.string.strawberry_logged_in_successfully),
                             level = GlobalToasts.ToastLevel.SUCCESS,

@@ -111,7 +111,7 @@ private fun siteScreenContents(site: SiteType, rowKey: String): IntArray = when 
     )
     SiteType.STRAWBERRYFIELDS -> intArrayOf(
         R.string.strawberryfields_photo_columns,
-        R.string.strawberryfields_viewer_tap, 
+        R.string.strawberryfields_viewer_tap,
         R.string.strawberryfields_reset_defaults,
     )
     SiteType.LEAKGALLERY -> intArrayOf(

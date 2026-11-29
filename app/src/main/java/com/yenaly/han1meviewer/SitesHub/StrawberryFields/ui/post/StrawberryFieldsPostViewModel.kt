@@ -93,7 +93,6 @@ class StrawberryFieldsPostViewModel : ViewModel() {
         resolve(detail, index, fallback = false)
     }
 
-    /** Photo galleries are mirrored on several image hosts. */
     fun selectPhotoMirror(mirrorId: String) {
         val detail = (_detailState.value as? StrawberryFieldsDetailState.Success)?.detail ?: return
         if (mirrorId == detail.mirrorId) return
@@ -116,7 +115,6 @@ class StrawberryFieldsPostViewModel : ViewModel() {
         resolve(detail, _selectedVideo.value.coerceIn(0, (detail.videos.size - 1).coerceAtLeast(0)))
     }
 
-    /** Tries the host at [index] and, when [fallback] is set, the remaining hosts after it. */
     private fun resolve(detail: StrawberryFieldsDetail, index: Int, fallback: Boolean = true) {
         if (index !in detail.videos.indices) return
         streamJob?.cancel()

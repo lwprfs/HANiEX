@@ -19,7 +19,6 @@ object StrawberryFieldsRepo {
             size > 12
     }
 
-    /** Video pages carry no poster, so the cover seen on a card is remembered for them. */
     private val covers = ConcurrentHashMap<String, String>()
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
@@ -28,7 +27,6 @@ object StrawberryFieldsRepo {
         response.body()?.string().orEmpty()
     }
 
-    /** Switching the host is a form POST back to the same page. */
     private suspend fun postMirror(pageUrl: String, fields: Map<String, String>, mirrorId: String): String =
         withContext(Dispatchers.IO) {
             val body = FormBody.Builder().apply {

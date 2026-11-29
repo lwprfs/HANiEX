@@ -74,7 +74,6 @@ fun StrawberryFieldsNavHost(
     contentPadding: PaddingValues = PaddingValues(0.dp),
 ) {
 
-    // Model cards open a listing, everything else opens a post.
     val openPost: (String) -> Unit = { slug ->
         if (slug.startsWith(StrawberryFieldsConstants.PREFIX_MODEL)) {
             navigator.navigateSafely(

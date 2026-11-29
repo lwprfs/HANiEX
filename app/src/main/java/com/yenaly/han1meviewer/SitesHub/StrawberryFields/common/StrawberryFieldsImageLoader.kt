@@ -22,7 +22,7 @@ object StrawberryFieldsImageLoader {
     private val headerInterceptor = Interceptor { chain ->
         val request = chain.request()
         val builder = request.newBuilder()
-        // Download callers pass the post address as referer; external hosts get the site root.
+
         if (request.header("Referer") == null || !isSiteHost(request.url.host)) {
             builder.header("Referer", "${StrawberryFieldsConstants.BASE_URL}/")
         }

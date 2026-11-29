@@ -6,6 +6,7 @@ import com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryNetwork
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.Request
+import org.jsoup.Jsoup
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 
@@ -34,12 +35,18 @@ object StrawberryAuthProbe {
 
     private const val TAG = "StrawberryAuthProbe"
 
+    private val rateLimitPattern = Regex(
+        "too many requests|too much request|rate.?limit|request limit exceeded|" +
+            "temporarily blocked|slow down|try again later|requests are being limited",
+        RegexOption.IGNORE_CASE,
+    )
+
     suspend fun probe(context: Context): StrawberryProbeResult = withContext(Dispatchers.IO) {
-        if (!StrawberryCookieManager.hasCookies) {
+        if (!StrawberryCookieManager.hasCookies || !StrawberryCookieManager.hasSessionCookie()) {
             return@withContext StrawberryProbeResult(
                 ok = false,
                 failure = StrawberryProbeFailure.NoCookies,
-                userMessage = "No cookies saved. Sign in or paste cookies to continue.",
+                userMessage = "Your Strawberry login cookies are missing or incomplete. Sign in again.",
                 suggestRelogin = true,
             )
         }
@@ -52,25 +59,39 @@ object StrawberryAuthProbe {
             StrawberryNetwork.sharedOkHttpClient.newCall(request).execute().use { resp ->
                 val code = resp.code
                 val body = resp.body.string().orEmpty()
-                Log.d(TAG, "probe /: code=$code, htmlLen=${body.length}")
+                val finalUrl = resp.request.url.toString()
+                val lowerBody = body.lowercase()
+                Log.d(TAG, "probe /: code=$code finalUrl=$finalUrl htmlLen=${body.length}")
 
-                when {
-                    code == 429 -> StrawberryProbeResult(
+                val rateLimited = code == 429 || rateLimitPattern.containsMatchIn(lowerBody)
+                if (rateLimited) {
+                    return@withContext StrawberryProbeResult(
                         ok = false,
                         failure = StrawberryProbeFailure.RateLimited,
-                        userMessage = "Strawberry is rate limiting requests (HTTP 429). " +
-                                "Wait a few minutes before trying again.",
+                        userMessage = "Strawberry is limiting requests (HTTP $code). Your session has not been cleared. Wait before retrying.",
                         httpCode = code,
                         suggestWait = true,
                     )
+                }
 
-                    code == 401 -> {
+                val doc = Jsoup.parse(body, finalUrl)
+                val hasLoginForm = doc.select("form").any { form ->
+                    form.selectFirst("input[type=password]") != null
+                }
+                val redirectedToLogin = resp.request.url.encodedPath
+                    .contains("login", ignoreCase = true)
+                val hasAuthMarker =
+                    body.contains("/exit.php", ignoreCase = true) ||
+                        body.contains("nav-username", ignoreCase = true) ||
+                        body.contains("action=\\"/logout\\"", ignoreCase = true)
+
+                when {
+                    code == 401 || redirectedToLogin || hasLoginForm -> {
                         StrawberryCookieManager.clearCookies()
                         StrawberryProbeResult(
                             ok = false,
                             failure = StrawberryProbeFailure.SessionExpired,
-                            userMessage = "Your session was rejected (HTTP 401). " +
-                                    "The cookies are no longer valid — sign in again.",
+                            userMessage = "Your Strawberry session has expired or was rejected. Sign in again; your saved username and password will be filled in.",
                             httpCode = code,
                             suggestRelogin = true,
                         )
@@ -78,9 +99,8 @@ object StrawberryAuthProbe {
 
                     code == 403 -> StrawberryProbeResult(
                         ok = false,
-                        failure = StrawberryProbeFailure.SessionExpired,
-                        userMessage = "Strawberry refused the request (HTTP 403). " +
-                                "Try switching mirrors, or wait a moment and retry.",
+                        failure = StrawberryProbeFailure.ServerError,
+                        userMessage = "Strawberry refused this request (HTTP 403), but it did not return a login form. Wait or switch mirrors; your saved session was kept.",
                         httpCode = code,
                         suggestSwitchSite = true,
                         suggestWait = true,
@@ -89,8 +109,7 @@ object StrawberryAuthProbe {
                     code in 500..599 -> StrawberryProbeResult(
                         ok = false,
                         failure = StrawberryProbeFailure.ServerError,
-                        userMessage = "Strawberry returned a server error (HTTP $code). " +
-                                "Wait a bit or switch mirrors.",
+                        userMessage = "Strawberry returned a server error (HTTP $code). Wait a bit or switch mirrors; your session was kept.",
                         httpCode = code,
                         suggestSwitchSite = true,
                         suggestWait = true,
@@ -99,7 +118,7 @@ object StrawberryAuthProbe {
                     code == 404 -> StrawberryProbeResult(
                         ok = false,
                         failure = StrawberryProbeFailure.SiteDown,
-                        userMessage = "This mirror returned 404. Switch mirrors.",
+                        userMessage = "This Strawberry mirror returned 404. Switch mirrors.",
                         httpCode = code,
                         suggestSwitchSite = true,
                     )
@@ -112,25 +131,19 @@ object StrawberryAuthProbe {
                         suggestSwitchSite = true,
                     )
 
-                    else -> {
-                        val hasAuthMarker =
-                            body.contains("/exit.php", ignoreCase = true) ||
-                                    body.contains("nav-username", ignoreCase = true) ||
-                                    body.contains("action=\"/logout\"", ignoreCase = true)
-                        if (!hasAuthMarker) {
-                            StrawberryCookieManager.clearCookies()
-                            StrawberryProbeResult(
-                                ok = false,
-                                failure = StrawberryProbeFailure.SessionExpired,
-                                userMessage = "Your cookies are not signed in on this mirror. " +
-                                        "Sign in again or paste fresh cookies.",
-                                httpCode = code,
-                                suggestRelogin = true,
-                            )
-                        } else {
-                            StrawberryProbeResult(ok = true)
-                        }
+                    !hasAuthMarker -> {
+
+                        StrawberryCookieManager.clearCookies()
+                        StrawberryProbeResult(
+                            ok = false,
+                            failure = StrawberryProbeFailure.SessionExpired,
+                            userMessage = "Strawberry no longer recognizes your session. Sign in again; your saved username and password will be filled in.",
+                            httpCode = code,
+                            suggestRelogin = true,
+                        )
                     }
+
+                    else -> StrawberryProbeResult(ok = true)
                 }
             }
         } catch (e: SocketTimeoutException) {
@@ -138,7 +151,7 @@ object StrawberryAuthProbe {
             StrawberryProbeResult(
                 ok = false,
                 failure = StrawberryProbeFailure.Network,
-                userMessage = "The request timed out. Tor might be slow.",
+                userMessage = "The request timed out. Tor might be slow. Your saved cookies were kept.",
                 suggestWait = true,
             )
         } catch (e: UnknownHostException) {
@@ -155,7 +168,7 @@ object StrawberryAuthProbe {
                 ok = false,
                 failure = StrawberryProbeFailure.Unknown,
                 userMessage = "Could not reach Strawberry: " +
-                        (e.message ?: e.javaClass.simpleName),
+                    (e.message ?: e.javaClass.simpleName),
                 suggestSwitchSite = true,
             )
         }

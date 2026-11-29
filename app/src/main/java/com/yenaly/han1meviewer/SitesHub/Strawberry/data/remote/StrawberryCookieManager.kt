@@ -44,9 +44,11 @@ object StrawberryCookieManager {
         get() {
             val raw = _cookiesFlow.value
             if (raw.isBlank()) return false
-            return runCatching { parseToCookies(raw, StrawberryNetwork.baseUrl) }
+            val cookies = runCatching { parseToCookies(raw, StrawberryNetwork.baseUrl) }
                 .getOrDefault(emptyList())
-                .any { it.name in requiredCookieNames && it.value.isNotBlank() }
+            return requiredCookieNames.all { name ->
+                cookies.any { it.name == name && it.value.isNotBlank() }
+            }
         }
 
     val hasAdPass: Boolean
@@ -54,12 +56,14 @@ object StrawberryCookieManager {
 
     fun hasSessionCookie(): Boolean {
         val now = System.currentTimeMillis()
-        return runCatching { parseToCookies(readRaw(), StrawberryNetwork.baseUrl) }
+        val cookies = runCatching { parseToCookies(readRaw(), StrawberryNetwork.baseUrl) }
             .getOrDefault(emptyList())
-            .any {
-                it.name in requiredCookieNames && it.value.isNotBlank() && it.expiresAt > now &&
+        return requiredCookieNames.all { name ->
+            cookies.any {
+                it.name == name && it.value.isNotBlank() && it.expiresAt > now &&
                         !it.value.startsWith(CAPTCHA_SESSION_PREFIX)
             }
+        }
     }
 
     fun saveCookies(raw: String) {
@@ -137,7 +141,7 @@ object StrawberryCookieManager {
             )
         }
         val names = cookies.map { it.name }.toSet()
-        val hasSession = requiredCookieNames.any { it in names }
+        val hasSession = requiredCookieNames.all { it in names }
         if (!hasSession) {
             return StrawberryCookieValidationResult(
                 false,

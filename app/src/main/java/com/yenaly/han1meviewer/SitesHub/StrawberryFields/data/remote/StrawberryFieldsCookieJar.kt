@@ -4,7 +4,6 @@ import okhttp3.Cookie
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
 
-/** In-memory session cookies only. */
 class StrawberryFieldsCookieJar : CookieJar {
 
     private val cookieStore = mutableMapOf<String, MutableMap<String, Cookie>>()

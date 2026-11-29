@@ -54,7 +54,6 @@ object StrawberryFieldsParser {
         )
     }
 
-    /** The pager is a set of GET forms; the single right angle one points at the next page. */
     private fun parseNextUrl(doc: Document): String? {
         val form = doc.select("form").firstOrNull { it.selectFirst("button i.fa-angle-right") != null }
             ?: return null

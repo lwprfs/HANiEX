@@ -313,6 +313,7 @@ object StrawberryNetworkRepo {
             val watchUrl = StrawberryNetwork.baseUrl.trimEnd('/') + "/file" + videoId +
                     (quality?.takeIf { it.isNotBlank() }?.let { "?quality=$it" } ?: "")
             val result = retryWithBackoff {
+                var dailyLimitReached = false
                 val firstDetail = runCatching {
                     val response = StrawberryNetwork.service.getWatchPage(
                         videoId = videoId,
@@ -320,6 +321,10 @@ object StrawberryNetworkRepo {
                     )
                     if (response.code() == 404) return@runCatching null
                     val html = response.toHtmlOrThrow()
+                    if (StrawberryDailyViewLimit.isLimitPage(html)) {
+                        dailyLimitReached = true
+                        return@runCatching null
+                    }
                     if (StrawberryListingParser.isLoginRequiredPage(html)) {
                         Log.w(TAG, "watch page shows login form (attempt 1)")
                         return@runCatching null
@@ -327,6 +332,9 @@ object StrawberryNetworkRepo {
                     StrawberryWatchParser.parseWatchPage(html, watchUrl)
                 }.getOrNull()
 
+                if (dailyLimitReached) {
+                    return@retryWithBackoff VideoLoadingState.Error(StrawberryDailyViewLimitException())
+                }
                 val detail = firstDetail ?: run {
                     Log.w(
                         TAG,
@@ -342,6 +350,9 @@ object StrawberryNetworkRepo {
                         return@retryWithBackoff VideoLoadingState.NoContent
                     }
                     val retryHtml = retryResponse.toHtmlOrThrow()
+                    if (StrawberryDailyViewLimit.isLimitPage(retryHtml)) {
+                        return@retryWithBackoff VideoLoadingState.Error(StrawberryDailyViewLimitException())
+                    }
                     if (StrawberryListingParser.isLoginRequiredPage(retryHtml)) {
                         return@retryWithBackoff VideoLoadingState.Error(
                             IllegalStateException(

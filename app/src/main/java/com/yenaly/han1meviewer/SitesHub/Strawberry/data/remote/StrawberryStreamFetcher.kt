@@ -23,6 +23,7 @@ object StrawberryStreamFetcher {
 
     suspend fun fetch(videoId: String, quality: String): StreamResult? {
         if (videoId.isBlank() || quality.isBlank()) return null
+
         val first = fetchOnce(videoId, quality)
         if (first != null) return first
         Log.w(TAG, "all sources dead for ${videoId.logId()}/$quality, retrying with fresh token")
@@ -39,6 +40,10 @@ object StrawberryStreamFetcher {
             if (response.code() == 404) return null
             val html = response.body()?.string().orEmpty()
             if (html.isBlank()) return null
+            if (StrawberryDailyViewLimit.isLimitPage(html)) {
+                Log.w(TAG, "daily 15-view limit page returned for ${videoId.logId()}; stopping stream extraction")
+                throw StrawberryDailyViewLimitException()
+            }
 
             val base = StrawberryNetwork.baseUrl
             val watchUrl = base.trimEnd('/') + "/file" + videoId +
@@ -114,6 +119,8 @@ object StrawberryStreamFetcher {
                 return parsed
             }
             null
+        } catch (e: StrawberryDailyViewLimitException) {
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, "fetchOnce(${videoId.logId()}, $quality) failed", e)
             null

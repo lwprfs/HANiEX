@@ -11,6 +11,7 @@ import com.yenaly.han1meviewer.SitesHub.Strawberry.data.model.StrawberryVideoDet
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.model.StreamResult
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryNetworkRepo
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryStreamFetcher
+import com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryDailyViewLimitException
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.logic.state.VideoLoadingState
 import com.yenaly.han1meviewer.util.applicationContext
@@ -334,6 +335,27 @@ class StrawberryVideoViewModel(application: Application) : AndroidViewModel(appl
         } catch (e: CancellationException) {
             _playerState.update { it.copy(pendingQuality = null) }
             throw e
+        } catch (e: StrawberryDailyViewLimitException) {
+            Log.w(TAG, "daily video-view limit reached; disabling further stream extraction", e)
+            _playerState.update {
+                it.copy(
+                    pendingQuality = null,
+                    isLoading = false,
+                    hasError = true,
+                    errorMessage = e.message,
+                    playbackIntent = PlaybackIntent.NotStarted,
+                    isPlaying = false,
+                    streamsByQuality = it.streamsByQuality + (
+                        quality to QualityStream(
+                            quality = quality,
+                            state = StreamState.Error,
+                            errorMessage = e.message,
+                        )
+                    ),
+                )
+            }
+            _pageState.value = VideoLoadingState.Error(e)
+            return null
         } catch (e: Exception) {
             Log.e(TAG, "fetchQualityStreamOrNull failed for $quality", e)
             null

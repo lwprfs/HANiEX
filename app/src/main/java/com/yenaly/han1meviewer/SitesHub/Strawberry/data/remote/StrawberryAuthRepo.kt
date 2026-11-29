@@ -487,7 +487,8 @@ object StrawberryAuthRepo {
         return AuthResult.Success
     }
 
-    fun currentUsernameHint(): String? = null
+    fun currentUsernameHint(): String? =
+        StrawberryCredentialsStore.username().takeIf { it.isNotBlank() }
 
     fun captchaImageUrl(): String = baseUrl.trimEnd('/') + "/"
 

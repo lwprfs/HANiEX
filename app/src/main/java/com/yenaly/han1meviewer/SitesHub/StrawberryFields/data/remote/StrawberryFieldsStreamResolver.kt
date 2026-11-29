@@ -7,7 +7,6 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
 import java.io.IOException
 
-/** Resolves the Streamtape and Doodstream (incl. mirror domain) embeds the site links to. */
 object StrawberryFieldsStreamResolver {
 
     private val M3U8_REGEX = Regex("""https?://[^"'\s<>\\]+\.m3u8[^"'\s<>\\]*""")
@@ -24,7 +23,7 @@ object StrawberryFieldsStreamResolver {
 
     suspend fun resolve(embed: String, pageUrl: String): StrawberryFieldsStream = withContext(Dispatchers.IO) {
         val page = runCatching { get(embed, pageUrl) }.getOrNull()
-        // Dood domains redirect, so follow-up requests use the address we ended up on.
+
         val finalUrl = page?.url ?: embed
         var media = page?.let { streamtape(it.html, finalUrl) ?: doodstream(it.html, finalUrl) ?: generic(it.html) }
         if (media == null) media = StrawberryFieldsWebSniffer.sniff(embed, pageUrl)
@@ -47,7 +46,6 @@ object StrawberryFieldsStreamResolver {
     private fun generic(html: String): String? =
         M3U8_REGEX.find(html)?.value ?: MP4_REGEX.find(html)?.value
 
-    /** The link is assembled in script from string pieces, some trimmed with substring(). */
     private fun streamtape(html: String, embed: String): String? {
         val assign = ST_ASSIGN.findAll(html).lastOrNull()?.groupValues?.get(1) ?: return null
         val url = ST_PART.findAll(assign).joinToString("") { part ->

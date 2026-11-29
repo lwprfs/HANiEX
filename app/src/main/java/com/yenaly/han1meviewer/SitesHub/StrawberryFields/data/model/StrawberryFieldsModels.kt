@@ -37,7 +37,6 @@ data class StrawberryFieldsMirror(
     val label: String,
 )
 
-/** One selectable video host. [url] is the embed address, blank until the host page was requested. */
 data class StrawberryFieldsVideoRef(
     val url: String,
     val mirrorId: String,

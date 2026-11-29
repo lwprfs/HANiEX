@@ -54,6 +54,7 @@ fun StrawberryGateScreen(
     onSwitchSite: () -> Unit,
     onOpenCookies: () -> Unit,
     onRetry: () -> Unit,
+    onOpenLogin: (() -> Unit)? = null,
     onOpenSettings: (() -> Unit)? = null,
 ) {
     val showProgress = state is StrawberryGateState.Initializing ||
@@ -172,9 +173,9 @@ fun StrawberryGateScreen(
                     }
                     SecondaryActions(
                         onSwitchSite = if (state.suggestSwitchSite) onSwitchSite else null,
-                        onOpenCookies = onOpenCookies,
+                        onOpenCookies = if (state.suggestRelogin && onOpenLogin != null) onOpenLogin else onOpenCookies,
                         onOpenSettings = onOpenSettings,
-                        cookiesLabel = if (state.suggestRelogin) stringResource(R.string.strawberry_sign_in_cookies) else stringResource(R.string.site_cookies),
+                        cookiesLabel = if (state.suggestRelogin) stringResource(R.string.site_log_in) else stringResource(R.string.site_cookies),
                     )
                 }
 

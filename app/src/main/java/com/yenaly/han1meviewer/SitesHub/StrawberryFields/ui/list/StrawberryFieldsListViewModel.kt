@@ -36,7 +36,7 @@ class StrawberryFieldsListViewModel : ViewModel() {
         path = newPath
         nextUrl = null
         job?.cancel()
-        // The model header stays while switching between that model's sets and videos.
+
         val keptModel = _state.value.model.takeIf { newPath.startsWith("model.php") }
         _state.value = StrawberryFieldsListUiState(model = keptModel, isLoading = true)
         job = viewModelScope.launch {

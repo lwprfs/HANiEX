@@ -9,11 +9,6 @@ import org.jsoup.Jsoup
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 
-/**
- * Full size photos are hosted externally (imagetwist, imx.to, pixhost, ...) and a gallery only
- * links to each host's viewer page. This turns such a request into the real image, both for the
- * photo viewer and for downloads.
- */
 object StrawberryFieldsImageHostInterceptor : Interceptor {
 
     private val thumbs = ConcurrentHashMap<String, String>()
@@ -28,7 +23,7 @@ object StrawberryFieldsImageHostInterceptor : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
         val pageUrl = request.url.toString()
-        if (pageUrl !in thumbs) return chain.proceed(request)
+        if (!thumbs.containsKey(pageUrl)) return chain.proceed(request)
 
         resolved[pageUrl]?.let { cached ->
             val response = chain.proceed(imageRequest(request, cached, pageUrl))
@@ -37,13 +32,11 @@ object StrawberryFieldsImageHostInterceptor : Interceptor {
             resolved.remove(pageUrl)
         }
 
-        // Read the viewer page. Some hosts answer the link with the image itself.
         val first = chain.proceed(pageRequest(request, pageUrl).build())
         if (first.isImage()) return first
         var html = first.use { if (it.isSuccessful) it.body.string() else "" }
         var image = findImage(html, pageUrl)
 
-        // imx.to shows a "continue to image" form first.
         if (image == null && html.contains("imgContinue")) {
             val form = FormBody.Builder().add("imgContinue", "Continue to image...").build()
             html = chain.proceed(pageRequest(request, pageUrl).post(form).build())
