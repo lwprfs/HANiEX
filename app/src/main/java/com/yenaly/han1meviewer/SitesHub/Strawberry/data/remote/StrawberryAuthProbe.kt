@@ -83,7 +83,7 @@ object StrawberryAuthProbe {
                 val hasAuthMarker =
                     body.contains("/exit.php", ignoreCase = true) ||
                         body.contains("nav-username", ignoreCase = true) ||
-                        body.contains("action=\\"/logout\\"", ignoreCase = true)
+                        body.contains("action=\"/logout\"", ignoreCase = true)
 
                 when {
                     code == 401 || redirectedToLogin || hasLoginForm -> {
