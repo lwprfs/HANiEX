@@ -1773,4 +1773,10 @@ hanime1.me以外のドメインは、特定の時間帯にhanime1.meにリダイ
     <string name="card_playlist_add_to">「%1$s」に直接追加</string>
     <string name="card_playlist_added_to">「%1$s」に追加しました</string>
     <string name="card_playlist_already_in">すでに「%1$s」にあります</string>
+
+    <!-- ===== history: downloaded copy choice ===== -->
+    <string name="history_downloaded_title">ダウンロード済みの動画があります</string>
+    <string name="history_downloaded_message">「%1$s」はこの端末に保存されています。どちらで開きますか？</string>
+    <string name="history_open_downloaded">ダウンロード済み動画を開く</string>
+    <string name="history_open_video_page">動画ページを開く</string>
 </resources>

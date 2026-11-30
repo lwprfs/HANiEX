@@ -48,6 +48,8 @@ fun HistoryGridCard(
     progress: Float? = null,
     tags: List<HistoryTag> = emptyList(),
     imageLoader: ImageLoader? = null,
+    localCover: String? = null,
+    localVideoUri: String? = null,
 ) {
     Card(
         modifier = modifier
@@ -58,15 +60,31 @@ fun HistoryGridCard(
     ) {
         Column {
             Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
-                RetryableImage(
-                    model = coverUrl,
-                    contentDescription = title,
-                    placeholder = painterResource(R.drawable.h_chan_loading),
-                    error = painterResource(R.drawable.h_chan_load_failed),
-                    contentScale = ContentScale.Crop,
-                    imageLoader = imageLoader,
-                    modifier = Modifier.fillMaxSize(),
-                )
+                if (!localCover.isNullOrBlank() || !localVideoUri.isNullOrBlank()) {
+
+                    val remote = (coverUrl as? String).orEmpty()
+                    val hasLocalCover = !localCover.isNullOrBlank()
+                    ThumbnailWithVideoFallback(
+                        model = if (hasLocalCover) localCover else remote.ifBlank { null },
+                        videoUri = localVideoUri,
+                        contentDescription = title,
+                        placeholder = painterResource(R.drawable.h_chan_loading),
+                        error = painterResource(R.drawable.h_chan_load_failed),
+                        contentScale = ContentScale.Crop,
+                        imageLoader = if (hasLocalCover) null else imageLoader,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                } else {
+                    RetryableImage(
+                        model = coverUrl,
+                        contentDescription = title,
+                        placeholder = painterResource(R.drawable.h_chan_loading),
+                        error = painterResource(R.drawable.h_chan_load_failed),
+                        contentScale = ContentScale.Crop,
+                        imageLoader = imageLoader,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
                 if (!siteBadge.isNullOrBlank()) {
                     Text(
                         text = siteBadge,

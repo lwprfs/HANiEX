@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.RouVideo.common
 
+import com.yenaly.han1meviewer.ui.component.ImageHttp
 import android.content.Context
 import coil3.ImageLoader
 import coil3.disk.DiskCache
@@ -36,7 +37,7 @@ object RouVideoImageLoader {
         val base = RouVideoNetwork.sharedOkHttpClient
         val existing = cachedImageClient
         if (existing != null && base === cachedBase) return existing
-        val builder = base.newBuilder().cookieJar(CookieJar.NO_COOKIES)
+        val builder = base.newBuilder().dispatcher(ImageHttp.dispatcher()).cookieJar(CookieJar.NO_COOKIES)
         builder.interceptors().removeAll { it is RouVideoCloudflareInterceptor }
         val client = builder.addInterceptor(refererInterceptor).build()
         cachedBase = base

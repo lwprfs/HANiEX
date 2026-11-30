@@ -81,8 +81,8 @@ object StrawberryNetwork {
                 .readTimeout(60, TimeUnit.SECONDS)
                 .dispatcher(
                     okhttp3.Dispatcher().apply {
-                        maxRequests = 6
-                        maxRequestsPerHost = 3
+                        maxRequests = 24
+                        maxRequestsPerHost = 8
                     }
                 )
                 .addNetworkInterceptor { chain ->

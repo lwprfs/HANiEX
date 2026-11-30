@@ -17,6 +17,13 @@ import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.SitesHub.SupJav.common.SupJavImageLoader
 import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterImageLoader
 
+object ImageHttp {
+    fun dispatcher(): okhttp3.Dispatcher = okhttp3.Dispatcher().apply {
+        maxRequests = 64
+        maxRequestsPerHost = 16
+    }
+}
+
 object SiteImageLoaders {
 
     fun forSite(site: SiteType?, context: Context): ImageLoader? = when (site) {

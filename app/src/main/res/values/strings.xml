@@ -3854,4 +3854,10 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="card_playlist_add_to">直接加入「%1$s」</string>
     <string name="card_playlist_added_to">已加入「%1$s」</string>
     <string name="card_playlist_already_in">已在「%1$s」中</string>
+
+    <!-- ===== history: downloaded copy choice ===== -->
+    <string name="history_downloaded_title">已有下載的影片</string>
+    <string name="history_downloaded_message">「%1$s」已儲存在此裝置上。要如何開啟？</string>
+    <string name="history_open_downloaded">開啟已下載影片</string>
+    <string name="history_open_video_page">開啟影片頁面</string>
 </resources>

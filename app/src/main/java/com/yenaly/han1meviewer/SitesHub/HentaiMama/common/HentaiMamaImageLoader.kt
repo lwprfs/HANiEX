@@ -5,10 +5,42 @@ import coil3.ImageLoader
 import coil3.disk.DiskCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.crossfade
+import com.yenaly.han1meviewer.SitesHub.HentaiMama.cloudflare.HentaiMamaCloudflareInterceptor
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaNetwork
+import com.yenaly.han1meviewer.logic.network.interceptor.UrlLoggingInterceptor
+import com.yenaly.han1meviewer.ui.component.ImageHttp
+import okhttp3.Call
+import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
+import java.util.concurrent.TimeUnit
 
 object HentaiMamaImageLoader {
+
+    @Volatile
+    private var cachedBase: OkHttpClient? = null
+
+    @Volatile
+    private var cachedImageClient: OkHttpClient? = null
+
+    @Synchronized
+    private fun imageClient(): OkHttpClient {
+        val base = HentaiMamaNetwork.sharedOkHttpClient
+        val existing = cachedImageClient
+        if (existing != null && base === cachedBase) return existing
+        val builder = base.newBuilder()
+            .connectTimeout(20, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .dispatcher(ImageHttp.dispatcher())
+        builder.interceptors().removeAll {
+            it is HentaiMamaCloudflareInterceptor || it is UrlLoggingInterceptor
+        }
+        val client = builder.build()
+        cachedBase = base
+        cachedImageClient = client
+        return client
+    }
+
+    private val callFactory = Call.Factory { request -> imageClient().newCall(request) }
 
     @Volatile
     private var instance: ImageLoader? = null
@@ -31,7 +63,7 @@ object HentaiMamaImageLoader {
             .components {
                 add(
                     OkHttpNetworkFetcherFactory(
-                        callFactory = { HentaiMamaNetwork.sharedOkHttpClient }
+                        callFactory = { callFactory }
                     )
                 )
             }

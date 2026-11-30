@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Buondua.common
 
+import com.yenaly.han1meviewer.ui.component.ImageHttp
 import android.content.Context
 import coil3.ImageLoader
 import coil3.disk.DiskCache
@@ -29,6 +30,7 @@ object BuonduaImageLoader {
     private val siteClient: OkHttpClient by lazy {
         val builder = BuonduaNetwork.sharedOkHttpClient.newBuilder()
             .connectTimeout(20, TimeUnit.SECONDS)
+            .dispatcher(ImageHttp.dispatcher())
             .readTimeout(30, TimeUnit.SECONDS)
             .cookieJar(CookieJar.NO_COOKIES)
         builder.interceptors().removeAll { it is BuonduaCloudflareInterceptor }

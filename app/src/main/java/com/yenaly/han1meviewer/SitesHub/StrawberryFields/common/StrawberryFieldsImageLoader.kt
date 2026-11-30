@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.StrawberryFields.common
 
+import com.yenaly.han1meviewer.ui.component.ImageHttp
 import android.content.Context
 import coil3.ImageLoader
 import coil3.disk.DiskCache
@@ -34,6 +35,7 @@ object StrawberryFieldsImageLoader {
     private val client: OkHttpClient by lazy {
         OkHttpClient.Builder()
             .connectTimeout(20, TimeUnit.SECONDS)
+            .dispatcher(ImageHttp.dispatcher())
             .readTimeout(30, TimeUnit.SECONDS)
             .dns(HDns())
             .proxySelector(HProxySelector())

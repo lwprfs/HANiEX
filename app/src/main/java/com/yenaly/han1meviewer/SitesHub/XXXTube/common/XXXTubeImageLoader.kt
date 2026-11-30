@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.XXXTube.common
 
+import com.yenaly.han1meviewer.ui.component.ImageHttp
 import android.content.Context
 import android.util.Log
 import coil3.ImageLoader
@@ -44,6 +45,7 @@ object XXXTubeImageLoader {
     private val xxxTubeClient: OkHttpClient by lazy {
         val builder = XXXTubeNetwork.sharedOkHttpClient.newBuilder()
             .connectTimeout(20, TimeUnit.SECONDS)
+            .dispatcher(ImageHttp.dispatcher())
             .readTimeout(30, TimeUnit.SECONDS)
 
             .cookieJar(CookieJar.NO_COOKIES)
@@ -55,6 +57,7 @@ object XXXTubeImageLoader {
     private val otherClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
             .connectTimeout(20, TimeUnit.SECONDS)
+            .dispatcher(ImageHttp.dispatcher())
             .readTimeout(30, TimeUnit.SECONDS)
             .build()
     }

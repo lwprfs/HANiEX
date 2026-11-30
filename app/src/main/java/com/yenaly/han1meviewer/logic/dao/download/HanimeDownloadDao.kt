@@ -8,6 +8,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
 import com.yenaly.han1meviewer.logic.entity.download.DownloadGroupEntity
+import com.yenaly.han1meviewer.logic.entity.download.FinishedDownloadRef
 import com.yenaly.han1meviewer.logic.entity.download.HanimeDownloadEntity
 import com.yenaly.han1meviewer.logic.entity.download.VideoWithCategories
 import com.yenaly.han1meviewer.logic.state.DownloadState
@@ -24,6 +25,9 @@ abstract class HanimeDownloadDao {
 
     @Query("SELECT videoCode FROM HanimeDownloadEntity WHERE state = ${DownloadState.Mask.FINISHED}")
     abstract fun loadFinishedCodes(): Flow<List<String>>
+
+    @Query("SELECT videoCode, videoUri, coverUri FROM HanimeDownloadEntity WHERE state = ${DownloadState.Mask.FINISHED}")
+    abstract fun loadFinishedRefs(): Flow<List<FinishedDownloadRef>>
 
     @Query("SELECT * FROM HanimeDownloadEntity WHERE state = ${DownloadState.Mask.FINISHED} ORDER BY id DESC")
     abstract suspend fun getFinishedNewestFirst(): List<HanimeDownloadEntity>

@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.SupJav.common
 
+import com.yenaly.han1meviewer.ui.component.ImageHttp
 import android.content.Context
 import android.util.Log
 import coil3.ImageLoader
@@ -48,6 +49,7 @@ object SupJavImageLoader {
     private val supJavClient: OkHttpClient by lazy {
         val builder = SupJavNetwork.sharedOkHttpClient.newBuilder()
             .connectTimeout(20, TimeUnit.SECONDS)
+            .dispatcher(ImageHttp.dispatcher())
             .readTimeout(30, TimeUnit.SECONDS)
 
             .cookieJar(CookieJar.NO_COOKIES)
@@ -59,6 +61,7 @@ object SupJavImageLoader {
     private val otherClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
             .connectTimeout(20, TimeUnit.SECONDS)
+            .dispatcher(ImageHttp.dispatcher())
             .readTimeout(30, TimeUnit.SECONDS)
             .addInterceptor { chain ->
                 val request = chain.request()

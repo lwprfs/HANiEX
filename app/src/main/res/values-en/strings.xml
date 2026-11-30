@@ -3813,4 +3813,10 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="card_playlist_add_to">Add straight to “%1$s”</string>
     <string name="card_playlist_added_to">Added to “%1$s”</string>
     <string name="card_playlist_already_in">Already in “%1$s”</string>
+
+    <!-- ===== history: downloaded copy choice ===== -->
+    <string name="history_downloaded_title">Downloaded copy available</string>
+    <string name="history_downloaded_message">“%1$s” is saved on this device. How do you want to open it?</string>
+    <string name="history_open_downloaded">Open downloaded video</string>
+    <string name="history_open_video_page">Open video page</string>
 </resources>

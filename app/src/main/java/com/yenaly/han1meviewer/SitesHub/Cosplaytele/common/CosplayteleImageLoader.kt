@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Cosplaytele.common
 
+import com.yenaly.han1meviewer.ui.component.ImageHttp
 import android.content.Context
 import coil3.ImageLoader
 import coil3.disk.DiskCache
@@ -38,6 +39,7 @@ object CosplayteleImageLoader {
     private val siteClient: OkHttpClient by lazy {
         val builder = CosplayteleNetwork.sharedOkHttpClient.newBuilder()
             .connectTimeout(20, TimeUnit.SECONDS)
+            .dispatcher(ImageHttp.dispatcher())
             .readTimeout(30, TimeUnit.SECONDS)
             .cookieJar(CookieJar.NO_COOKIES)
         builder.interceptors().removeAll { it is CosplayteleCloudflareInterceptor }
@@ -47,6 +49,7 @@ object CosplayteleImageLoader {
     private val otherClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
             .connectTimeout(20, TimeUnit.SECONDS)
+            .dispatcher(ImageHttp.dispatcher())
             .readTimeout(30, TimeUnit.SECONDS)
             .build()
     }

@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import androidx.window.core.layout.WindowSizeClass
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
@@ -59,7 +60,19 @@ fun RetryableImage(
     val reduced = siteOptions?.reduced == true && !isFullImage
 
     var retryCount by remember(model) { mutableIntStateOf(0) }
-    val request = remember(model, retryCount, contentScale, fade, reduced) {
+
+    var gaveUp by remember(model) { mutableStateOf(false) }
+    var reloadNonce by remember(model) { mutableIntStateOf(0) }
+    LifecycleResumeEffect(model) {
+        if (gaveUp) {
+            gaveUp = false
+            retryCount = 0
+            reloadNonce++
+        }
+        onPauseOrDispose { }
+    }
+
+    val request = remember(model, retryCount, reloadNonce, contentScale, fade, reduced) {
         ImageRequest.Builder(context)
             .data(model)
             .crossfade(isFullImage || fade)
@@ -68,7 +81,7 @@ fun RetryableImage(
                     size(Size(SiteImageSettings.REDUCED_EDGE_PX, SiteImageSettings.REDUCED_EDGE_PX))
                 }
             }
-            .memoryCacheKey("$model#r$retryCount${if (reduced) "#s" else ""}")
+            .memoryCacheKey("$model#r$retryCount#n$reloadNonce${if (reduced) "#s" else ""}")
             .diskCacheKey("$model#r$retryCount")
             .listener(
                 onError = { _, result ->
@@ -85,9 +98,12 @@ fun RetryableImage(
         placeholder = placeholder,
         error = error,
         modifier = modifier,
+        onSuccess = { gaveUp = false },
         onError = {
             if (retryCount < limit) {
                 retryCount++
+            } else {
+                gaveUp = true
             }
         },
         contentScale = contentScale ?: ContentScale.Fit,

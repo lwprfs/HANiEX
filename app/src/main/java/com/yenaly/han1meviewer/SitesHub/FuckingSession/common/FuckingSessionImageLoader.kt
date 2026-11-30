@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.FuckingSession.common
 
+import com.yenaly.han1meviewer.ui.component.ImageHttp
 import android.content.Context
 import android.util.Log
 import coil3.ImageLoader
@@ -44,6 +45,7 @@ object FuckingSessionImageLoader {
     private val fuckingSessionClient: OkHttpClient by lazy {
         val builder = FuckingSessionNetwork.sharedOkHttpClient.newBuilder()
             .connectTimeout(20, TimeUnit.SECONDS)
+            .dispatcher(ImageHttp.dispatcher())
             .readTimeout(30, TimeUnit.SECONDS)
 
             .cookieJar(CookieJar.NO_COOKIES)
@@ -55,6 +57,7 @@ object FuckingSessionImageLoader {
     private val otherClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
             .connectTimeout(20, TimeUnit.SECONDS)
+            .dispatcher(ImageHttp.dispatcher())
             .readTimeout(30, TimeUnit.SECONDS)
             .build()
     }

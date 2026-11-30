@@ -6,6 +6,7 @@ import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.logic.SiteCheckIn
 import com.yenaly.han1meviewer.logic.dao.DownloadDatabase
+import com.yenaly.han1meviewer.logic.entity.download.FinishedDownloadRef
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -103,5 +104,13 @@ object LocalDownloadedCodes {
             DownloadDatabase.instance.hanimeDownloadDao.loadFinishedCodes().map { it.toSet() }
         }.getOrNull()?.catch { emit(emptySet()) } ?: kotlinx.coroutines.flow.flowOf(emptySet())
         source.stateIn(scope, SharingStarted.Eagerly, emptySet())
+    }
+
+    val refs: StateFlow<Map<String, FinishedDownloadRef>> by lazy {
+        val source: Flow<Map<String, FinishedDownloadRef>> = runCatching {
+            DownloadDatabase.instance.hanimeDownloadDao.loadFinishedRefs()
+                .map { list -> list.associateBy { it.videoCode } }
+        }.getOrNull()?.catch { emit(emptyMap()) } ?: kotlinx.coroutines.flow.flowOf(emptyMap())
+        source.stateIn(scope, SharingStarted.Eagerly, emptyMap())
     }
 }

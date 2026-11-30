@@ -61,6 +61,9 @@ fun SiteLayoutCardsScreen(site: SiteType) {
     var showColumnsDialog by remember { mutableStateOf(false) }
     var showPresetDialog by remember { mutableStateOf(false) }
     var showAspectDialog by remember { mutableStateOf(false) }
+    var showShortAspectDialog by remember { mutableStateOf(false) }
+    var showShortColumnsDialog by remember { mutableStateOf(false) }
+    var showImageAspectDialog by remember { mutableStateOf(false) }
     var showSortDialog by remember { mutableStateOf(false) }
     var showRetriesDialog by remember { mutableStateOf(false) }
     var showCacheDialog by remember { mutableStateOf(false) }
@@ -213,10 +216,7 @@ fun SiteLayoutCardsScreen(site: SiteType) {
                     summary = stringResource(R.string.site_card_aspect_summary),
                     icon = Icons.Default.AspectRatio,
                     valueText = stringResource(shortAspect.labelRes()),
-                    onClick = {
-                        val all = SiteCardSettings.Aspect.entries
-                        SiteShortsCardSettings.setAspect(site, all[(all.indexOf(shortAspect) + 1) % all.size])
-                    },
+                    onClick = { showShortAspectDialog = true },
                 )
             }
             item {
@@ -226,10 +226,7 @@ fun SiteLayoutCardsScreen(site: SiteType) {
                     summary = stringResource(R.string.site_grid_columns_summary),
                     icon = Icons.Default.GridView,
                     valueText = shortColumns.toString(),
-                    onClick = {
-                        val all = SiteShortsCardSettings.COLUMN_CHOICES
-                        SiteShortsCardSettings.setColumns(site, all[(all.indexOf(shortColumns) + 1) % all.size])
-                    },
+                    onClick = { showShortColumnsDialog = true },
                 )
             }
         }
@@ -262,10 +259,7 @@ fun SiteLayoutCardsScreen(site: SiteType) {
                     summary = stringResource(R.string.site_card_aspect_summary),
                     icon = Icons.Default.AspectRatio,
                     valueText = stringResource(imageAspect.labelRes()),
-                    onClick = {
-                        val all = SiteCardSettings.Aspect.entries
-                        SiteImageCardSettings.setAspect(site, all[(all.indexOf(imageAspect) + 1) % all.size])
-                    },
+                    onClick = { showImageAspectDialog = true },
                 )
             }
         }
@@ -412,6 +406,51 @@ fun SiteLayoutCardsScreen(site: SiteType) {
                 SiteCardSettings.Aspect.entries.firstOrNull { it.keyValue == value }
                     ?.let { SiteCardSettings.setAspect(site, it) }
                 showAspectDialog = false
+            },
+        )
+    }
+
+    if (hasShortCardOptions) {
+        val shortAspect = SiteShortsCardSettings.aspect(site)
+        ChoiceDialog(
+            visible = showShortAspectDialog,
+            title = stringResource(R.string.site_card_aspect_title),
+            message = stringResource(R.string.site_card_aspect_message, siteLabel),
+            options = SiteCardSettings.Aspect.entries.map { stringResource(it.labelRes()) to it.keyValue },
+            selectedValue = shortAspect.keyValue,
+            onDismiss = { showShortAspectDialog = false },
+            onSelect = { value ->
+                SiteCardSettings.Aspect.entries.firstOrNull { it.keyValue == value }
+                    ?.let { SiteShortsCardSettings.setAspect(site, it) }
+                showShortAspectDialog = false
+            },
+        )
+        ChoiceDialog(
+            visible = showShortColumnsDialog,
+            title = stringResource(R.string.site_grid_columns_title),
+            options = SiteShortsCardSettings.COLUMN_CHOICES.map { it.toString() to it.toString() },
+            selectedValue = SiteShortsCardSettings.columns(site).toString(),
+            onDismiss = { showShortColumnsDialog = false },
+            onSelect = { value ->
+                value.toIntOrNull()?.let { SiteShortsCardSettings.setColumns(site, it) }
+                showShortColumnsDialog = false
+            },
+        )
+    }
+
+    if (hasImageCardOptions) {
+        val imageAspect = SiteImageCardSettings.aspect(site)
+        ChoiceDialog(
+            visible = showImageAspectDialog,
+            title = stringResource(R.string.site_card_aspect_title),
+            message = stringResource(R.string.site_card_aspect_message, siteLabel),
+            options = SiteCardSettings.Aspect.entries.map { stringResource(it.labelRes()) to it.keyValue },
+            selectedValue = imageAspect.keyValue,
+            onDismiss = { showImageAspectDialog = false },
+            onSelect = { value ->
+                SiteCardSettings.Aspect.entries.firstOrNull { it.keyValue == value }
+                    ?.let { SiteImageCardSettings.setAspect(site, it) }
+                showImageAspectDialog = false
             },
         )
     }

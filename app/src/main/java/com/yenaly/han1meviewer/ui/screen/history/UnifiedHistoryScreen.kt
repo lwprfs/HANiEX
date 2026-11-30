@@ -81,6 +81,12 @@ import com.yenaly.han1meviewer.ui.navigation.PendingVideoOpen
 import com.yenaly.han1meviewer.ui.component.HistoryGridCard
 import com.yenaly.han1meviewer.ui.component.rememberHistoryTags
 import com.yenaly.han1meviewer.logic.SiteCheckIn
+import com.yenaly.han1meviewer.ui.component.GlobalToasts
+import com.yenaly.han1meviewer.util.openDownloadedHanimeVideoLocally
+import com.yenaly.han1meviewer.util.offline.LocalDownloadedCodes
+import com.yenaly.han1meviewer.util.offline.DownloadedVideoCheck
+import com.yenaly.han1meviewer.logic.entity.download.FinishedDownloadRef
+import androidx.compose.runtime.rememberCoroutineScope
 import com.yenaly.han1meviewer.util.offline.LocalWatchEntry
 import com.yenaly.han1meviewer.util.offline.LocalWatchStore
 import com.yenaly.han1meviewer.ui.component.SiteImageLoaders
@@ -614,6 +620,10 @@ fun UnifiedHistoryScreen(
     var filter by remember { mutableStateOf<SiteType?>(null) }
     var itemToDelete by remember { mutableStateOf<UnifiedHistoryItem?>(null) }
     var showClearConfirm by remember { mutableStateOf(false) }
+    var openChoice by remember { mutableStateOf<Pair<UnifiedHistoryItem, String>?>(null) }
+    val downloads by LocalDownloadedCodes.refs.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    val appContext = LocalContext.current
 
     val visible = remember(items, filter) {
         items?.filter { filter == null || it.site == filter }
@@ -687,15 +697,62 @@ fun UnifiedHistoryScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     items(visible, key = { it.key }) { item ->
+                        val downloaded = downloads[SiteCheckIn.dishCode(item.site, item.code)]
                         UnifiedHistoryCard(
                             item = item,
-                            onClick = { activity.requestCrossSiteOpen(item.toRequest()) },
+                            downloaded = downloaded,
+                            onClick = {
+                                if (downloaded == null) {
+                                    activity.requestCrossSiteOpen(item.toRequest())
+                                } else {
+
+                                    scope.launch {
+                                        if (DownloadedVideoCheck.exists(appContext, downloaded.videoUri)) {
+                                            openChoice = item to downloaded.videoUri
+                                        } else {
+                                            activity.requestCrossSiteOpen(item.toRequest())
+                                        }
+                                    }
+                                }
+                            },
                             onDelete = { itemToDelete = item },
                         )
                     }
                 }
             }
         }
+    }
+
+    openChoice?.let { (item, videoUri) ->
+        AlertDialog(
+            onDismissRequest = { openChoice = null },
+            title = { Text(stringResource(R.string.history_downloaded_title)) },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.history_downloaded_message,
+                        item.title.ifBlank { item.code },
+                    )
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    openChoice = null
+                    appContext.openDownloadedHanimeVideoLocally(videoUri) {
+                        GlobalToasts.show(
+                            appContext.getString(R.string.offl_not_found),
+                            level = GlobalToasts.ToastLevel.WARNING,
+                        )
+                    }
+                }) { Text(stringResource(R.string.history_open_downloaded)) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    openChoice = null
+                    activity.requestCrossSiteOpen(item.toRequest())
+                }) { Text(stringResource(R.string.history_open_video_page)) }
+            },
+        )
     }
 
     itemToDelete?.let { item ->
@@ -737,6 +794,7 @@ fun UnifiedHistoryScreen(
 @Composable
 private fun UnifiedHistoryCard(
     item: UnifiedHistoryItem,
+    downloaded: FinishedDownloadRef?,
     onClick: () -> Unit,
     onDelete: () -> Unit,
 ) {
@@ -765,5 +823,7 @@ private fun UnifiedHistoryCard(
             watchDate = item.watchDate,
         ),
         imageLoader = loader,
+        localCover = downloaded?.coverUri,
+        localVideoUri = downloaded?.videoUri,
     )
 }

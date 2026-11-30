@@ -16,6 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import coil3.ImageLoader
+import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -83,6 +85,7 @@ fun ThumbnailWithVideoFallback(
     contentScale: ContentScale = ContentScale.Crop,
     placeholder: androidx.compose.ui.graphics.painter.Painter? = null,
     error: androidx.compose.ui.graphics.painter.Painter? = null,
+    imageLoader: ImageLoader? = null,
 ) {
     val context = LocalContext.current
     val hasModel = model != null && (model as? String)?.isNotBlank() != false
@@ -106,6 +109,7 @@ fun ThumbnailWithVideoFallback(
         )
         hasModel && !remoteFailed -> AsyncImage(
             model = model,
+            imageLoader = imageLoader ?: SingletonImageLoader.get(context),
             contentDescription = contentDescription,
             contentScale = contentScale,
             placeholder = placeholder,

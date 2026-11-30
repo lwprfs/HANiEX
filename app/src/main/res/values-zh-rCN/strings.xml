@@ -1773,4 +1773,10 @@
     <string name="card_playlist_add_to">直接加入“%1$s”</string>
     <string name="card_playlist_added_to">已加入“%1$s”</string>
     <string name="card_playlist_already_in">已在“%1$s”中</string>
+
+    <!-- ===== history: downloaded copy choice ===== -->
+    <string name="history_downloaded_title">已有下载的视频</string>
+    <string name="history_downloaded_message">“%1$s”已保存在此设备上。要如何打开？</string>
+    <string name="history_open_downloaded">打开已下载视频</string>
+    <string name="history_open_video_page">打开视频页面</string>
 </resources>
