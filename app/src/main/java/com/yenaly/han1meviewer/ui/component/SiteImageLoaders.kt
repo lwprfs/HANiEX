@@ -4,6 +4,7 @@ import android.content.Context
 import coil3.ImageLoader
 import com.yenaly.han1meviewer.SitesHub.Buondua.common.BuonduaImageLoader
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.common.CosplayteleImageLoader
+import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.common.CosplayboobsImageLoader
 import com.yenaly.han1meviewer.SitesHub.StrawberryFields.common.StrawberryFieldsImageLoader
 import com.yenaly.han1meviewer.SitesHub.Coomer.common.CoomerImageLoader
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.common.LeakGalleryImageLoader
@@ -29,6 +30,7 @@ object SiteImageLoaders {
     fun forSite(site: SiteType?, context: Context): ImageLoader? = when (site) {
         SiteType.BUONDUA -> BuonduaImageLoader.get(context)
         SiteType.COSPLAYTELE -> CosplayteleImageLoader.get(context)
+        SiteType.COSPLAYBOOBS -> CosplayboobsImageLoader.get(context)
         SiteType.STRAWBERRYFIELDS -> StrawberryFieldsImageLoader.get(context)
         SiteType.COSER -> CoserImageLoader.get(context)
         SiteType.COOMER -> CoomerImageLoader.get(context)

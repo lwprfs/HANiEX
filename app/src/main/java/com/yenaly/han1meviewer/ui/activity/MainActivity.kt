@@ -81,6 +81,7 @@ import androidx.preference.PreferenceManager
 import com.google.android.material.snackbar.Snackbar
 import com.yenaly.han1meviewer.SitesHub.Buondua.data.remote.BuonduaNetwork
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.remote.CosplayteleNetwork
+import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.remote.CosplayboobsNetwork
 import com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.remote.StrawberryFieldsNetwork
 import com.yenaly.han1meviewer.SitesHub.Coomer.data.remote.CoomerNetwork
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.data.remote.LeakGalleryNetwork
@@ -428,6 +429,9 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
 
             SiteType.COSPLAYTELE -> {
                 CosplayteleNetwork.rebuildNetwork()
+            }
+            SiteType.COSPLAYBOOBS -> {
+                CosplayboobsNetwork.rebuildNetwork()
             }
             SiteType.STRAWBERRYFIELDS -> {
                 StrawberryFieldsNetwork.rebuildNetwork()

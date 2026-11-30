@@ -222,7 +222,7 @@ fun siteLoginStatus(context: Context, site: SiteType): SiteLoginStatus = when (s
         }
     }
 
-    SiteType.HENTAIMAMA, SiteType.SUPJAV, SiteType.BUONDUA, SiteType.COSPLAYTELE, SiteType.STRAWBERRYFIELDS, SiteType.COSER, SiteType.FULLVIDEOS,
+    SiteType.HENTAIMAMA, SiteType.SUPJAV, SiteType.BUONDUA, SiteType.COSPLAYTELE, SiteType.COSPLAYBOOBS, SiteType.STRAWBERRYFIELDS, SiteType.COSER, SiteType.FULLVIDEOS,
     SiteType.FUCKINGSESSION, SiteType.XXXTUBE, SiteType.COOMER ->
         SiteLoginStatus(
             title = context.getString(R.string.login_status_no_account),

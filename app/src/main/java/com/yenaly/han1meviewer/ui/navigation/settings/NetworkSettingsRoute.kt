@@ -90,6 +90,7 @@ private fun rebuildAllNetworks() {
     runCatching { FapFolderNetwork.rebuildNetwork() }
     runCatching { BuonduaNetwork.rebuildNetwork() }
     runCatching { com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.remote.CosplayteleNetwork.rebuildNetwork() }
+    runCatching { com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.remote.CosplayboobsNetwork.rebuildNetwork() }
     runCatching { com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.remote.StrawberryFieldsNetwork.rebuildNetwork() }
     runCatching { com.yenaly.han1meviewer.SitesHub.Coser.data.remote.CoserNetwork.rebuildNetwork() }
     runCatching { com.yenaly.han1meviewer.SitesHub.Coomer.data.remote.CoomerNetwork.rebuildNetwork() }

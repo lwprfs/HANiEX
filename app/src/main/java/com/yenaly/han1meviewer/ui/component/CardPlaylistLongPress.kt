@@ -34,6 +34,7 @@ object CardPlaylistPrefs {
         SiteType.ROUVIDEO,
         SiteType.SUPJAV,
         SiteType.COSPLAYTELE,
+        SiteType.COSPLAYBOOBS,
         SiteType.STRAWBERRYFIELDS,
         SiteType.COSER,
         SiteType.FULLVIDEOS,

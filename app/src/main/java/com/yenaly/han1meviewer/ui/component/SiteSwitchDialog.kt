@@ -167,6 +167,13 @@ val DefaultSiteSwitchOptions: List<SiteSwitchOption> = listOf(
         accentColor = Color(0xFFE91E63),
     ),
     SiteSwitchOption(
+        name = "Cosplayboobs",
+        description = applicationContext.getString(R.string.site_cosplayboobs_description),
+        siteType = SiteType.COSPLAYBOOBS,
+        logoRes = R.drawable.s_switch_cosplayboobs,
+        accentColor = Color(0xFFFF5722),
+    ),
+    SiteSwitchOption(
         name = "Strawberry Fields",
         description = applicationContext.getString(R.string.site_strawberryfields_description),
         siteType = SiteType.STRAWBERRYFIELDS,

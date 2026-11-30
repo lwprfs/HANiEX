@@ -1779,4 +1779,8 @@ hanime1.me以外のドメインは、特定の時間帯にhanime1.meにリダイ
     <string name="history_downloaded_message">「%1$s」はこの端末に保存されています。どちらで開きますか？</string>
     <string name="history_open_downloaded">ダウンロード済み動画を開く</string>
     <string name="history_open_video_page">動画ページを開く</string>
+    <!-- Cosplayboobs -->
+    <string name="site_cosplayboobs_description">コスプレの写真とビデオ</string>
+    <string name="cosplayboobs_badge_posts">%d 件</string>
+    <string name="backup_section_cosplayboobs_history">Cosplayboobs 閲覧履歴</string>
 </resources>

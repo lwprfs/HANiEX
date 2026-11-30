@@ -181,6 +181,14 @@ object SiteNetworks {
             cloudflareFronted = true,
         ),
         SiteNetworkProfile(
+            siteType = SiteType.COSPLAYBOOBS,
+            displayName = "Cosplayboobs",
+            catalogKey = null,
+            defaultUrls = { listOf("https://cosplayboobs.com") },
+            trailingSlash = false,
+            cloudflareFronted = true,
+        ),
+        SiteNetworkProfile(
             siteType = SiteType.STRAWBERRYFIELDS,
             displayName = "Strawberry Fields",
             catalogKey = null,

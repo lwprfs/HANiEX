@@ -85,6 +85,12 @@
             android:launchMode="singleTask"/>
 
         <activity
+            android:name=".SitesHub.Cosplayboobs.cloudflare.CosplayboobsCloudflareActivity"
+            android:theme="@style/Theme.Hanime"
+            android:exported="false"
+            android:launchMode="singleTask"/>
+
+        <activity
             android:name=".SitesHub.Coser.cloudflare.CoserCloudflareActivity"
             android:theme="@style/Theme.Hanime"
             android:exported="false"

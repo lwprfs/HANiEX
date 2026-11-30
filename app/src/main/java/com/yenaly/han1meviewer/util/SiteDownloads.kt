@@ -58,6 +58,7 @@ object DownloadLayout {
         SiteType.XHAMSTER -> "xHamster"
         SiteType.BUONDUA -> "Buondua"
         SiteType.COSPLAYTELE -> "Cosplaytele"
+        SiteType.COSPLAYBOOBS -> "Cosplayboobs"
         SiteType.STRAWBERRYFIELDS -> "StrawberryFields"
         SiteType.COSER -> "Coser"
         SiteType.FULLVIDEOS -> "FullVideos"
@@ -280,6 +281,8 @@ object SiteDownloadClients {
                 .getOrDefault(ServiceCreator.downloadClient)
             SiteType.COSPLAYTELE -> runCatching { com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.remote.CosplayteleNetwork.sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
+            SiteType.COSPLAYBOOBS -> runCatching { com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.remote.CosplayboobsNetwork.sharedOkHttpClient }
+                .getOrDefault(ServiceCreator.downloadClient)
             SiteType.STRAWBERRYFIELDS -> runCatching { com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.remote.StrawberryFieldsNetwork.sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
             SiteType.COOMER -> runCatching { com.yenaly.han1meviewer.SitesHub.Coomer.data.remote.CoomerNetwork.sharedOkHttpClient }
@@ -378,6 +381,14 @@ object SiteDownloadClients {
                 mapOf(
                     "Referer" to referer,
                     "Origin" to com.yenaly.han1meviewer.SitesHub.Cosplaytele.common.CosplayteleConstants.STREAM_ORIGIN,
+                )
+            }
+            SiteType.COSPLAYBOOBS -> {
+                val referer = com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.remote.CosplayboobsNetwork
+                    .streamRefererFor(SiteCheckIn.rawCodeOfDishCode(videoCode))
+                mapOf(
+                    "Referer" to referer,
+                    "Origin" to com.yenaly.han1meviewer.SitesHub.Cosplayboobs.common.CosplayboobsConstants.STREAM_ORIGIN,
                 )
             }
             SiteType.STRAWBERRYFIELDS -> {

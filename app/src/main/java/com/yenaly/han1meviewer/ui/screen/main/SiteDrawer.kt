@@ -78,13 +78,17 @@ import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.SitesHub.Buondua.ui.navigation.BuonduaHistoryRoute
 import com.yenaly.han1meviewer.SitesHub.Buondua.ui.navigation.BuonduaSearchRoute
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.common.CosplayteleConstants
+import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.common.CosplayboobsConstants
 import com.yenaly.han1meviewer.SitesHub.StrawberryFields.common.StrawberryFieldsConstants
 import com.yenaly.han1meviewer.SitesHub.StrawberryFields.ui.navigation.StrawberryFieldsHistoryRoute
 import com.yenaly.han1meviewer.SitesHub.StrawberryFields.ui.navigation.StrawberryFieldsListRoute
 import com.yenaly.han1meviewer.SitesHub.StrawberryFields.ui.navigation.StrawberryFieldsSearchRoute
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.ui.navigation.CosplayteleHistoryRoute
+import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.ui.navigation.CosplayboobsHistoryRoute
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.ui.navigation.CosplayteleListRoute
+import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.ui.navigation.CosplayboobsListRoute
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.ui.navigation.CosplayteleSearchRoute
+import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.ui.navigation.CosplayboobsSearchRoute
 import com.yenaly.han1meviewer.SitesHub.Coomer.common.CoomerConstants
 import com.yenaly.han1meviewer.SitesHub.Coomer.ui.navigation.CoomerHistoryRoute
 import com.yenaly.han1meviewer.SitesHub.Coomer.ui.navigation.CoomerListRoute
@@ -541,6 +545,35 @@ fun siteDrawerSections(context: Context, site: SiteType, loggedIn: Boolean): Lis
                 library,
                 listOf(
                     entry(str(R.string.watch_history), history, CosplayteleHistoryRoute),
+                ),
+            ),
+        )
+
+        SiteType.COSPLAYBOOBS -> listOf(
+            SiteDrawerSection(
+                browse,
+                listOf(
+                    home,
+                    checkIn,
+                    entry(str(R.string.search), R.drawable.ic_baseline_search_24, CosplayboobsSearchRoute()),
+                    entry(
+                        str(R.string.cosplayboobs_drawer_top), history,
+                        CosplayboobsListRoute(CosplayboobsConstants.SECTION_TOP.path, CosplayboobsConstants.SECTION_TOP.title),
+                    ),
+                    entry(
+                        str(R.string.cosplayboobs_drawer_videos), R.drawable.ic_drawer_photos,
+                        CosplayboobsListRoute(CosplayboobsConstants.SECTION_VIDEOS.path, CosplayboobsConstants.SECTION_VIDEOS.title),
+                    ),
+                    entry(
+                        str(R.string.cosplayboobs_drawer_explore), R.drawable.ic_drawer_category,
+                        CosplayboobsListRoute(CosplayboobsConstants.SECTION_EXPLORE.path, CosplayboobsConstants.SECTION_EXPLORE.title, true),
+                    ),
+                ),
+            ),
+            SiteDrawerSection(
+                library,
+                listOf(
+                    entry(str(R.string.watch_history), history, CosplayboobsHistoryRoute),
                 ),
             ),
         )

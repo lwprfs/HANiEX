@@ -1779,4 +1779,8 @@
     <string name="history_downloaded_message">“%1$s”已保存在此设备上。要如何打开？</string>
     <string name="history_open_downloaded">打开已下载视频</string>
     <string name="history_open_video_page">打开视频页面</string>
+    <!-- Cosplayboobs -->
+    <string name="site_cosplayboobs_description">Cosplay 写真与视频</string>
+    <string name="cosplayboobs_badge_posts">%d 篇</string>
+    <string name="backup_section_cosplayboobs_history">Cosplayboobs 浏览历史</string>
 </resources>

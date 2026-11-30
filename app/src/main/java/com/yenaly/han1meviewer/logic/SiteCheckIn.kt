@@ -33,6 +33,7 @@ object SiteCheckIn {
         SiteType.XHAMSTER -> "xhamster"
         SiteType.BUONDUA -> "buondua"
         SiteType.COSPLAYTELE -> "cosplaytele"
+        SiteType.COSPLAYBOOBS -> "cosplayboobs"
         SiteType.STRAWBERRYFIELDS -> "strawberryfields"
         SiteType.COSER -> "coser"
         SiteType.FULLVIDEOS -> "fullvideos"
@@ -63,6 +64,7 @@ object SiteCheckIn {
             "xhamster" -> SiteType.XHAMSTER
             "buondua" -> SiteType.BUONDUA
             "cosplaytele" -> SiteType.COSPLAYTELE
+            "cosplayboobs" -> SiteType.COSPLAYBOOBS
             "strawberryfields" -> SiteType.STRAWBERRYFIELDS
             "coser" -> SiteType.COSER
             "fullvideos" -> SiteType.FULLVIDEOS
@@ -229,6 +231,18 @@ object SiteCheckIn {
                         releaseDate = 0L,
                         watchDate = it.watchDate,
                         videoCode = dishCode(SiteType.COSPLAYTELE, it.videoCode),
+                    )
+                }
+        }
+        runCatching {
+            com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.local.CosplayboobsDatabase.getInstance(context)
+                .cosplayboobsHistoryDao().getPage(limit, 0).forEach {
+                    result += WatchHistoryEntity(
+                        coverUrl = it.coverUrl,
+                        title = it.title,
+                        releaseDate = 0L,
+                        watchDate = it.watchDate,
+                        videoCode = dishCode(SiteType.COSPLAYBOOBS, it.videoCode),
                     )
                 }
         }
