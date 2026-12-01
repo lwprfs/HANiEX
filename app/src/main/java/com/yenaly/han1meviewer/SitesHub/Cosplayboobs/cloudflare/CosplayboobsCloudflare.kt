@@ -1,0 +1,37 @@
+package com.yenaly.han1meviewer.SitesHub.Cosplayboobs.cloudflare
+
+import android.content.Context
+import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.common.CosplayboobsConstants
+import com.yenaly.han1meviewer.util.cloudflare.BaseCloudflareActivity
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareChallengeInterceptor
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareCookieStore
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareVerificationManager
+
+class CosplayboobsCloudflareActivity : BaseCloudflareActivity() {
+    override val tag = "CTCloudflareActivity"
+    override val cookieStore: CloudflareCookieStore get() = CosplayboobsCloudflareCookieManager
+}
+
+object CosplayboobsCloudflareCookieManager : CloudflareCookieStore(
+    tag = "CTCloudflareCookie",
+    cookiePrefix = "ct_cf_cookie",
+    expiryPrefix = "ct_cf_expiry",
+)
+
+class CosplayboobsCloudflareInterceptor(
+    context: Context,
+) : CloudflareChallengeInterceptor(
+    context = context,
+    tag = "CTCloudflareInterceptor",
+    cookieStore = CosplayboobsCloudflareCookieManager,
+    manager = CosplayboobsCloudflareManager,
+    hostnames = { CosplayboobsConstants.HOSTNAME },
+    baseUrls = { listOf(CosplayboobsConstants.BASE_URL) },
+)
+
+object CosplayboobsCloudflareManager : CloudflareVerificationManager(
+    tag = "CTCloudflareManager",
+    cookieStore = CosplayboobsCloudflareCookieManager,
+    activityClass = CosplayboobsCloudflareActivity::class.java,
+    baseUrl = { CosplayboobsConstants.BASE_URL },
+)

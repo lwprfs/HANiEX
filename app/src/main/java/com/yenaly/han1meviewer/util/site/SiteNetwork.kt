@@ -1,0 +1,116 @@
+package com.yenaly.han1meviewer.util.site
+
+import android.content.Context
+import com.yenaly.han1meviewer.logic.network.HDns
+import com.yenaly.han1meviewer.logic.network.HProxySelector
+import com.yenaly.han1meviewer.logic.network.interceptor.UrlLoggingInterceptor
+import com.yenaly.han1meviewer.logic.network.interceptor.UserAgentInterceptor
+import com.yenaly.han1meviewer.util.applicationContext
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareChallengeInterceptor
+import com.yenaly.han1meviewer.util.cloudflare.CloudflareCookieStore
+import okhttp3.OkHttpClient
+import retrofit2.Retrofit
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
+
+/**
+ * Shared OkHttp + Retrofit holder used by every "standard" site instead of one copy per site.
+ * A site only declares an `object XNetwork : SiteNetwork<XService>(...)` with its own config.
+ */
+open class SiteNetwork<S : Any>(
+    private val serviceClass: Class<S>,
+    private val baseUrlProvider: () -> String,
+    private val cookieKey: String,
+    private val cloudflareCookies: CloudflareCookieStore? = null,
+    private val cloudflareInterceptor: ((Context) -> CloudflareChallengeInterceptor)? = null,
+    private val defaultStreamReferer: () -> String = { baseUrlProvider() + "/" },
+) {
+
+    @Volatile private var _service: S? = null
+    @Volatile private var _client: OkHttpClient? = null
+    @Volatile private var _streamClient: OkHttpClient? = null
+    @Volatile private var _cookieJar: SiteCookieJar? = null
+
+    private val streamReferers = ConcurrentHashMap<String, String>()
+
+    val baseUrl: String
+        get() = baseUrlProvider()
+
+    val service: S
+        get() {
+            ensure()
+            return _service!!
+        }
+
+    val sharedOkHttpClient: OkHttpClient
+        get() {
+            ensure()
+            return _client!!
+        }
+
+    val noRedirectClient: OkHttpClient
+        get() = sharedOkHttpClient.newBuilder()
+            .followRedirects(false)
+            .followSslRedirects(false)
+            .build()
+
+    /** Same client with a longer read timeout and without the Cloudflare challenge interceptor. */
+    val streamClient: OkHttpClient
+        get() {
+            val base = sharedOkHttpClient
+            return _streamClient ?: synchronized(this) {
+                _streamClient ?: base.newBuilder()
+                    .readTimeout(60, TimeUnit.SECONDS)
+                    .apply { interceptors().removeAll { it is CloudflareChallengeInterceptor } }
+                    .build()
+                    .also { _streamClient = it }
+            }
+        }
+
+    @Synchronized
+    private fun ensure() {
+        if (_service != null && _client != null) return
+        val builder = OkHttpClient.Builder()
+            .connectTimeout(20, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .writeTimeout(20, TimeUnit.SECONDS)
+            .followRedirects(true)
+            .followSslRedirects(true)
+            .addInterceptor(UserAgentInterceptor)
+            .addInterceptor(UrlLoggingInterceptor())
+            .cookieJar(cookieJar())
+        cloudflareInterceptor?.let { builder.addInterceptor(it(applicationContext)) }
+        val client = builder
+            .dns(HDns())
+            .proxySelector(HProxySelector())
+            .build()
+        _client = client
+        _service = Retrofit.Builder()
+            .baseUrl(baseUrl + "/")
+            .client(client)
+            .build()
+            .create(serviceClass)
+    }
+
+    private fun cookieJar(): SiteCookieJar =
+        _cookieJar ?: SiteCookieJar(cookieKey, cloudflareCookies).also { _cookieJar = it }
+
+    fun rememberStreamReferer(slug: String, referer: String) {
+        if (slug.isNotBlank() && referer.isNotBlank()) streamReferers[slug] = referer
+    }
+
+    fun streamRefererFor(slug: String): String =
+        streamReferers[slug] ?: defaultStreamReferer()
+
+    fun clearCookies() {
+        _cookieJar?.clearCookies()
+        _cookieJar = null
+        rebuildNetwork()
+    }
+
+    fun rebuildNetwork() {
+        _service = null
+        _client = null
+        _streamClient = null
+    }
+}
