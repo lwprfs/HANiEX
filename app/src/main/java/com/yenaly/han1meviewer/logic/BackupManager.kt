@@ -27,6 +27,8 @@ import com.yenaly.han1meviewer.SitesHub.RouVideo.data.local.RouVideoDatabase
 import com.yenaly.han1meviewer.SitesHub.RouVideo.data.local.RouVideoHistoryEntity
 import com.yenaly.han1meviewer.SitesHub.XHamster.data.local.XHamsterDatabase
 import com.yenaly.han1meviewer.SitesHub.XHamster.data.local.XHamsterHistoryEntity
+import com.yenaly.han1meviewer.SitesHub.Blinkgirl.data.local.BlinkgirlDatabase
+import com.yenaly.han1meviewer.SitesHub.Blinkgirl.data.local.BlinkgirlHistoryEntity
 import com.yenaly.han1meviewer.SitesHub.Buondua.data.local.BuonduaDatabase
 import com.yenaly.han1meviewer.SitesHub.Buondua.data.local.BuonduaHistoryEntity
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.local.CosplayteleDatabase
@@ -91,6 +93,7 @@ object BackupManager {
         ROUVIDEO_HISTORY(R.string.backup_section_rouvideo_history, Group.DATA),
         XHAMSTER_HISTORY(R.string.backup_section_xhamster_history, Group.DATA),
         BUONDUA_HISTORY(R.string.backup_section_buondua_history, Group.DATA),
+        BLINKGIRL_HISTORY(R.string.backup_section_blinkgirl_history, Group.DATA),
         COSPLAYTELE_HISTORY(R.string.backup_section_cosplaytele_history, Group.DATA),
         COSPLAYBOOBS_HISTORY(R.string.backup_section_cosplayboobs_history, Group.DATA),
         STRAWBERRYFIELDS_HISTORY(R.string.backup_section_strawberryfields_history, Group.DATA),
@@ -156,6 +159,7 @@ object BackupManager {
         val rouVideoHistories: List<RouVideoHistoryEntity>? = null,
         val xHamsterHistories: List<XHamsterHistoryEntity>? = null,
         val buonduaHistories: List<BuonduaHistoryEntity>? = null,
+        val blinkgirlHistories: List<BlinkgirlHistoryEntity>? = null,
         val cosplayteleHistories: List<CosplayteleHistoryEntity>? = null,
         val cosplayboobsHistories: List<CosplayboobsHistoryEntity>? = null,
         val strawberryFieldsHistories: List<StrawberryFieldsHistoryEntity>? = null,
@@ -320,6 +324,11 @@ object BackupManager {
                 deleteAll(); insertAll(it)
             }
         }
+        backup.blinkgirlHistories?.takeIf { Section.BLINKGIRL_HISTORY in sections }?.let {
+            BlinkgirlDatabase.getInstance(context).blinkgirlHistoryDao().apply {
+                deleteAll(); insertAll(it)
+            }
+        }
         backup.cosplayteleHistories?.takeIf { Section.COSPLAYTELE_HISTORY in sections }?.let {
             CosplayteleDatabase.getInstance(context).cosplayteleHistoryDao().apply {
                 deleteAll(); insertAll(it)
@@ -469,6 +478,8 @@ object BackupManager {
                 XHamsterDatabase.getInstance(context).xHamsterHistoryDao().getAllHistorySync() else null,
             buonduaHistories = if (Section.BUONDUA_HISTORY in sections)
                 BuonduaDatabase.getInstance(context).buonduaHistoryDao().getAllHistorySync() else null,
+            blinkgirlHistories = if (Section.BLINKGIRL_HISTORY in sections)
+                BlinkgirlDatabase.getInstance(context).blinkgirlHistoryDao().getAllHistorySync() else null,
             cosplayteleHistories = if (Section.COSPLAYTELE_HISTORY in sections)
                 CosplayteleDatabase.getInstance(context).cosplayteleHistoryDao().getAllHistorySync() else null,
             cosplayboobsHistories = if (Section.COSPLAYBOOBS_HISTORY in sections)

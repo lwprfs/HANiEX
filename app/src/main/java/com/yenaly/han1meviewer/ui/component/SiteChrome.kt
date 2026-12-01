@@ -929,6 +929,7 @@ fun SiteLogo(site: com.yenaly.han1meviewer.SiteType, modifier: Modifier = Modifi
         com.yenaly.han1meviewer.SiteType.ROUVIDEO -> R.drawable.s_switch_rouvideo
         com.yenaly.han1meviewer.SiteType.SUPJAV -> R.drawable.s_switch_supjav
         com.yenaly.han1meviewer.SiteType.BUONDUA -> R.drawable.s_switch_buondua
+        com.yenaly.han1meviewer.SiteType.BLINKGIRL -> R.drawable.s_switch_blinkgirl
         com.yenaly.han1meviewer.SiteType.COSPLAYTELE -> R.drawable.s_switch_cosplaytele
         com.yenaly.han1meviewer.SiteType.COSPLAYBOOBS -> R.drawable.s_switch_cosplayboobs
         com.yenaly.han1meviewer.SiteType.STRAWBERRYFIELDS -> R.drawable.s_switch_strawberryfields

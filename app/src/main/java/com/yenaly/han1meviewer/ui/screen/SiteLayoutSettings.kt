@@ -26,6 +26,7 @@ object SiteLayoutSettings {
         SiteType.ROUVIDEO,
         SiteType.XHAMSTER,
         SiteType.BUONDUA,
+        SiteType.BLINKGIRL,
         SiteType.FULLVIDEOS,
         SiteType.FUCKINGSESSION,
         SiteType.WUMAOBI,
@@ -273,7 +274,7 @@ object SiteImageSettings {
 
     val sites: Set<SiteType> = setOf(
         SiteType.MISSAV, SiteType.HENTAIMAMA, SiteType.ONAIR, SiteType.STRAWBERRY, SiteType.FAPFOLDER, SiteType.SUPJAV,
-        SiteType.ROUVIDEO, SiteType.XHAMSTER, SiteType.BUONDUA, SiteType.COSPLAYTELE, SiteType.COSPLAYBOOBS, SiteType.STRAWBERRYFIELDS, SiteType.COSER,
+        SiteType.ROUVIDEO, SiteType.XHAMSTER, SiteType.BUONDUA, SiteType.BLINKGIRL, SiteType.COSPLAYTELE, SiteType.COSPLAYBOOBS, SiteType.STRAWBERRYFIELDS, SiteType.COSER,
         SiteType.FULLVIDEOS, SiteType.FUCKINGSESSION, SiteType.WUMAOBI, SiteType.XXXTUBE, SiteType.COOMER,
         SiteType.LEAKGALLERY,
     )
@@ -350,7 +351,7 @@ object SiteImageCardSettings {
         Subtitle("subtitle"),
     }
 
-    val sites: Set<SiteType> = setOf(SiteType.BUONDUA, SiteType.COSPLAYTELE, SiteType.COSPLAYBOOBS, SiteType.STRAWBERRYFIELDS, SiteType.COSER, SiteType.XHAMSTER, SiteType.COOMER, SiteType.LEAKGALLERY)
+    val sites: Set<SiteType> = setOf(SiteType.BUONDUA, SiteType.BLINKGIRL, SiteType.COSPLAYTELE, SiteType.COSPLAYBOOBS, SiteType.STRAWBERRYFIELDS, SiteType.COSER, SiteType.XHAMSTER, SiteType.COOMER, SiteType.LEAKGALLERY)
 
     private var version by mutableIntStateOf(0)
     private var listening = false

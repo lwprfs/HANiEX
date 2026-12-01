@@ -2,7 +2,7 @@
 
 # HANiEX
 
-Hanime1 · Javchu · MissAV · HentaiMama · OnAir · Strawberry · FapFolder · SupJav · RouVideo · XHamster · XXXTube · FullVideos · FuckingSession · Wumaobi · RedGifs · Coomer · LeakGallery · Buondua · Cosplaytele · Coser
+Hanime1 · Javchu · MissAV · HentaiMama · OnAir · Strawberry · FapFolder · SupJav · RouVideo · XHamster · XXXTube · FullVideos · FuckingSession · Wumaobi · RedGifs · Coomer · LeakGallery · Buondua · Blinkgirl · Cosplaytele · Coser
 
 OnAir 和 Strawberry 站点需要 [Tor VPN](https://play.google.com/store/apps/details?id=org.torproject.android)（见「支持的站点」）。
 
@@ -118,6 +118,7 @@ Telegram 群组：[https://t.me/Han1meViewer](https://t.me/Han1meViewer)
 | Coomer（`COOMER`） | 创作者图片与视频 | 首页、创作者列表、帖子、搜索、历史、站点设置。 |
 | LeakGallery（`LEAKGALLERY`） | 创作者图片、视频与短视频 | 首页、创作者列表、帖子、短视频、搜索、账号、历史、站点设置（使用带 token 的 JSON API）。 |
 | Buondua（`BUONDUA`） | 图集 | 首页、搜索、图集查看、历史、图片下载。 |
+| Blinkgirl（`BLINKGIRL`） | 图集（仅图片） | 首页分区、分类浏览、搜索、图集查看、历史、图片下载。 |
 | Cosplaytele（`COSPLAYTELE`） | Cosplay 图集与视频 | 首页、浏览、列表、帖子、搜索、历史、站点设置、图片下载。 |
 | Coser（`COSER`） | Cosplay 视频与图片 | 首页、列表、帖子、搜索、历史、站点设置。 |
 

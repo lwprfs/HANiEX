@@ -1191,6 +1191,10 @@ hanime1.me以外のドメインは、特定の時間帯にhanime1.meにリダイ
     <string name="backup_section_rouvideo_history">RouVideo 視聴履歴</string>
     <string name="backup_section_xhamster_history">xHamster 視聴履歴</string>
     <string name="backup_section_buondua_history">Buondua 閲覧履歴</string>
+    <string name="backup_section_blinkgirl_history">Blinkgirl 閲覧履歴</string>
+    <string name="site_blinkgirl_description">フォトアルバム（写真のみ）</string>
+    <string name="blinkgirl_drawer_categories">カテゴリ</string>
+    <string name="blinkgirl_photos_count">%d 枚の写真</string>
     <string name="backup_section_local_playlists">ローカルプレイリスト</string>
     <string name="backup_section_cookies_rouvideo">RouVideo ログイン情報</string>
     <string name="backup_section_cookies_xhamster">xHamster ログイン情報</string>

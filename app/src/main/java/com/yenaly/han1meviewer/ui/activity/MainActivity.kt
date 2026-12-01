@@ -79,6 +79,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
 import androidx.preference.PreferenceManager
 import com.google.android.material.snackbar.Snackbar
+import com.yenaly.han1meviewer.SitesHub.Blinkgirl.data.remote.BlinkgirlNetwork
 import com.yenaly.han1meviewer.SitesHub.Buondua.data.remote.BuonduaNetwork
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.remote.CosplayteleNetwork
 import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.remote.CosplayboobsNetwork
@@ -425,6 +426,10 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
 
             SiteType.BUONDUA -> {
                 BuonduaNetwork.rebuildNetwork()
+            }
+
+            SiteType.BLINKGIRL -> {
+                BlinkgirlNetwork.rebuildNetwork()
             }
 
             SiteType.COSPLAYTELE -> {

@@ -46,6 +46,7 @@ object SitePlayerSettings {
         SiteType.ROUVIDEO -> applicationContext.getString(R.string.site_rouvideo_name)
         SiteType.XHAMSTER -> applicationContext.getString(R.string.site_xhamster_name)
         SiteType.BUONDUA -> "Buondua"
+        SiteType.BLINKGIRL -> "Blinkgirl"
         SiteType.COSPLAYTELE -> "Cosplaytele"
         SiteType.COSPLAYBOOBS -> "Cosplayboobs"
         SiteType.STRAWBERRYFIELDS -> "Strawberry Fields"

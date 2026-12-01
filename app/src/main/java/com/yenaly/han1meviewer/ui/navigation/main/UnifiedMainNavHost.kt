@@ -6,6 +6,7 @@ import android.util.Log
 import com.yenaly.han1meviewer.SitesHub.FapFolder.ui.navigation.FapFolderNavHost
 import com.yenaly.han1meviewer.SitesHub.SupJav.ui.navigation.SupJavNavHost
 import com.yenaly.han1meviewer.SitesHub.RouVideo.ui.navigation.RouVideoNavHost
+import com.yenaly.han1meviewer.SitesHub.Blinkgirl.ui.navigation.BlinkgirlNavHost
 import com.yenaly.han1meviewer.SitesHub.Buondua.ui.navigation.BuonduaNavHost
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.ui.navigation.CosplayteleNavHost
 import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.ui.navigation.CosplayboobsNavHost
@@ -132,6 +133,14 @@ fun UnifiedMainNavHost(
             }
             SiteType.BUONDUA -> {
                 BuonduaNavHost(
+                    activity = activity,
+                    navigator = navigator,
+                    navigationState = navigationState,
+                    onDestinationChanged = onDestinationChanged,
+                )
+            }
+            SiteType.BLINKGIRL -> {
+                BlinkgirlNavHost(
                     activity = activity,
                     navigator = navigator,
                     navigationState = navigationState,

@@ -2,6 +2,7 @@ package com.yenaly.han1meviewer.ui.component
 
 import android.content.Context
 import coil3.ImageLoader
+import com.yenaly.han1meviewer.SitesHub.Blinkgirl.common.BlinkgirlImageLoader
 import com.yenaly.han1meviewer.SitesHub.Buondua.common.BuonduaImageLoader
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.common.CosplayteleImageLoader
 import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.common.CosplayboobsImageLoader
@@ -29,6 +30,7 @@ object SiteImageLoaders {
 
     fun forSite(site: SiteType?, context: Context): ImageLoader? = when (site) {
         SiteType.BUONDUA -> BuonduaImageLoader.get(context)
+        SiteType.BLINKGIRL -> BlinkgirlImageLoader.get(context)
         SiteType.COSPLAYTELE -> CosplayteleImageLoader.get(context)
         SiteType.COSPLAYBOOBS -> CosplayboobsImageLoader.get(context)
         SiteType.STRAWBERRYFIELDS -> StrawberryFieldsImageLoader.get(context)

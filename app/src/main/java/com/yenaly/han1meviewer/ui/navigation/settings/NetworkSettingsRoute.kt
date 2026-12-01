@@ -45,6 +45,7 @@ import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.SitesHub.SupJav.data.remote.SupJavNetwork
 import com.yenaly.han1meviewer.SitesHub.RouVideo.data.remote.RouVideoNetwork
 import com.yenaly.han1meviewer.SitesHub.XHamster.data.remote.XHamsterNetwork
+import com.yenaly.han1meviewer.SitesHub.Blinkgirl.data.remote.BlinkgirlNetwork
 import com.yenaly.han1meviewer.SitesHub.Buondua.data.remote.BuonduaNetwork
 import com.yenaly.han1meviewer.logic.network.HDns
 import com.yenaly.han1meviewer.logic.network.HProxySelector
@@ -89,6 +90,7 @@ private fun rebuildAllNetworks() {
     runCatching { XHamsterNetwork.rebuildNetwork() }
     runCatching { FapFolderNetwork.rebuildNetwork() }
     runCatching { BuonduaNetwork.rebuildNetwork() }
+    runCatching { BlinkgirlNetwork.rebuildNetwork() }
     runCatching { com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.remote.CosplayteleNetwork.rebuildNetwork() }
     runCatching { com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.remote.CosplayboobsNetwork.rebuildNetwork() }
     runCatching { com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.remote.StrawberryFieldsNetwork.rebuildNetwork() }

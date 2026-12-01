@@ -57,6 +57,7 @@ object DownloadLayout {
         SiteType.ROUVIDEO -> "RouVideo"
         SiteType.XHAMSTER -> "xHamster"
         SiteType.BUONDUA -> "Buondua"
+        SiteType.BLINKGIRL -> "Blinkgirl"
         SiteType.COSPLAYTELE -> "Cosplaytele"
         SiteType.COSPLAYBOOBS -> "Cosplayboobs"
         SiteType.STRAWBERRYFIELDS -> "StrawberryFields"
@@ -279,6 +280,8 @@ object SiteDownloadClients {
 
             SiteType.BUONDUA -> runCatching { com.yenaly.han1meviewer.SitesHub.Buondua.data.remote.BuonduaNetwork.streamClient }
                 .getOrDefault(ServiceCreator.downloadClient)
+            SiteType.BLINKGIRL -> runCatching { com.yenaly.han1meviewer.SitesHub.Blinkgirl.data.remote.BlinkgirlNetwork.streamClient }
+                .getOrDefault(ServiceCreator.downloadClient)
             SiteType.COSPLAYTELE -> runCatching { com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.remote.CosplayteleNetwork.sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
             SiteType.COSPLAYBOOBS -> runCatching { com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.remote.CosplayboobsNetwork.sharedOkHttpClient }
@@ -374,6 +377,9 @@ object SiteDownloadClients {
             )
             SiteType.BUONDUA -> runCatching {
                 com.yenaly.han1meviewer.SitesHub.Buondua.data.remote.BuonduaNetwork.mediaHeaders()
+            }.getOrDefault(emptyMap())
+            SiteType.BLINKGIRL -> runCatching {
+                com.yenaly.han1meviewer.SitesHub.Blinkgirl.data.remote.BlinkgirlNetwork.mediaHeaders()
             }.getOrDefault(emptyMap())
             SiteType.COSPLAYTELE -> {
                 val referer = com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.remote.CosplayteleNetwork

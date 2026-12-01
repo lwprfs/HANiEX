@@ -32,6 +32,7 @@ object SiteCheckIn {
         SiteType.ROUVIDEO -> "rouvideo"
         SiteType.XHAMSTER -> "xhamster"
         SiteType.BUONDUA -> "buondua"
+        SiteType.BLINKGIRL -> "blinkgirl"
         SiteType.COSPLAYTELE -> "cosplaytele"
         SiteType.COSPLAYBOOBS -> "cosplayboobs"
         SiteType.STRAWBERRYFIELDS -> "strawberryfields"
@@ -63,6 +64,7 @@ object SiteCheckIn {
             "rouvideo" -> SiteType.ROUVIDEO
             "xhamster" -> SiteType.XHAMSTER
             "buondua" -> SiteType.BUONDUA
+            "blinkgirl" -> SiteType.BLINKGIRL
             "cosplaytele" -> SiteType.COSPLAYTELE
             "cosplayboobs" -> SiteType.COSPLAYBOOBS
             "strawberryfields" -> SiteType.STRAWBERRYFIELDS
@@ -219,6 +221,18 @@ object SiteCheckIn {
                         releaseDate = 0L,
                         watchDate = it.watchDate,
                         videoCode = dishCode(SiteType.BUONDUA, it.videoCode),
+                    )
+                }
+        }
+        runCatching {
+            com.yenaly.han1meviewer.SitesHub.Blinkgirl.data.local.BlinkgirlDatabase.getInstance(context)
+                .blinkgirlHistoryDao().getPage(limit, 0).forEach {
+                    result += WatchHistoryEntity(
+                        coverUrl = it.coverUrl,
+                        title = it.title,
+                        releaseDate = 0L,
+                        watchDate = it.watchDate,
+                        videoCode = dishCode(SiteType.BLINKGIRL, it.videoCode),
                     )
                 }
         }

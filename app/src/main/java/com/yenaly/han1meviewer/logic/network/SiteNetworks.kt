@@ -173,6 +173,14 @@ object SiteNetworks {
             cloudflareFronted = true,
         ),
         SiteNetworkProfile(
+            siteType = SiteType.BLINKGIRL,
+            displayName = "Blinkgirl",
+            catalogKey = null,
+            defaultUrls = { listOf("https://blinkgirl.com") },
+            trailingSlash = false,
+            cloudflareFronted = true,
+        ),
+        SiteNetworkProfile(
             siteType = SiteType.COSPLAYTELE,
             displayName = "Cosplaytele",
             catalogKey = null,

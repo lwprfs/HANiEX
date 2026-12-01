@@ -183,7 +183,7 @@ object LocalWatchRecorder {
                 LeakGalleryHistoryRepo.upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
             }
 
-            SiteType.BUONDUA, SiteType.REDGIFS -> Unit
+            SiteType.BUONDUA, SiteType.BLINKGIRL, SiteType.REDGIFS -> Unit
         }
     }
 }

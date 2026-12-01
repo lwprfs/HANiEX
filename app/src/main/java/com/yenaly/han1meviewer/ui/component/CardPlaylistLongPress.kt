@@ -43,6 +43,7 @@ object CardPlaylistPrefs {
         SiteType.XXXTUBE,
         SiteType.COOMER,
         SiteType.BUONDUA,
+        SiteType.BLINKGIRL,
     )
 
     private fun siteKey(site: SiteType) = "${SettingsPreferenceKeys.CARD_LONG_PRESS_PLAYLIST}_${site.name}"

@@ -2,6 +2,9 @@ package com.yenaly.han1meviewer.ui.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.NavKey
+import com.yenaly.han1meviewer.SitesHub.Blinkgirl.ui.navigation.BlinkgirlAlbumRoute
+import com.yenaly.han1meviewer.SitesHub.Blinkgirl.ui.navigation.BlinkgirlHomeRoute
+import com.yenaly.han1meviewer.SitesHub.Blinkgirl.ui.navigation.BlinkgirlSearchRoute
 import com.yenaly.han1meviewer.SitesHub.Buondua.ui.navigation.BuonduaAlbumRoute
 import com.yenaly.han1meviewer.SitesHub.Buondua.ui.navigation.BuonduaHomeRoute
 import com.yenaly.han1meviewer.SitesHub.Buondua.ui.navigation.BuonduaSearchRoute
@@ -82,6 +85,7 @@ fun siteHomeKey(site: SiteType): NavKey = when (site) {
     SiteType.ROUVIDEO -> RouVideoHomeRoute
     SiteType.XHAMSTER -> XHamsterHomeRoute
     SiteType.BUONDUA -> BuonduaHomeRoute
+    SiteType.BLINKGIRL -> BlinkgirlHomeRoute
     SiteType.COSPLAYTELE -> CosplayteleHomeRoute
     SiteType.COSPLAYBOOBS -> CosplayboobsHomeRoute
     SiteType.STRAWBERRYFIELDS -> StrawberryFieldsHomeRoute
@@ -143,6 +147,7 @@ fun siteVideoKey(
     SiteType.ROUVIDEO -> RouVideoVideoRoute(videoCode = videoCode, resumePosition = resumePosition)
     SiteType.XHAMSTER -> XHamsterVideoRoute(videoCode = videoCode, resumePosition = resumePosition)
     SiteType.BUONDUA -> BuonduaAlbumRoute(videoCode = videoCode)
+    SiteType.BLINKGIRL -> BlinkgirlAlbumRoute(videoCode = videoCode)
     SiteType.COSPLAYTELE -> CosplaytelePostRoute(slug = videoCode, resumePosition = resumePosition)
     SiteType.COSPLAYBOOBS -> CosplayboobsPostRoute(slug = videoCode, resumePosition = resumePosition)
     SiteType.STRAWBERRYFIELDS -> StrawberryFieldsPostRoute(slug = videoCode, resumePosition = resumePosition)
@@ -167,6 +172,7 @@ fun siteSearchKey(site: SiteType, query: String?): NavKey = when (site) {
     SiteType.ROUVIDEO -> RouVideoSearchRoute(query = query)
     SiteType.XHAMSTER -> XHamsterSearchRoute(query = query)
     SiteType.BUONDUA -> BuonduaSearchRoute(query = query)
+    SiteType.BLINKGIRL -> BlinkgirlSearchRoute(query = query)
     SiteType.COSPLAYTELE -> CosplayteleSearchRoute(query = query)
     SiteType.COSPLAYBOOBS -> CosplayboobsSearchRoute(query = query)
     SiteType.STRAWBERRYFIELDS -> StrawberryFieldsSearchRoute(query = query)

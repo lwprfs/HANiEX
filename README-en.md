@@ -2,7 +2,7 @@
 
 # HANiEX
 
-Hanime1 · Javchu · MissAV · HentaiMama · OnAir · Strawberry · FapFolder · SupJav · RouVideo · XHamster · XXXTube · FullVideos · FuckingSession · Wumaobi · RedGifs · Coomer · LeakGallery · Buondua · Cosplaytele · Coser
+Hanime1 · Javchu · MissAV · HentaiMama · OnAir · Strawberry · FapFolder · SupJav · RouVideo · XHamster · XXXTube · FullVideos · FuckingSession · Wumaobi · RedGifs · Coomer · LeakGallery · Buondua · Blinkgirl · Cosplaytele · Coser
 
 [Tor VPN](https://play.google.com/store/apps/details?id=org.torproject.android) is required for the OnAir and Strawberry sites (see "Supported Sites").
 
@@ -120,6 +120,7 @@ The site is chosen in the site switcher (drawer / site dialog) and the whole UI 
 | Coomer (`COOMER`) | Creator photos and videos | Home, creator lists, posts, search, history, site settings. |
 | LeakGallery (`LEAKGALLERY`) | Creator photos, videos and shorts | Home, creator lists, posts, shorts, search, account, history, site settings (uses a token-based JSON API). |
 | Buondua (`BUONDUA`) | Image albums | Home, search, album viewer, history, image downloads. |
+| Blinkgirl (`BLINKGIRL`) | Image albums (photos only) | Home sections, category browse, search, album viewer, history, image downloads. |
 | Cosplaytele (`COSPLAYTELE`) | Cosplay photo sets and videos | Home, browse, lists, posts, search, history, site settings, image downloads. |
 | Coser (`COSER`) | Cosplay videos and photos | Home, lists, posts, search, history, site settings. |
 

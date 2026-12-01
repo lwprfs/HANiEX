@@ -128,7 +128,7 @@ fun siteMainRows(site: SiteType): List<SiteSettingsRow> {
         SiteType.COOMER -> playback(R.string.coomer_settings_title, R.string.coomer_settings_summary, CoomerSettingsRoute)
         SiteType.LEAKGALLERY -> playback(R.string.leakgallery_settings_title, R.string.leakgallery_settings_summary, LeakGallerySettingsRoute)
 
-        SiteType.HANIME, SiteType.JAVCHU, SiteType.ONAIR, SiteType.STRAWBERRY, SiteType.FAPFOLDER, SiteType.BUONDUA -> emptyList()
+        SiteType.HANIME, SiteType.JAVCHU, SiteType.ONAIR, SiteType.STRAWBERRY, SiteType.FAPFOLDER, SiteType.BUONDUA, SiteType.BLINKGIRL -> emptyList()
     }
 }
 

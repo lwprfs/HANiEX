@@ -79,6 +79,12 @@
             android:launchMode="singleTask"/>
 
         <activity
+            android:name=".SitesHub.Blinkgirl.cloudflare.BlinkgirlCloudflareActivity"
+            android:theme="@style/Theme.Hanime"
+            android:exported="false"
+            android:launchMode="singleTask"/>
+
+        <activity
             android:name=".SitesHub.Cosplaytele.cloudflare.CosplayteleCloudflareActivity"
             android:theme="@style/Theme.Hanime"
             android:exported="false"

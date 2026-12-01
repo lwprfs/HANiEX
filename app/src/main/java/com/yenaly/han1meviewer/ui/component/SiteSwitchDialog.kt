@@ -160,6 +160,13 @@ val DefaultSiteSwitchOptions: List<SiteSwitchOption> = listOf(
         accentColor = Color(0xFFFFB300),
     ),
     SiteSwitchOption(
+        name = "Blinkgirl",
+        description = applicationContext.getString(R.string.site_blinkgirl_description),
+        siteType = SiteType.BLINKGIRL,
+        logoRes = R.drawable.s_switch_blinkgirl,
+        accentColor = Color(0xFFEC407A),
+    ),
+    SiteSwitchOption(
         name = "Cosplaytele",
         description = applicationContext.getString(R.string.site_cosplaytele_description),
         siteType = SiteType.COSPLAYTELE,

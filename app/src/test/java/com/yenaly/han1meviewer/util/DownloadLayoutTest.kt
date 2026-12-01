@@ -11,6 +11,7 @@ class DownloadLayoutTest {
     private fun codeFor(site: SiteType): String = when (site) {
         SiteType.HANIME, SiteType.JAVCHU -> "123456"
         SiteType.BUONDUA -> SiteCheckIn.dishCode(site, "my-album/Videos/clip01")
+        SiteType.BLINKGIRL -> SiteCheckIn.dishCode(site, "my-album/Videos/clip01")
         SiteType.FAPFOLDER -> SiteCheckIn.dishCode(site, "Profiles/some_name/Videos/42")
         else -> SiteCheckIn.dishCode(site, "abc123")
     }

@@ -324,6 +324,7 @@ object DatabaseRepo {
             SiteType.ROUVIDEO -> "rou.video"
             SiteType.XHAMSTER -> "xHamster"
             SiteType.BUONDUA -> "Buondua"
+            SiteType.BLINKGIRL -> "Blinkgirl"
             SiteType.COSPLAYTELE -> "Cosplaytele"
             SiteType.COSPLAYBOOBS -> "Cosplayboobs"
             SiteType.STRAWBERRYFIELDS -> "Strawberry Fields"

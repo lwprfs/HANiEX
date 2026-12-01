@@ -56,6 +56,7 @@ import coil3.compose.AsyncImage
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.local.FapFolderHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.SupJav.data.repository.SupJavHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.RouVideo.data.repository.RouVideoHistoryRepo
+import com.yenaly.han1meviewer.SitesHub.Blinkgirl.data.repository.BlinkgirlHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.Buondua.data.repository.BuonduaHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.repository.CosplayteleHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.repository.CosplayboobsHistoryRepo
@@ -144,6 +145,7 @@ class UnifiedHistoryViewModel(application: Application) : AndroidViewModel(appli
         RouVideoHistoryRepo.init(application)
         XHamsterHistoryRepo.init(application)
         BuonduaHistoryRepo.init(application)
+        BlinkgirlHistoryRepo.init(application)
         CosplayteleHistoryRepo.init(application)
         CosplayboobsHistoryRepo.init(application)
         StrawberryFieldsHistoryRepo.init(application)
@@ -352,6 +354,21 @@ class UnifiedHistoryViewModel(application: Application) : AndroidViewModel(appli
                         it.lastPosition >= it.totalDuration - 3_000L,
             )
         }).sortedByDescending { it.watchDate }
+    }.combine(safe(BlinkgirlHistoryRepo.loadAll())) { base, blinkgirl ->
+        (base + blinkgirl.map {
+            UnifiedHistoryItem(
+                site = SiteType.BLINKGIRL,
+                code = it.videoCode,
+                title = it.title,
+                coverUrl = it.coverUrl,
+                watchDate = it.watchDate,
+                positionMs = 0L,
+                durationMs = 0L,
+                path = null,
+                subtitle = null,
+                completed = false,
+            )
+        }).sortedByDescending { it.watchDate }
     }.combine(safe(StrawberryFieldsHistoryRepo.loadAll())) { base, strawberryfields ->
         (base + strawberryfields.map {
             UnifiedHistoryItem(
@@ -518,6 +535,7 @@ class UnifiedHistoryViewModel(application: Application) : AndroidViewModel(appli
                     SiteType.ROUVIDEO -> RouVideoHistoryRepo.deleteByVideoCode(item.code)
                     SiteType.XHAMSTER -> XHamsterHistoryRepo.deleteByVideoCode(item.code)
                     SiteType.BUONDUA -> BuonduaHistoryRepo.deleteByVideoCode(item.code)
+                    SiteType.BLINKGIRL -> BlinkgirlHistoryRepo.deleteByVideoCode(item.code)
                     SiteType.COSPLAYTELE -> CosplayteleHistoryRepo.deleteByVideoCode(item.code)
                     SiteType.COSPLAYBOOBS -> CosplayboobsHistoryRepo.deleteByVideoCode(item.code)
                     SiteType.STRAWBERRYFIELDS -> StrawberryFieldsHistoryRepo.deleteByVideoCode(item.code)
@@ -548,6 +566,7 @@ class UnifiedHistoryViewModel(application: Application) : AndroidViewModel(appli
                 if (site == null || site == SiteType.ROUVIDEO) RouVideoHistoryRepo.deleteAll()
                 if (site == null || site == SiteType.XHAMSTER) XHamsterHistoryRepo.deleteAll()
                 if (site == null || site == SiteType.BUONDUA) BuonduaHistoryRepo.deleteAll()
+                if (site == null || site == SiteType.BLINKGIRL) BlinkgirlHistoryRepo.deleteAll()
                 if (site == null || site == SiteType.COSPLAYTELE) CosplayteleHistoryRepo.deleteAll()
                 if (site == null || site == SiteType.COSPLAYBOOBS) CosplayboobsHistoryRepo.deleteAll()
                 if (site == null || site == SiteType.STRAWBERRYFIELDS) StrawberryFieldsHistoryRepo.deleteAll()
@@ -613,6 +632,7 @@ private val filterSites = listOf(
     SiteType.ROUVIDEO,
     SiteType.XHAMSTER,
     SiteType.BUONDUA,
+    SiteType.BLINKGIRL,
     SiteType.COSPLAYTELE,
     SiteType.COSPLAYBOOBS,
     SiteType.STRAWBERRYFIELDS,
