@@ -6,15 +6,40 @@ import com.yenaly.han1meviewer.SitesHub.FullVideos.data.model.FullVideosEntityPa
 import com.yenaly.han1meviewer.SitesHub.FullVideos.data.model.FullVideosListPage
 import com.yenaly.han1meviewer.SitesHub.FullVideos.data.parser.FullVideosParser
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.io.IOException
 
 object FullVideosRepo {
 
+    private val RETRYABLE_CODES = setOf(408, 425, 429, 500, 502, 503, 504, 520, 521, 522, 523, 524)
+    private const val MAX_ATTEMPTS = 3
+
+    /**
+     * GET with a few retries for transient failures (timeouts, resets, 5xx/429, empty body),
+     * which otherwise surface as sporadic "bad HTTP" errors.
+     */
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
-        val response = FullVideosNetwork.service.get(url)
-        if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
-        response.body()?.string().orEmpty()
+        var last: IOException = IOException("Request failed")
+        for (attempt in 1..MAX_ATTEMPTS) {
+            if (attempt > 1) delay(500L * (attempt - 1))
+            try {
+                val response = FullVideosNetwork.service.get(url)
+                if (response.isSuccessful) {
+                    val body = response.body()?.string().orEmpty()
+                    if (body.isNotBlank()) return@withContext body
+                    last = IOException("Empty response")
+                    continue
+                }
+                val code = response.code()
+                response.errorBody()?.close()
+                last = IOException("HTTP $code")
+                if (code !in RETRYABLE_CODES) break
+            } catch (e: IOException) {
+                last = e
+            }
+        }
+        throw last
     }
 
     suspend fun listing(path: String, page: Int): Result<FullVideosListPage> = runCatching {
@@ -46,8 +71,9 @@ object FullVideosRepo {
 
     suspend fun detail(code: String): Result<FullVideosDetail> = runCatching {
         withContext(Dispatchers.Default) {
-            val html = fetchHtml(FullVideosConstants.videoUrl(code))
-            FullVideosParser.parseDetail(html, code)
+            val url = FullVideosConstants.videoUrl(code)
+            FullVideosParser.parseDetail(fetchHtml(url), code)
+                ?: FullVideosParser.parseDetail(fetchHtml(url), code)
                 ?: throw IOException("Could not read video page")
         }
     }

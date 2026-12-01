@@ -136,7 +136,7 @@ private tailrec fun Context.findHostActivity(): Activity? = when (this) {
 private fun buildFullVideosMediaSource(context: Context, url: String, referer: String): MediaSource {
     val base = referer.ifBlank { FullVideosNetwork.baseUrl + "/" }
     val origin = base.trimEnd('/')
-    val http = OkHttpDataSource.Factory(FullVideosNetwork.sharedOkHttpClient)
+    val http = OkHttpDataSource.Factory(FullVideosNetwork.streamClient)
         .setDefaultRequestProperties(
             hashMapOf(
                 "Referer" to base,
@@ -275,6 +275,23 @@ fun FullVideosVideoScreen(
             player.setMediaSource(buildFullVideosMediaSource(context, url, referer))
             player.prepare()
             player.setPlaybackSpeed(playerState.speed)
+            player.addListener(object : androidx.media3.common.Player.Listener {
+                override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                    Log.w(PLAYER_TAG, "Playback error ${error.errorCodeName}", error)
+                    // 2000..2999 = network / HTTP-status / IO errors: try fresh links.
+                    if (error.errorCode !in 2000..2999) return
+                    scope.launch {
+                        val fresh = viewModel.refreshStream() ?: return@launch
+                        val pos = player.currentPosition
+                        currentMediaUrl.value = fresh.url
+                        player.setMediaSource(buildFullVideosMediaSource(context, fresh.url, referer))
+                        player.prepare()
+                        player.seekTo(pos)
+                        player.playWhenReady = true
+                        viewModel.commitRefreshed(fresh)
+                    }
+                }
+            })
             exoPlayer.value = player
             currentMediaUrl.value = url
         } else {

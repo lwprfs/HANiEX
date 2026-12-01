@@ -49,12 +49,16 @@ class FullVideosVideoViewModel : ViewModel() {
 
     val referer: StateFlow<String> = MutableStateFlow("").asStateFlow()
 
+    data class RefreshedStream(val label: String, val url: String, val options: Map<String, String>)
+
+    private var recoverAttempts = 0
     private var currentCode: String = ""
     private var loadJob: Job? = null
 
     fun load(code: String, force: Boolean = false) {
         if (!force && currentCode == code && _detailState.value is FullVideosDetailState.Success) return
         currentCode = code
+        recoverAttempts = 0
         loadJob?.cancel()
         _detailState.value = FullVideosDetailState.Loading
         _streamState.value = FullVideosStreamState.Idle
@@ -97,6 +101,23 @@ class FullVideosVideoViewModel : ViewModel() {
             )
         }
         _streamState.value = FullVideosStreamState.Success
+    }
+
+    /**
+     * Re-fetches the page for fresh stream links after a network/HTTP playback error
+     * (expired or rejected get_file link). Limited attempts per load.
+     */
+    suspend fun refreshStream(): RefreshedStream? {
+        if (recoverAttempts >= 3 || currentCode.isBlank()) return null
+        recoverAttempts++
+        val detail = FullVideosRepo.detail(currentCode).getOrNull() ?: return null
+        val label = _playerState.value.quality
+        val src = detail.sources.firstOrNull { it.label == label } ?: pick(detail.sources) ?: return null
+        return RefreshedStream(src.label, src.url, detail.sources.associate { it.label to it.url })
+    }
+
+    fun commitRefreshed(r: RefreshedStream) = _playerState.update {
+        it.copy(url = r.url, quality = r.label, qualityOptions = r.options)
     }
 
     fun retry() = load(currentCode, force = true)
