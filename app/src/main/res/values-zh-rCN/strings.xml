@@ -1887,4 +1887,14 @@
     <string name="logv_failed">操作失败：%1$s</string>
     <!-- HornySimp -->
     <string name="backup_section_hornysimp_history">HornySimp 观看历史</string>
+    <string name="storage_total_used">已使用空间</string>
+    <string name="storage_label_downloads">下载</string>
+    <string name="storage_label_cache">缓存</string>
+    <string name="storage_label_free">可用空间</string>
+    <string name="storage_section_cleanup">清理</string>
+    <string name="logv_status_recording">记录中，重现问题后再回到此页</string>
+    <string name="logv_more">更多</string>
+    <string name="logv_advanced">高级筛选</string>
+    <string name="logv_clear_search">清除搜索</string>
+    <string name="sched_status_ready">当前可以下载</string>
 </resources>

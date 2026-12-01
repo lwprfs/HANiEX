@@ -4000,4 +4000,14 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="hornysimp_err_no_link">No directly playable link found on any server. Try again later.</string>
     <string name="hornysimp_home_sections">Home sections</string>
     <string name="hornysimp_home_sections_hint">Reorder the home sections or hide the ones you do not want.</string>
+    <string name="storage_total_used">Used by the app</string>
+    <string name="storage_label_downloads">Downloads</string>
+    <string name="storage_label_cache">Cache</string>
+    <string name="storage_label_free">Free on device</string>
+    <string name="storage_section_cleanup">Clean up</string>
+    <string name="logv_status_recording">Recording. Reproduce the problem, then come back here</string>
+    <string name="logv_more">More</string>
+    <string name="logv_advanced">Advanced filters</string>
+    <string name="logv_clear_search">Clear search</string>
+    <string name="sched_status_ready">Downloads allowed right now</string>
 </resources>

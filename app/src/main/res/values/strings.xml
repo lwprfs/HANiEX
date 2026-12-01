@@ -4041,4 +4041,14 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="hornysimp_err_no_link">所有伺服器都找不到可直接播放的連結，請稍後再試</string>
     <string name="hornysimp_home_sections">首頁分頁</string>
     <string name="hornysimp_home_sections_hint">調整首頁分頁順序，或隱藏不需要的分頁。</string>
+    <string name="storage_total_used">已使用空間</string>
+    <string name="storage_label_downloads">下載</string>
+    <string name="storage_label_cache">快取</string>
+    <string name="storage_label_free">可用空間</string>
+    <string name="storage_section_cleanup">清理</string>
+    <string name="logv_status_recording">記錄中，重現問題後再回到此頁</string>
+    <string name="logv_more">更多</string>
+    <string name="logv_advanced">進階篩選</string>
+    <string name="logv_clear_search">清除搜尋</string>
+    <string name="sched_status_ready">目前可以下載</string>
 </resources>
