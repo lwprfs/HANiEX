@@ -317,6 +317,12 @@ object PlaylistDownloader {
                 val source = detail.sources.maxByOrNull { it.height } ?: noVideo()
                 video(source.url, source.label, detail.title, detail.coverUrl)
             }
+            SiteType.HORNYSIMP -> {
+                val detail = com.yenaly.han1meviewer.SitesHub.HornySimp.data.remote.HornySimpRepo
+                    .detail(code).getOrThrow()
+                val source = detail.sources.firstOrNull() ?: noVideo()
+                video(source.url, source.label, detail.title, detail.coverUrl)
+            }
 
             SiteType.FULLVIDEOS -> {
                 val detail = com.yenaly.han1meviewer.SitesHub.FullVideos.data.remote.FullVideosRepo

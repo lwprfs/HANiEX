@@ -29,6 +29,7 @@ object SiteLayoutSettings {
         SiteType.BLINKGIRL,
         SiteType.FULLVIDEOS,
         SiteType.FUCKINGSESSION,
+        SiteType.HORNYSIMP,
         SiteType.WUMAOBI,
         SiteType.XXXTUBE,
     )
@@ -94,6 +95,7 @@ object SiteCardSettings {
         SiteType.XHAMSTER,
         SiteType.FULLVIDEOS,
         SiteType.FUCKINGSESSION,
+        SiteType.HORNYSIMP,
         SiteType.WUMAOBI,
         SiteType.XXXTUBE,
     )
@@ -275,7 +277,7 @@ object SiteImageSettings {
     val sites: Set<SiteType> = setOf(
         SiteType.MISSAV, SiteType.HENTAIMAMA, SiteType.ONAIR, SiteType.STRAWBERRY, SiteType.FAPFOLDER, SiteType.SUPJAV,
         SiteType.ROUVIDEO, SiteType.XHAMSTER, SiteType.BUONDUA, SiteType.BLINKGIRL, SiteType.COSPLAYTELE, SiteType.COSPLAYBOOBS, SiteType.STRAWBERRYFIELDS, SiteType.COSER,
-        SiteType.FULLVIDEOS, SiteType.FUCKINGSESSION, SiteType.WUMAOBI, SiteType.XXXTUBE, SiteType.COOMER,
+        SiteType.FULLVIDEOS, SiteType.FUCKINGSESSION, SiteType.HORNYSIMP, SiteType.WUMAOBI, SiteType.XXXTUBE, SiteType.COOMER,
         SiteType.LEAKGALLERY,
     )
 

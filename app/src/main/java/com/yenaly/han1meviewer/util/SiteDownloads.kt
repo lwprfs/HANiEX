@@ -64,6 +64,7 @@ object DownloadLayout {
         SiteType.COSER -> "Coser"
         SiteType.FULLVIDEOS -> "FullVideos"
         SiteType.FUCKINGSESSION -> "FuckingSession"
+        SiteType.HORNYSIMP -> "HornySimp"
         SiteType.REDGIFS -> "RedGifs"
         SiteType.XXXTUBE -> "XXXTube"
         SiteType.COOMER -> "Coomer"
@@ -301,6 +302,8 @@ object SiteDownloadClients {
                 .getOrDefault(ServiceCreator.downloadClient)
             SiteType.FUCKINGSESSION -> runCatching { com.yenaly.han1meviewer.SitesHub.FuckingSession.data.remote.FuckingSessionNetwork.sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
+            SiteType.HORNYSIMP -> runCatching { com.yenaly.han1meviewer.SitesHub.HornySimp.data.remote.HornySimpNetwork.sharedOkHttpClient }
+                .getOrDefault(ServiceCreator.downloadClient)
             SiteType.WUMAOBI -> runCatching { com.yenaly.han1meviewer.SitesHub.Wumaobi.data.remote.WumaobiNetwork.sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
             SiteType.XXXTUBE -> runCatching { com.yenaly.han1meviewer.SitesHub.XXXTube.data.remote.XXXTubeNetwork.sharedOkHttpClient }
@@ -357,6 +360,11 @@ object SiteDownloadClients {
             }
             SiteType.FUCKINGSESSION -> {
                 val referer = com.yenaly.han1meviewer.SitesHub.FuckingSession.data.remote.FuckingSessionNetwork
+                    .streamRefererFor(SiteCheckIn.rawCodeOfDishCode(videoCode))
+                mapOf("Referer" to referer)
+            }
+            SiteType.HORNYSIMP -> {
+                val referer = com.yenaly.han1meviewer.SitesHub.HornySimp.data.remote.HornySimpNetwork
                     .streamRefererFor(SiteCheckIn.rawCodeOfDishCode(videoCode))
                 mapOf("Referer" to referer)
             }

@@ -79,6 +79,7 @@ object CrossSiteNavigator {
         SiteType.COSER -> "Coser"
         SiteType.FULLVIDEOS -> "FullVideos"
         SiteType.FUCKINGSESSION -> "FuckingSession"
+        SiteType.HORNYSIMP -> "HornySimp"
         SiteType.REDGIFS -> "RedGifs"
         SiteType.XXXTUBE -> "X-X-X.tube"
         SiteType.COOMER -> "Coomer"

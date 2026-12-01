@@ -39,6 +39,7 @@ object CardPlaylistPrefs {
         SiteType.COSER,
         SiteType.FULLVIDEOS,
         SiteType.FUCKINGSESSION,
+        SiteType.HORNYSIMP,
         SiteType.WUMAOBI,
         SiteType.XXXTUBE,
         SiteType.COOMER,

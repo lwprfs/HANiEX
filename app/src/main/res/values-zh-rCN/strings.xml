@@ -1885,4 +1885,6 @@
     <string name="logv_copy_truncated">仅复制最新部分</string>
     <string name="logv_saved">日志已保存</string>
     <string name="logv_failed">操作失败：%1$s</string>
+    <!-- HornySimp -->
+    <string name="backup_section_hornysimp_history">HornySimp 观看历史</string>
 </resources>

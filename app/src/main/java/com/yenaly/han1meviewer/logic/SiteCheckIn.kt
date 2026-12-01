@@ -39,6 +39,7 @@ object SiteCheckIn {
         SiteType.COSER -> "coser"
         SiteType.FULLVIDEOS -> "fullvideos"
         SiteType.FUCKINGSESSION -> "fuckingsession"
+        SiteType.HORNYSIMP -> "hornysimp"
         SiteType.REDGIFS -> "redgifs"
         SiteType.XXXTUBE -> "xxxtube"
         SiteType.COOMER -> "coomer"
@@ -71,6 +72,7 @@ object SiteCheckIn {
             "coser" -> SiteType.COSER
             "fullvideos" -> SiteType.FULLVIDEOS
             "fuckingsession" -> SiteType.FUCKINGSESSION
+            "hornysimp" -> SiteType.HORNYSIMP
             "redgifs" -> SiteType.REDGIFS
             "xxxtube" -> SiteType.XXXTUBE
             "coomer" -> SiteType.COOMER
@@ -329,6 +331,18 @@ object SiteCheckIn {
                         releaseDate = 0L,
                         watchDate = it.watchDate,
                         videoCode = dishCode(SiteType.FUCKINGSESSION, it.videoCode),
+                    )
+                }
+        }
+        runCatching {
+            com.yenaly.han1meviewer.SitesHub.HornySimp.data.local.HornySimpDatabase.getInstance(context)
+                .hornySimpHistoryDao().getPage(limit, 0).forEach {
+                    result += WatchHistoryEntity(
+                        coverUrl = it.coverUrl,
+                        title = it.title,
+                        releaseDate = 0L,
+                        watchDate = it.watchDate,
+                        videoCode = dishCode(SiteType.HORNYSIMP, it.videoCode),
                     )
                 }
         }

@@ -129,6 +129,10 @@ private fun siteScreenContents(site: SiteType, rowKey: String): IntArray = when 
         R.string.fuckingsession_home_sections, R.string.fuckingsession_troubleshooting,
         R.string.fuckingsession_reset_defaults,
     )
+    SiteType.HORNYSIMP -> intArrayOf(
+        R.string.hornysimp_home_sections, R.string.hornysimp_troubleshooting,
+        R.string.hornysimp_reset_defaults,
+    )
     SiteType.XXXTUBE -> intArrayOf(
         R.string.xxxtube_home_sections, R.string.xxxtube_troubleshooting,
         R.string.xxxtube_reset_defaults,

@@ -47,6 +47,8 @@ import com.yenaly.han1meviewer.SitesHub.FullVideos.data.local.FullVideosDatabase
 import com.yenaly.han1meviewer.SitesHub.FullVideos.data.local.FullVideosHistoryEntity
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.data.local.FuckingSessionDatabase
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.data.local.FuckingSessionHistoryEntity
+import com.yenaly.han1meviewer.SitesHub.HornySimp.data.local.HornySimpDatabase
+import com.yenaly.han1meviewer.SitesHub.HornySimp.data.local.HornySimpHistoryEntity
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.data.local.WumaobiDatabase
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.data.local.WumaobiHistoryEntity
 import com.yenaly.han1meviewer.SitesHub.XXXTube.data.local.XXXTubeDatabase
@@ -100,6 +102,7 @@ object BackupManager {
         COSER_HISTORY(R.string.backup_section_coser_history, Group.DATA),
         FULLVIDEOS_HISTORY(R.string.backup_section_fullvideos_history, Group.DATA),
         FUCKINGSESSION_HISTORY(R.string.backup_section_fuckingsession_history, Group.DATA),
+        HORNYSIMP_HISTORY(R.string.backup_section_hornysimp_history, Group.DATA),
         WUMAOBI_HISTORY(R.string.backup_section_wumaobi_history, Group.DATA),
         XXXTUBE_HISTORY(R.string.backup_section_xxxtube_history, Group.DATA),
         COOMER_HISTORY(R.string.backup_section_coomer_history, Group.DATA),
@@ -166,6 +169,7 @@ object BackupManager {
         val coserHistories: List<CoserHistoryEntity>? = null,
         val fullVideosHistories: List<FullVideosHistoryEntity>? = null,
         val fuckingSessionHistories: List<FuckingSessionHistoryEntity>? = null,
+        val hornySimpHistories: List<HornySimpHistoryEntity>? = null,
         val wumaobiHistories: List<WumaobiHistoryEntity>? = null,
         val xxxTubeHistories: List<XXXTubeHistoryEntity>? = null,
         val coomerHistories: List<CoomerHistoryEntity>? = null,
@@ -359,6 +363,11 @@ object BackupManager {
                 deleteAll(); insertAll(it)
             }
         }
+        backup.hornySimpHistories?.takeIf { Section.HORNYSIMP_HISTORY in sections }?.let {
+            HornySimpDatabase.getInstance(context).hornySimpHistoryDao().apply {
+                deleteAll(); insertAll(it)
+            }
+        }
         backup.wumaobiHistories?.takeIf { Section.WUMAOBI_HISTORY in sections }?.let {
             WumaobiDatabase.getInstance(context).wumaobiHistoryDao().apply {
                 deleteAll(); insertAll(it)
@@ -492,6 +501,8 @@ object BackupManager {
                 FullVideosDatabase.getInstance(context).fullVideosHistoryDao().getAllHistorySync() else null,
             fuckingSessionHistories = if (Section.FUCKINGSESSION_HISTORY in sections)
                 FuckingSessionDatabase.getInstance(context).fuckingSessionHistoryDao().getAllHistorySync() else null,
+            hornySimpHistories = if (Section.HORNYSIMP_HISTORY in sections)
+                HornySimpDatabase.getInstance(context).hornySimpHistoryDao().getAllHistorySync() else null,
             wumaobiHistories = if (Section.WUMAOBI_HISTORY in sections)
                 WumaobiDatabase.getInstance(context).wumaobiHistoryDao().getAllHistorySync() else null,
             coomerHistories = if (Section.COOMER_HISTORY in sections)

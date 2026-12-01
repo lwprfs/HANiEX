@@ -14,6 +14,7 @@ import com.yenaly.han1meviewer.SitesHub.HentaiMama.common.HentaiMamaImageLoader
 import com.yenaly.han1meviewer.SitesHub.RouVideo.common.RouVideoImageLoader
 import com.yenaly.han1meviewer.SitesHub.FullVideos.common.FullVideosImageLoader
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.common.FuckingSessionImageLoader
+import com.yenaly.han1meviewer.SitesHub.HornySimp.common.HornySimpImageLoader
 import com.yenaly.han1meviewer.SitesHub.XXXTube.common.XXXTubeImageLoader
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.SitesHub.SupJav.common.SupJavImageLoader
@@ -43,6 +44,7 @@ object SiteImageLoaders {
         SiteType.SUPJAV -> SupJavImageLoader.get(context)
         SiteType.FULLVIDEOS -> FullVideosImageLoader.get(context)
         SiteType.FUCKINGSESSION -> FuckingSessionImageLoader.get(context)
+        SiteType.HORNYSIMP -> HornySimpImageLoader.get(context)
         SiteType.REDGIFS -> com.yenaly.han1meviewer.SitesHub.RedGifs.common.RedGifsImageLoader.get(context)
         SiteType.XXXTUBE -> com.yenaly.han1meviewer.SitesHub.XXXTube.common.XXXTubeImageLoader.get(context)
         SiteType.WUMAOBI -> com.yenaly.han1meviewer.SitesHub.Wumaobi.common.WumaobiImageLoader.get(context)

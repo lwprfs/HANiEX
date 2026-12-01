@@ -121,6 +121,12 @@
             android:launchMode="singleTask"/>
 
         <activity
+            android:name=".SitesHub.HornySimp.cloudflare.HornySimpCloudflareActivity"
+            android:theme="@style/Theme.Hanime"
+            android:exported="false"
+            android:launchMode="singleTask"/>
+
+        <activity
             android:name=".SitesHub.XXXTube.cloudflare.XXXTubeCloudflareActivity"
             android:theme="@style/Theme.Hanime"
             android:exported="false"

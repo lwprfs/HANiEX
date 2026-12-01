@@ -32,6 +32,9 @@ import com.yenaly.han1meviewer.SitesHub.FapFolder.ui.navigation.FapFolderSearchR
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.ui.navigation.FuckingSessionHomeRoute
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.ui.navigation.FuckingSessionSearchRoute
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.ui.navigation.FuckingSessionVideoRoute
+import com.yenaly.han1meviewer.SitesHub.HornySimp.ui.navigation.HornySimpHomeRoute
+import com.yenaly.han1meviewer.SitesHub.HornySimp.ui.navigation.HornySimpSearchRoute
+import com.yenaly.han1meviewer.SitesHub.HornySimp.ui.navigation.HornySimpVideoRoute
 import com.yenaly.han1meviewer.SitesHub.FullVideos.ui.navigation.FullVideosHomeRoute
 import com.yenaly.han1meviewer.SitesHub.FullVideos.ui.navigation.FullVideosSearchRoute
 import com.yenaly.han1meviewer.SitesHub.FullVideos.ui.navigation.FullVideosVideoRoute
@@ -92,6 +95,7 @@ fun siteHomeKey(site: SiteType): NavKey = when (site) {
     SiteType.COSER -> CoserHomeRoute
     SiteType.FULLVIDEOS -> FullVideosHomeRoute
     SiteType.FUCKINGSESSION -> FuckingSessionHomeRoute
+    SiteType.HORNYSIMP -> HornySimpHomeRoute
     SiteType.REDGIFS -> RedGifsHomeRoute
     SiteType.XXXTUBE -> XXXTubeHomeRoute
     SiteType.COOMER -> CoomerHomeRoute
@@ -154,6 +158,7 @@ fun siteVideoKey(
     SiteType.COSER -> CoserPostRoute(slug = videoCode, resumePosition = resumePosition)
     SiteType.FULLVIDEOS -> FullVideosVideoRoute(videoCode = videoCode, resumePosition = resumePosition)
     SiteType.FUCKINGSESSION -> FuckingSessionVideoRoute(videoCode = videoCode, resumePosition = resumePosition)
+    SiteType.HORNYSIMP -> HornySimpVideoRoute(videoCode = videoCode, resumePosition = resumePosition)
     SiteType.REDGIFS -> RedGifsGifRoute(id = videoCode)
     SiteType.XXXTUBE -> XXXTubeVideoRoute(videoCode = videoCode, resumePosition = resumePosition)
     SiteType.COOMER -> CoomerPostRoute(slug = videoCode, resumePosition = resumePosition)
@@ -179,6 +184,7 @@ fun siteSearchKey(site: SiteType, query: String?): NavKey = when (site) {
     SiteType.COSER -> CoserSearchRoute(query = query)
     SiteType.FULLVIDEOS -> FullVideosSearchRoute(query = query)
     SiteType.FUCKINGSESSION -> FuckingSessionSearchRoute(query = query)
+    SiteType.HORNYSIMP -> HornySimpSearchRoute(query = query)
     SiteType.REDGIFS -> RedGifsSearchRoute(query = query)
     SiteType.XXXTUBE -> XXXTubeSearchRoute(query = query)
     SiteType.COOMER -> CoomerSearchRoute(query = query)

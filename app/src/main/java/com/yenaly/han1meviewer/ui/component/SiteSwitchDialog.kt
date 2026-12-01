@@ -223,6 +223,13 @@ val DefaultSiteSwitchOptions: List<SiteSwitchOption> = listOf(
         accentColor = Color(0xFFFF5A36),
     ),
     SiteSwitchOption(
+        name = "HornySimp",
+        description = applicationContext.getString(R.string.site_hornysimp_description),
+        siteType = SiteType.HORNYSIMP,
+        logoRes = R.drawable.s_switch_hornysimp,
+        accentColor = Color(0xFFD81B60),
+    ),
+    SiteSwitchOption(
         name = "RedGifs",
         description = applicationContext.getString(R.string.site_redgifs_description),
         siteType = SiteType.REDGIFS,

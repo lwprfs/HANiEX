@@ -37,6 +37,10 @@ import com.yenaly.han1meviewer.SitesHub.FullVideos.ui.navigation.FullVideosSearc
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.ui.navigation.FuckingSessionHistoryRoute
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.ui.navigation.FuckingSessionListRoute
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.ui.navigation.FuckingSessionSearchRoute
+import com.yenaly.han1meviewer.SitesHub.HornySimp.ui.navigation.HornySimpHistoryRoute
+import com.yenaly.han1meviewer.SitesHub.HornySimp.ui.navigation.HornySimpListRoute
+import com.yenaly.han1meviewer.SitesHub.HornySimp.ui.navigation.HornySimpModelsRoute
+import com.yenaly.han1meviewer.SitesHub.HornySimp.ui.navigation.HornySimpSearchRoute
 import com.yenaly.han1meviewer.SitesHub.RedGifs.data.remote.RedGifsAuth
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.browse.RedGifsUsersMode
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.navigation.RedGifsFeedRoute
@@ -395,6 +399,26 @@ fun siteDrawerSections(context: Context, site: SiteType, loggedIn: Boolean): Lis
             SiteDrawerSection(
                 library,
                 listOf(entry(str(R.string.watch_history), history, FuckingSessionHistoryRoute)),
+            ),
+        )
+
+        SiteType.HORNYSIMP -> listOf(
+            SiteDrawerSection(
+                browse,
+                listOf(
+                    home,
+                    checkIn,
+                    entry(str(R.string.search), R.drawable.ic_baseline_search_24, HornySimpSearchRoute()),
+                    entry("Latest Leaks", R.drawable.baseline_grid_24, HornySimpListRoute("Latest Leaks", "/leaked-clips")),
+                    entry("HD Porn", R.drawable.baseline_grid_24, HornySimpListRoute("HD Porn", "/hd-porns")),
+                    entry("JAV", R.drawable.baseline_grid_24, HornySimpListRoute("JAV", "/jav")),
+                    entry("Trending", R.drawable.baseline_grid_24, HornySimpListRoute("Trending", "/trending")),
+                    entry(str(R.string.hornysimp_models_title), R.drawable.baseline_grid_24, HornySimpModelsRoute),
+                ),
+            ),
+            SiteDrawerSection(
+                library,
+                listOf(entry(str(R.string.watch_history), history, HornySimpHistoryRoute)),
             ),
         )
 

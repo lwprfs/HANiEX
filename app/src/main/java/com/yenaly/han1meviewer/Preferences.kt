@@ -23,7 +23,7 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.ExperimentalTime
 
 enum class SiteType {
-    HANIME, MISSAV, HENTAIMAMA, JAVCHU, ONAIR, FAPFOLDER, SUPJAV, ROUVIDEO, XHAMSTER, BUONDUA, COSPLAYTELE, COSER, FULLVIDEOS, FUCKINGSESSION, REDGIFS, WUMAOBI, XXXTUBE, COOMER, LEAKGALLERY, STRAWBERRY, STRAWBERRYFIELDS, COSPLAYBOOBS, BLINKGIRL
+    HANIME, MISSAV, HENTAIMAMA, JAVCHU, ONAIR, FAPFOLDER, SUPJAV, ROUVIDEO, XHAMSTER, BUONDUA, COSPLAYTELE, COSER, FULLVIDEOS, FUCKINGSESSION, REDGIFS, WUMAOBI, XXXTUBE, COOMER, LEAKGALLERY, STRAWBERRY, STRAWBERRYFIELDS, COSPLAYBOOBS, BLINKGIRL, HORNYSIMP
 }
 
 object MissAvConstants {
@@ -233,6 +233,9 @@ object Preferences {
 
     val fuckingSessionBaseUrl: String
         get() = SiteNetworkPrefs.baseUrl(SiteType.FUCKINGSESSION)
+
+    val hornySimpBaseUrl: String
+        get() = SiteNetworkPrefs.baseUrl(SiteType.HORNYSIMP)
 
     val redGifsBaseUrl: String
         get() = SiteNetworkPrefs.baseUrl(SiteType.REDGIFS)

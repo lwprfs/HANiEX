@@ -35,6 +35,7 @@ import com.yenaly.han1meviewer.SitesHub.FapFolder.ui.navigation.FapFolderLoginRo
 import com.yenaly.han1meviewer.SitesHub.FapFolder.ui.navigation.FapFolderPrivacyRoute
 import com.yenaly.han1meviewer.SitesHub.FapFolder.ui.navigation.FapFolderRegisterRoute
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.ui.navigation.FuckingSessionSettingsRoute
+import com.yenaly.han1meviewer.SitesHub.HornySimp.ui.navigation.HornySimpSettingsRoute
 import com.yenaly.han1meviewer.SitesHub.FullVideos.ui.navigation.FullVideosSettingsRoute
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.navigation.HentaiMamaHomeSettingsRoute
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.navigation.HentaiMamaVideoSettingsRoute
@@ -122,6 +123,7 @@ fun siteMainRows(site: SiteType): List<SiteSettingsRow> {
         SiteType.COSER -> playback(R.string.coser_settings_title, R.string.coser_settings_summary, CoserSettingsRoute)
         SiteType.FULLVIDEOS -> playback(R.string.fullvideos_settings_playback_title, R.string.fullvideos_settings_playback_summary, FullVideosSettingsRoute)
         SiteType.FUCKINGSESSION -> playback(R.string.fuckingsession_settings_playback_title, R.string.fuckingsession_settings_playback_summary, FuckingSessionSettingsRoute)
+        SiteType.HORNYSIMP -> playback(R.string.hornysimp_settings_playback_title, R.string.hornysimp_settings_playback_summary, HornySimpSettingsRoute)
         SiteType.REDGIFS -> playback(R.string.redgifs_settings_title, R.string.redgifs_settings_summary, RedGifsSettingsRoute)
         SiteType.WUMAOBI -> playback(R.string.wumaobi_settings_playback_title, R.string.wumaobi_settings_playback_summary, WumaobiSettingsRoute)
         SiteType.XXXTUBE -> playback(R.string.xxxtube_settings_playback_title, R.string.xxxtube_settings_playback_summary, XXXTubeSettingsRoute)
@@ -235,6 +237,9 @@ private fun siteResetAction(site: SiteType): (suspend () -> Unit)? = when (site)
     }
     SiteType.FUCKINGSESSION -> {
         { com.yenaly.han1meviewer.SitesHub.FuckingSession.common.FuckingSessionSettings.resetToDefaults() }
+    }
+    SiteType.HORNYSIMP -> {
+        { com.yenaly.han1meviewer.SitesHub.HornySimp.common.HornySimpSettings.resetToDefaults() }
     }
     SiteType.LEAKGALLERY -> {
         { com.yenaly.han1meviewer.SitesHub.LeakGallery.common.LeakGallerySettings.resetToDefaults() }

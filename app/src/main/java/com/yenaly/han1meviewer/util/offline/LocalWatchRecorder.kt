@@ -9,6 +9,7 @@ import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.repository.Cosplayboob
 import com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.repository.StrawberryFieldsHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.local.FapFolderHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.data.repository.FuckingSessionHistoryRepo
+import com.yenaly.han1meviewer.SitesHub.HornySimp.data.repository.HornySimpHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.FullVideos.data.repository.FullVideosHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.local.HentaiMamaHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.data.repository.LeakGalleryHistoryRepo
@@ -161,6 +162,10 @@ object LocalWatchRecorder {
             SiteType.FUCKINGSESSION -> {
                 FuckingSessionHistoryRepo.init(application)
                 FuckingSessionHistoryRepo.upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
+            }
+            SiteType.HORNYSIMP -> {
+                HornySimpHistoryRepo.init(application)
+                HornySimpHistoryRepo.upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
             }
 
             SiteType.WUMAOBI -> {

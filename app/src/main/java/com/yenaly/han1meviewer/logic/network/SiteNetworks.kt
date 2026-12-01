@@ -229,6 +229,14 @@ object SiteNetworks {
             cloudflareFronted = true,
         ),
         SiteNetworkProfile(
+            siteType = SiteType.HORNYSIMP,
+            displayName = "HornySimp",
+            catalogKey = null,
+            defaultUrls = { listOf("https://hornysimp.com") },
+            trailingSlash = false,
+            cloudflareFronted = true,
+        ),
+        SiteNetworkProfile(
             siteType = SiteType.WUMAOBI,
             displayName = "Wumaobi",
             catalogKey = null,

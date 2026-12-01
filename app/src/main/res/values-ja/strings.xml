@@ -1885,4 +1885,6 @@ hanime1.me以外のドメインは、特定の時間帯にhanime1.meにリダイ
     <string name="logv_copy_truncated">新しい部分のみコピーしました</string>
     <string name="logv_saved">ログを保存しました</string>
     <string name="logv_failed">操作に失敗しました：%1$s</string>
+    <!-- HornySimp -->
+    <string name="backup_section_hornysimp_history">HornySimp 視聴履歴</string>
 </resources>
