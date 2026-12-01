@@ -118,7 +118,6 @@ object XXXTubeParser {
         add(flashvars["video_alt_url"], flashvars["video_alt_url_text"])
         for (i in 2..9) add(flashvars["video_alt_url$i"], flashvars["video_alt_url${i}_text"])
         if (out.isEmpty()) add(fallbackUrl, null)
-        // The same label can show up twice (e.g. a plain and an `_hd` variant); keep the first.
         return out.distinctBy { it.url }.distinctBy { it.label }
     }
 

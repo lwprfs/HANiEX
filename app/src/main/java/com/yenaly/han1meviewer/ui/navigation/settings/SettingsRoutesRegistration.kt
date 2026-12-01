@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.ui.navigation.settings
 
+import com.yenaly.han1meviewer.ui.screen.settings.StorageScreen
+import com.yenaly.han1meviewer.ui.screen.settings.LogViewerScreen
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,6 +63,8 @@ fun EntryProviderScope<NavKey>.settingsEntries(
                     navigator.navigateSettingsDestination(AboutAppRoute)
                 },
                 onNavigateToUnifiedHistory = { navigator.navigateSafely(UnifiedHistoryRoute) },
+                onNavigateToStorage = { navigator.navigateSettingsDestination(StorageRoute) },
+                onNavigateToLogs = { navigator.navigateSettingsDestination(LogViewerRoute) },
             )
         }
     }
@@ -101,6 +105,16 @@ fun EntryProviderScope<NavKey>.settingsEntries(
                     navigator = navigator,
                 )
             }
+        }
+    }
+    screen<StorageRoute> {
+        SettingsScaffold(navigator = navigator, fallbackDestination = HomeSettingsRoute) {
+            StorageScreen()
+        }
+    }
+    screen<LogViewerRoute> {
+        SettingsScaffold(navigator = navigator, fallbackDestination = HomeSettingsRoute) {
+            LogViewerScreen()
         }
     }
     screen<AboutAppRoute> {

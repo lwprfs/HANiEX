@@ -350,7 +350,8 @@ internal fun AnimatedLazyListScope.privacySettings(
 
 internal fun AnimatedLazyListScope.dataSettings(
     state: HomeSettingsUiState,
-    onClearCache: () -> Unit,
+    onOpenStorage: () -> Unit,
+    onOpenLogs: () -> Unit,
     onExportBackup: () -> Unit,
     onImportBackup: () -> Unit,
     onOpenUnifiedHistory: () -> Unit,
@@ -387,10 +388,18 @@ internal fun AnimatedLazyListScope.dataSettings(
         }
         item {
             SettingNavigationItem(
-                title = stringResource(R.string.clear_cache),
-                summary = state.cacheSummary,
+                title = stringResource(R.string.storage_title),
+                summary = stringResource(R.string.storage_summary) + "\n" + state.cacheSummary,
                 iconRes = R.drawable.ic_baseline_clear_all_24,
-                onClick = onClearCache,
+                onClick = onOpenStorage,
+            )
+        }
+        item {
+            SettingNavigationItem(
+                title = stringResource(R.string.logv_title),
+                summary = stringResource(R.string.logv_summary),
+                iconRes = R.drawable.ic_baseline_info_24,
+                onClick = onOpenLogs,
             )
         }
 }

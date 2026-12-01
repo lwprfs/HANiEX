@@ -53,7 +53,6 @@ object XHamsterStreamResolver {
                 }
             }
 
-            // Highest quality first, adaptive entry (height 0) kept in front.
             result.sortedWith(compareBy({ it.height != 0 }, { -it.height }))
         }
 

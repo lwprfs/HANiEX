@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.XHamster.ui.library
 
+import com.yenaly.han1meviewer.ui.component.PlaylistDownloadButton
+import com.yenaly.han1meviewer.worker.PlaylistSources
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -206,6 +208,26 @@ private fun VideosTab(
         }
         viewModel.setUrl(XHamsterConstants.listUrl(path), force = true)
     }
+    if (tab != XHamsterLibraryTab.HISTORY && state.items.isNotEmpty()) {
+        val name = stringResource(tab.titleRes)
+        PlaylistDownloadButton(
+            key = "xhamster:${tab.name}",
+            name = name,
+            modifier = Modifier.padding(horizontal = 12.dp),
+        ) {
+            val path = when (tab) {
+                XHamsterLibraryTab.LIKED -> "/my/liked/videos"
+                XHamsterLibraryTab.WATCH_LATER -> XHamsterUserRepo.watchLaterPath()
+                else -> "/my/favorites/videos"
+            }
+            val kind = when (tab) {
+                XHamsterLibraryTab.LIKED -> XHamsterListKind.LIKED
+                XHamsterLibraryTab.WATCH_LATER -> XHamsterListKind.WATCH_LATER
+                else -> XHamsterListKind.FAVORITES
+            }
+            PlaylistSources.xHamster(XHamsterConstants.listUrl(path), kind)
+        }
+    }
     XHamsterVideoGrid(
         state = XHamsterListUiState(
             items = state.items,
@@ -378,6 +400,13 @@ fun XHamsterCollectionScreen(
             SiteTopAppBar(
                 title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { SiteBackButton(onClick = onBack) },
+                actions = {
+                    PlaylistDownloadButton(key = "xhamster:$path", name = title) {
+                        PlaylistSources.xHamster(
+                            XHamsterConstants.listUrl(path), XHamsterListKind.COLLECTION,
+                        )
+                    }
+                },
             )
         },
     ) { padding ->

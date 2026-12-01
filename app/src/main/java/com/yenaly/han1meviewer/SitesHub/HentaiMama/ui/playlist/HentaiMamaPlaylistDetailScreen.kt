@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.playlist
 
+import com.yenaly.han1meviewer.ui.component.PlaylistDownloadButton
+import com.yenaly.han1meviewer.worker.PlaylistSources
 import androidx.compose.ui.res.stringResource
 import com.yenaly.han1meviewer.ui.component.SiteBackButton
 import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
@@ -128,6 +130,12 @@ fun HentaiMamaPlaylistDetailScreen(
                 },
                 navigationIcon = { SiteBackButton(onClick = onBack) },
                 actions = {
+                    state.hero?.let { hero ->
+                        PlaylistDownloadButton(
+                            key = "hentaimama:$playlistId",
+                            name = hero.title,
+                        ) { PlaylistSources.hentaiMama(playlistId) }
+                    }
                     IconButton(onClick = { viewModel.loadDetail(playlistId) }) {
                         Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.site_refresh))
                     }

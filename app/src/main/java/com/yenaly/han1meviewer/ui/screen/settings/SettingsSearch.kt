@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.ui.screen.settings
 
+import com.yenaly.han1meviewer.ui.navigation.settings.StorageRoute
+import com.yenaly.han1meviewer.ui.navigation.settings.LogViewerRoute
 import android.annotation.SuppressLint
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
@@ -84,6 +86,8 @@ internal val SettingsSearchIndex: List<SettingsSearchEntry> = listOf(
     SettingsSearchEntry(SettingsCategory.Download, R.string.download_speed_limit),
     SettingsSearchEntry(SettingsCategory.Download, R.string.download_auto_group, R.string.download_auto_group_summary),
     SettingsSearchEntry(SettingsCategory.Download, R.string.collapse_downloaded_groups, R.string.collapse_downloaded_groups_summary),
+    SettingsSearchEntry(SettingsCategory.Download, R.string.retry_setting, R.string.retry_setting_summary),
+    SettingsSearchEntry(SettingsCategory.Download, R.string.sched_enable, R.string.sched_enable_summary),
 
     SettingsSearchEntry(SettingsCategory.Keyframes, R.string.h_keyframes_enable),
     SettingsSearchEntry(SettingsCategory.Keyframes, R.string.h_keyframe_manage, destination = HKeyframesRoute),
@@ -101,7 +105,8 @@ internal val SettingsSearchIndex: List<SettingsSearchEntry> = listOf(
     SettingsSearchEntry(SettingsCategory.Data, R.string.hist_all_sites_title, destination = UnifiedHistoryRoute),
     SettingsSearchEntry(SettingsCategory.Data, R.string.backup_export_title, R.string.backup_export_summary),
     SettingsSearchEntry(SettingsCategory.Data, R.string.backup_import_title, R.string.backup_import_summary),
-    SettingsSearchEntry(SettingsCategory.Data, R.string.clear_cache),
+    SettingsSearchEntry(SettingsCategory.Data, R.string.storage_title, R.string.storage_summary, destination = StorageRoute),
+    SettingsSearchEntry(SettingsCategory.Data, R.string.logv_title, R.string.logv_summary, destination = LogViewerRoute),
 
     SettingsSearchEntry(SettingsCategory.About, R.string.check_update),
     SettingsSearchEntry(SettingsCategory.About, R.string.use_ci_update_channel),

@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.ui.navigation.main
 
+import com.yenaly.han1meviewer.ui.navigation.settings.StorageRoute
+import com.yenaly.han1meviewer.ui.navigation.settings.LogViewerRoute
 import androidx.navigation3.runtime.NavKey
 import com.yenaly.han1meviewer.ui.navigation.settings.AboutAppRoute
 import com.yenaly.han1meviewer.ui.navigation.settings.DownloadSettingsRoute
@@ -209,6 +211,16 @@ enum class MainDestinationSpec(
     SettingsAboutApp(
         topLevelDestination = MainTopLevelDestination.Profile,
         routeClass = AboutAppRoute::class,
+        showNavigationSuite = false,
+    ),
+    SettingsStorage(
+        topLevelDestination = MainTopLevelDestination.Profile,
+        routeClass = StorageRoute::class,
+        showNavigationSuite = false,
+    ),
+    SettingsLogViewer(
+        topLevelDestination = MainTopLevelDestination.Profile,
+        routeClass = LogViewerRoute::class,
         showNavigationSuite = false,
     ),
     Search(

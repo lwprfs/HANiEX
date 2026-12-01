@@ -2,6 +2,8 @@
 
 package com.yenaly.han1meviewer.SitesHub.MissAV.ui.account
 
+import com.yenaly.han1meviewer.ui.component.PlaylistDownloadButton
+import com.yenaly.han1meviewer.worker.PlaylistSources
 import com.yenaly.han1meviewer.ui.screen.site.SiteHubEntry
 import com.yenaly.han1meviewer.ui.screen.site.SiteHubRow
 import android.content.Intent
@@ -463,7 +465,18 @@ fun MissAvPlaylistScreen(
 ) {
     val user by viewModel.user.collectAsStateWithLifecycle()
     Scaffold(topBar = {
-        SiteTopAppBar(title = { Text(playlistName.ifBlank { stringResource(R.string.missav_acc_playlists) }, maxLines = 1, overflow = TextOverflow.Ellipsis) }, navigationIcon = { SiteBackButton(onClick = onBack) })
+        val title = playlistName.ifBlank { stringResource(R.string.missav_acc_playlists) }
+        SiteTopAppBar(
+            title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            navigationIcon = { SiteBackButton(onClick = onBack) },
+            actions = {
+                if (user != null) {
+                    PlaylistDownloadButton(key = "missav:$playlistKey", name = title) {
+                        PlaylistSources.missAv(playlistKey)
+                    }
+                }
+            },
+        )
     }) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             if (user == null) LoginRequired(onLogin)

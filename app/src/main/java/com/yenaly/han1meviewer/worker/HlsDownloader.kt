@@ -213,7 +213,6 @@ class HlsDownloader(
             synchronized(keyCache) { keyCache[uri] = it }
         }
 
-    /** A downloaded (and decrypted) segment. Only the first [length] bytes of [data] are valid. */
     private class Chunk(val data: ByteArray, val length: Int)
 
     private class Completion(val index: Int, val chunk: Chunk?, val error: Throwable?)
@@ -255,7 +254,6 @@ class HlsDownloader(
                 }
                 val body = response.body
                 val len = body.contentLength()
-                // Known size: read straight into an exact-size array (no growth copies).
                 return if (len in 1..MAX_EXACT_READ_BYTES) {
                     val buf = ByteArray(len.toInt())
                     body.source().readFully(buf)
@@ -300,7 +298,6 @@ class HlsDownloader(
                 errorSignals.incrementAndGet()
                 lastError = e
             } catch (e: IOException) {
-                // A call cancelled by our own watchdog must not be retried.
                 currentCoroutineContext().ensureActive()
                 errorSignals.incrementAndGet()
                 lastError = e
@@ -330,10 +327,6 @@ class HlsDownloader(
         throw lastError ?: IOException("Init segment download failed")
     }
 
-    /**
-     * Adaptive request concurrency (hill climbing on measured throughput).
-     * Only touched from the scheduler coroutine, so it needs no locking.
-     */
     private class ConcurrencyController(
         private val min: Int,
         private val max: Int,
@@ -359,14 +352,12 @@ class HlsDownloader(
             if (elapsed < WINDOW_SECONDS) return
             val rate = windowBytes / elapsed
             if (errors > 0) {
-                // Server/network pushed back: back off and hold for a while.
                 limit = (limit - 1).coerceAtLeast(min)
                 lastAction = -1
                 hold = 2
             } else if (hold > 0) {
                 hold--
             } else if (lastAction == 1 && rate < lastRate * MIN_GAIN) {
-                // The last increase didn't buy any throughput: step back.
                 limit = (limit - 1).coerceAtLeast(min)
                 lastAction = -1
                 hold = 3
@@ -388,21 +379,6 @@ class HlsDownloader(
         }
     }
 
-    /**
-     * Writes the playlist into [out], in playlist order, using a sliding window of concurrent
-     * segment requests: a new request starts the moment another finishes, never waiting for a
-     * whole batch. Completed-but-not-yet-writable segments are held in a small reorder buffer
-     * whose size is bounded in bytes.
-     *
-     * [parallelism] is the upper bound (clamped to 1..8); the effective number of simultaneous
-     * requests adapts between 4 and that bound to the measured throughput, and is lowered
-     * temporarily by [PlaybackPriority] while the player is buffering.
-     *
-     * To resume, pass the number of segments already written ([startSegment]) and the byte
-     * count they occupy ([startBytes]); [out] must already be positioned at [startBytes].
-     * [onProgress] gets (finished segments, total segments, bytes written so far) after every
-     * segment. Returns the total number of bytes in the file.
-     */
     suspend fun download(
         playlist: MediaPlaylist,
         out: OutputStream,
@@ -455,8 +431,6 @@ class HlsDownloader(
                             .coerceAtLeast(1)
                         val avg = if (completed > 0) completedBytes / completed else 0L
                         while (inFlight < cap && nextLaunch < total && nextLaunch - nextWrite < maxAhead) {
-                            // The head-of-line segment is always allowed; later ones only while
-                            // the reorder buffer (plus what is already on the wire) fits the budget.
                             if (nextLaunch != nextWrite &&
                                 pendingBytes + (inFlight + 1) * avg > pendingBudget
                             ) break
@@ -533,7 +507,6 @@ class HlsDownloader(
         fun isHls(url: String?): Boolean {
             if (url.isNullOrBlank()) return false
             val clean = url.substringBefore('#').lowercase()
-            // rou.video's playlist endpoint has no .m3u8 extension (it 302s to a wrapped playlist).
             return clean.contains(".m3u8") || clean.contains("/api/hls/")
         }
     }

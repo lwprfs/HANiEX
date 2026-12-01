@@ -56,6 +56,8 @@ fun SettingsCategoryRouteScreen(
     activity: MainActivity,
     onNavigateToPlayerSettings: () -> Unit,
     onNavigateToUnifiedHistory: () -> Unit = {},
+    onNavigateToStorage: () -> Unit = {},
+    onNavigateToLogs: () -> Unit = {},
     onNavigateToHKeyframes: () -> Unit,
     onNavigateToSharedHKeyframes: () -> Unit,
     onNavigateToAboutPage: () -> Unit,
@@ -87,8 +89,6 @@ fun SettingsCategoryRouteScreen(
     val coroutineScope = rememberCoroutineScope()
     val versionState by AppViewModel.versionFlow.collectAsStateWithLifecycle()
     var refreshKey by remember { mutableIntStateOf(0) }
-    var cacheKey by remember { mutableIntStateOf(0) }
-    var showClearCacheConfirm by remember { mutableStateOf(false) }
     var showLicenseScreen by remember { mutableStateOf(false) }
     var showRestartConfirmDialog by remember { mutableStateOf(false) }
     var showAnalyticsDialog by remember { mutableStateOf(false) }
@@ -104,11 +104,8 @@ fun SettingsCategoryRouteScreen(
     val backupExportFailed = stringResource(R.string.backup_export_failed)
     val requestPipAlert = stringResource(R.string.request_pip_alert)
     val notSetSysLock = stringResource(R.string.not_set_sys_lock)
-    val cacheEmpty = stringResource(R.string.cache_empty)
     val backupImportSuccess = stringResource(R.string.backup_import_success)
     val backupImportFailed = stringResource(R.string.backup_import_failed)
-    val clearSuccess = stringResource(R.string.clear_success)
-    val clearFailed = stringResource(R.string.clear_failed)
     val fakeIconHint = stringResource(R.string.fake_icon_hint)
 
     val exportLauncher = rememberLauncherForActivityResult(
@@ -159,7 +156,7 @@ fun SettingsCategoryRouteScreen(
 
     var cacheSummary by remember { mutableStateOf("") }
 
-    LaunchedEffect(cacheKey) {
+    LaunchedEffect(Unit) {
         cacheSummary = withContext(Dispatchers.IO) {
             generateClearCacheSummary(context, context.cacheDir?.folderSize ?: 0L).toString()
         }
@@ -404,15 +401,8 @@ fun SettingsCategoryRouteScreen(
         onOpenFakeLauncherIcon = { showLauncherPicker = true },
         onOpenOpenSourceLicense = { showLicenseScreen = true },
         onOpenAboutPage = onNavigateToAboutPage,
-        onClearCache = {
-            val cacheDir = context.cacheDir
-            val folderSize = cacheDir?.folderSize ?: 0L
-            if (folderSize == 0L) {
-                GlobalToasts.show(cacheEmpty, level = GlobalToasts.ToastLevel.INFO)
-                return@HomeSettingsScreen
-            }
-            showClearCacheConfirm = true
-        },
+        onOpenStorage = onNavigateToStorage,
+        onOpenLogs = onNavigateToLogs,
         onExportBackup = { showExportSelection = true },
         onImportBackup = {
             importLauncher.launch(arrayOf("application/json", "text/*", "*/*"))
@@ -472,32 +462,6 @@ fun SettingsCategoryRouteScreen(
             }
         },
         onDismiss = { pendingImportUri = null; importSections = null },
-    )
-
-    ConfirmDialog(
-        visible = showClearCacheConfirm,
-        title = stringResource(R.string.sure_to_clear),
-        message = stringResource(R.string.sure_to_clear_cache),
-        confirmText = stringResource(R.string.confirm),
-        dismissText = stringResource(R.string.cancel),
-        destructive = true,
-        onConfirm = {
-            showClearCacheConfirm = false
-            coroutineScope.launch(Dispatchers.IO) {
-                val cacheDir = context.cacheDir
-                val success = cacheDir?.deleteRecursively() == true
-                withContext(Dispatchers.Main) {
-                    cacheKey++
-                    refreshKey++
-                    if (success) {
-                        GlobalToasts.show(clearSuccess, level = GlobalToasts.ToastLevel.SUCCESS)
-                    } else {
-                        GlobalToasts.show(clearFailed, level = GlobalToasts.ToastLevel.ERROR)
-                    }
-                }
-            }
-        },
-        onDismiss = { showClearCacheConfirm = false },
     )
 
     if (showLicenseScreen) {

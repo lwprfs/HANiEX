@@ -69,7 +69,6 @@ object WumaobiParser {
         return out.toString()
     }
 
-    /** The pagination bar uses `page_go(N)` handlers; there is a next page when N > current. */
     private fun hasNext(doc: Document): Boolean {
         val bar = doc.selectFirst("ul.pagination") ?: return false
         val current = bar.selectFirst("li.active a")?.text()?.trim()?.toIntOrNull() ?: 1

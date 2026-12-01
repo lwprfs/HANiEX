@@ -226,7 +226,10 @@ object FapFolderImageLocation {
     }
 }
 
-enum class DownloadFailureKind { TOR, COOKIES, NETWORK, STORAGE, EXPIRED, OTHER }
+enum class DownloadFailureKind { TOR, COOKIES, NETWORK, SERVER, STORAGE, EXPIRED, OTHER;
+
+    val isRetryable: Boolean get() = this == TOR || this == NETWORK || this == SERVER
+}
 
 data class DownloadFailure(val kind: DownloadFailureKind, val message: String)
 

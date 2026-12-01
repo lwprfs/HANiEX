@@ -66,6 +66,12 @@ data class TranslationCacheRoute(val site: String) : NavKey
 @Serializable
 object AboutAppRoute : NavKey
 
+@Serializable
+object StorageRoute : NavKey
+
+@Serializable
+object LogViewerRoute : NavKey
+
 enum class SettingsDestinationSpec(
     @param:StringRes val titleRes: Int,
     val screenClassName: String,
@@ -134,6 +140,18 @@ enum class SettingsDestinationSpec(
         screenClassName = "AboutAppScreen",
         routeClass = AboutAppRoute::class,
         category = SettingsCategory.About,
+    ),
+    Storage(
+        titleRes = R.string.storage_title,
+        screenClassName = "StorageScreen",
+        routeClass = StorageRoute::class,
+        category = SettingsCategory.Data,
+    ),
+    LogViewer(
+        titleRes = R.string.logv_title,
+        screenClassName = "LogViewerScreen",
+        routeClass = LogViewerRoute::class,
+        category = SettingsCategory.Data,
     );
 
     companion object {

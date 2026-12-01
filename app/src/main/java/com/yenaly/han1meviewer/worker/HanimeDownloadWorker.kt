@@ -126,7 +126,6 @@ class HanimeDownloadWorker(
         private const val SYNC_INTERVAL = 5_000L
 
         private const val MAX_STREAM_RETRY_COUNT = 3
-        private const val MAX_WORK_RETRY_COUNT = 3
 
         const val FAST_PATH_CANCEL = "fast_path_cancel"
         const val DELETE = "delete"
@@ -210,9 +209,80 @@ class HanimeDownloadWorker(
         if (fastPathCancel) return Result.success()
 
         if (!isInWaitingQueue && !shouldDelete) {
-            setForeground(createForegroundInfo())
+            if (!DownloadSchedule.isAllowed(context)) {
+                DatabaseRepo.HanimeDownload.markQueued(videoCode)
+                DownloadSchedule.arm(context)
+                return Result.success(workDataOf(DownloadState.STATE to DownloadState.Queued.mask))
+            }
+            DownloadFailureStore.clear(context, videoCode)
+            try {
+                setForeground(createForegroundInfo())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "setForeground refused", e)
+            }
         }
         return download()
+    }
+
+    private var lastHttpCode: Int? = null
+    private var lastSetupError: Exception? = null
+
+    private suspend fun insertPlaceholder(state: DownloadState) {
+        if (DatabaseRepo.HanimeDownload.find(videoCode, quality) != null) return
+        DatabaseRepo.HanimeDownload.insert(
+            HanimeDownloadEntity(
+                groupId = groupId.takeIf { it > 0 }
+                    ?: DatabaseRepo.HanimeDownload.groupIdForVideoCode(videoCode),
+                coverUrl = coverUrl,
+                coverUri = null,
+                title = hanimeName,
+                addDate = System.currentTimeMillis(),
+                videoCode = videoCode,
+                videoUri = "pending.$videoType",
+                quality = quality,
+                videoUrl = downloadUrl,
+                length = 0,
+                downloadedLength = 0,
+                state = state,
+            )
+        )
+    }
+
+    private suspend fun failBeforeStart(error: Exception?): Result {
+        if (isInWaitingQueue) {
+            insertPlaceholder(DownloadState.Queued)
+            return Result.success()
+        }
+        val entity = DatabaseRepo.HanimeDownload.find(videoCode, quality)
+        if (entity == null) {
+            insertPlaceholder(DownloadState.Failed)
+        } else {
+            DatabaseRepo.HanimeDownload.updateKeepingGroup(entity.copy(state = DownloadState.Failed))
+        }
+        val reason = error?.toDownloadErrorMessage()
+            ?: context.getString(R.string.download_error_file_info)
+        reportFailure(error, null, reason)
+        logDownloadResult("failure", "setup")
+        return Result.failure(workDataOf(DownloadState.STATE to DownloadState.Failed.mask))
+    }
+
+    private fun reportFailure(e: Throwable?, httpCode: Int?, fallbackMessage: String) {
+        val failure = recordFailure(e, httpCode, fallbackMessage)
+        val retrying = DownloadRetry.willRetry(context, videoCode, failure)
+        if (retrying) showRetryNotification(failure.message) else showFailureNotification(failure.message)
+        val text = context.getString(
+            if (retrying) R.string.download_task_retrying_s_reason_s
+            else R.string.download_task_failed_s_reason_s,
+            hanimeName, failure.message,
+        )
+        mainScope.launch {
+            GlobalToasts.show(
+                text,
+                level = if (retrying) GlobalToasts.ToastLevel.WARNING else GlobalToasts.ToastLevel.ERROR,
+            )
+        }
     }
 
     private suspend fun createNewRaf(file: File): HanimeDownloadEntity? {
@@ -262,6 +332,7 @@ class HanimeDownloadWorker(
                 if (e is CancellationException || e.isStoppedCancellation() || e.isRetryableNetworkError()) {
                     throw e
                 }
+                lastSetupError = e
                 e.printStackTrace()
                 if (file.exists() && file.length() == 0L) {
                     dbScope.launch {
@@ -291,7 +362,11 @@ class HanimeDownloadWorker(
         }
         return try {
             siteClient().newCall(request).await().use { response ->
-                if (!response.isSuccessful) return@use null
+                if (!response.isSuccessful) {
+                    lastHttpCode = response.code
+                    return@use null
+                }
+                lastHttpCode = null
                 if (useHead) {
                     response.header("Content-Length")?.toLongOrNull()?.takeIf { it > 0 }
                         ?: response.contentLengthFromContentRange()
@@ -325,33 +400,38 @@ class HanimeDownloadWorker(
         it == SiteType.ONAIR || it == SiteType.STRAWBERRY
     }
 
-    private fun recordFailure(e: Throwable?, httpCode: Int?, fallbackMessage: String) {
-        val onAir = isOnAir()
+    private fun recordFailure(e: Throwable?, httpCode: Int?, fallbackMessage: String): DownloadFailure {
+        val code = httpCode ?: (e as? HlsHttpException)?.code ?: lastHttpCode
+        val raw = e?.message.orEmpty()
+        val storage = raw.contains("SAF") ||
+                listOf("No space", "ENOSPC", "Permission", "EACCES", "EROFS")
+                    .any { raw.contains(it, ignoreCase = true) }
         val kind = when {
-            httpCode == 401 || httpCode == 403 -> DownloadFailureKind.COOKIES
-            httpCode == 404 || httpCode == 410 -> DownloadFailureKind.EXPIRED
-            e is HlsHttpException && (e.code == 401 || e.code == 403) -> DownloadFailureKind.COOKIES
-            e is HlsHttpException && (e.code == 404 || e.code == 410) -> DownloadFailureKind.EXPIRED
-            e != null && e.message?.contains("login", true) == true -> DownloadFailureKind.COOKIES
-            e != null && (e.message?.contains("No space", true) == true ||
-                    e.message?.contains("Permission", true) == true ||
-                    e.message?.contains("SAF", true) == true) -> DownloadFailureKind.STORAGE
-            onAir && (e is UnknownHostException || e is ConnectException ||
-                    e is SocketException || e is SocketTimeoutException ||
-                    e is IOException) -> DownloadFailureKind.TOR
-            e is IOException || e is UnknownHostException -> DownloadFailureKind.NETWORK
+            storage -> DownloadFailureKind.STORAGE
+            code == 401 || code == 403 -> DownloadFailureKind.COOKIES
+            code == 404 || code == 410 -> DownloadFailureKind.EXPIRED
+            code != null && (code == 408 || code == 429 || code in 500..599) -> DownloadFailureKind.SERVER
+            code != null && code >= 400 -> DownloadFailureKind.OTHER
+            raw.contains("login", ignoreCase = true) -> DownloadFailureKind.COOKIES
+            isOnAir() && e is IOException -> DownloadFailureKind.TOR
+            e is IOException -> DownloadFailureKind.NETWORK
+            e == null -> DownloadFailureKind.NETWORK
             else -> DownloadFailureKind.OTHER
         }
-        val message = when (kind) {
-            DownloadFailureKind.TOR ->
-                "Connection through Tor failed or dropped. Make sure Tor is running, then redownload."
-            DownloadFailureKind.COOKIES ->
-                "The site rejected the request. Your cookies expired or are invalid."
-            DownloadFailureKind.EXPIRED ->
-                "The video link expired. Open the video again and redownload."
+        val reason = when (kind) {
+            DownloadFailureKind.TOR -> context.getString(R.string.retry_reason_tor)
+            DownloadFailureKind.COOKIES -> context.getString(R.string.retry_reason_denied)
+            DownloadFailureKind.EXPIRED -> context.getString(R.string.retry_reason_expired)
+            DownloadFailureKind.SERVER -> context.getString(R.string.retry_reason_server)
+            DownloadFailureKind.STORAGE -> context.getString(R.string.download_error_storage)
             else -> fallbackMessage
         }
-        DownloadFailureStore.put(context, videoCode, DownloadFailure(kind, message))
+        val message = if (code != null && code >= 400) {
+            context.getString(R.string.retry_http_code, reason, code)
+        } else reason
+        val failure = DownloadFailure(kind, message)
+        DownloadFailureStore.put(context, videoCode, failure)
+        return failure
     }
 
     private class Target(val file: File?, val safUri: Uri?) {
@@ -479,7 +559,6 @@ class HanimeDownloadWorker(
             var result: Result = Result.failure(
                 workDataOf(DownloadState.STATE to DownloadState.Failed.mask)
             )
-            var shouldRetry = false
             var cancelled = false
             var finished = false
             var output: HlsOutput? = null
@@ -546,22 +625,13 @@ class HanimeDownloadWorker(
                 result = if (cancelled) {
                     cancelDownloadNotification()
                     Result.success(workDataOf(DownloadState.STATE to DownloadState.Paused.mask))
-                } else if (e.isRetryableNetworkError() && e !is HlsHttpException &&
-                    !isOnAir() && runAttemptCount < MAX_WORK_RETRY_COUNT
-                ) {
-                    shouldRetry = true
-                    Result.retry()
                 } else {
-                    val reason = e.message?.takeIf { it.isNotBlank() } ?: e.toDownloadErrorMessage()
-                    recordFailure(e, (e as? HlsHttpException)?.code, reason)
-                    val stored = DownloadFailureStore.get(context, videoCode)?.message ?: reason
-                    showFailureNotification(stored)
-                    mainScope.launch {
-                        GlobalToasts.show(
-                            context.getString(R.string.download_task_failed_s_reason_s, hanimeName, stored),
-                            level = GlobalToasts.ToastLevel.ERROR,
-                        )
+                    val reason = if (e is IOException && e !is HlsHttpException) {
+                        e.toDownloadErrorMessage()
+                    } else {
+                        e.message?.takeIf { it.isNotBlank() } ?: e.toDownloadErrorMessage()
                     }
+                    reportFailure(e, null, reason)
                     Result.failure(workDataOf(DownloadState.STATE to DownloadState.Failed.mask))
                 }
             } finally {
@@ -576,7 +646,7 @@ class HanimeDownloadWorker(
                         )
                     } else {
                         DatabaseRepo.HanimeDownload.updateKeepingGroup(
-                            entity.copy(state = if (shouldRetry) DownloadState.Queued else state)
+                            entity.copy(state = state)
                         )
                     }
                     val sig = signature
@@ -621,28 +691,11 @@ class HanimeDownloadWorker(
                 DatabaseRepo.HanimeDownload.find(videoCode, quality) ?: run {
                     createNewRaf(file)
                     DatabaseRepo.HanimeDownload.find(videoCode, quality)
-                        ?: return@withContext run {
-                            Log.d(TAG, "entity is null, create new raf failed")
-                            val reason = context.getString(R.string.download_error_file_info)
-                            recordFailure(null, null, reason)
-                            showFailureNotification(reason)
-                            mainScope.launch {
-                                GlobalToasts.show(
-                                    context.getString(R.string.download_task_failed_s_reason_s, hanimeName, reason),
-                                    level = GlobalToasts.ToastLevel.ERROR,
-                                )
-                            }
-                            Result.failure(workDataOf(DownloadState.STATE to DownloadState.Failed.mask))
-                        }
+                        ?: return@withContext failBeforeStart(lastSetupError)
                 }
             } catch (e: Exception) {
-                if (e.isRetryableNetworkError() && runAttemptCount < MAX_WORK_RETRY_COUNT) {
-                    DatabaseRepo.HanimeDownload.find(videoCode, quality)?.let {
-                        DatabaseRepo.HanimeDownload.updateKeepingGroup(it.copy(state = DownloadState.Queued))
-                    }
-                    return@withContext Result.retry()
-                }
-                throw e
+                if (e is CancellationException || e.isStoppedCancellation()) throw e
+                return@withContext failBeforeStart(e)
             }
 
             val targetGroupId = groupId.takeIf { it > 0 }
@@ -675,14 +728,17 @@ class HanimeDownloadWorker(
             )
 
             if (entity.length <= 0) {
-                val len = fetchContentLength()
+                var lengthError: Exception? = null
+                val len = try {
+                    fetchContentLength()
+                } catch (e: Exception) {
+                    if (e is CancellationException || e.isStoppedCancellation()) throw e
+                    lengthError = e
+                    null
+                }
                 if (len == null || len <= 0) {
                     Log.e(TAG, "❌ 占位实体长度补全失败：videoCode=${videoCode.logId()}")
-                    DatabaseRepo.HanimeDownload.delete(videoCode, quality)
-                    logDownloadResult("failure", "placeholder_len")
-                    return@withContext Result.failure(
-                        workDataOf(DownloadState.STATE to DownloadState.Failed.mask)
-                    )
+                    return@withContext failBeforeStart(lengthError)
                 }
                 entity = entity.copy(
                     length = len,
@@ -728,7 +784,6 @@ class HanimeDownloadWorker(
             var result: Result = Result.failure(
                 workDataOf(DownloadState.STATE to DownloadState.Failed.mask)
             )
-            var shouldRetry = false
             var cancelled = false
 
             try {
@@ -794,12 +849,7 @@ class HanimeDownloadWorker(
                             response.code == 206 || response.code == 200
                         } else response.isSuccessful
                         if (!canWrite) {
-                            val reason = response.toDownloadErrorMessage()
-                            recordFailure(null, response.code, reason)
-                            showFailureNotification(reason)
-                            mainScope.launch {
-                                GlobalToasts.show(context.getString(R.string.download_task_failed_s_reason_s, hanimeName, reason), level = GlobalToasts.ToastLevel.ERROR)
-                            }
+                            reportFailure(null, response.code, response.toDownloadErrorMessage())
                             result = Result.failure(workDataOf(DownloadState.STATE to DownloadState.Failed.mask))
                             return@withContext result
                         }
@@ -873,27 +923,16 @@ class HanimeDownloadWorker(
                 result = if (cancelled) {
                     cancelDownloadNotification()
                     logDownloadResult("paused", e.javaClass.simpleName)
-                    mainScope.launch { GlobalToasts.show(context.getString(R.string.download_error_cancelled), level = GlobalToasts.ToastLevel.INFO) }
+                    if (DownloadSchedule.isAllowed(context)) {
+                        mainScope.launch { GlobalToasts.show(context.getString(R.string.download_error_cancelled), level = GlobalToasts.ToastLevel.INFO) }
+                    }
                     Result.success(
                         workDataOf(DownloadState.STATE to DownloadState.Paused.mask)
                     )
-                } else if (e.isRetryableNetworkError() && runAttemptCount < MAX_WORK_RETRY_COUNT) {
-                    val reason = e.toDownloadErrorMessage()
-                    logDownloadResult("retry", e.javaClass.simpleName)
-                    showRetryNotification(reason)
-                    mainScope.launch {
-                        GlobalToasts.show(context.getString(R.string.download_task_retrying_s_reason_s, hanimeName, reason), level = GlobalToasts.ToastLevel.WARNING)
-                    }
-                    shouldRetry = true
-                    Result.retry()
                 } else {
-                    val reason = e.toDownloadErrorMessage()
-                    recordFailure(e, null, reason)
-                    showFailureNotification(reason)
+                    reportFailure(e, null, e.toDownloadErrorMessage())
+                    logDownloadResult("failure", e.javaClass.simpleName)
                     e.printStackTrace()
-                    mainScope.launch {
-                        GlobalToasts.show(context.getString(R.string.download_task_failed_s_reason_s, hanimeName, reason), level = GlobalToasts.ToastLevel.ERROR)
-                    }
                     Result.failure(
                         workDataOf(DownloadState.STATE to DownloadState.Failed.mask)
                     )
@@ -909,7 +948,7 @@ class HanimeDownloadWorker(
                     } else {
                         DatabaseRepo.HanimeDownload.updateKeepingGroup(
                             entity.copy(
-                                state = if (shouldRetry) DownloadState.Queued else state,
+                                state = state,
                                 downloadedLength = downloadedLength
                             )
                         )
@@ -1071,6 +1110,7 @@ class HanimeDownloadWorker(
 
     @SuppressLint("MissingPermission")
     private fun showSuccessNotification() {
+        DownloadRetry.clear(context, videoCode)
         notificationManager.notify(
             downloadId, NotificationCompat.Builder(context, DOWNLOAD_NOTIFICATION_CHANNEL)
                 .setSmallIcon(R.drawable.ic_baseline_check_circle_24)

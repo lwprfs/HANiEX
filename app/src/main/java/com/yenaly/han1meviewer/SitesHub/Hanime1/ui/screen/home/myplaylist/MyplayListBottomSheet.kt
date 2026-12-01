@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home.myplaylist
 
+import com.yenaly.han1meviewer.ui.component.PlaylistDownloadButton
+import com.yenaly.han1meviewer.worker.PlaylistSources
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -276,6 +278,11 @@ private fun PlaylistSheetContent(
                             overflow = TextOverflow.Ellipsis
                         )
                     }
+                    PlaylistDownloadButton(
+                        key = "hanime:$listCode",
+                        name = playListTitle,
+                        contentColor = Color.White,
+                    ) { PlaylistSources.hanime(listCode) }
                     Button(
                         onClick = { showDeletePlaylistConfirm = true },
                         colors = ButtonDefaults.buttonColors(containerColor = Color.Red),

@@ -2,10 +2,15 @@ package com.yenaly.han1meviewer.worker
 
 import com.yenaly.han1meviewer.util.logId
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.util.Log
+import androidx.core.content.ContextCompat
 import androidx.work.ExistingWorkPolicy
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
@@ -21,6 +26,8 @@ import com.yenaly.han1meviewer.logic.dao.DownloadDatabase
 import com.yenaly.han1meviewer.logic.entity.download.HanimeDownloadEntity
 import com.yenaly.han1meviewer.logic.state.DownloadState
 import com.yenaly.han1meviewer.ui.component.GlobalToasts
+import com.yenaly.han1meviewer.util.DownloadFailureStore
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CancellationException
 import com.yenaly.han1meviewer.util.runSuspendCatching
 import com.yenaly.han1meviewer.util.applicationContext
@@ -67,6 +74,14 @@ object HanimeDownloadManagerV2 {
         data object NetworkChanged : DownloadMsg()
 
         data object WifiPolicyChanged : DownloadMsg()
+
+        data object ScheduleChanged : DownloadMsg()
+
+        data class AutoRetry(val args: HanimeDownloadWorker.Args) : DownloadMsg()
+
+        data class CancelRetry(val videoCode: String) : DownloadMsg()
+
+        data class Forget(val videoCode: String, val done: CompletableDeferred<Unit>) : DownloadMsg()
     }
 
     private enum class Exit { NONE, PAUSE, REQUEUE, DELETE }
@@ -94,6 +109,10 @@ object HanimeDownloadManagerV2 {
     private val waitingQueue = ArrayDeque<HanimeDownloadWorker.Args>()
     private val redownloadPending = hashSetOf<String>()
     private var tokenCounter = 0L
+    private val retryJobs = hashMapOf<String, Job>()
+
+    @Volatile
+    private var lastWaitingToast = 0L
 
     private const val USER_PAUSED_KEY = "download_user_paused"
 
@@ -147,7 +166,100 @@ object HanimeDownloadManagerV2 {
             DownloadMsg.Pump -> pump()
             DownloadMsg.NetworkChanged -> onNetworkChanged()
             DownloadMsg.WifiPolicyChanged -> onWifiPolicyChanged()
+            DownloadMsg.ScheduleChanged -> onScheduleSettings()
+            is DownloadMsg.AutoRetry -> onAutoRetry(msg.args)
+            is DownloadMsg.CancelRetry -> cancelRetry(msg.videoCode)
+            is DownloadMsg.Forget -> try {
+                onForget(msg.videoCode)
+            } finally {
+                msg.done.complete(Unit)
+            }
         }
+    }
+
+    private fun scheduleBlocked() = !DownloadSchedule.isAllowed(applicationContext)
+
+    private suspend fun onScheduleSettings() {
+        if (scheduleBlocked()) {
+            slots.values.filter { it.exit == Exit.NONE }.toList().forEach { slot ->
+                slot.exit = Exit.REQUEUE
+                DatabaseRepo.HanimeDownload.markQueued(slot.args.videoCode)
+                cancelWork(slot.args)
+            }
+        } else {
+            pump()
+        }
+        DownloadSchedule.arm(applicationContext)
+    }
+
+    private fun showWaitingForSchedule() {
+        val text = DownloadSchedule.waitingText(applicationContext) ?: return
+        val now = System.currentTimeMillis()
+        if (now - lastWaitingToast < 10_000L) return
+        lastWaitingToast = now
+        scope.launch(Dispatchers.Main) {
+            GlobalToasts.show(text, level = GlobalToasts.ToastLevel.INFO)
+        }
+        DownloadSchedule.arm(applicationContext)
+    }
+
+    private fun cancelRetry(code: String) {
+        retryJobs.remove(code)?.cancel()
+        DownloadRetry.clear(applicationContext, code)
+    }
+
+    private fun armRetry(args: HanimeDownloadWorker.Args, delayMillis: Long) {
+        retryJobs.remove(args.videoCode)?.cancel()
+        retryJobs[args.videoCode] = scope.launch {
+            delay(delayMillis)
+            downloadChannel.send(DownloadMsg.AutoRetry(args))
+        }
+        DownloadRetry.armWake(applicationContext, delayMillis)
+    }
+
+    private fun scheduleRetry(args: HanimeDownloadWorker.Args) {
+        val code = args.videoCode
+        val failure = DownloadFailureStore.get(applicationContext, code) ?: return
+        if (!DownloadRetry.willRetry(applicationContext, code, failure)) return
+        val attempt = DownloadRetry.get(applicationContext, code).attempts + 1
+        val wait = DownloadRetry.delayFor(attempt)
+        DownloadRetry.put(
+            applicationContext, code,
+            DownloadRetry.State(attempt, System.currentTimeMillis() + wait),
+        )
+        armRetry(args, wait)
+    }
+
+    private suspend fun onAutoRetry(args: HanimeDownloadWorker.Args) {
+        val code = args.videoCode
+        retryJobs.remove(code)
+        val entity = DatabaseRepo.HanimeDownload.find(code, args.quality.orEmpty())
+            ?: DatabaseRepo.HanimeDownload.find(code)
+        if (entity == null || entity.state != DownloadState.Failed ||
+            code in userPaused() || DownloadRetry.maxAttempts <= 0
+        ) return
+        val state = DownloadRetry.get(applicationContext, code)
+        if (state.nextAt == 0L || state.nextAt > System.currentTimeMillis() + 1_000L) return
+        DownloadRetry.put(applicationContext, code, state.copy(nextAt = 0L))
+        if (code in slots || waitingQueue.any { it.videoCode == code }) return
+        if (hasFreeSlot()) {
+            start(args, redownload = false)
+        } else {
+            waitingQueue.addLast(args)
+            markQueued(args, redownload = false)
+        }
+    }
+
+    private suspend fun onForget(code: String) {
+        cancelRetry(code)
+        setUserPaused(code, false)
+        waitingQueue.removeAll { it.videoCode == code }
+        redownloadPending -= code
+        slots[code]?.let { slot ->
+            slot.exit = Exit.DELETE
+            cancelWork(slot.args)
+        }
+        DownloadNotificationActions.cancelPaused(applicationContext, code)
     }
 
     private fun isOnUnmeteredNetwork(): Boolean {
@@ -198,7 +310,7 @@ object HanimeDownloadManagerV2 {
         }
     }
 
-    private fun hasFreeSlot() = slots.size < maxConcurrentDownloadCount
+    private fun hasFreeSlot() = slots.size < maxConcurrentDownloadCount && !scheduleBlocked()
 
     private suspend fun onAdd(msg: DownloadMsg.Add) {
         val args = msg.args
@@ -222,6 +334,11 @@ object HanimeDownloadManagerV2 {
                 }
             }
             return
+        }
+
+        if (!msg.restore) {
+            cancelRetry(code)
+            if (scheduleBlocked()) showWaitingForSchedule()
         }
 
         val slot = slots[code]
@@ -253,6 +370,8 @@ object HanimeDownloadManagerV2 {
         val code = args.videoCode
         setUserPaused(code, false)
         DownloadNotificationActions.cancelPaused(applicationContext, code)
+        cancelRetry(code)
+        if (scheduleBlocked()) showWaitingForSchedule()
 
         val slot = slots[code]
         if (slot != null) {
@@ -289,6 +408,7 @@ object HanimeDownloadManagerV2 {
 
     private suspend fun onStop(args: HanimeDownloadWorker.Args) {
         val code = args.videoCode
+        cancelRetry(code)
         setUserPaused(code, true)
         val slot = slots[code]
         if (slot != null) {
@@ -309,6 +429,7 @@ object HanimeDownloadManagerV2 {
 
     private suspend fun onDelete(args: HanimeDownloadWorker.Args) {
         val code = args.videoCode
+        cancelRetry(code)
         setUserPaused(code, false)
         waitingQueue.removeAll { it.videoCode == code }
         redownloadPending -= code
@@ -338,9 +459,17 @@ object HanimeDownloadManagerV2 {
 
                 val entity = DatabaseRepo.HanimeDownload.find(msg.videoCode, slot.args.quality.orEmpty())
                     ?: DatabaseRepo.HanimeDownload.find(msg.videoCode)
-                if (entity != null &&
-                    (entity.state == DownloadState.Downloading || entity.state == DownloadState.Queued)
-                ) {
+                val unfinished = entity != null &&
+                        (entity.state == DownloadState.Downloading || entity.state == DownloadState.Queued)
+                if (entity?.state == DownloadState.Failed) {
+                    scheduleRetry(slot.args)
+                } else if (entity?.state == DownloadState.Finished) {
+                    cancelRetry(msg.videoCode)
+                } else if (unfinished && scheduleBlocked()) {
+                    waitingQueue.addLast(slot.args)
+                    DatabaseRepo.HanimeDownload.markQueued(msg.videoCode)
+                    DownloadSchedule.arm(applicationContext)
+                } else if (unfinished) {
                     DatabaseRepo.HanimeDownload.markPaused(msg.videoCode)
                     DownloadNotificationActions.showPaused(
                         applicationContext, msg.videoCode,
@@ -418,6 +547,20 @@ object HanimeDownloadManagerV2 {
         cancelStrayWork()
         val pending = DownloadDatabase.instance.hanimeDownloadDao.loadAllDownloadingHanimeOnce()
 
+        pending.filter { it.state == DownloadState.Failed }.forEach { entity ->
+            val retry = DownloadRetry.get(applicationContext, entity.videoCode)
+            if (retry.nextAt > 0L) {
+                val wait = (retry.nextAt - System.currentTimeMillis()).coerceAtLeast(0L)
+                scope.launch {
+                    delay(wait)
+                    downloadChannel.send(
+                        DownloadMsg.AutoRetry(HanimeDownloadWorker.Args.fromEntity(entity))
+                    )
+                }
+            }
+        }
+        watchSchedule()
+
         val ordered = pending.sortedWith(
             compareBy<HanimeDownloadEntity> { if (it.state == DownloadState.Downloading) 0 else 1 }
                 .thenBy { it.id }
@@ -432,6 +575,50 @@ object HanimeDownloadManagerV2 {
             )
         }
         downloadChannel.send(DownloadMsg.Pump)
+    }
+
+    private fun watchSchedule() {
+        runCatching {
+            val receiver = object : BroadcastReceiver() {
+                override fun onReceive(context: Context, intent: Intent) {
+                    if (DownloadSchedule.enabled) downloadChannel.trySend(DownloadMsg.ScheduleChanged)
+                }
+            }
+            val filter = IntentFilter().apply {
+                addAction(Intent.ACTION_POWER_CONNECTED)
+                addAction(Intent.ACTION_POWER_DISCONNECTED)
+                addAction(Intent.ACTION_BATTERY_LOW)
+                addAction(Intent.ACTION_BATTERY_OKAY)
+                addAction(Intent.ACTION_TIME_CHANGED)
+                addAction(Intent.ACTION_TIMEZONE_CHANGED)
+            }
+            ContextCompat.registerReceiver(
+                applicationContext, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED
+            )
+        }.onFailure { Log.e(TAG, "schedule receiver failed", it) }
+        scope.launch {
+            var blocked = scheduleBlocked()
+            if (blocked) DownloadSchedule.arm(applicationContext)
+            while (true) {
+                delay(20_000L)
+                val now = scheduleBlocked()
+                if (now != blocked) {
+                    blocked = now
+                    downloadChannel.send(DownloadMsg.ScheduleChanged)
+                }
+            }
+        }
+    }
+
+    fun onScheduleChanged() {
+        downloadChannel.trySend(DownloadMsg.ScheduleChanged)
+    }
+
+    suspend fun forget(videoCode: String) {
+        init()
+        val done = CompletableDeferred<Unit>()
+        downloadChannel.send(DownloadMsg.Forget(videoCode, done))
+        done.await()
     }
 
     fun addTask(
@@ -464,6 +651,8 @@ object HanimeDownloadManagerV2 {
     }
 
     fun pauseAll(entities: List<HanimeDownloadEntity>) {
+        entities.filter { it.state == DownloadState.Failed }
+            .forEach { downloadChannel.trySend(DownloadMsg.CancelRetry(it.videoCode)) }
         entities.filter {
             it.state == DownloadState.Downloading ||
                     it.state == DownloadState.Queued ||

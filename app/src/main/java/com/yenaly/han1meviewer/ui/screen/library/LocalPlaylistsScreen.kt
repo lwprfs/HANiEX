@@ -2,6 +2,8 @@
 
 package com.yenaly.han1meviewer.ui.screen.library
 
+import com.yenaly.han1meviewer.ui.component.PlaylistDownloadButton
+import com.yenaly.han1meviewer.worker.PlaylistDownloader
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -259,6 +261,11 @@ fun LocalPlaylistsScreen(
                             }
                         }
                     }
+                    PlaylistDownloadButton(
+                        key = "local:${open.id}",
+                        name = open.name,
+                        modifier = Modifier.padding(horizontal = 12.dp),
+                    ) { shownItems.mapNotNull(PlaylistDownloader::itemOf) }
                     LazyVerticalGrid(
                         columns = GridCells.Adaptive(minSize = 160.dp),
                         contentPadding = PaddingValues(12.dp),
@@ -293,6 +300,18 @@ fun LocalPlaylistsScreen(
             title = { Text(p.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             text = {
                 Column {
+                    val context = LocalContext.current
+                    TextButton(
+                        enabled = p.items.isNotEmpty(),
+                        onClick = {
+                            PlaylistDownloader.start(context, "local:${p.id}", p.name) {
+                                p.items.mapNotNull(PlaylistDownloader::itemOf)
+                            }
+                            menuFor = null
+                        },
+                    ) {
+                        Text(stringResource(R.string.pl_dl_all))
+                    }
                     TextButton(onClick = { renaming = p; menuFor = null }) {
                         Text(stringResource(R.string.local_playlist_rename))
                     }

@@ -128,6 +128,7 @@ class HanimeApplication : BaseApplication(), SingletonImageLoader.Factory {
         HentaiMamaCardSettings.load()
 
         initCrashX()
+        com.yenaly.han1meviewer.util.LogRecorder.init(this)
         AppearancePreferences.init(this)
         ThemeUtils.applyDarkModeFromPreferences(this)
         ProxySelector.setDefault(HProxySelector())

@@ -111,6 +111,8 @@ fun DownloadSettingsScreen(
                 onCheckedChange = onCollapseDownloadedGroupChange,
             )
         }
+
+        item { DownloadAutomationSettings() }
     }
 }
 

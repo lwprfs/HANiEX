@@ -72,7 +72,6 @@ object LeakGalleryParser {
     private fun parseRoot(json: String): Any? =
         runCatching { JSONObject(json) }.getOrNull() ?: runCatching { JSONArray(json) }.getOrNull()
 
-    /** Finds every object in [node] (depth-first) for which [pick] returns non-null. */
     private fun <T : Any> collect(node: Any?, out: MutableList<T>, depth: Int = 0, pick: (JSONObject) -> T?) {
         if (depth > 8) return
         when (node) {
@@ -198,9 +197,6 @@ object LeakGalleryParser {
         )
     }
 
-    // ---- account ----------------------------------------------------------------------
-
-    /** `auth/login`, `auth/register`, `auth/login/2fa` answer with a token somewhere in the body. */
     fun parseToken(json: String): String? {
         val o = runCatching { JSONObject(json) }.getOrNull() ?: return null
         o.str("token").takeIf { it.isNotBlank() }?.let { return it }
@@ -253,7 +249,6 @@ object LeakGalleryParser {
     fun parseCount(json: String): Int =
         runCatching { JSONObject(json).optInt("count", 0) }.getOrDefault(0)
 
-    /** Numeric fields of `user/statistics` as (key, value), in the order the API sent them. */
     fun parseStatistics(json: String): List<Pair<String, Long>> {
         val o = runCatching { JSONObject(json) }.getOrNull() ?: return emptyList()
         val out = ArrayList<Pair<String, Long>>()
@@ -274,9 +269,6 @@ object LeakGalleryParser {
         return likes to liked
     }
 
-    // ---- profiles ---------------------------------------------------------------------
-
-    /** The profile block (id, avatar, banner, follow state) inside a `profile/<name>` response. */
     fun parseProfileInfo(json: String, username: String): LeakGalleryProfileInfo? {
         val root = parseRoot(json) ?: return null
         val found = ArrayList<LeakGalleryProfileInfo>()
@@ -301,8 +293,6 @@ object LeakGalleryParser {
         }
         return found.firstOrNull()
     }
-
-    // ---- shorts -----------------------------------------------------------------------
 
     private fun shortOf(obj: JSONObject): LeakGalleryShort? {
         val id = if (obj.isNull("id")) "" else obj.opt("id")?.toString().orEmpty().trim()
@@ -339,8 +329,6 @@ object LeakGalleryParser {
 
     fun parseShort(json: String): LeakGalleryShort? =
         runCatching { JSONObject(json) }.getOrNull()?.let { shortOf(it) }
-
-    // ---- notifications ----------------------------------------------------------------
 
     fun parseNotifications(json: String): List<LeakGalleryNotification> {
         val root = parseRoot(json) ?: return emptyList()

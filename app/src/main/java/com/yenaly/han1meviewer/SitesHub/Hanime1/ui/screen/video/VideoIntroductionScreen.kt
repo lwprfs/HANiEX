@@ -1,5 +1,8 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video
 
+import com.yenaly.han1meviewer.ui.component.PlaylistDownloadButton
+import com.yenaly.han1meviewer.worker.PlaylistSources
+import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.util.translatedDescription
 import com.yenaly.han1meviewer.util.translatedTitle
 import androidx.compose.animation.animateColorAsState
@@ -1057,6 +1060,12 @@ private fun PlaylistBottomSheet(
                     )
                 }
             }
+
+            PlaylistDownloadButton(
+                key = "series:${uniquePlaylistVideos.firstOrNull()?.videoCode}",
+                name = playlist.playlistName.orEmpty(),
+                modifier = Modifier.padding(horizontal = 8.dp),
+            ) { PlaylistSources.itemsOf(SiteType.HANIME, uniquePlaylistVideos) }
 
             Spacer(modifier = Modifier.height(12.dp))
 

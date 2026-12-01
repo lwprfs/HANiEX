@@ -4,6 +4,13 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableLongStateOf
+import com.yenaly.han1meviewer.worker.DownloadRetry
+import com.yenaly.han1meviewer.worker.DownloadSchedule
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -242,6 +249,22 @@ fun DownloadingItemCard(
 
             if (item.state == DownloadState.Failed) {
                 DownloadFailurePanel(item)
+            } else if (item.state == DownloadState.Queued) {
+                val context = LocalContext.current
+                var waiting by remember { mutableStateOf<String?>(null) }
+                LaunchedEffect(item.videoCode) {
+                    while (true) {
+                        waiting = DownloadSchedule.waitingText(context)
+                        delay(5_000L)
+                    }
+                }
+                waiting?.let {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }
@@ -277,8 +300,20 @@ private fun PreviewDownloadingItemCard() {
 private fun DownloadFailurePanel(item: HanimeDownloadEntity) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val failure: DownloadFailure? = remember(item.videoCode, item.state) {
-        DownloadFailureStore.get(context, item.videoCode)
+    var failure by remember(item.videoCode) {
+        mutableStateOf<DownloadFailure?>(DownloadFailureStore.get(context, item.videoCode))
+    }
+    var retry by remember(item.videoCode) {
+        mutableStateOf(DownloadRetry.get(context, item.videoCode))
+    }
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(item.videoCode) {
+        while (true) {
+            failure = DownloadFailureStore.get(context, item.videoCode)
+            retry = DownloadRetry.get(context, item.videoCode)
+            now = System.currentTimeMillis()
+            delay(1_000L)
+        }
     }
     val torSite = SiteCheckIn.siteOfDishCode(item.videoCode)
         ?.takeIf { it == SiteType.ONAIR || it == SiteType.STRAWBERRY }
@@ -295,11 +330,39 @@ private fun DownloadFailurePanel(item: HanimeDownloadEntity) {
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Text(
-                text = failure?.message ?: stringResource(R.string.download_failed),
+                text = failure?.let { stringResource(R.string.retry_reason_label, it.message) }
+                    ?: stringResource(R.string.download_failed),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onErrorContainer,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val max = DownloadRetry.maxAttempts
+            val status = when {
+                retry.nextAt > 0L && max > 0 -> {
+                    val seconds = ((retry.nextAt - now) / 1000L).coerceAtLeast(0L)
+                    stringResource(
+                        R.string.retry_countdown,
+                        "%d:%02d".format(seconds / 60, seconds % 60),
+                        retry.attempts, max,
+                    )
+                }
+                max > 0 && retry.attempts >= max ->
+                    stringResource(R.string.retry_gave_up, retry.attempts)
+                else -> null
+            }
+            status?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                )
+            }
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                TextButton(onClick = { HanimeDownloadManagerV2.resumeTask(item) }) {
+                    Text(stringResource(R.string.retry_now))
+                }
                 OutlinedButton(onClick = {
                     DownloadFailureStore.clear(context, item.videoCode)
                     HanimeDownloadManagerV2.addTask(

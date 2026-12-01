@@ -65,7 +65,8 @@ fun HomeSettingsScreen(
     onOpenFakeLauncherIcon: () -> Unit,
     onOpenOpenSourceLicense: () -> Unit,
     onOpenAboutPage: () -> Unit,
-    onClearCache: () -> Unit,
+    onOpenStorage: () -> Unit,
+    onOpenLogs: () -> Unit = {},
     onExportBackup: () -> Unit,
     onImportBackup: () -> Unit,
     onSubmitBug: () -> Unit,
@@ -288,7 +289,8 @@ fun HomeSettingsScreen(
             SettingsCategory.Data -> {
                 dataSettings(
                     state = state,
-                    onClearCache = onClearCache,
+                    onOpenStorage = onOpenStorage,
+                    onOpenLogs = onOpenLogs,
                     onExportBackup = onExportBackup,
                     onImportBackup = onImportBackup,
                     onOpenUnifiedHistory = onOpenUnifiedHistory,
