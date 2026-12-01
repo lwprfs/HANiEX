@@ -1887,6 +1887,11 @@ hanime1.me以外のドメインは、特定の時間帯にhanime1.meにリダイ
     <string name="logv_failed">操作に失敗しました：%1$s</string>
     <!-- HornySimp -->
     <string name="backup_section_hornysimp_history">HornySimp 視聴履歴</string>
+    <string name="hornysimp_search_for">「%1$s」を検索</string>
+    <string name="hornysimp_search_results_for">「%1$s」の検索結果</string>
+    <string name="hornysimp_search_related">関連する出演者とタグ</string>
+    <string name="hornysimp_video_count">%1$d 本の動画</string>
+    <string name="hornysimp_models_all">すべて</string>
     <string name="storage_total_used">アプリの使用容量</string>
     <string name="storage_label_downloads">ダウンロード</string>
     <string name="storage_label_cache">キャッシュ</string>

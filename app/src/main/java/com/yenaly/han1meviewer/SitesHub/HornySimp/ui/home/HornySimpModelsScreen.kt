@@ -1,10 +1,12 @@
 package com.yenaly.han1meviewer.SitesHub.HornySimp.ui.home
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -14,10 +16,16 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -34,6 +42,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -48,6 +57,7 @@ import coil3.compose.AsyncImage
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SitesHub.HornySimp.common.HornySimpConstants
 import com.yenaly.han1meviewer.SitesHub.HornySimp.common.HornySimpImageLoader
+import com.yenaly.han1meviewer.SitesHub.HornySimp.data.model.HornySimpModelCard
 import com.yenaly.han1meviewer.ui.component.SiteBackButton
 import com.yenaly.han1meviewer.ui.component.SiteChipRow
 import com.yenaly.han1meviewer.ui.component.SiteEmptyContent
@@ -56,6 +66,7 @@ import com.yenaly.han1meviewer.ui.component.SiteLoadingContent
 import com.yenaly.han1meviewer.ui.component.SitePullToRefresh
 import com.yenaly.han1meviewer.ui.component.SiteScrollToTopButton
 import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 
@@ -69,10 +80,18 @@ fun HornySimpModelsScreen(
     var letter by rememberSaveable { mutableStateOf("") }
     var input by rememberSaveable { mutableStateOf("") }
     var query by rememberSaveable { mutableStateOf("") }
-    val context = LocalContext.current
-    val imageLoader = remember { HornySimpImageLoader.get(context) }
+    val allLabel = stringResource(R.string.hornysimp_models_all)
 
     LaunchedEffect(letter, query) { viewModel.setFilter(letter, query) }
+
+    // Search as you type (debounced); the letter filter and the text filter are exclusive.
+    LaunchedEffect(input) {
+        val q = input.trim()
+        if (q == query) return@LaunchedEffect
+        delay(400)
+        letter = ""
+        query = q
+    }
 
     Scaffold(
         topBar = {
@@ -93,108 +112,156 @@ fun HornySimpModelsScreen(
         LaunchedEffect(gridState, state.items.size) {
             snapshotFlow { nearEnd }.distinctUntilChanged().filter { it }.collect { viewModel.loadMore() }
         }
-        Box(modifier = Modifier.fillMaxSize().padding(padding)) {
-            SitePullToRefresh(
-                loading = state.isLoading,
-                onRefresh = { viewModel.refresh() },
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                LazyVerticalGrid(
-                    columns = GridCells.Adaptive(110.dp),
-                    state = gridState,
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    item(span = { GridItemSpan(maxLineSpan) }) {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedTextField(
-                                value = input,
-                                onValueChange = { input = it },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth(),
-                                placeholder = { Text(stringResource(R.string.hornysimp_models_search_hint)) },
-                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                                keyboardActions = KeyboardActions(onSearch = {
-                                    letter = ""
-                                    query = input.trim()
-                                }),
-                            )
-                            SiteChipRow(
-                                options = HornySimpConstants.MODEL_LETTERS,
-                                selected = letter,
-                                label = { if (it.isEmpty()) "All" else it },
-                                onSelect = {
-                                    letter = it
-                                    input = ""
-                                    query = ""
-                                },
-                                key = { it },
-                                horizontalPadding = 0.dp,
-                            )
+        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+            // Pinned: stays put while the grid scrolls underneath.
+            OutlinedTextField(
+                value = input,
+                onValueChange = { input = it },
+                singleLine = true,
+                shape = RoundedCornerShape(28.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 12.dp, end = 12.dp, top = 8.dp),
+                placeholder = { Text(stringResource(R.string.hornysimp_models_search_hint)) },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                trailingIcon = {
+                    if (input.isNotEmpty()) {
+                        IconButton(onClick = { input = "" }) {
+                            Icon(Icons.Default.Clear, contentDescription = null)
                         }
                     }
-                    when {
-                        state.items.isEmpty() && state.isLoading -> item(span = { GridItemSpan(maxLineSpan) }) {
-                            Box(Modifier.fillMaxWidth().padding(top = 48.dp)) { SiteLoadingContent() }
-                        }
+                },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = {
+                    letter = ""
+                    query = input.trim()
+                }),
+            )
+            SiteChipRow(
+                options = HornySimpConstants.MODEL_LETTERS,
+                selected = letter,
+                label = { if (it.isEmpty()) allLabel else it },
+                onSelect = {
+                    letter = it
+                    input = ""
+                    query = ""
+                },
+                key = { it },
+            )
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                SitePullToRefresh(
+                    loading = state.isLoading,
+                    onRefresh = { viewModel.refresh() },
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    LazyVerticalGrid(
+                        columns = GridCells.Adaptive(104.dp),
+                        state = gridState,
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        when {
+                            state.items.isEmpty() && state.isLoading -> item(span = { GridItemSpan(maxLineSpan) }) {
+                                Box(Modifier.fillMaxWidth().padding(top = 48.dp)) { SiteLoadingContent() }
+                            }
 
-                        state.items.isEmpty() && state.error != null -> item(span = { GridItemSpan(maxLineSpan) }) {
-                            Box(Modifier.fillMaxWidth().padding(top = 48.dp)) {
-                                SiteErrorContent(message = state.error ?: "", onRetry = { viewModel.refresh() })
+                            state.items.isEmpty() && state.error != null -> item(span = { GridItemSpan(maxLineSpan) }) {
+                                Box(Modifier.fillMaxWidth().padding(top = 48.dp)) {
+                                    SiteErrorContent(message = state.error ?: "", onRetry = { viewModel.refresh() })
+                                }
+                            }
+
+                            state.items.isEmpty() -> item(span = { GridItemSpan(maxLineSpan) }) {
+                                Box(Modifier.fillMaxWidth().padding(top = 48.dp)) {
+                                    SiteEmptyContent(hint = stringResource(R.string.hornysimp_nothing_here))
+                                }
+                            }
+
+                            else -> items(state.items, key = { it.slug }) { model ->
+                                HornySimpModelTile(
+                                    model = model,
+                                    onClick = { onNavigateToModel(model.name, model.slug) },
+                                )
                             }
                         }
-
-                        state.items.isEmpty() -> item(span = { GridItemSpan(maxLineSpan) }) {
-                            Box(Modifier.fillMaxWidth().padding(top = 48.dp)) {
-                                SiteEmptyContent(hint = stringResource(R.string.hornysimp_nothing_here))
-                            }
-                        }
-
-                        else -> items(state.items, key = { it.slug }) { model ->
-                            Column(
-                                modifier = Modifier
-                                    .clickable { onNavigateToModel(model.name, model.slug) }
-                                    .padding(4.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(4.dp),
-                            ) {
-                                AsyncImage(
-                                    model = model.avatarUrl,
-                                    imageLoader = imageLoader,
-                                    contentDescription = model.name,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.size(88.dp).clip(CircleShape),
-                                )
-                                Text(
-                                    text = model.name,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                    textAlign = TextAlign.Center,
-                                )
-                                if (model.videoCount.isNotBlank()) {
-                                    Text(
-                                        text = model.videoCount,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
+                        if (state.isLoadingMore) {
+                            item(span = { GridItemSpan(maxLineSpan) }) {
+                                Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                                    CircularProgressIndicator()
                                 }
                             }
                         }
                     }
-                    if (state.isLoadingMore) {
-                        item(span = { GridItemSpan(maxLineSpan) }) {
-                            Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                                CircularProgressIndicator()
-                            }
-                        }
-                    }
                 }
+                SiteScrollToTopButton(gridState)
             }
-            SiteScrollToTopButton(gridState)
+        }
+    }
+}
+
+@Composable
+private fun HornySimpModelTile(model: HornySimpModelCard, onClick: () -> Unit) {
+    val context = LocalContext.current
+    val imageLoader = remember { HornySimpImageLoader.get(context) }
+    val fallback = rememberVectorPainter(Icons.Default.Person)
+    val rawCount = model.videoCount.trim()
+    val countText = rawCount.toIntOrNull()
+        ?.let { stringResource(R.string.hornysimp_video_count, it) }
+        ?: rawCount
+    Column(
+        modifier = Modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .clickable(onClick = onClick)
+            .padding(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(1f)
+                .clip(RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (model.avatarUrl.isNotBlank()) {
+                AsyncImage(
+                    model = model.avatarUrl,
+                    imageLoader = imageLoader,
+                    contentDescription = model.name,
+                    contentScale = ContentScale.Crop,
+                    placeholder = fallback,
+                    error = fallback,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            } else {
+                Icon(
+                    painter = fallback,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(40.dp),
+                )
+            }
+        }
+        Text(
+            text = model.name,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 2,
+            minLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+        )
+        if (countText.isNotBlank()) {
+            Text(
+                text = countText,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+            )
         }
     }
 }

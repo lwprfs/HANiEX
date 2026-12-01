@@ -1887,6 +1887,11 @@
     <string name="logv_failed">操作失败：%1$s</string>
     <!-- HornySimp -->
     <string name="backup_section_hornysimp_history">HornySimp 观看历史</string>
+    <string name="hornysimp_search_for">搜索“%1$s”</string>
+    <string name="hornysimp_search_results_for">“%1$s”的搜索结果</string>
+    <string name="hornysimp_search_related">相关演员与标签</string>
+    <string name="hornysimp_video_count">%1$d 部视频</string>
+    <string name="hornysimp_models_all">全部</string>
     <string name="storage_total_used">已使用空间</string>
     <string name="storage_label_downloads">下载</string>
     <string name="storage_label_cache">缓存</string>

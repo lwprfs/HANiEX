@@ -100,6 +100,9 @@ fun HornySimpNavHost(
                 onNavigateToVideo = { code ->
                     navigator.navigateSafely(HornySimpVideoRoute(code))
                 },
+                onNavigateToList = { title, path ->
+                    navigator.navigateSafely(HornySimpListRoute(title, path))
+                },
             )
         }
 

@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.HornySimp.data.model
 
+import com.yenaly.han1meviewer.SitesHub.HornySimp.common.HornySimpConstants
 import com.yenaly.han1meviewer.logic.model.HanimeInfo
 
 data class HornySimpListPage(
@@ -21,10 +22,12 @@ data class HornySimpLink(
         get() = runCatching { java.net.URI(url).path }.getOrNull().orEmpty().ifBlank { url }
 }
 
+/** Header shown above a model page or a tag page (tags have no avatar). */
 data class HornySimpModelHeader(
     val name: String,
     val avatarUrl: String,
     val bio: String,
+    val isTag: Boolean = false,
 )
 
 data class HornySimpModelCard(
@@ -38,6 +41,26 @@ data class HornySimpModelsPage(
     val items: List<HornySimpModelCard>,
     val hasNext: Boolean,
 )
+
+/** One row of the site's live search suggestions (models and tags). */
+data class HornySimpSuggestion(
+    val id: Long,
+    val name: String,
+    val slug: String,
+    /** "model" or "post_tag" as sent by the site. */
+    val type: String,
+    val badge: String,
+    val label: String,
+    val count: Int,
+    val url: String,
+    val avatarUrl: String,
+) {
+    val isModel: Boolean get() = type == "model"
+
+    /** Site-relative path to open this suggestion as a list. */
+    val path: String
+        get() = if (isModel) HornySimpConstants.modelPath(slug) else HornySimpConstants.tagPath(slug)
+}
 
 data class HornySimpEmbed(
     val server: Int,

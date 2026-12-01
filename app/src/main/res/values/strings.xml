@@ -4041,6 +4041,11 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="hornysimp_err_no_link">所有伺服器都找不到可直接播放的連結，請稍後再試</string>
     <string name="hornysimp_home_sections">首頁分頁</string>
     <string name="hornysimp_home_sections_hint">調整首頁分頁順序，或隱藏不需要的分頁。</string>
+    <string name="hornysimp_search_for">搜尋「%1$s」</string>
+    <string name="hornysimp_search_results_for">「%1$s」的搜尋結果</string>
+    <string name="hornysimp_search_related">相關演員與標籤</string>
+    <string name="hornysimp_video_count">%1$d 部影片</string>
+    <string name="hornysimp_models_all">全部</string>
     <string name="storage_total_used">已使用空間</string>
     <string name="storage_label_downloads">下載</string>
     <string name="storage_label_cache">快取</string>

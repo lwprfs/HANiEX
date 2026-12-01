@@ -4,6 +4,7 @@ import com.yenaly.han1meviewer.SitesHub.HornySimp.common.HornySimpConstants
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.model.HornySimpDetail
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.model.HornySimpListPage
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.model.HornySimpModelsPage
+import com.yenaly.han1meviewer.SitesHub.HornySimp.data.model.HornySimpSuggestion
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.parser.HornySimpParser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -42,6 +43,26 @@ object HornySimpRepo {
         withContext(Dispatchers.Default) {
             HornySimpParser.parseListPage(fetchHtml(HornySimpConstants.searchUrl(query, page)))
         }
+    }
+
+    private val suggestCache = object : LinkedHashMap<String, List<HornySimpSuggestion>>(32, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<HornySimpSuggestion>>?) =
+            size > 64
+    }
+
+    /** Live model/tag suggestions (same endpoint as the website's search box). */
+    suspend fun suggest(query: String): Result<List<HornySimpSuggestion>> = runCatching {
+        val q = query.trim()
+        if (q.length < HornySimpConstants.SUGGEST_MIN_CHARS) return@runCatching emptyList()
+        val key = q.lowercase()
+        synchronized(suggestCache) { suggestCache[key] }?.let { return@runCatching it }
+        val parsed = withContext(Dispatchers.IO) {
+            val response = HornySimpNetwork.service.getJson(HornySimpConstants.suggestUrl(q))
+            if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
+            HornySimpParser.parseSuggestions(response.body()?.string().orEmpty())
+        }
+        synchronized(suggestCache) { suggestCache[key] = parsed }
+        parsed
     }
 
     suspend fun models(page: Int, letter: String = "", query: String = ""): Result<HornySimpModelsPage> =

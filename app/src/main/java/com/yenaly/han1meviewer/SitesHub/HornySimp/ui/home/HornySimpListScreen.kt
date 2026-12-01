@@ -1,5 +1,18 @@
 package com.yenaly.han1meviewer.SitesHub.HornySimp.ui.home
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Tag
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import com.yenaly.han1meviewer.SitesHub.HornySimp.data.model.HornySimpModelHeader
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -67,40 +80,7 @@ fun HornySimpListScreen(
             ) {
                 val model = state.model
                 HornySimpVideoGrid(
-                    header = if (model == null) null else ({
-                        val context = LocalContext.current
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            if (model.avatarUrl.isNotBlank()) {
-                                AsyncImage(
-                                    model = model.avatarUrl,
-                                    imageLoader = HornySimpImageLoader.get(context),
-                                    contentDescription = model.name,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.size(64.dp).clip(CircleShape),
-                                )
-                            }
-                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(
-                                    text = model.name,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                                if (model.bio.isNotBlank()) {
-                                    Text(
-                                        text = model.bio,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 4,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                            }
-                        }
-                    }),
+                    header = if (model == null) null else ({ HornySimpListHeader(model) }),
                     state = state,
                     gridState = gridState,
                     onRetry = { viewModel.refresh() },
@@ -109,6 +89,73 @@ fun HornySimpListScreen(
                 )
             }
             SiteScrollToTopButton(gridState)
+        }
+    }
+}
+
+/** Model page (avatar + bio) or tag page (icon + SEO blurb) header. Tap the bio to expand it. */
+@Composable
+private fun HornySimpListHeader(model: HornySimpModelHeader) {
+    val context = LocalContext.current
+    var expanded by rememberSaveable(model.name) { mutableStateOf(false) }
+    val fallback = rememberVectorPainter(if (model.isTag) Icons.Default.Tag else Icons.Default.Person)
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Row(
+            modifier = Modifier.padding(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(72.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (model.avatarUrl.isNotBlank()) {
+                    AsyncImage(
+                        model = model.avatarUrl,
+                        imageLoader = HornySimpImageLoader.get(context),
+                        contentDescription = model.name,
+                        contentScale = ContentScale.Crop,
+                        placeholder = fallback,
+                        error = fallback,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                } else {
+                    Icon(
+                        painter = fallback,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(32.dp),
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable(enabled = model.bio.isNotBlank()) { expanded = !expanded },
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = model.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                if (model.bio.isNotBlank()) {
+                    Text(
+                        text = model.bio,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = if (expanded) Int.MAX_VALUE else 3,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
         }
     }
 }

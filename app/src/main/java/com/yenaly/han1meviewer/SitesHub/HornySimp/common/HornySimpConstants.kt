@@ -94,7 +94,34 @@ object HornySimpConstants {
         return codeFromUrl(text)
     }
 
+    /** Suggest endpoint used by the site's own search box (WordPress REST route). */
+    fun suggestUrl(query: String): String {
+        val q = java.net.URLEncoder.encode(query.trim(), "UTF-8")
+        return "$BASE_URL/wp-json/mng/v1/suggest?q=$q"
+    }
+
+    /** Minimum characters before the site's own search box asks for suggestions. */
+    const val SUGGEST_MIN_CHARS = 2
+
     fun videoUrl(code: String): String = "$BASE_URL/$code/"
+
+    fun tagPath(slug: String): String = "/tag/$slug"
+
+    fun tagSlugFromUrl(url: String): String? {
+        val path = runCatching { java.net.URI(url).path }.getOrNull().orEmpty()
+        val segments = path.split('/').filter { it.isNotBlank() }
+        return if (segments.size == 2 && segments[0] == "tag") segments[1] else null
+    }
+
+    /** Site-relative list path ("/model/x", "/tag/y", "/category/z") for a model/tag/category URL. */
+    fun listPathFromUrl(url: String): String? {
+        val path = runCatching { java.net.URI(url).path }.getOrNull().orEmpty()
+        val segments = path.split('/').filter { it.isNotBlank() }
+        if (segments.size != 2) return null
+        return if (segments[0] in LISTABLE_ROOTS) "/${segments[0]}/${segments[1]}" else null
+    }
+
+    private val LISTABLE_ROOTS = setOf("model", "tag", "category")
 
     fun modelPath(slug: String): String = "/model/$slug"
 }

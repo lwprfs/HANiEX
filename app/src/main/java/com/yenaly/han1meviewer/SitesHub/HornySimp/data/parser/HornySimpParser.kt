@@ -8,8 +8,10 @@ import com.yenaly.han1meviewer.SitesHub.HornySimp.data.model.HornySimpListPage
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.model.HornySimpModelCard
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.model.HornySimpModelHeader
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.model.HornySimpModelsPage
+import com.yenaly.han1meviewer.SitesHub.HornySimp.data.model.HornySimpSuggestion
 import com.yenaly.han1meviewer.logic.model.HanimeInfo
 import com.yenaly.han1meviewer.util.compactCount
+import org.json.JSONObject
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -21,7 +23,13 @@ object HornySimpParser {
     private val SRCSET_ENTRY = Regex("""(\S+)\s+(\d+)w""")
     private const val PREFERRED_CARD_WIDTH = 768
 
-    private const val CARD_SELECTOR = ".pt-cv-content-item, article.mng-video-card"
+    // Home = content-views items, archives = mng-video-card, search results = theme post card
+    // (article > .post-cover-wrapper + h2.title-post, no views counter).
+    private const val CARD_SELECTOR =
+        ".pt-cv-content-item, article.mng-video-card, article:has(.post-cover-wrapper)"
+
+    /** WordPress thumbnail suffix, e.g. "-175x120" before the extension. */
+    private val WP_SIZE_SUFFIX = Regex("""-\d+x\d+(?=\.(?:jpe?g|png|webp)(?:\?.*)?$)""", RegexOption.IGNORE_CASE)
 
     private fun hasNext(doc: Document): Boolean {
 
@@ -31,7 +39,9 @@ object HornySimpParser {
             if (cur != null && total != null) return cur < total
         }
         return doc.selectFirst("link[rel=next][href]") != null ||
-                doc.selectFirst("a.next.page-numbers[href], a.next[href]") != null
+                doc.selectFirst("a.next.page-numbers[href], a.next[href]") != null ||
+                // Search results use the theme's "Older Posts" pager (.nav-previous links to page N+1).
+                doc.selectFirst(".nav-links .nav-previous a[href]") != null
     }
 
     private fun currentPage(doc: Document): Int? =
@@ -52,6 +62,26 @@ object HornySimpParser {
                 if (abs.startsWith("http")) return abs
             }
         }
+        for (attr in listOf("src", "data-src", "data-lazy-src")) {
+            val v = img.absUrl(attr)
+            if (v.isNotBlank() && !v.startsWith("data:")) return upscaleThumb(v)
+        }
+        return ""
+    }
+
+    /**
+     * Search cards only ship a 175x120 thumbnail. The un-suffixed upload is always present,
+     * so use it for a sharp card instead of a blurry upscaled thumb.
+     */
+    private fun upscaleThumb(url: String): String {
+        val m = WP_SIZE_SUFFIX.find(url) ?: return url
+        val w = m.value.removePrefix("-").substringBefore('x').toIntOrNull() ?: return url
+        return if (w < 300) url.removeRange(m.range) else url
+    }
+
+    /** Image URL that survives lazy-loading attributes. */
+    private fun Element.imageUrl(): String {
+        val img = selectFirst("img") ?: return ""
         for (attr in listOf("src", "data-src", "data-lazy-src")) {
             val v = img.absUrl(attr)
             if (v.isNotBlank() && !v.startsWith("data:")) return v
@@ -79,10 +109,11 @@ object HornySimpParser {
     internal fun parseCard(el: Element): HanimeInfo? {
         val link = el.selectFirst("a.mng-thumb-link[href]")
             ?: el.selectFirst("a.pt-cv-href-thumbnail[href]")
-            ?: el.selectFirst(".mng-video-title a[href], .pt-cv-title a[href]")
+            ?: el.selectFirst(".mng-video-title a[href], .pt-cv-title a[href], h2.title-post a[href]")
+            ?: el.selectFirst(".post-cover a[href]")
             ?: return null
         val code = HornySimpConstants.codeFromUrl(link.absUrl("href")) ?: return null
-        val title = el.selectFirst(".mng-video-title a, .pt-cv-title a")?.text().orEmpty().trim()
+        val title = el.selectFirst(".mng-video-title a, .pt-cv-title a, h2.title-post a")?.text().orEmpty().trim()
             .ifBlank { link.attr("title").trim() }
             .ifBlank { el.selectFirst("img")?.attr("alt").orEmpty().substringBefore(" - HornySimp").trim() }
         if (title.isBlank()) return null
@@ -91,20 +122,34 @@ object HornySimpParser {
             coverUrl = el.coverOf(),
             videoCode = code,
             views = countOf(el.selectFirst(".mng-card-views")?.text()),
-            uploadTime = el.selectFirst(".mng-card-date")?.text()?.trim()?.ifBlank { null },
+            uploadTime = (el.selectFirst(".mng-card-date") ?: el.selectFirst("time.entry-date"))
+                ?.text()?.trim()?.ifBlank { null },
             itemType = HanimeInfo.NORMAL,
         )
     }
 
     private fun parseModelHeader(doc: Document): HornySimpModelHeader? {
-        val header = doc.selectFirst("header.mng-model-header") ?: return null
-        val name = header.selectFirst("h1")?.text().orEmpty().trim()
-        if (name.isBlank()) return null
-        return HornySimpModelHeader(
-            name = name,
-            avatarUrl = header.selectFirst("img.mng-model-avatar")?.absUrl("src").orEmpty(),
-            bio = header.selectFirst(".mng-model-bio")?.text().orEmpty().trim(),
-        )
+        doc.selectFirst("header.mng-model-header")?.let { header ->
+            val name = header.selectFirst("h1")?.text().orEmpty().trim()
+            if (name.isBlank()) return@let
+            return HornySimpModelHeader(
+                name = name,
+                avatarUrl = header.selectFirst("img.mng-model-avatar")?.absUrl("src").orEmpty(),
+                bio = header.selectFirst(".mng-model-bio")?.text().orEmpty().trim(),
+            )
+        }
+        // Tag archives: header.mng-tag-header > h1.mng-tag-heading + .mng-tag-seo-desc
+        doc.selectFirst("header.mng-tag-header")?.let { header ->
+            val name = header.selectFirst("h1")?.text().orEmpty().trim()
+            if (name.isBlank()) return@let
+            return HornySimpModelHeader(
+                name = name,
+                avatarUrl = "",
+                bio = header.selectFirst(".mng-tag-seo-desc")?.text().orEmpty().trim(),
+                isTag = true,
+            )
+        }
+        return null
     }
 
     fun parseModelsPage(html: String): HornySimpModelsPage {
@@ -118,7 +163,7 @@ object HornySimpParser {
             HornySimpModelCard(
                 slug = slug,
                 name = name,
-                avatarUrl = card.selectFirst("img")?.absUrl("src").orEmpty(),
+                avatarUrl = card.imageUrl(),
                 videoCount = card.selectFirst(".mng-directory-count")?.text().orEmpty().trim(),
             )
         }
@@ -126,6 +171,34 @@ object HornySimpParser {
             items = items.distinctBy { it.slug },
             hasNext = hasNext(doc),
         )
+    }
+
+    /**
+     * `GET /wp-json/mng/v1/suggest?q=` → {"query","total","results":[{id,name,slug,type,badge,
+     * label,count,url,avatar}]}. `avatar` is null for tags.
+     */
+    fun parseSuggestions(json: String): List<HornySimpSuggestion> {
+        val root = runCatching { JSONObject(json) }.getOrNull() ?: return emptyList()
+        val arr = root.optJSONArray("results") ?: return emptyList()
+        val out = ArrayList<HornySimpSuggestion>(arr.length())
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            val name = o.optString("name").trim()
+            val slug = o.optString("slug").trim()
+            if (name.isBlank() || slug.isBlank()) continue
+            out += HornySimpSuggestion(
+                id = o.optLong("id"),
+                name = name,
+                slug = slug,
+                type = o.optString("type"),
+                badge = o.optString("badge"),
+                label = o.optString("label"),
+                count = o.optInt("count"),
+                url = o.optString("url"),
+                avatarUrl = if (o.isNull("avatar")) "" else o.optString("avatar"),
+            )
+        }
+        return out.distinctBy { it.type + ":" + it.slug }
     }
 
     private fun link(a: Element) = HornySimpLink(a.text().trim(), a.absUrl("href"))

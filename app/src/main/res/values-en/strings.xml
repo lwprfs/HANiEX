@@ -4000,6 +4000,11 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="hornysimp_err_no_link">No directly playable link found on any server. Try again later.</string>
     <string name="hornysimp_home_sections">Home sections</string>
     <string name="hornysimp_home_sections_hint">Reorder the home sections or hide the ones you do not want.</string>
+    <string name="hornysimp_search_for">Search for “%1$s”</string>
+    <string name="hornysimp_search_results_for">Results for “%1$s”</string>
+    <string name="hornysimp_search_related">Matching models &amp; tags</string>
+    <string name="hornysimp_video_count">%1$d videos</string>
+    <string name="hornysimp_models_all">All</string>
     <string name="storage_total_used">Used by the app</string>
     <string name="storage_label_downloads">Downloads</string>
     <string name="storage_label_cache">Cache</string>
