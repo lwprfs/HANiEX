@@ -4046,6 +4046,14 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="hornysimp_search_related">相關演員與標籤</string>
     <string name="hornysimp_video_count">%1$d 部影片</string>
     <string name="hornysimp_models_all">全部</string>
+    <string name="hornysimp_like">喜歡</string>
+    <string name="hornysimp_dislike">不喜歡</string>
+    <string name="hornysimp_rating">評分</string>
+    <string name="hornysimp_vote_failed">無法送出評分，請稍後再試</string>
+    <string name="hornysimp_views_fmt">%1$s 次觀看</string>
+    <string name="hornysimp_about">簡介</string>
+    <string name="hornysimp_copy_link">複製連結</string>
+    <string name="hornysimp_link_copied">已複製連結</string>
     <string name="storage_total_used">已使用空間</string>
     <string name="storage_label_downloads">下載</string>
     <string name="storage_label_cache">快取</string>

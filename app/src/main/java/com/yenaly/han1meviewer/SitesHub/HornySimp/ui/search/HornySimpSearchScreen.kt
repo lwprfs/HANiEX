@@ -96,7 +96,6 @@ fun HornySimpSearchScreen(
     }
 
     val trimmed = query.trim()
-    // The dropdown shows whenever the box holds text that has not been searched yet.
     val showSuggestions = trimmed.isNotEmpty() && trimmed != submitted
 
     fun submit(text: String) {
@@ -275,7 +274,6 @@ private fun HornySimpSuggestionRow(
     }
 }
 
-/** Models and tags that match the submitted query, shown above the result grid. */
 @Composable
 private fun HornySimpSearchResultsHeader(
     query: String,

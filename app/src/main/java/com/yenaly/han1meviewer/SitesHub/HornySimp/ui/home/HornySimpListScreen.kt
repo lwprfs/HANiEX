@@ -93,7 +93,6 @@ fun HornySimpListScreen(
     }
 }
 
-/** Model page (avatar + bio) or tag page (icon + SEO blurb) header. Tap the bio to expand it. */
 @Composable
 private fun HornySimpListHeader(model: HornySimpModelHeader) {
     val context = LocalContext.current

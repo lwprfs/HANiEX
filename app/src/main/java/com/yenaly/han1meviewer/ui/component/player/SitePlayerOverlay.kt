@@ -11,6 +11,8 @@ import android.media.AudioManager
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -75,6 +77,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.R
+import com.yenaly.han1meviewer.ui.player.video.BatteryTimeChip
 import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video.GestureIndicatorOverlay
 import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video.GestureIndicatorType
 import kotlinx.coroutines.delay
@@ -206,15 +209,6 @@ fun SitePlayerOverlay(
         if (indicatorVisible) {
             delay(600)
             indicatorVisible = false
-        }
-    }
-
-    var clock by remember { mutableStateOf("") }
-    LaunchedEffect(Unit) {
-        val fmt = SimpleDateFormat("HH:mm", Locale.getDefault())
-        while (true) {
-            clock = fmt.format(Date())
-            delay(30_000)
         }
     }
 
@@ -378,22 +372,22 @@ fun SitePlayerOverlay(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(110.dp)
+                        .height(120.dp)
                         .align(Alignment.TopCenter)
                         .background(
                             Brush.verticalGradient(
-                                listOf(Color.Black.copy(alpha = 0.7f), Color.Transparent)
+                                listOf(Color.Black.copy(alpha = 0.75f), Color.Transparent)
                             )
                         )
                 )
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(150.dp)
+                        .height(140.dp)
                         .align(Alignment.BottomCenter)
                         .background(
                             Brush.verticalGradient(
-                                listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f))
+                                listOf(Color.Transparent, Color.Black.copy(alpha = 0.82f))
                             )
                         )
                 )
@@ -402,109 +396,132 @@ fun SitePlayerOverlay(
 
         AnimatedVisibility(
             visible = controlsVisible && !locked,
-            enter = fadeIn(),
-            exit = fadeOut(),
+            enter = fadeIn() + slideInVertically { -it },
+            exit = fadeOut() + slideOutVertically { -it },
             modifier = Modifier.align(Alignment.TopCenter),
         ) {
-            GlassBar(
-                modifier = Modifier
-                    .then(if (isFullscreen) Modifier.statusBarsPadding() else Modifier)
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
-                corner = 20.dp,
-                alpha = config.controlsOpacity,
-            ) {
-                Row(
+            if (isFullscreen) {
+                GlassBar(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 44.dp)
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                        .statusBarsPadding()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    corner = 20.dp,
+                    alpha = config.controlsOpacity,
                 ) {
-                    IconButton(onClick = onBack, modifier = Modifier.size(32.dp)) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                            contentDescription = stringResource(R.string.back),
-                            tint = Color.White,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                    if (isFullscreen) {
-                        Spacer(Modifier.width(4.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 56.dp)
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        IconButton(onClick = onBack, modifier = Modifier.size(40.dp)) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                                contentDescription = stringResource(R.string.back),
+                                tint = Color.White,
+                                modifier = Modifier.size(24.dp),
+                            )
+                        }
                         IconButton(
                             onClick = { NavigationManager.navigateToHome() },
-                            modifier = Modifier.size(32.dp),
+                            modifier = Modifier.size(40.dp),
                         ) {
                             Icon(
                                 painter = painterResource(R.drawable.outline_home_24),
                                 contentDescription = stringResource(R.string.site_home),
                                 tint = Color.White,
-                                modifier = Modifier.size(20.dp),
+                                modifier = Modifier.size(22.dp),
                             )
                         }
+                        Spacer(Modifier.width(10.dp))
+                        if (config.showTitle) {
+                            Text(
+                                text = title,
+                                color = Color.White.copy(alpha = 0.95f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.titleSmall,
+                                modifier = Modifier.weight(1f),
+                            )
+                        } else {
+                            Spacer(Modifier.weight(1f))
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        extraActions()
+                        if (config.showSpeedButton) {
+                            SpeedMenuChip(
+                                speed = speed,
+                                options = speedOptions,
+                                onSelect = onSpeedSelect,
+                                onMenuChange = { menuOpen = it },
+                            )
+                        }
+                        if (config.showClock) {
+                            Spacer(Modifier.width(10.dp))
+                            BatteryTimeChip()
+                        }
                     }
-                    Spacer(Modifier.width(8.dp))
-                    if (config.showTitle) {
-                        Text(
-                            text = title,
-                            color = Color.White.copy(alpha = 0.95f),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            style = MaterialTheme.typography.titleSmall,
-                            modifier = Modifier.weight(1f),
+                }
+            } else {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp)
+                        .padding(horizontal = 4.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    IconButton(onClick = onBack, modifier = Modifier.size(40.dp)) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                            contentDescription = stringResource(R.string.back),
+                            tint = Color.White,
+                            modifier = Modifier.size(24.dp),
                         )
-                    } else {
-                        Spacer(Modifier.weight(1f))
                     }
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(2.dp))
+                    IconButton(
+                        onClick = { NavigationManager.navigateToHome() },
+                        modifier = Modifier.size(40.dp),
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.outline_home_24),
+                            contentDescription = stringResource(R.string.site_home),
+                            tint = Color.White,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
                     extraActions()
-                    if (config.showSpeedButton) Box {
-                        var open by remember { mutableStateOf(false) }
-                        ChipText(formatSpeedLabel(speed)) {
-                            open = true
-                            menuOpen = true
-                        }
-                        DropdownMenu(
-                            expanded = open,
-                            onDismissRequest = {
-                                open = false
-                                menuOpen = false
-                            },
-                        ) {
-                            speedOptions.forEach { option ->
-                                DropdownMenuItem(
-                                    text = { Text(formatSpeedLabel(option)) },
-                                    onClick = {
-                                        open = false
-                                        menuOpen = false
-                                        onSpeedSelect(option)
-                                    },
-                                )
-                            }
-                        }
-                    }
-                    if (config.showClock && clock.isNotBlank()) {
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = clock,
-                            color = Color.White.copy(alpha = 0.72f),
-                            style = MaterialTheme.typography.labelSmall,
+                    if (config.showSpeedButton) {
+                        SpeedMenuChip(
+                            speed = speed,
+                            options = speedOptions,
+                            onSelect = onSpeedSelect,
+                            onMenuChange = { menuOpen = it },
                         )
+                        Spacer(Modifier.width(8.dp))
                     }
                 }
             }
         }
 
-        if (config.showSkipButtons && controlsVisible && !locked) {
+        AnimatedVisibility(
+            visible = config.showSkipButtons && controlsVisible && !locked && !isBuffering,
+            modifier = Modifier.align(Alignment.Center),
+            enter = fadeIn(),
+            exit = fadeOut(),
+        ) {
             Row(
-                modifier = Modifier.align(Alignment.Center),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(104.dp),
             ) {
-                IconButton(
+                FilledIconButton(
                     onClick = { seekByNow(-config.doubleTapSeekMs) },
-                    modifier = Modifier
-                        .size(44.dp)
-                        .background(Color.Black.copy(alpha = 0.40f), CircleShape),
+                    modifier = Modifier.size(48.dp),
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = Color.Black.copy(alpha = 0.45f),
+                    ),
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.FastRewind,
@@ -512,11 +529,12 @@ fun SitePlayerOverlay(
                         tint = Color.White,
                     )
                 }
-                IconButton(
+                FilledIconButton(
                     onClick = { seekByNow(config.doubleTapSeekMs) },
-                    modifier = Modifier
-                        .size(44.dp)
-                        .background(Color.Black.copy(alpha = 0.40f), CircleShape),
+                    modifier = Modifier.size(48.dp),
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = Color.Black.copy(alpha = 0.45f),
+                    ),
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.FastForward,
@@ -533,36 +551,42 @@ fun SitePlayerOverlay(
                     CircularProgressIndicator(color = Color.White, modifier = Modifier.size(48.dp))
                 }
             }
-        } else if (isBuffering || controlsVisible || !isPlaying) {
-
-            Box(
+        } else if (isBuffering) {
+            Box(Modifier.align(Alignment.Center)) {
+                CircularProgressIndicator(
+                    color = Color.White,
+                    strokeWidth = 3.dp,
+                    modifier = Modifier.size(56.dp),
+                )
+            }
+        } else if (!isPlaying) {
+            FilledIconButton(
+                onClick = onPlayPause,
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .size(if (isPlaying) 60.dp else 72.dp),
-                contentAlignment = Alignment.Center,
+                    .size(84.dp),
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.92f),
+                ),
             ) {
-                FilledIconButton(
-                    onClick = onPlayPause,
-                    modifier = Modifier.fillMaxSize(),
-                    colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = if (isPlaying) Color.Black.copy(alpha = 0.45f)
-                        else MaterialTheme.colorScheme.primary.copy(alpha = 0.92f),
-                    ),
-                ) {
-                    Icon(
-                        imageVector = if (isPlaying) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
-                        contentDescription = if (isPlaying) stringResource(R.string.site_pause) else stringResource(R.string.site_play),
-                        tint = Color.White,
-                        modifier = Modifier.size(if (isPlaying) 34.dp else 42.dp),
-                    )
-                }
-                if (isBuffering) {
-                    CircularProgressIndicator(
-                        color = Color.White,
-                        strokeWidth = 3.dp,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
+                Icon(
+                    imageVector = Icons.Outlined.PlayArrow,
+                    contentDescription = stringResource(R.string.site_play),
+                    tint = Color.White,
+                    modifier = Modifier.size(48.dp),
+                )
+            }
+        } else if (controlsVisible) {
+            IconButton(
+                onClick = onPlayPause,
+                modifier = Modifier.align(Alignment.Center),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Pause,
+                    contentDescription = stringResource(R.string.site_pause),
+                    tint = Color.White,
+                    modifier = Modifier.size(56.dp),
+                )
             }
         }
 
@@ -578,8 +602,8 @@ fun SitePlayerOverlay(
                     controlsVisible = true
                 },
                 modifier = Modifier
-                    .padding(end = 14.dp)
-                    .size(40.dp),
+                    .padding(end = 16.dp)
+                    .size(48.dp),
                 colors = IconButtonDefaults.filledIconButtonColors(
                     containerColor = Color.Black.copy(alpha = 0.45f),
                 ),
@@ -594,19 +618,19 @@ fun SitePlayerOverlay(
 
         AnimatedVisibility(
             visible = controlsVisible && !locked,
-            enter = fadeIn(),
-            exit = fadeOut(),
+            enter = fadeIn() + slideInVertically { it },
+            exit = fadeOut() + slideOutVertically { it },
             modifier = Modifier.align(Alignment.BottomCenter),
         ) {
             GlassBar(
                 modifier = Modifier
                     .then(if (isFullscreen) Modifier.navigationBarsPadding() else Modifier)
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                    .padding(horizontal = 18.dp, vertical = 10.dp),
                 corner = 18.dp,
                 alpha = config.controlsOpacity,
             ) {
                 androidx.compose.foundation.layout.Column(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                 ) {
                     var scrub by remember { mutableStateOf<Float?>(null) }
                     val fraction = if (durationMs > 0) {
@@ -629,23 +653,14 @@ fun SitePlayerOverlay(
                         },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(18.dp),
+                            .height(16.dp),
                     )
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(32.dp),
+                            .height(36.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconButton(onClick = onPlayPause, modifier = Modifier.size(28.dp)) {
-                            Icon(
-                                imageVector = if (isPlaying) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        }
-                        Spacer(Modifier.width(4.dp))
                         val shownPos = scrub?.let { (it * durationMs).toLong() } ?: positionMs
                         Text(
                             text = "${formatPlayerTime(shownPos)} / " + if (config.showRemainingTime) {
@@ -654,7 +669,7 @@ fun SitePlayerOverlay(
                                 formatPlayerTime(durationMs)
                             },
                             color = Color.White.copy(alpha = 0.88f),
-                            style = MaterialTheme.typography.labelSmall,
+                            style = MaterialTheme.typography.labelMedium,
                         )
                         Spacer(Modifier.weight(1f))
                         if (config.showQualityButton && qualityLabel.isNotBlank()) {
@@ -662,17 +677,17 @@ fun SitePlayerOverlay(
                                 var open by remember { mutableStateOf(false) }
                                 Text(
                                     text = qualityLabel,
-                                    color = Color.White.copy(alpha = 0.8f),
+                                    color = Color.White.copy(alpha = 0.72f),
                                     style = MaterialTheme.typography.labelMedium,
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(8.dp))
+                                        .clip(RoundedCornerShape(6.dp))
                                         .then(
                                             if (qualityOptions.size > 1) Modifier.clickable {
                                                 open = true
                                                 menuOpen = true
                                             } else Modifier
                                         )
-                                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                                        .padding(horizontal = 6.dp, vertical = 4.dp),
                                 )
                                 DropdownMenu(
                                     expanded = open,
@@ -695,31 +710,33 @@ fun SitePlayerOverlay(
                             }
                         }
                         if (onToggleStretch != null && isFullscreen && config.showStretchButton) {
-                            IconButton(onClick = onToggleStretch, modifier = Modifier.size(28.dp)) {
+                            IconButton(onClick = onToggleStretch, modifier = Modifier.size(34.dp)) {
                                 Icon(
                                     imageVector = Icons.Outlined.AspectRatio,
                                     contentDescription = stringResource(R.string.site_stretch),
                                     tint = if (stretched) MaterialTheme.colorScheme.primary else Color.White,
-                                    modifier = Modifier.size(18.dp),
+                                    modifier = Modifier.size(20.dp),
                                 )
                             }
                         }
-                        IconButton(onClick = rotateAction, modifier = Modifier.size(28.dp)) {
+                        IconButton(onClick = rotateAction, modifier = Modifier.size(34.dp)) {
                             Icon(
                                 imageVector = Icons.Outlined.ScreenRotation,
                                 contentDescription = stringResource(R.string.site_rotate),
                                 tint = Color.White,
-                                modifier = Modifier.size(18.dp),
+                                modifier = Modifier.size(20.dp),
                             )
                         }
-                        if (config.showFullscreenButton || isFullscreen) IconButton(onClick = onToggleFullscreen, modifier = Modifier.size(28.dp)) {
-                            Icon(
-                                imageVector = if (isFullscreen) Icons.Outlined.FullscreenExit
-                                else Icons.Outlined.Fullscreen,
-                                contentDescription = stringResource(R.string.site_fullscreen),
-                                tint = Color.White,
-                                modifier = Modifier.size(18.dp),
-                            )
+                        if (config.showFullscreenButton || isFullscreen) {
+                            IconButton(onClick = onToggleFullscreen, modifier = Modifier.size(34.dp)) {
+                                Icon(
+                                    imageVector = if (isFullscreen) Icons.Outlined.FullscreenExit
+                                    else Icons.Outlined.Fullscreen,
+                                    contentDescription = stringResource(R.string.site_fullscreen),
+                                    tint = Color.White,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            }
                         }
                     }
                 }
@@ -751,6 +768,7 @@ fun SitePlayerOverlay(
                     .padding(top = 12.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .background(Color.Black.copy(alpha = 0.55f))
+                    .border(1.dp, Color.White.copy(alpha = 0.06f), RoundedCornerShape(16.dp))
                     .padding(horizontal = 12.dp, vertical = 6.dp),
             ) {
                 Text(
@@ -797,14 +815,48 @@ private fun ChipText(text: String, onClick: () -> Unit) {
             .background(Color.White.copy(alpha = 0.08f))
             .border(1.dp, Color.White.copy(alpha = 0.06f), RoundedCornerShape(10.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+            .padding(horizontal = 10.dp, vertical = 5.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = text,
             color = Color.White.copy(alpha = 0.88f),
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelMedium,
         )
+    }
+}
+
+@Composable
+private fun SpeedMenuChip(
+    speed: Float,
+    options: List<Float>,
+    onSelect: (Float) -> Unit,
+    onMenuChange: (Boolean) -> Unit,
+) {
+    Box {
+        var open by remember { mutableStateOf(false) }
+        ChipText(formatSpeedLabel(speed)) {
+            open = true
+            onMenuChange(true)
+        }
+        DropdownMenu(
+            expanded = open,
+            onDismissRequest = {
+                open = false
+                onMenuChange(false)
+            },
+        ) {
+            options.forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(formatSpeedLabel(option)) },
+                    onClick = {
+                        open = false
+                        onMenuChange(false)
+                        onSelect(option)
+                    },
+                )
+            }
+        }
     }
 }
 
@@ -817,22 +869,24 @@ fun SitePlayerSlider(
     modifier: Modifier = Modifier,
 ) {
     val sliderState = androidx.compose.runtime.remember { androidx.compose.material3.SliderState(value = value) }
-    androidx.compose.runtime.LaunchedEffect(value) { sliderState.value = value }
+    androidx.compose.runtime.LaunchedEffect(value) {
+        if (!sliderState.isDragging) sliderState.value = value.coerceIn(0f, 1f)
+    }
     Slider(
         state = sliderState,
         onValueChange = onValueChange,
         onValueChangeFinished = onValueChangeFinished,
         modifier = modifier,
         thumb = {
-            Box(modifier = Modifier.size(14.dp), contentAlignment = Alignment.Center) {
+            Box(modifier = Modifier.size(18.dp), contentAlignment = Alignment.Center) {
                 Box(
                     modifier = Modifier
-                        .size(14.dp)
+                        .size(18.dp)
                         .background(Color.White.copy(alpha = 0.22f), CircleShape)
                 )
                 Box(
                     modifier = Modifier
-                        .size(8.dp)
+                        .size(10.dp)
                         .background(Color.White, CircleShape)
                 )
             }
@@ -841,27 +895,27 @@ fun SitePlayerSlider(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(18.dp),
+                    .height(22.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(3.dp)
+                        .height(4.dp)
                         .clip(RoundedCornerShape(100))
                         .background(Color.White.copy(alpha = 0.14f))
                 )
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(buffered.coerceIn(0f, 1f))
-                        .height(3.dp)
+                        .height(4.dp)
                         .clip(RoundedCornerShape(100))
                         .background(Color.White.copy(alpha = 0.32f))
                 )
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(value.coerceIn(0f, 1f))
-                        .height(3.dp)
+                        .height(4.dp)
                         .clip(RoundedCornerShape(100))
                         .background(
                             Brush.horizontalGradient(

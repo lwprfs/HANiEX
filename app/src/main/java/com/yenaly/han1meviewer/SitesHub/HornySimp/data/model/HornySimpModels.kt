@@ -22,7 +22,6 @@ data class HornySimpLink(
         get() = runCatching { java.net.URI(url).path }.getOrNull().orEmpty().ifBlank { url }
 }
 
-/** Header shown above a model page or a tag page (tags have no avatar). */
 data class HornySimpModelHeader(
     val name: String,
     val avatarUrl: String,
@@ -42,12 +41,10 @@ data class HornySimpModelsPage(
     val hasNext: Boolean,
 )
 
-/** One row of the site's live search suggestions (models and tags). */
 data class HornySimpSuggestion(
     val id: Long,
     val name: String,
     val slug: String,
-    /** "model" or "post_tag" as sent by the site. */
     val type: String,
     val badge: String,
     val label: String,
@@ -57,7 +54,6 @@ data class HornySimpSuggestion(
 ) {
     val isModel: Boolean get() = type == "model"
 
-    /** Site-relative path to open this suggestion as a list. */
     val path: String
         get() = if (isModel) HornySimpConstants.modelPath(slug) else HornySimpConstants.tagPath(slug)
 }
@@ -92,4 +88,18 @@ data class HornySimpDetail(
     val embeds: List<HornySimpEmbed>,
     val sources: List<HornySimpSource>,
     val related: List<com.yenaly.han1meviewer.logic.model.HanimeInfo>,
+
+    val postId: Long = 0L,
+    val likes: Int = 0,
+    val dislikes: Int = 0,
+    val userVote: String? = null,
+    val nonce: String = "",
+)
+
+data class HornySimpEngagement(
+    val likes: Int,
+    val dislikes: Int,
+    val ratingPercent: Int?,
+    val userVote: String?,
+    val views: String? = null,
 )

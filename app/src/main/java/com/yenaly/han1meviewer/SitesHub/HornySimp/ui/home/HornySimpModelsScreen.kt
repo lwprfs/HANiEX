@@ -84,7 +84,6 @@ fun HornySimpModelsScreen(
 
     LaunchedEffect(letter, query) { viewModel.setFilter(letter, query) }
 
-    // Search as you type (debounced); the letter filter and the text filter are exclusive.
     LaunchedEffect(input) {
         val q = input.trim()
         if (q == query) return@LaunchedEffect
@@ -113,7 +112,6 @@ fun HornySimpModelsScreen(
             snapshotFlow { nearEnd }.distinctUntilChanged().filter { it }.collect { viewModel.loadMore() }
         }
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            // Pinned: stays put while the grid scrolls underneath.
             OutlinedTextField(
                 value = input,
                 onValueChange = { input = it },

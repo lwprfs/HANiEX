@@ -2,12 +2,16 @@ package com.yenaly.han1meviewer.SitesHub.HornySimp.data.remote
 
 import com.yenaly.han1meviewer.SitesHub.HornySimp.common.HornySimpConstants
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.model.HornySimpDetail
+import com.yenaly.han1meviewer.SitesHub.HornySimp.data.model.HornySimpEngagement
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.model.HornySimpListPage
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.model.HornySimpModelsPage
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.model.HornySimpSuggestion
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.parser.HornySimpParser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONObject
 import java.io.IOException
 
 object HornySimpRepo {
@@ -50,7 +54,6 @@ object HornySimpRepo {
             size > 64
     }
 
-    /** Live model/tag suggestions (same endpoint as the website's search box). */
     suspend fun suggest(query: String): Result<List<HornySimpSuggestion>> = runCatching {
         val q = query.trim()
         if (q.length < HornySimpConstants.SUGGEST_MIN_CHARS) return@runCatching emptyList()
@@ -87,5 +90,42 @@ object HornySimpRepo {
             HornySimpNetwork.rememberStreamReferer(code, it)
         }
         parsed.copy(sources = sources)
+    }
+
+    private suspend fun postEngagement(
+        endpoint: String,
+        body: JSONObject,
+        nonce: String,
+        pageUrl: String,
+    ): HornySimpEngagement = withContext(Dispatchers.IO) {
+        val response = HornySimpNetwork.service.postJson(
+            url = "${HornySimpConstants.BASE_URL}/wp-json/mng/v1/$endpoint",
+            nonce = nonce,
+            referer = pageUrl,
+            origin = HornySimpConstants.BASE_URL,
+            body = body.toString().toRequestBody("application/json".toMediaType()),
+        )
+        if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
+        HornySimpParser.parseEngagement(response.body()?.string().orEmpty())
+            ?: throw IOException("Unexpected response")
+    }
+
+    suspend fun syncEngagement(postId: Long, nonce: String, pageUrl: String): Result<HornySimpEngagement> =
+        runCatching {
+            postEngagement("record-view", JSONObject().put("post_id", postId), nonce, pageUrl)
+        }
+
+    suspend fun vote(
+        postId: Long,
+        nonce: String,
+        pageUrl: String,
+        voteType: String,
+    ): Result<HornySimpEngagement> = runCatching {
+        postEngagement(
+            "rate-video",
+            JSONObject().put("post_id", postId).put("vote_type", voteType),
+            nonce,
+            pageUrl,
+        )
     }
 }

@@ -3,6 +3,7 @@ package com.yenaly.han1meviewer.SitesHub.HornySimp.data.parser
 import com.yenaly.han1meviewer.SitesHub.HornySimp.common.HornySimpConstants
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.model.HornySimpDetail
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.model.HornySimpEmbed
+import com.yenaly.han1meviewer.SitesHub.HornySimp.data.model.HornySimpEngagement
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.model.HornySimpLink
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.model.HornySimpListPage
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.model.HornySimpModelCard
@@ -23,12 +24,9 @@ object HornySimpParser {
     private val SRCSET_ENTRY = Regex("""(\S+)\s+(\d+)w""")
     private const val PREFERRED_CARD_WIDTH = 768
 
-    // Home = content-views items, archives = mng-video-card, search results = theme post card
-    // (article > .post-cover-wrapper + h2.title-post, no views counter).
     private const val CARD_SELECTOR =
         ".pt-cv-content-item, article.mng-video-card, article:has(.post-cover-wrapper)"
 
-    /** WordPress thumbnail suffix, e.g. "-175x120" before the extension. */
     private val WP_SIZE_SUFFIX = Regex("""-\d+x\d+(?=\.(?:jpe?g|png|webp)(?:\?.*)?$)""", RegexOption.IGNORE_CASE)
 
     private fun hasNext(doc: Document): Boolean {
@@ -40,7 +38,6 @@ object HornySimpParser {
         }
         return doc.selectFirst("link[rel=next][href]") != null ||
                 doc.selectFirst("a.next.page-numbers[href], a.next[href]") != null ||
-                // Search results use the theme's "Older Posts" pager (.nav-previous links to page N+1).
                 doc.selectFirst(".nav-links .nav-previous a[href]") != null
     }
 
@@ -69,17 +66,12 @@ object HornySimpParser {
         return ""
     }
 
-    /**
-     * Search cards only ship a 175x120 thumbnail. The un-suffixed upload is always present,
-     * so use it for a sharp card instead of a blurry upscaled thumb.
-     */
     private fun upscaleThumb(url: String): String {
         val m = WP_SIZE_SUFFIX.find(url) ?: return url
         val w = m.value.removePrefix("-").substringBefore('x').toIntOrNull() ?: return url
         return if (w < 300) url.removeRange(m.range) else url
     }
 
-    /** Image URL that survives lazy-loading attributes. */
     private fun Element.imageUrl(): String {
         val img = selectFirst("img") ?: return ""
         for (attr in listOf("src", "data-src", "data-lazy-src")) {
@@ -138,7 +130,6 @@ object HornySimpParser {
                 bio = header.selectFirst(".mng-model-bio")?.text().orEmpty().trim(),
             )
         }
-        // Tag archives: header.mng-tag-header > h1.mng-tag-heading + .mng-tag-seo-desc
         doc.selectFirst("header.mng-tag-header")?.let { header ->
             val name = header.selectFirst("h1")?.text().orEmpty().trim()
             if (name.isBlank()) return@let
@@ -173,10 +164,6 @@ object HornySimpParser {
         )
     }
 
-    /**
-     * `GET /wp-json/mng/v1/suggest?q=` → {"query","total","results":[{id,name,slug,type,badge,
-     * label,count,url,avatar}]}. `avatar` is null for tags.
-     */
     fun parseSuggestions(json: String): List<HornySimpSuggestion> {
         val root = runCatching { JSONObject(json) }.getOrNull() ?: return emptyList()
         val arr = root.optJSONArray("results") ?: return emptyList()
@@ -202,6 +189,31 @@ object HornySimpParser {
     }
 
     private fun link(a: Element) = HornySimpLink(a.text().trim(), a.absUrl("href"))
+
+    private val ENGAGEMENT_DATA_REGEX =
+        Regex("""mngEngagementData\s*=\s*(\{.*?\})\s*;""", RegexOption.DOT_MATCHES_ALL)
+
+    private fun parseEngagementData(html: String): JSONObject? =
+        ENGAGEMENT_DATA_REGEX.find(html)?.groupValues?.getOrNull(1)
+            ?.let { runCatching { JSONObject(it) }.getOrNull() }
+
+    private fun JSONObject.voteOrNull(key: String): String? =
+        if (isNull(key)) null else optString(key).takeIf { it == "like" || it == "dislike" }
+
+    fun parseEngagement(json: String): HornySimpEngagement? {
+        val o = runCatching { JSONObject(json) }.getOrNull() ?: return null
+        if (o.has("success") && !o.optBoolean("success", false)) return null
+        if (!o.has("likes") && !o.has("dislikes")) return null
+        return HornySimpEngagement(
+            likes = o.optInt("likes"),
+            dislikes = o.optInt("dislikes"),
+            ratingPercent = if (o.has("rating_percent") && !o.isNull("rating_percent")) {
+                o.optInt("rating_percent")
+            } else null,
+            userVote = o.voteOrNull("user_vote"),
+            views = o.optString("views_formatted").takeIf { it.isNotBlank() && it != "null" },
+        )
+    }
 
     fun parseDetail(html: String, code: String): HornySimpDetail? {
         val doc = Jsoup.parse(html, HornySimpConstants.BASE_URL)
@@ -250,6 +262,12 @@ object HornySimpParser {
             .mapNotNull(::parseCard)
             .filter { it.videoCode != code }
 
+        val engagement = parseEngagementData(html)
+        val postId = engagement?.optString("postId")?.toLongOrNull()
+            ?: article.selectFirst(".hscp-engagement-deck[data-post-id]")
+                ?.attr("data-post-id")?.toLongOrNull()
+            ?: 0L
+
         return HornySimpDetail(
             code = code,
             title = title,
@@ -267,6 +285,11 @@ object HornySimpParser {
             embeds = embeds,
             sources = emptyList(),
             related = related.distinctBy { it.videoCode },
+            postId = postId,
+            likes = engagement?.optInt("likes") ?: 0,
+            dislikes = engagement?.optInt("dislikes") ?: 0,
+            userVote = engagement?.voteOrNull("userVote"),
+            nonce = engagement?.optString("nonce").orEmpty(),
         )
     }
 }

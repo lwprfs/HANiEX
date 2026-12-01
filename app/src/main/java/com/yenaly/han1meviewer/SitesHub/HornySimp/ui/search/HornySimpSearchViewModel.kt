@@ -13,16 +13,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 data class HornySimpSuggestUiState(
-    /** The text the suggestions below belong to. */
     val forQuery: String = "",
     val items: List<HornySimpSuggestion> = emptyList(),
     val isLoading: Boolean = false,
 )
 
-/**
- * Drives the two search "previews": the dropdown while typing, and the models/tags strip
- * shown above the results of a submitted search.
- */
 class HornySimpSearchViewModel : ViewModel() {
 
     private val _typing = MutableStateFlow(HornySimpSuggestUiState())

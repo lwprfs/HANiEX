@@ -4,14 +4,18 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.model.HornySimpDetail
+import com.yenaly.han1meviewer.SitesHub.HornySimp.data.model.HornySimpEngagement
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.model.HornySimpSource
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.remote.HornySimpRepo
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.ui.component.player.SitePlayerState
 import com.yenaly.han1meviewer.util.applicationContext
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -29,6 +33,24 @@ sealed interface HornySimpStreamState {
     data class Failed(val reason: String) : HornySimpStreamState
     data object Success : HornySimpStreamState
 }
+
+enum class HornySimpVote(val wire: String) {
+    LIKE("like"),
+    DISLIKE("dislike");
+
+    companion object {
+        fun fromWire(value: String?): HornySimpVote? = entries.firstOrNull { it.wire == value }
+    }
+}
+
+data class HornySimpEngagementState(
+    val likes: Int = 0,
+    val dislikes: Int = 0,
+    val ratingPercent: Int? = null,
+    val views: String = "",
+    val userVote: HornySimpVote? = null,
+    val submitting: Boolean = false,
+)
 
 class HornySimpVideoViewModel : ViewModel() {
 
@@ -48,6 +70,16 @@ class HornySimpVideoViewModel : ViewModel() {
     private val _referer = MutableStateFlow("")
     val referer: StateFlow<String> = _referer.asStateFlow()
 
+    private val _engagement = MutableStateFlow(HornySimpEngagementState())
+    val engagement: StateFlow<HornySimpEngagementState> = _engagement.asStateFlow()
+
+    private val _voteErrors = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val voteErrors: SharedFlow<Unit> = _voteErrors.asSharedFlow()
+
+    private var currentDetail: HornySimpDetail? = null
+    private var voteJob: Job? = null
+    private var syncJob: Job? = null
+
     private var currentSources: List<HornySimpSource> = emptyList()
 
     private var currentCode: String = ""
@@ -57,6 +89,10 @@ class HornySimpVideoViewModel : ViewModel() {
         if (!force && currentCode == code && _detailState.value is HornySimpDetailState.Success) return
         currentCode = code
         loadJob?.cancel()
+        voteJob?.cancel()
+        syncJob?.cancel()
+        currentDetail = null
+        _engagement.value = HornySimpEngagementState()
         _detailState.value = HornySimpDetailState.Loading
         _streamState.value = HornySimpStreamState.Idle
         _referer.value = ""
@@ -67,14 +103,60 @@ class HornySimpVideoViewModel : ViewModel() {
         loadJob = viewModelScope.launch {
             HornySimpRepo.detail(code)
                 .onSuccess { detail ->
+                    currentDetail = detail
+                    _engagement.value = HornySimpEngagementState(
+                        likes = detail.likes,
+                        dislikes = detail.dislikes,
+                        ratingPercent = detail.ratingPercent,
+                        views = detail.views,
+                        userVote = HornySimpVote.fromWire(detail.userVote),
+                    )
                     _detailState.value = HornySimpDetailState.Success(detail)
                     applySources(detail)
+                    syncEngagement(detail)
                 }
                 .onFailure {
                     Log.e(TAG, "detail failed", it)
                     _detailState.value =
                         HornySimpDetailState.Error(it.message ?: it.javaClass.simpleName)
                 }
+        }
+    }
+
+    private fun syncEngagement(detail: HornySimpDetail) {
+        if (detail.postId <= 0L || detail.nonce.isBlank()) return
+        syncJob?.cancel()
+        syncJob = viewModelScope.launch {
+            HornySimpRepo.syncEngagement(detail.postId, detail.nonce, detail.pageUrl)
+                .onSuccess { applyEngagement(it) }
+                .onFailure { Log.w(TAG, "engagement sync failed", it) }
+        }
+    }
+
+    private fun applyEngagement(result: HornySimpEngagement) = _engagement.update {
+        it.copy(
+            likes = result.likes,
+            dislikes = result.dislikes,
+            ratingPercent = result.ratingPercent ?: it.ratingPercent,
+            views = result.views ?: it.views,
+            userVote = HornySimpVote.fromWire(result.userVote),
+        )
+    }
+
+    fun vote(vote: HornySimpVote) {
+        val detail = currentDetail ?: return
+        if (detail.postId <= 0L || detail.nonce.isBlank()) return
+        if (_engagement.value.submitting) return
+        _engagement.update { it.copy(submitting = true) }
+        voteJob?.cancel()
+        voteJob = viewModelScope.launch {
+            HornySimpRepo.vote(detail.postId, detail.nonce, detail.pageUrl, vote.wire)
+                .onSuccess { applyEngagement(it) }
+                .onFailure {
+                    Log.e(TAG, "vote failed", it)
+                    _voteErrors.tryEmit(Unit)
+                }
+            _engagement.update { it.copy(submitting = false) }
         }
     }
 
@@ -128,5 +210,7 @@ class HornySimpVideoViewModel : ViewModel() {
     override fun onCleared() {
         super.onCleared()
         loadJob?.cancel()
+        voteJob?.cancel()
+        syncJob?.cancel()
     }
 }
