@@ -92,6 +92,7 @@ import com.yenaly.han1meviewer.SitesHub.FuckingSession.data.remote.FuckingSessio
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.remote.HornySimpNetwork
 import com.yenaly.han1meviewer.SitesHub.RedGifs.data.remote.RedGifsNetwork
 import com.yenaly.han1meviewer.SitesHub.XXXTube.data.remote.XXXTubeNetwork
+import com.yenaly.han1meviewer.SitesHub.Thotvid.data.remote.ThotvidNetwork
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.remote.FapFolderNetwork
 import com.yenaly.han1meviewer.SitesHub.SupJav.data.remote.SupJavNetwork
 import com.yenaly.han1meviewer.SitesHub.RouVideo.data.remote.RouVideoNetwork
@@ -471,6 +472,9 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
             }
             SiteType.XXXTUBE -> {
                 XXXTubeNetwork.rebuildNetwork()
+            }
+            SiteType.THOTVID -> {
+                ThotvidNetwork.rebuildNetwork()
             }
 
             SiteType.WUMAOBI -> {

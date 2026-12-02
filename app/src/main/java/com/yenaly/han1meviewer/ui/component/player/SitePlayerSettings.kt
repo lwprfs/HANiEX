@@ -30,6 +30,7 @@ object SitePlayerSettings {
         SiteType.HORNYSIMP,
         SiteType.REDGIFS,
         SiteType.XXXTUBE,
+        SiteType.THOTVID,
         SiteType.WUMAOBI,
         SiteType.COOMER,
         SiteType.LEAKGALLERY,
@@ -57,6 +58,7 @@ object SitePlayerSettings {
         SiteType.HORNYSIMP -> "HornySimp"
         SiteType.REDGIFS -> "RedGifs"
         SiteType.XXXTUBE -> "X-X-X.tube"
+        SiteType.THOTVID -> "Thotvid"
         SiteType.WUMAOBI -> "Wumaobi"
         SiteType.COOMER -> "Coomer"
         SiteType.LEAKGALLERY -> "LeakGallery"

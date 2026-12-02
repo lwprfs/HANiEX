@@ -67,6 +67,7 @@ object DownloadLayout {
         SiteType.HORNYSIMP -> "HornySimp"
         SiteType.REDGIFS -> "RedGifs"
         SiteType.XXXTUBE -> "XXXTube"
+        SiteType.THOTVID -> "Thotvid"
         SiteType.COOMER -> "Coomer"
         SiteType.LEAKGALLERY -> "LeakGallery"
         SiteType.WUMAOBI -> "Wumaobi"
@@ -298,7 +299,7 @@ object SiteDownloadClients {
                 .getOrDefault(ServiceCreator.downloadClient)
             SiteType.COSER -> runCatching { com.yenaly.han1meviewer.SitesHub.Coser.data.remote.CoserNetwork.sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
-            SiteType.FULLVIDEOS -> runCatching { com.yenaly.han1meviewer.SitesHub.FullVideos.data.remote.FullVideosNetwork.streamClient }
+            SiteType.FULLVIDEOS -> runCatching { com.yenaly.han1meviewer.SitesHub.FullVideos.data.remote.FullVideosNetwork.sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
             SiteType.FUCKINGSESSION -> runCatching { com.yenaly.han1meviewer.SitesHub.FuckingSession.data.remote.FuckingSessionNetwork.sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
@@ -307,6 +308,7 @@ object SiteDownloadClients {
             SiteType.WUMAOBI -> runCatching { com.yenaly.han1meviewer.SitesHub.Wumaobi.data.remote.WumaobiNetwork.sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
             SiteType.XXXTUBE -> runCatching { com.yenaly.han1meviewer.SitesHub.XXXTube.data.remote.XXXTubeNetwork.sharedOkHttpClient }
+            SiteType.THOTVID -> runCatching { com.yenaly.han1meviewer.SitesHub.Thotvid.data.remote.ThotvidNetwork.sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
             else -> ServiceCreator.downloadClient
         }
@@ -370,6 +372,11 @@ object SiteDownloadClients {
             }
             SiteType.XXXTUBE -> {
                 val referer = com.yenaly.han1meviewer.SitesHub.XXXTube.data.remote.XXXTubeNetwork
+                    .streamRefererFor(SiteCheckIn.rawCodeOfDishCode(videoCode))
+                mapOf("Referer" to referer)
+            }
+            SiteType.THOTVID -> {
+                val referer = com.yenaly.han1meviewer.SitesHub.Thotvid.data.remote.ThotvidNetwork
                     .streamRefererFor(SiteCheckIn.rawCodeOfDishCode(videoCode))
                 mapOf("Referer" to referer)
             }

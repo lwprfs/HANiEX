@@ -20,6 +20,7 @@ import com.yenaly.han1meviewer.SitesHub.SupJav.data.repository.SupJavHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.data.repository.WumaobiHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.XHamster.data.repository.XHamsterHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.XXXTube.data.repository.XXXTubeHistoryRepo
+import com.yenaly.han1meviewer.SitesHub.Thotvid.data.repository.ThotvidHistoryRepo
 import com.yenaly.han1meviewer.logic.DatabaseRepo
 import com.yenaly.han1meviewer.logic.entity.WatchHistoryEntity
 import com.yenaly.han1meviewer.util.application
@@ -176,6 +177,11 @@ object LocalWatchRecorder {
             SiteType.XXXTUBE -> {
                 XXXTubeHistoryRepo.init(application)
                 XXXTubeHistoryRepo.upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
+            }
+
+            SiteType.THOTVID -> {
+                ThotvidHistoryRepo.init(application)
+                ThotvidHistoryRepo.upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
             }
 
             SiteType.COOMER -> {

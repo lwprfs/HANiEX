@@ -133,6 +133,12 @@
             android:launchMode="singleTask"/>
 
         <activity
+            android:name=".SitesHub.Thotvid.cloudflare.ThotvidCloudflareActivity"
+            android:theme="@style/Theme.Hanime"
+            android:exported="false"
+            android:launchMode="singleTask"/>
+
+        <activity
             android:name=".SitesHub.RouVideo.cloudflare.RouVideoCloudflareActivity"
             android:theme="@style/Theme.Hanime"
             android:exported="false"

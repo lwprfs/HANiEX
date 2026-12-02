@@ -42,7 +42,7 @@ import com.yenaly.han1meviewer.ui.screen.main.siteLoginStatus
 fun SiteType.supportsSubscriptions(): Boolean = when (this) {
     SiteType.MISSAV, SiteType.FAPFOLDER, SiteType.ROUVIDEO, SiteType.XHAMSTER,
     SiteType.COSPLAYTELE, SiteType.COSPLAYBOOBS, SiteType.STRAWBERRYFIELDS, SiteType.COSER, SiteType.HENTAIMAMA, SiteType.FULLVIDEOS,
-    SiteType.FUCKINGSESSION, SiteType.HORNYSIMP, SiteType.REDGIFS, SiteType.WUMAOBI, SiteType.XXXTUBE, SiteType.COOMER, SiteType.LEAKGALLERY -> true
+    SiteType.FUCKINGSESSION, SiteType.HORNYSIMP, SiteType.REDGIFS, SiteType.WUMAOBI, SiteType.XXXTUBE, SiteType.THOTVID, SiteType.COOMER, SiteType.LEAKGALLERY -> true
     else -> false
 }
 

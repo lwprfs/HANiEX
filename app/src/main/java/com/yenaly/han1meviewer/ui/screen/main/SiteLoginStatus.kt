@@ -223,7 +223,7 @@ fun siteLoginStatus(context: Context, site: SiteType): SiteLoginStatus = when (s
     }
 
     SiteType.HENTAIMAMA, SiteType.SUPJAV, SiteType.BUONDUA, SiteType.BLINKGIRL, SiteType.COSPLAYTELE, SiteType.COSPLAYBOOBS, SiteType.STRAWBERRYFIELDS, SiteType.COSER, SiteType.FULLVIDEOS,
-    SiteType.FUCKINGSESSION, SiteType.HORNYSIMP, SiteType.XXXTUBE, SiteType.COOMER ->
+    SiteType.FUCKINGSESSION, SiteType.HORNYSIMP, SiteType.XXXTUBE, SiteType.THOTVID, SiteType.COOMER ->
         SiteLoginStatus(
             title = context.getString(R.string.login_status_no_account),
             subtitle = context.getString(R.string.login_status_unavailable, CrossSiteNavigator.siteLabel(site)),

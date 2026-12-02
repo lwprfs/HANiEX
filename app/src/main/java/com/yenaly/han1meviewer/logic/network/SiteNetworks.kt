@@ -268,6 +268,14 @@ object SiteNetworks {
             cloudflareFronted = true,
         ),
         SiteNetworkProfile(
+            siteType = SiteType.THOTVID,
+            displayName = "Thotvid",
+            catalogKey = null,
+            defaultUrls = { listOf("https://thotvid.com") },
+            trailingSlash = false,
+            cloudflareFronted = true,
+        ),
+        SiteNetworkProfile(
             siteType = SiteType.COOMER,
             displayName = "Coomer",
             catalogKey = null,

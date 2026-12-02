@@ -244,6 +244,13 @@ val DefaultSiteSwitchOptions: List<SiteSwitchOption> = listOf(
         accentColor = Color(0xFFE53935),
     ),
     SiteSwitchOption(
+        name = "Thotvid",
+        description = applicationContext.getString(R.string.site_thotvid_description),
+        siteType = SiteType.THOTVID,
+        logoRes = R.drawable.s_switch_thotvid,
+        accentColor = Color(0xFFE54B92),
+    ),
+    SiteSwitchOption(
         name = "Wumaobi",
         description = applicationContext.getString(R.string.site_wumaobi_description),
         siteType = SiteType.WUMAOBI,

@@ -334,6 +334,7 @@ object DatabaseRepo {
             SiteType.HORNYSIMP -> "HornySimp"
             SiteType.REDGIFS -> "RedGifs"
             SiteType.XXXTUBE -> "X-X-X.tube"
+            SiteType.THOTVID -> "Thotvid"
             SiteType.COOMER -> "Coomer"
             SiteType.LEAKGALLERY -> "LeakGallery"
             SiteType.WUMAOBI -> "Wumaobi"

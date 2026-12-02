@@ -60,6 +60,7 @@ import com.yenaly.han1meviewer.SitesHub.XHamster.ui.navigation.XHamsterAccountSe
 import com.yenaly.han1meviewer.SitesHub.XHamster.ui.navigation.XHamsterPrivacyRoute
 import com.yenaly.han1meviewer.SitesHub.XHamster.ui.navigation.XHamsterSettingsRoute
 import com.yenaly.han1meviewer.SitesHub.XXXTube.ui.navigation.XXXTubeSettingsRoute
+import com.yenaly.han1meviewer.SitesHub.Thotvid.ui.navigation.ThotvidSettingsRoute
 import com.yenaly.han1meviewer.ui.component.CardPlaylistPrefs
 import com.yenaly.han1meviewer.ui.component.player.SitePlayerSettings
 import com.yenaly.han1meviewer.ui.component.social.SiteSocialStyle
@@ -127,6 +128,7 @@ fun siteMainRows(site: SiteType): List<SiteSettingsRow> {
         SiteType.REDGIFS -> playback(R.string.redgifs_settings_title, R.string.redgifs_settings_summary, RedGifsSettingsRoute)
         SiteType.WUMAOBI -> playback(R.string.wumaobi_settings_playback_title, R.string.wumaobi_settings_playback_summary, WumaobiSettingsRoute)
         SiteType.XXXTUBE -> playback(R.string.xxxtube_settings_playback_title, R.string.xxxtube_settings_playback_summary, XXXTubeSettingsRoute)
+        SiteType.THOTVID -> playback(R.string.thotvid_settings_playback_title, R.string.thotvid_settings_playback_summary, ThotvidSettingsRoute)
         SiteType.COOMER -> playback(R.string.coomer_settings_title, R.string.coomer_settings_summary, CoomerSettingsRoute)
         SiteType.LEAKGALLERY -> playback(R.string.leakgallery_settings_title, R.string.leakgallery_settings_summary, LeakGallerySettingsRoute)
 
@@ -249,6 +251,9 @@ private fun siteResetAction(site: SiteType): (suspend () -> Unit)? = when (site)
     }
     SiteType.XXXTUBE -> {
         { com.yenaly.han1meviewer.SitesHub.XXXTube.common.XXXTubeSettings.resetToDefaults() }
+    }
+    SiteType.THOTVID -> {
+        { com.yenaly.han1meviewer.SitesHub.Thotvid.common.ThotvidSettings.resetToDefaults() }
     }
     else -> null
 }

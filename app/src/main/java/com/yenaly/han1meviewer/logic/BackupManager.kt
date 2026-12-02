@@ -53,6 +53,8 @@ import com.yenaly.han1meviewer.SitesHub.Wumaobi.data.local.WumaobiDatabase
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.data.local.WumaobiHistoryEntity
 import com.yenaly.han1meviewer.SitesHub.XXXTube.data.local.XXXTubeDatabase
 import com.yenaly.han1meviewer.SitesHub.XXXTube.data.local.XXXTubeHistoryEntity
+import com.yenaly.han1meviewer.SitesHub.Thotvid.data.local.ThotvidDatabase
+import com.yenaly.han1meviewer.SitesHub.Thotvid.data.local.ThotvidHistoryEntity
 import com.yenaly.han1meviewer.logic.local.LocalPlaylist
 import com.yenaly.han1meviewer.logic.local.LocalPlaylistStore
 import com.yenaly.han1meviewer.logic.dao.CheckInRecordDatabase
@@ -105,6 +107,7 @@ object BackupManager {
         HORNYSIMP_HISTORY(R.string.backup_section_hornysimp_history, Group.DATA),
         WUMAOBI_HISTORY(R.string.backup_section_wumaobi_history, Group.DATA),
         XXXTUBE_HISTORY(R.string.backup_section_xxxtube_history, Group.DATA),
+        THOTVID_HISTORY(R.string.backup_section_thotvid_history, Group.DATA),
         COOMER_HISTORY(R.string.backup_section_coomer_history, Group.DATA),
         LEAKGALLERY_HISTORY(R.string.backup_section_leakgallery_history, Group.DATA),
         LOCAL_PLAYLISTS(R.string.backup_section_local_playlists, Group.DATA),
@@ -172,6 +175,7 @@ object BackupManager {
         val hornySimpHistories: List<HornySimpHistoryEntity>? = null,
         val wumaobiHistories: List<WumaobiHistoryEntity>? = null,
         val xxxTubeHistories: List<XXXTubeHistoryEntity>? = null,
+        val thotvidHistories: List<ThotvidHistoryEntity>? = null,
         val coomerHistories: List<CoomerHistoryEntity>? = null,
         val leakgalleryHistories: List<LeakGalleryHistoryEntity>? = null,
         val localPlaylists: List<LocalPlaylist>? = null,
@@ -388,6 +392,11 @@ object BackupManager {
                 deleteAll(); insertAll(it)
             }
         }
+        backup.thotvidHistories?.takeIf { Section.THOTVID_HISTORY in sections }?.let {
+            ThotvidDatabase.getInstance(context).thotvidHistoryDao().apply {
+                deleteAll(); insertAll(it)
+            }
+        }
         backup.localPlaylists?.takeIf { Section.LOCAL_PLAYLISTS in sections }?.let {
             LocalPlaylistStore.replaceAll(it)
         }
@@ -511,6 +520,8 @@ object BackupManager {
                 LeakGalleryDatabase.getInstance(context).leakgalleryHistoryDao().getAllHistorySync() else null,
             xxxTubeHistories = if (Section.XXXTUBE_HISTORY in sections)
                 XXXTubeDatabase.getInstance(context).xxxTubeHistoryDao().getAllHistorySync() else null,
+            thotvidHistories = if (Section.THOTVID_HISTORY in sections)
+                ThotvidDatabase.getInstance(context).thotvidHistoryDao().getAllHistorySync() else null,
             localPlaylists = if (Section.LOCAL_PLAYLISTS in sections)
                 LocalPlaylistStore.playlists.value else null,
         )

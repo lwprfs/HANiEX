@@ -52,6 +52,10 @@ import com.yenaly.han1meviewer.SitesHub.XXXTube.ui.navigation.XXXTubeEntityRoute
 import com.yenaly.han1meviewer.SitesHub.XXXTube.ui.navigation.XXXTubeHistoryRoute
 import com.yenaly.han1meviewer.SitesHub.XXXTube.ui.navigation.XXXTubeListRoute
 import com.yenaly.han1meviewer.SitesHub.XXXTube.ui.navigation.XXXTubeSearchRoute
+import com.yenaly.han1meviewer.SitesHub.Thotvid.ui.navigation.ThotvidEntityRoute
+import com.yenaly.han1meviewer.SitesHub.Thotvid.ui.navigation.ThotvidHistoryRoute
+import com.yenaly.han1meviewer.SitesHub.Thotvid.ui.navigation.ThotvidListRoute
+import com.yenaly.han1meviewer.SitesHub.Thotvid.ui.navigation.ThotvidSearchRoute
 import com.yenaly.han1meviewer.SitesHub.SupJav.ui.navigation.SupJavHistoryRoute
 import com.yenaly.han1meviewer.SitesHub.SupJav.ui.navigation.SupJavSearchRoute
 import com.yenaly.han1meviewer.SitesHub.RouVideo.ui.navigation.RouVideoCategoriesRoute
@@ -470,6 +474,25 @@ fun siteDrawerSections(context: Context, site: SiteType, loggedIn: Boolean): Lis
             SiteDrawerSection(
                 library,
                 listOf(entry(str(R.string.watch_history), history, XXXTubeHistoryRoute)),
+            ),
+        )
+
+        SiteType.THOTVID -> listOf(
+            SiteDrawerSection(
+                browse,
+                listOf(
+                    home,
+                    checkIn,
+                    entry(str(R.string.search), R.drawable.ic_baseline_search_24, ThotvidSearchRoute()),
+                    entry(str(R.string.thotvid_models), R.drawable.baseline_grid_24, ThotvidEntityRoute("actors")),
+                    entry(str(R.string.thotvid_categories), R.drawable.baseline_grid_24, ThotvidEntityRoute("categories")),
+                    entry("Most Viewed", R.drawable.baseline_grid_24, ThotvidListRoute("Most Viewed", "/?filter=most-viewed")),
+                    entry("Longest", R.drawable.baseline_grid_24, ThotvidListRoute("Longest", "/?filter=longest")),
+                ),
+            ),
+            SiteDrawerSection(
+                library,
+                listOf(entry(str(R.string.watch_history), history, ThotvidHistoryRoute)),
             ),
         )
 

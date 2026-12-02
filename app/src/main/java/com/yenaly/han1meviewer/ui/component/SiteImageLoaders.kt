@@ -47,6 +47,7 @@ object SiteImageLoaders {
         SiteType.HORNYSIMP -> HornySimpImageLoader.get(context)
         SiteType.REDGIFS -> com.yenaly.han1meviewer.SitesHub.RedGifs.common.RedGifsImageLoader.get(context)
         SiteType.XXXTUBE -> com.yenaly.han1meviewer.SitesHub.XXXTube.common.XXXTubeImageLoader.get(context)
+        SiteType.THOTVID -> com.yenaly.han1meviewer.SitesHub.Thotvid.common.ThotvidImageLoader.get(context)
         SiteType.WUMAOBI -> com.yenaly.han1meviewer.SitesHub.Wumaobi.common.WumaobiImageLoader.get(context)
         else -> null
     }

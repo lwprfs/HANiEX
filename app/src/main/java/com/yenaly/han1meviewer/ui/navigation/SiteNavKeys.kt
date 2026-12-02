@@ -69,6 +69,9 @@ import com.yenaly.han1meviewer.SitesHub.XHamster.ui.navigation.XHamsterVideoRout
 import com.yenaly.han1meviewer.SitesHub.XXXTube.ui.navigation.XXXTubeHomeRoute
 import com.yenaly.han1meviewer.SitesHub.XXXTube.ui.navigation.XXXTubeSearchRoute
 import com.yenaly.han1meviewer.SitesHub.XXXTube.ui.navigation.XXXTubeVideoRoute
+import com.yenaly.han1meviewer.SitesHub.Thotvid.ui.navigation.ThotvidHomeRoute
+import com.yenaly.han1meviewer.SitesHub.Thotvid.ui.navigation.ThotvidSearchRoute
+import com.yenaly.han1meviewer.SitesHub.Thotvid.ui.navigation.ThotvidVideoRoute
 import com.yenaly.han1meviewer.ui.navigation.main.HomeRoute
 import com.yenaly.han1meviewer.ui.navigation.main.SearchRoute
 import com.yenaly.han1meviewer.ui.navigation.main.VideoRoute
@@ -98,6 +101,7 @@ fun siteHomeKey(site: SiteType): NavKey = when (site) {
     SiteType.HORNYSIMP -> HornySimpHomeRoute
     SiteType.REDGIFS -> RedGifsHomeRoute
     SiteType.XXXTUBE -> XXXTubeHomeRoute
+    SiteType.THOTVID -> ThotvidHomeRoute
     SiteType.COOMER -> CoomerHomeRoute
     SiteType.LEAKGALLERY -> LeakGalleryHomeRoute
     SiteType.WUMAOBI -> WumaobiHomeRoute
@@ -161,6 +165,7 @@ fun siteVideoKey(
     SiteType.HORNYSIMP -> HornySimpVideoRoute(videoCode = videoCode, resumePosition = resumePosition)
     SiteType.REDGIFS -> RedGifsGifRoute(id = videoCode)
     SiteType.XXXTUBE -> XXXTubeVideoRoute(videoCode = videoCode, resumePosition = resumePosition)
+    SiteType.THOTVID -> ThotvidVideoRoute(videoCode = videoCode, resumePosition = resumePosition)
     SiteType.COOMER -> CoomerPostRoute(slug = videoCode, resumePosition = resumePosition)
     SiteType.LEAKGALLERY -> LeakGalleryPostRoute(slug = videoCode, resumePosition = resumePosition)
     SiteType.WUMAOBI -> WumaobiVideoRoute(videoCode = videoCode, resumePosition = resumePosition)
@@ -187,6 +192,7 @@ fun siteSearchKey(site: SiteType, query: String?): NavKey = when (site) {
     SiteType.HORNYSIMP -> HornySimpSearchRoute(query = query)
     SiteType.REDGIFS -> RedGifsSearchRoute(query = query)
     SiteType.XXXTUBE -> XXXTubeSearchRoute(query = query)
+    SiteType.THOTVID -> ThotvidSearchRoute(query = query)
     SiteType.COOMER -> CoomerSearchRoute(query = query)
     SiteType.LEAKGALLERY -> LeakGallerySearchRoute(query = query)
     SiteType.WUMAOBI -> WumaobiSearchRoute(query = query)

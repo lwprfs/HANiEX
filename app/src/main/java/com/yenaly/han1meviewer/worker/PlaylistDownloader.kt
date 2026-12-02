@@ -311,6 +311,13 @@ object PlaylistDownloader {
                 video(source.url, source.label, detail.title, detail.coverUrl)
             }
 
+            SiteType.THOTVID -> {
+                val detail = com.yenaly.han1meviewer.SitesHub.Thotvid.data.remote.ThotvidRepo
+                    .detail(code).getOrThrow()
+                val source = detail.sources.maxByOrNull { it.height } ?: noVideo()
+                video(source.url, source.label, detail.title, detail.coverUrl)
+            }
+
             SiteType.FUCKINGSESSION -> {
                 val detail = com.yenaly.han1meviewer.SitesHub.FuckingSession.data.remote.FuckingSessionRepo
                     .detail(code).getOrThrow()

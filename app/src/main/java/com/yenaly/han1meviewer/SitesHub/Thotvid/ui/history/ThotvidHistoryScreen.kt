@@ -1,0 +1,42 @@
+package com.yenaly.han1meviewer.SitesHub.Thotvid.ui.history
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import com.yenaly.han1meviewer.R
+import com.yenaly.han1meviewer.SiteType
+import com.yenaly.han1meviewer.SitesHub.Thotvid.common.ThotvidImageLoader
+import com.yenaly.han1meviewer.SitesHub.Thotvid.data.local.ThotvidHistoryEntity
+import com.yenaly.han1meviewer.SitesHub.Thotvid.data.repository.ThotvidHistoryRepo
+import com.yenaly.han1meviewer.ui.component.SiteHistoryEntry
+import com.yenaly.han1meviewer.ui.component.SiteHistoryScreen
+import kotlinx.coroutines.flow.map
+
+@Composable
+fun ThotvidHistoryScreen(
+    onNavigateToVideo: (String) -> Unit,
+    onBack: () -> Unit,
+) {
+    ThotvidHistoryRepo.init(LocalContext.current)
+    val entries = remember { ThotvidHistoryRepo.loadAll().map { list -> list.map { it.toEntry() } } }
+    SiteHistoryScreen(
+        site = SiteType.THOTVID,
+        entries = entries,
+        emptyHint = R.string.thotvid_no_history,
+        imageLoader = { ThotvidImageLoader.get(it) },
+        onDeleteAll = { ThotvidHistoryRepo.deleteAll() },
+        onDelete = { ThotvidHistoryRepo.deleteByVideoCode(it) },
+        onNavigateToVideo = onNavigateToVideo,
+        onBack = onBack,
+    )
+}
+
+private fun ThotvidHistoryEntity.toEntry() = SiteHistoryEntry(
+    videoCode = videoCode,
+    title = title,
+    coverUrl = coverUrl,
+    progress = if (totalDuration > 0L) lastPosition.toFloat() / totalDuration else null,
+    positionMs = lastPosition,
+    durationMs = totalDuration,
+    watchDate = watchDate,
+)

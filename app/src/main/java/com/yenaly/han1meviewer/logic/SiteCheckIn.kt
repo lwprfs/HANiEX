@@ -42,6 +42,7 @@ object SiteCheckIn {
         SiteType.HORNYSIMP -> "hornysimp"
         SiteType.REDGIFS -> "redgifs"
         SiteType.XXXTUBE -> "xxxtube"
+        SiteType.THOTVID -> "thotvid"
         SiteType.COOMER -> "coomer"
         SiteType.LEAKGALLERY -> "leakgallery"
         SiteType.WUMAOBI -> "wumaobi"
@@ -75,6 +76,7 @@ object SiteCheckIn {
             "hornysimp" -> SiteType.HORNYSIMP
             "redgifs" -> SiteType.REDGIFS
             "xxxtube" -> SiteType.XXXTUBE
+            "thotvid" -> SiteType.THOTVID
             "coomer" -> SiteType.COOMER
             "leakgallery" -> SiteType.LEAKGALLERY
             "wumaobi" -> SiteType.WUMAOBI
@@ -367,6 +369,18 @@ object SiteCheckIn {
                         releaseDate = 0L,
                         watchDate = it.watchDate,
                         videoCode = dishCode(SiteType.XXXTUBE, it.videoCode),
+                    )
+                }
+        }
+        runCatching {
+            com.yenaly.han1meviewer.SitesHub.Thotvid.data.local.ThotvidDatabase.getInstance(context)
+                .thotvidHistoryDao().getPage(limit, 0).forEach {
+                    result += WatchHistoryEntity(
+                        coverUrl = it.coverUrl,
+                        title = it.title,
+                        releaseDate = 0L,
+                        watchDate = it.watchDate,
+                        videoCode = dishCode(SiteType.THOTVID, it.videoCode),
                     )
                 }
         }
