@@ -222,7 +222,7 @@ fun siteLoginStatus(context: Context, site: SiteType): SiteLoginStatus = when (s
         }
     }
 
-    SiteType.HENTAIMAMA, SiteType.SUPJAV, SiteType.BUONDUA, SiteType.BLINKGIRL, SiteType.COSPLAYTELE, SiteType.COSPLAYBOOBS, SiteType.STRAWBERRYFIELDS, SiteType.COSER, SiteType.FULLVIDEOS,
+    SiteType.SUPJAV, SiteType.BUONDUA, SiteType.BLINKGIRL, SiteType.COSPLAYTELE, SiteType.COSPLAYBOOBS, SiteType.STRAWBERRYFIELDS, SiteType.COSER, SiteType.FULLVIDEOS,
     SiteType.FUCKINGSESSION, SiteType.HORNYSIMP, SiteType.XXXTUBE, SiteType.THOTVID, SiteType.COOMER ->
         SiteLoginStatus(
             title = context.getString(R.string.login_status_no_account),
@@ -231,6 +231,31 @@ fun siteLoginStatus(context: Context, site: SiteType): SiteLoginStatus = when (s
             loggedIn = false,
             onClick = null,
         )
+
+    SiteType.HENTAIMAMA -> {
+        com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaAuth.reload()
+        val auth = com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaAuth.state.value
+        val route = com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.navigation.HentaiMamaAccountRoute
+        if (auth.loggedIn) {
+            SiteLoginStatus(
+                title = auth.userName.ifBlank {
+                    context.getString(R.string.login_status_logged_in_site, CrossSiteNavigator.siteLabel(SiteType.HENTAIMAMA))
+                },
+                subtitle = context.getString(R.string.login_status_tap_account),
+                avatarUrl = auth.avatarUrl.ifBlank { null },
+                loggedIn = true,
+                onClick = { it.navigateSafely(route) },
+            )
+        } else {
+            SiteLoginStatus(
+                title = context.getString(R.string.not_logged_in),
+                subtitle = context.getString(R.string.login_status_tap_sign_in, CrossSiteNavigator.siteLabel(SiteType.HENTAIMAMA)),
+                avatarUrl = null,
+                loggedIn = false,
+                onClick = { it.navigateSafely(route) },
+            )
+        }
+    }
 
     SiteType.WUMAOBI -> {
         com.yenaly.han1meviewer.SitesHub.Wumaobi.data.remote.WumaobiAuth.reload()

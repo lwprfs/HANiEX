@@ -8,6 +8,7 @@ import com.yenaly.han1meviewer.logic.network.HProxySelector
 import com.yenaly.han1meviewer.logic.network.interceptor.UrlLoggingInterceptor
 import com.yenaly.han1meviewer.logic.network.interceptor.UserAgentInterceptor
 import com.yenaly.han1meviewer.util.applicationContext
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import java.util.concurrent.TimeUnit
@@ -52,6 +53,10 @@ object HentaiMamaNetwork {
             _service = createService(currentBaseUrl)
         }
     }
+
+    /** Host of the currently configured base URL, e.g. `hentaimama.io`. */
+    fun hostName(): String =
+        baseUrl.toHttpUrlOrNull()?.host ?: "hentaimama.io"
 
     fun normalizeUrl(path: String): String {
         return when {

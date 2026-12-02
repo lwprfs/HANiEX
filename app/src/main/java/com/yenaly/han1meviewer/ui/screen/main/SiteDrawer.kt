@@ -148,6 +148,9 @@ import com.yenaly.han1meviewer.SitesHub.FapFolder.ui.navigation.FapFolderHistory
 import com.yenaly.han1meviewer.SitesHub.FapFolder.ui.navigation.FapFolderSavedRoute
 import com.yenaly.han1meviewer.SitesHub.FapFolder.ui.navigation.FapFolderSettingsRoute
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.navigation.HentaiMamaHistoryRoute
+import com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.navigation.HentaiMamaAccountRoute
+import com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.navigation.HentaiMamaLibraryRoute
+import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.HentaiMamaLibraryTab
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.navigation.HentaiMamaPlaylistsRoute
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.navigation.HentaiMamaRecentEpisodesRoute
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.navigation.HentaiMamaSettingsHubRoute
@@ -239,6 +242,11 @@ fun siteDrawerSections(context: Context, site: SiteType, loggedIn: Boolean): Lis
                 listOf(
                     entry(str(R.string.watch_history), history, HentaiMamaHistoryRoute),
                     entry(str(R.string.play_list), R.drawable.baseline_format_list_bulleted_24, HentaiMamaPlaylistsRoute),
+                    gatedEntry(str(R.string.hm_acc_fav_series), R.drawable.ic_baseline_favorite_24, HentaiMamaLibraryRoute(HentaiMamaLibraryTab.SERIES.name), loggedIn, HentaiMamaAccountRoute),
+                    gatedEntry(str(R.string.hm_acc_fav_episodes), R.drawable.ic_baseline_favorite_24, HentaiMamaLibraryRoute(HentaiMamaLibraryTab.EPISODES.name), loggedIn, HentaiMamaAccountRoute),
+                    gatedEntry(str(R.string.hm_acc_my_playlists), R.drawable.baseline_format_list_bulleted_24, HentaiMamaLibraryRoute(HentaiMamaLibraryTab.PLAYLISTS.name), loggedIn, HentaiMamaAccountRoute),
+                    gatedEntry(str(R.string.hm_acc_cloud_history), history, HentaiMamaLibraryRoute(HentaiMamaLibraryTab.HISTORY.name), loggedIn, HentaiMamaAccountRoute),
+                    entry(str(R.string.hm_acc_title), R.drawable.ic_baseline_person_24, HentaiMamaAccountRoute),
                 ),
             ),
         )

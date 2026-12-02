@@ -38,6 +38,7 @@ import com.yenaly.han1meviewer.SitesHub.FuckingSession.ui.navigation.FuckingSess
 import com.yenaly.han1meviewer.SitesHub.HornySimp.ui.navigation.HornySimpSettingsRoute
 import com.yenaly.han1meviewer.SitesHub.FullVideos.ui.navigation.FullVideosSettingsRoute
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.navigation.HentaiMamaHomeSettingsRoute
+import com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.navigation.HentaiMamaAccountRoute
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.navigation.HentaiMamaVideoSettingsRoute
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.ui.navigation.LeakGalleryAccountRoute
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.ui.navigation.LeakGallerySettingsRoute
@@ -141,6 +142,7 @@ fun siteAccountRows(site: SiteType, contentAvailable: Boolean): List<SiteSetting
         SiteSettingsRow("account", titleRes, summaryRes, Icons.Default.AccountCircle, route)
     return when (site) {
         SiteType.MISSAV -> listOf(account(R.string.missav_acc_account_title, R.string.login_status_tap_account, MissAvAccountRoute))
+        SiteType.HENTAIMAMA -> listOf(account(R.string.hm_acc_title, R.string.login_status_tap_account, HentaiMamaAccountRoute))
         SiteType.ROUVIDEO -> listOf(account(R.string.rouvideo_account_title, R.string.rouvideo_account_summary, RouVideoAccountRoute))
         SiteType.REDGIFS -> listOf(account(R.string.redgifs_account, R.string.redgifs_account_summary, RedGifsAccountRoute))
         SiteType.WUMAOBI -> listOf(account(R.string.wumaobi_account_title, null, WumaobiAccountRoute))

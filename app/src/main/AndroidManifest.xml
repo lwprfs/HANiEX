@@ -145,6 +145,11 @@
             android:launchMode="singleTask"/>
 
         <activity
+            android:name=".SitesHub.HentaiMama.ui.login.HentaiMamaLoginActivity"
+            android:theme="@style/Theme.Hanime"
+            android:exported="false"/>
+
+        <activity
             android:name=".SitesHub.RouVideo.ui.login.RouVideoLoginActivity"
             android:theme="@style/Theme.Hanime"
             android:exported="false"/>

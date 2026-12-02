@@ -130,7 +130,8 @@ object BackupManager {
         key == com.yenaly.han1meviewer.LOGIN_COOKIE ||
                 key == com.yenaly.han1meviewer.CLOUDFLARE_COOKIE -> Section.COOKIES_HANIME
         key.startsWith("missav_cf_") -> Section.COOKIES_MISSAV
-        key.startsWith("hm_cf_") -> Section.COOKIES_HENTAIMAMA
+        key.startsWith("hm_cf_") || key == "hentaimama_auth_cookies" ||
+                key.startsWith("hentaimama_user_") -> Section.COOKIES_HENTAIMAMA
         key == KEY_ONAIR_COOKIES -> Section.COOKIES_ONAIR
         key == KEY_STRAWBERRY_COOKIES -> Section.COOKIES_STRAWBERRY
         key == "rouvideo_auth_cookies" || key.startsWith("rouvideo_user_") -> Section.COOKIES_ROUVIDEO

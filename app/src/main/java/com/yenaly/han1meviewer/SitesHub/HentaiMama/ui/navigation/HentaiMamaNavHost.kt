@@ -17,7 +17,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.HentaiMamaLibraryTab
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaNetwork
+import com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.account.HentaiMamaAccountScreen
+import com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.account.HentaiMamaLibraryScreen
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.settings.HentaiMamaCardSettingsTarget
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.settings.HentaiMamaVideoSettingsScreen
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.history.HentaiMamaHistoryScreen
@@ -79,6 +82,14 @@ object HentaiMamaPlaylistsRoute : NavKey
 @Serializable
 data class HentaiMamaPlaylistDetailRoute(
     val playlistId: String,
+) : NavKey
+
+@Serializable
+object HentaiMamaAccountRoute : NavKey
+
+@Serializable
+data class HentaiMamaLibraryRoute(
+    val tab: String = HentaiMamaLibraryTab.SERIES.name,
 ) : NavKey
 
 @Serializable
@@ -323,6 +334,32 @@ fun HentaiMamaNavHost(
                     navigator.navigateSafely(
                         HentaiMamaSearchRoute(query = username)
                     )
+                },
+            )
+        }
+
+        screen<HentaiMamaAccountRoute> {
+            HentaiMamaAccountScreen(
+                onBack = { navigator.goBack() },
+                onOpenLibrary = { tab ->
+                    navigator.navigateSafely(HentaiMamaLibraryRoute(tab = tab.name))
+                },
+            )
+        }
+
+        screen<HentaiMamaLibraryRoute> { route ->
+            HentaiMamaLibraryScreen(
+                initialTab = runCatching { HentaiMamaLibraryTab.valueOf(route.tab) }
+                    .getOrDefault(HentaiMamaLibraryTab.SERIES),
+                onBack = { navigator.goBack() },
+                onOpenSeries = { slug ->
+                    navigator.navigateSafely(HentaiMamaSeriesRoute(slug = slug))
+                },
+                onOpenEpisode = { slug, url ->
+                    navigator.navigateSafely(HentaiMamaVideoRoute(videoCode = slug, path = url))
+                },
+                onOpenPlaylist = { id ->
+                    navigator.navigateSafely(HentaiMamaPlaylistDetailRoute(playlistId = id))
                 },
             )
         }
