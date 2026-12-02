@@ -559,6 +559,14 @@ fun VideoRouteHostScreen(
         }
     }
 
+    DisposableEffect(route.videoCode, route.localUri) {
+        val offline = route.localUri != null || route.videoCode == "-1"
+        if (offline) com.yenaly.han1meviewer.util.offline.OfflinePlaybackGuard.enter()
+        onDispose {
+            if (offline) com.yenaly.han1meviewer.util.offline.OfflinePlaybackGuard.exit()
+        }
+    }
+
     LaunchedEffect(route.videoCode, route.localUri) {
         checkedQuality = null
         pendingDownloadPrompt = null

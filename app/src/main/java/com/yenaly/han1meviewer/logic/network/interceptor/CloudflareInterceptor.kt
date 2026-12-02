@@ -8,6 +8,7 @@ import com.yenaly.han1meviewer.FirebaseConstants
 import com.yenaly.han1meviewer.ui.activity.CloudflareActivity
 import com.yenaly.han1meviewer.ui.component.GlobalToasts
 import com.yenaly.han1meviewer.util.HAnalytics
+import com.yenaly.han1meviewer.util.offline.OfflinePlaybackGuard
 import okhttp3.Interceptor
 import okhttp3.Response
 import java.util.concurrent.CountDownLatch
@@ -21,6 +22,7 @@ class CloudflareInterceptor(
         val response = chain.proceed(request)
 
         if (response.code == 403 && response.header("cf-mitigated") == "challenge") {
+            if (OfflinePlaybackGuard.active) return response
             response.close()
             val url = request.url.toString()
 

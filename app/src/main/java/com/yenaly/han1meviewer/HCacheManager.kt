@@ -157,7 +157,7 @@ object HCacheManager {
 
                 val base = info ?: HanimeVideo(
                     title = entity.title,
-                    coverUrl = entity.coverUri ?: entity.coverUrl,
+                    coverUrl = entity.coverUri.orEmpty(),
                     chineseTitle = null,
                     introduction = null,
                     uploadTime = null,
@@ -171,7 +171,7 @@ object HCacheManager {
                                 entity.videoUri, HFileManager.DEF_VIDEO_TYPE
                             )
                         ),
-                        coverUrl = entity.coverUri ?: entity.coverUrl
+                        coverUrl = entity.coverUri.orEmpty()
                     )
                 )
             } else {

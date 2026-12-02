@@ -3,6 +3,7 @@ package com.yenaly.han1meviewer.util.cloudflare
 import android.content.Context
 import android.util.Log
 import kotlinx.coroutines.runBlocking
+import com.yenaly.han1meviewer.util.offline.OfflinePlaybackGuard
 import okhttp3.Interceptor
 import okhttp3.Protocol
 import okhttp3.Request
@@ -25,6 +26,7 @@ open class CloudflareChallengeInterceptor(
         val host = request.url.host
         if (!isTargetHost(host)) return response
         if (!isChallenge(response)) return response
+        if (OfflinePlaybackGuard.active) return response
 
         Log.w(tag, "Cloudflare challenge detected for ${request.url.host}")
         response.close()
