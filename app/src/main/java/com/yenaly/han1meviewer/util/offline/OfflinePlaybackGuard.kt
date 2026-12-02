@@ -2,11 +2,6 @@ package com.yenaly.han1meviewer.util.offline
 
 import java.util.concurrent.atomic.AtomicInteger
 
-/**
- * Marks that an offline (downloaded / local file) video is currently on screen.
- * While active, stray network requests (remote cover, avatars, etc.) must never
- * launch the Cloudflare verification page.
- */
 object OfflinePlaybackGuard {
     private val count = AtomicInteger(0)
 

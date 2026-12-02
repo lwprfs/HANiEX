@@ -110,6 +110,10 @@ fun PlayerSettingsRouteScreen(
             saveBoolean(SettingsPreferenceKeys.PINCH_ZOOM_FULLSCREEN, it)
             refreshKey++
         },
+        onSwipeUpFullscreenChange = {
+            saveBoolean(SettingsPreferenceKeys.SWIPE_UP_FULLSCREEN, it)
+            refreshKey++
+        },
     )
         }
     }
@@ -174,5 +178,6 @@ private fun buildPlayerSettingsUiState(context: Context): PlayerSettingsUiState 
         pinVideoToTop = Preferences.pinVideoToTop,
         allowPipMode = Preferences.allowPipMode,
         pinchZoom = Preferences.pinchZoomFullscreen,
+        swipeUpFullscreen = Preferences.swipeUpFullscreen,
     )
 }

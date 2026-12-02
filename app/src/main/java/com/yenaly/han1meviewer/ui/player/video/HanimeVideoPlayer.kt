@@ -269,6 +269,8 @@ fun HanimeVideoPlayer(
                 enabled = true,
                 dragEnabled = !uiState.isGestureLocked && !speedBoostActive,
                 seekEnabled = uiState.state != PlayerState.ERROR,
+                swipeUpFullscreenEnabled = !isFullscreen && Preferences.swipeUpFullscreen,
+                onSwipeUpFullscreen = onToggleFullscreen,
                 sensitivity = sensitivity,
                 durationMsProvider = { duration },
                 positionMsProvider = { progress.positionMs },

@@ -12,7 +12,6 @@ class HentaiMamaCookieJar : CookieJar {
     companion object {
         private const val TAG = "HentaiMamaCookieJar"
 
-        /** WordPress sets `wordpress_logged_in_<hash>` once the user is signed in. */
         const val SESSION_COOKIE_PREFIX = "wordpress_logged_in_"
 
         private const val KEY_PERSISTED = "hentaimama_auth_cookies"
@@ -65,7 +64,6 @@ class HentaiMamaCookieJar : CookieJar {
             }
         }
 
-        /** Import a `Cookie:` header string captured from the login WebView. */
         fun importHeader(host: String, header: String) {
             restoreIfNeeded()
             val cookies = ArrayList<Cookie>()

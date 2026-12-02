@@ -1337,6 +1337,8 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="site_player_auto_pip_summary">播放時從影片頁退到桌面，自動進入畫中畫（需要開啟畫中畫權限）。預設關閉</string>
     <string name="site_player_pinch_zoom_title">雙指縮放畫面</string>
     <string name="site_player_pinch_zoom_summary">全螢幕時可用雙指縮放影片畫面，不會記住縮放位置。預設關閉</string>
+    <string name="site_player_swipe_up_fullscreen_title">向上滑動進入全螢幕</string>
+    <string name="site_player_swipe_up_fullscreen_summary">在小視窗播放器上向上滑動即可進入全螢幕。預設開啟。開啟時，小視窗內的亮度／音量滑動手勢會停用，全螢幕內不受影響</string>
     <string name="player_pin_close">關閉懸浮播放器</string>
     <string name="pip_permission_revoked_title">畫中畫已關閉</string>
     <string name="pip_permission_revoked_message">系統中的畫中畫權限已被關閉，因此已自動停用自動畫中畫。重新授予權限後，可在播放器設定中再次開啟。</string>

@@ -27,7 +27,6 @@ data class HentaiMamaAccountInfo(
     val episodesPublic: Boolean = true,
 )
 
-/** An episode row from the account's favorited-episodes list or watch history. */
 data class HentaiMamaAccountEpisode(
     val url: String,
     val slug: String,
@@ -44,13 +43,11 @@ data class HentaiMamaAccountPage<T>(
 
 enum class HentaiMamaLibraryTab { SERIES, EPISODES, PLAYLISTS, HISTORY }
 
-/** Which WordPress screen the login WebView opens first. */
 enum class HentaiMamaLoginMode(val action: String) {
     LOGIN("log-in"),
     SIGN_UP("sign-up"),
     FORGOT_PASSWORD("lost-password"),
 
-    /** The signed-in account page on the website (password change, delete account...). */
     ACCOUNT("account"),
 }
 

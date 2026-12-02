@@ -67,6 +67,7 @@ private fun specIcon(id: String): Int = when (id) {
     SitePlayerSettings.ID_SHOW_SKIP_BUTTONS -> R.drawable.ic_settings_skip_next_24
     SitePlayerSettings.ID_AUTO_PIP -> R.drawable.ic_pip_mode
     SitePlayerSettings.ID_PINCH_ZOOM -> R.drawable.ic_settings_touch_app_24
+    SitePlayerSettings.ID_SWIPE_UP_FULLSCREEN -> R.drawable.ic_settings_fullscreen_24
     SitePlayerSettings.ID_PIN_VIDEO -> R.drawable.ic_settings_aspect_ratio_24
     else -> R.drawable.ic_baseline_settings_24
 }

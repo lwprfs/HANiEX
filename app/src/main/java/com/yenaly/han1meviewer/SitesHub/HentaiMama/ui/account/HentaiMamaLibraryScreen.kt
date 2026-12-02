@@ -67,10 +67,6 @@ import com.yenaly.han1meviewer.ui.component.SiteErrorContent
 import com.yenaly.han1meviewer.ui.component.SiteLoadingContent
 import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
 
-/**
- * The signed-in user's library on HentaiMama: favorited series / episodes, playlists and
- * cloud watch history, all backed by the site's account endpoints.
- */
 @Composable
 fun HentaiMamaLibraryScreen(
     initialTab: HentaiMamaLibraryTab,

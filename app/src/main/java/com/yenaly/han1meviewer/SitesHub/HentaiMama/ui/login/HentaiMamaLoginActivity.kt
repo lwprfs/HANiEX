@@ -46,12 +46,6 @@ import com.yenaly.han1meviewer.ui.component.appbar.HanimeScaffold
 import com.yenaly.han1meviewer.ui.theme.HanimeTheme
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
-/**
- * Hosts the site's own log-in / sign-up / lost-password pages in a WebView. Those forms are
- * guarded by Cloudflare Turnstile, so they cannot be submitted from a plain HTTP client.
- * Once WordPress sets the `wordpress_logged_in_*` cookie the session is imported and the
- * screen closes. Sign-up and password reset finish on the site's own confirmation pages.
- */
 class HentaiMamaLoginActivity : AppCompatActivity() {
 
     companion object {
@@ -198,7 +192,6 @@ private fun HentaiMamaLoginScreen(
     }
 }
 
-/** Returns a launcher taking the screen to open; refreshes [HentaiMamaAuth] when it closes. */
 @Composable
 fun rememberHentaiMamaLoginLauncher(
     onFinished: (Boolean) -> Unit = {},

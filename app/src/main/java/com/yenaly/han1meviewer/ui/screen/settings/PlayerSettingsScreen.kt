@@ -35,6 +35,7 @@ data class PlayerSettingsUiState(
     val pinVideoToTop: Boolean = false,
     val allowPipMode: Boolean = false,
     val pinchZoom: Boolean = false,
+    val swipeUpFullscreen: Boolean = true,
 )
 
 private enum class PlayerChoiceDialog {
@@ -58,6 +59,7 @@ fun PlayerSettingsScreen(
     onPinVideoChange: (Boolean) -> Unit = {},
     onAllowPipModeChange: (Boolean) -> Unit = {},
     onPinchZoomChange: (Boolean) -> Unit = {},
+    onSwipeUpFullscreenChange: (Boolean) -> Unit = {},
 ) {
     var activeDialog by rememberSaveable { mutableStateOf<PlayerChoiceDialog?>(null) }
 
@@ -158,6 +160,16 @@ fun PlayerSettingsScreen(
                 checked = state.pinchZoom,
                 iconRes = R.drawable.ic_settings_touch_app_24,
                 onCheckedChange = onPinchZoomChange,
+            )
+        }
+
+        item {
+            SettingSwitchItem(
+                title = stringResource(R.string.site_player_swipe_up_fullscreen_title),
+                summary = stringResource(R.string.site_player_swipe_up_fullscreen_summary),
+                checked = state.swipeUpFullscreen,
+                iconRes = R.drawable.ic_settings_fullscreen_24,
+                onCheckedChange = onSwipeUpFullscreenChange,
             )
         }
 

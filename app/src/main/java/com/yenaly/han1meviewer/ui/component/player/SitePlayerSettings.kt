@@ -125,6 +125,7 @@ object SitePlayerSettings {
     const val ID_PIN_VIDEO = "pin_video_to_top"
     const val ID_AUTO_PIP = "auto_pip"
     const val ID_PINCH_ZOOM = "pinch_zoom"
+    const val ID_SWIPE_UP_FULLSCREEN = "swipe_up_fullscreen"
 
     private val speedOptions = listOf(
         "0.5x" to "0.5", "0.75x" to "0.75", "1.0x" to "1.0", "1.25x" to "1.25",
@@ -180,6 +181,9 @@ object SitePlayerSettings {
         Spec.Switch(
             ID_PINCH_ZOOM, applicationContext.getString(R.string.site_player_pinch_zoom_title), applicationContext.getString(R.string.site_player_pinch_zoom_summary),
         ) { Preferences.pinchZoomFullscreen },
+        Spec.Switch(
+            ID_SWIPE_UP_FULLSCREEN, applicationContext.getString(R.string.site_player_swipe_up_fullscreen_title), applicationContext.getString(R.string.site_player_swipe_up_fullscreen_summary),
+        ) { Preferences.swipeUpFullscreen },
 
         Spec.Switch(
             ID_GESTURES, applicationContext.getString(R.string.site_player_gestures_title), applicationContext.getString(R.string.site_player_gestures_summary),
@@ -294,7 +298,7 @@ object SitePlayerSettings {
 
     fun spec(id: String): Spec? = specs.firstOrNull { it.id == id }
 
-    private val feedOnlyHiddenIds = setOf(ID_PIN_VIDEO, ID_AUTO_PIP, ID_PINCH_ZOOM)
+    private val feedOnlyHiddenIds = setOf(ID_PIN_VIDEO, ID_AUTO_PIP, ID_PINCH_ZOOM, ID_SWIPE_UP_FULLSCREEN)
 
     fun specsFor(site: SiteType): List<Spec> = specs.filter {
         if (site == SiteType.REDGIFS && it.id in feedOnlyHiddenIds) return@filter false
@@ -424,6 +428,7 @@ object SitePlayerSettings {
             pinVideo = getString(site, ID_PIN_VIDEO).toBooleanStrictOrNull() ?: false,
             autoPip = getString(site, ID_AUTO_PIP).toBooleanStrictOrNull() ?: false,
             pinchZoom = getString(site, ID_PINCH_ZOOM).toBooleanStrictOrNull() ?: false,
+            swipeUpFullscreen = getString(site, ID_SWIPE_UP_FULLSCREEN).toBooleanStrictOrNull() ?: true,
         )
     }
 }
@@ -461,4 +466,5 @@ data class SitePlayerConfig(
     val pinVideo: Boolean = false,
     val autoPip: Boolean = false,
     val pinchZoom: Boolean = false,
+    val swipeUpFullscreen: Boolean = true,
 )

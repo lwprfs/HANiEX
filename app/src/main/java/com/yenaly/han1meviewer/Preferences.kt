@@ -264,6 +264,9 @@ object Preferences {
     val pinchZoomFullscreen: Boolean
         get() = preferenceSp.getBoolean(SettingsPreferenceKeys.PINCH_ZOOM_FULLSCREEN, false)
 
+    val swipeUpFullscreen: Boolean
+        get() = preferenceSp.getBoolean(SettingsPreferenceKeys.SWIPE_UP_FULLSCREEN, true)
+
     val switchPlayerKernel: String
         get() = preferenceSp.getString(
             SettingsPreferenceKeys.SWITCH_PLAYER_KERNEL,

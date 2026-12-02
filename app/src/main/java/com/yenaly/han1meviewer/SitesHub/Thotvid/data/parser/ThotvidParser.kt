@@ -14,7 +14,6 @@ import org.jsoup.nodes.Element
 import java.net.URLDecoder
 import java.util.Base64
 
-/** Parser for thotvid.com (WordPress "RetroTube" theme + clean-tube-player). */
 object ThotvidParser {
 
     private val SOURCE_SRC = Regex("""<source[^>]+src\s*=\s*["']([^"']+)["']""", RegexOption.IGNORE_CASE)
@@ -24,7 +23,6 @@ object ThotvidParser {
     private fun pathOf(url: String): String =
         runCatching { java.net.URI(url).path }.getOrNull().orEmpty()
 
-    /** Pager: `ul li a` list with a `current` page and, usually, a trailing "Next" link. */
     private fun nextUrl(doc: Document): String? {
         val pager = doc.selectFirst("div.pagination") ?: return null
         pager.select("a[href]").lastOrNull { it.text().trim().equals("Next", ignoreCase = true) }
@@ -48,7 +46,6 @@ object ThotvidParser {
             .ifBlank { selectFirst("header.entry-header span")?.text().orEmpty().trim() }
             .ifBlank { selectFirst("img")?.attr("alt").orEmpty().trim() }
 
-    /** Cards of the main column only; the sidebar repeats "Latest/Random videos" widgets. */
     private fun mainCards(doc: Document): List<Element> {
         val main = doc.selectFirst("main#main") ?: doc.body()
         return main.select("article.thumb-block")
@@ -92,13 +89,11 @@ object ThotvidParser {
         return ThotvidEntityPage(items = items.distinctBy { it.path }, nextUrl = nextUrl(doc))
     }
 
-    /** `player-x.php?q=<base64(post_id=..&type=video&tag=<video ...><source src=...>)>` */
     private fun decodePlayerSources(doc: Document): Pair<String, List<String>>? {
         val src = doc.selectFirst("iframe[src*=\"player-x.php\"]")?.absUrl("src")?.takeIf { it.isNotBlank() }
             ?: return null
         val q = src.substringAfter("q=", "").substringBefore('&').takeIf { it.isNotBlank() }
             ?: return null
-        // Plain base64; only undo percent-escapes (URLDecoder would turn '+' into a space).
         val raw = q.replace("%3D", "=").replace("%2B", "+").replace("%2F", "/")
         val bytes = runCatching { Base64.getMimeDecoder().decode(raw) }.getOrNull() ?: return null
         val params = String(bytes, Charsets.UTF_8)

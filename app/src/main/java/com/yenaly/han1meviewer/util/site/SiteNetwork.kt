@@ -13,10 +13,6 @@ import retrofit2.Retrofit
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
-/**
- * Shared OkHttp + Retrofit holder used by every "standard" site instead of one copy per site.
- * A site only declares an `object XNetwork : SiteNetwork<XService>(...)` with its own config.
- */
 open class SiteNetwork<S : Any>(
     private val serviceClass: Class<S>,
     private val baseUrlProvider: () -> String,
@@ -54,7 +50,6 @@ open class SiteNetwork<S : Any>(
             .followSslRedirects(false)
             .build()
 
-    /** Same client with a longer read timeout and without the Cloudflare challenge interceptor. */
     val streamClient: OkHttpClient
         get() {
             val base = sharedOkHttpClient

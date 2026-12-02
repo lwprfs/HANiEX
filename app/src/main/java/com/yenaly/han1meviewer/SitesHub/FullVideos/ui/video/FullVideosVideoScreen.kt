@@ -278,7 +278,6 @@ fun FullVideosVideoScreen(
             player.addListener(object : androidx.media3.common.Player.Listener {
                 override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
                     Log.w(PLAYER_TAG, "Playback error ${error.errorCodeName}", error)
-                    // 2000..2999 = network / HTTP-status / IO errors: try fresh links.
                     if (error.errorCode !in 2000..2999) return
                     scope.launch {
                         val fresh = viewModel.refreshStream() ?: return@launch

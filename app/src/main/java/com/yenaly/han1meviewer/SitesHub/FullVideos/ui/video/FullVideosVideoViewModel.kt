@@ -103,10 +103,6 @@ class FullVideosVideoViewModel : ViewModel() {
         _streamState.value = FullVideosStreamState.Success
     }
 
-    /**
-     * Re-fetches the page for fresh stream links after a network/HTTP playback error
-     * (expired or rejected get_file link). Limited attempts per load.
-     */
     suspend fun refreshStream(): RefreshedStream? {
         if (recoverAttempts >= 3 || currentCode.isBlank()) return null
         recoverAttempts++

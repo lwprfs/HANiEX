@@ -29,10 +29,6 @@ object ThotvidConstants {
         Section("random", "Random", "?filter=random"),
     )
 
-    /**
-     * MODELS = the site's "Actors" pages (`/actor/<slug>/`), CATEGORIES = `/category/<slug>/`.
-     * Tags only exist as a cloud of links, so they are reachable from a video page but have no grid.
-     */
     enum class EntityKind(val key: String, val listPath: String, val itemSegment: String) {
         MODELS("actors", "/actors/", "actor"),
         CATEGORIES("categories", "/categories/", "category");
@@ -47,7 +43,6 @@ object ThotvidConstants {
 
     enum class SearchType { VIDEOS }
 
-    /** Video pages are single-segment WordPress slugs: `/<slug>/`. */
     private val RESERVED = setOf(
         "category", "categories", "tag", "tags", "actor", "actors", "author", "page",
         "wp-content", "wp-admin", "wp-json", "my-profile", "feed", "search",
@@ -63,7 +58,6 @@ object ThotvidConstants {
         return if (path.contains('?')) "$path&$q" else "$path?$q"
     }
 
-    /** Category / actor / tag pages are already video listings. */
     fun listingPathFor(path: String): String {
         val clean = path.substringBefore('?').substringBefore('#')
         return if (clean.endsWith("/")) clean else "$clean/"
@@ -74,7 +68,6 @@ object ThotvidConstants {
         return "$BASE_URL/?s=$encoded"
     }
 
-    /** The code of a video is its slug. */
     fun codeFromPath(path: String): String? {
         val clean = path.substringBefore('?').substringBefore('#').trim('/')
         if (clean.isEmpty() || '/' in clean) return null

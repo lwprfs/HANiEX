@@ -8,7 +8,6 @@ import org.jsoup.nodes.Element
 
 object HentaiMamaAccountParser {
 
-    /** Returns null when the page is not the logged-in account page (login form, redirect...). */
     fun parseAccount(body: String, baseUrl: String): HentaiMamaAccountInfo? {
         val doc = Jsoup.parse(body, baseUrl)
         val root = doc.selectFirst("#dt-acc") ?: return null
@@ -51,7 +50,6 @@ object HentaiMamaAccountParser {
         return HentaiMamaAccountPlaylist(id = id, title = title, url = url)
     }
 
-    /** Episode rows used by both the favorited-episodes list and the watch history. */
     fun parseEpisodes(html: String, baseUrl: String): List<HentaiMamaAccountEpisode> {
         if (html.isBlank()) return emptyList()
         val doc = Jsoup.parseBodyFragment(html, baseUrl)
@@ -85,7 +83,6 @@ object HentaiMamaAccountParser {
         }
         if (containers.isNotEmpty()) containers.forEach(::add)
         if (result.isEmpty()) {
-            // Fallback: any bare anchors to episode pages.
             doc.select("a[href*=/episodes/]").forEach { a ->
                 val parent = a.parent() ?: a
                 add(parent)

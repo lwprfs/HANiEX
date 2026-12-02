@@ -15,10 +15,6 @@ object FullVideosRepo {
     private val RETRYABLE_CODES = setOf(408, 425, 429, 500, 502, 503, 504, 520, 521, 522, 523, 524)
     private const val MAX_ATTEMPTS = 3
 
-    /**
-     * GET with a few retries for transient failures (timeouts, resets, 5xx/429, empty body),
-     * which otherwise surface as sporadic "bad HTTP" errors.
-     */
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
         var last: IOException = IOException("Request failed")
         for (attempt in 1..MAX_ATTEMPTS) {

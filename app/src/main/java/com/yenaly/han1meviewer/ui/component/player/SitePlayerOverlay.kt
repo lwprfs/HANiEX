@@ -275,6 +275,7 @@ fun SitePlayerOverlay(
                 .pointerInput(
                     locked, config.gesturesEnabled, config.slideSensitivity, config.gestureSeek,
                     config.gestureBrightness, config.gestureVolume,
+                    isFullscreen, config.swipeUpFullscreen,
                 ) {
                     if (locked || !config.gesturesEnabled) return@pointerInput
                     val factor = 0.5f + config.slideSensitivity * 0.15f
@@ -314,7 +315,13 @@ fun SitePlayerOverlay(
                                 if (kotlin.math.abs(dx) > 24f && kotlin.math.abs(dx) > kotlin.math.abs(dy)) {
                                     mode = 1
                                 } else if (kotlin.math.abs(dy) > 24f) {
-                                    mode = if (mode == -2) 2 else 3
+                                    if (!isFullscreen && config.swipeUpFullscreen) {
+
+                                        if (dy < 0f) onToggleFullscreen()
+                                        mode = 4
+                                    } else {
+                                        mode = if (mode == -2) 2 else 3
+                                    }
                                 }
                             }
                             when (mode) {

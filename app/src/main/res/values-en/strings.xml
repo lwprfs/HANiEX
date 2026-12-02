@@ -1296,6 +1296,8 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="site_player_auto_pip_summary">Go to picture-in-picture when you leave the app from a playing video page (picture-in-picture permission needed). Off by default</string>
     <string name="site_player_pinch_zoom_title">Pinch to zoom</string>
     <string name="site_player_pinch_zoom_summary">Pinch the video to zoom in fullscreen. The zoom is not remembered. Off by default</string>
+    <string name="site_player_swipe_up_fullscreen_title">Swipe up for fullscreen</string>
+    <string name="site_player_swipe_up_fullscreen_summary">Swipe up on the inline player to enter fullscreen. On by default. While on, brightness/volume swipes are disabled in the inline player; fullscreen is unaffected</string>
     <string name="player_pin_close">Close floating player</string>
     <string name="pip_permission_revoked_title">Picture-in-picture turned off</string>
     <string name="pip_permission_revoked_message">The picture-in-picture permission was removed in system settings, so auto picture-in-picture has been disabled. Grant the permission again, then re-enable it in the player settings.</string>

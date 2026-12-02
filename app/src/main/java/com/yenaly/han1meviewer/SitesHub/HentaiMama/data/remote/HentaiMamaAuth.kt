@@ -13,11 +13,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/**
- * Login state for HentaiMama. Sign-in, sign-up and password reset run inside a WebView
- * (the site's forms are protected by Cloudflare Turnstile); this object keeps the
- * resulting session cookies and the cached profile name.
- */
 object HentaiMamaAuth {
 
     private const val KEY_USER_NAME = "hentaimama_user_name"

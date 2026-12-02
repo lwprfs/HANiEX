@@ -15,11 +15,6 @@ import okhttp3.FormBody
 import okhttp3.Request
 import org.json.JSONObject
 
-/**
- * Talks to HentaiMama's DooPlay account endpoints (`dt_acc_*` admin-ajax actions).
- * Every call needs the per-session nonce printed on `/my-account/`, which is cached
- * and refreshed once if the server rejects it.
- */
 object HentaiMamaAccountRepo {
 
     private const val TAG = "HentaiMamaAccountRepo"
@@ -89,7 +84,6 @@ object HentaiMamaAccountRepo {
         }
     }
 
-    /** Runs an ajax action, refreshing the nonce once if the first attempt is rejected. */
     private suspend fun ajax(action: String, params: Map<String, String>): JSONObject =
         withContext(Dispatchers.IO) {
             var info = cached ?: loadAccount() ?: throw HentaiMamaNotSignedInException()
@@ -160,23 +154,16 @@ object HentaiMamaAccountRepo {
         ajax("dt_acc_history_clear", emptyMap()).getJSONObject("data").optString("message")
     }
 
-    /** Returns the new paused state reported by the server. */
     suspend fun setHistoryPaused(paused: Boolean): Result<Boolean> = runCatching {
         ajax("dt_acc_history_pause", mapOf("paused" to if (paused) "1" else "0"))
             .getJSONObject("data").optBoolean("paused", paused)
     }
 
-    /** `type` is `series` or `episodes`. */
     suspend fun setFavoritesPublic(type: String, public: Boolean): Result<Boolean> = runCatching {
         ajax("dt_acc_privacy", mapOf("type" to type, "public" to if (public) "1" else "0"))
             .getJSONObject("data").optBoolean("public", public)
     }
 
-    /**
-     * Toggles a favorite through DooPlay's Simple Likes handler. The nonce here is the
-     * one printed on the favorite button itself, not the account nonce.
-     * Returns true when the item is now favorited.
-     */
     suspend fun toggleFavorite(postId: Int, buttonNonce: String): Result<Boolean> =
         withContext(Dispatchers.IO) {
             runCatching {
@@ -204,7 +191,6 @@ object HentaiMamaAccountRepo {
             }
         }
 
-    /** Hits WordPress' logout link (carries its own nonce). Local state is cleared by the caller. */
     suspend fun signOutRemote() = withContext(Dispatchers.IO) {
         runCatching {
             val url = (cached ?: loadAccount())?.logoutUrl ?: return@runCatching

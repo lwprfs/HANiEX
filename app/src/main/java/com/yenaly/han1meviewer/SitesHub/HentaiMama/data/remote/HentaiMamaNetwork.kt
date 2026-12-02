@@ -54,7 +54,6 @@ object HentaiMamaNetwork {
         }
     }
 
-    /** Host of the currently configured base URL, e.g. `hentaimama.io`. */
     fun hostName(): String =
         baseUrl.toHttpUrlOrNull()?.host ?: "hentaimama.io"
 

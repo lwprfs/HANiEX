@@ -5,13 +5,6 @@ import okhttp3.Cookie
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
 
-/**
- * Shared in-memory cookie jar used by every site instead of one copy per site.
- *
- * @param storeKey unique per site; cookies are kept per key so a rebuilt network keeps its cookies
- * (same behaviour the per-site `companion object` store had).
- * @param cloudflare the site's Cloudflare cookie store, or null for sites without Cloudflare handling.
- */
 open class SiteCookieJar(
     storeKey: String,
     private val cloudflare: CloudflareCookieStore? = null,

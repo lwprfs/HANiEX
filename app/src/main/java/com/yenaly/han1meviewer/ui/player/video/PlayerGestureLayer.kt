@@ -45,6 +45,8 @@ fun Modifier.playerGestures(
     onLongPressEnd: () -> Unit,
     onSeekTo: (Long) -> Unit,
     onIndicator: (GestureIndicatorData?) -> Unit,
+    swipeUpFullscreenEnabled: Boolean = false,
+    onSwipeUpFullscreen: () -> Unit = {},
 ): Modifier {
     val view = LocalView.current
     val window = remember(view) {
@@ -63,6 +65,7 @@ fun Modifier.playerGestures(
     val currentDuration by rememberUpdatedState(durationMsProvider)
     val currentPosition by rememberUpdatedState(positionMsProvider)
     val currentSeekEnabled by rememberUpdatedState(seekEnabled)
+    val currentOnSwipeUp by rememberUpdatedState(onSwipeUpFullscreen)
 
     return this
         .pointerInput(enabled) {
@@ -78,7 +81,7 @@ fun Modifier.playerGestures(
                 },
             )
         }
-        .pointerInput(enabled, dragEnabled, sensitivity) {
+        .pointerInput(enabled, dragEnabled, sensitivity, swipeUpFullscreenEnabled) {
             if (!enabled || !dragEnabled) return@pointerInput
             val threshold = PlayerDefaults.GESTURE_THRESHOLD.toFloat()
             awaitEachGesture {
@@ -121,6 +124,18 @@ fun Modifier.playerGestures(
                                 dragging = true
                                 gestureDownPosition = currentPosition()
                             } else {
+                                if (swipeUpFullscreenEnabled) {
+
+                                    if (dy < 0f) currentOnSwipeUp()
+                                    change.consume()
+                                    while (true) {
+                                        val e = awaitPointerEvent()
+                                        val c = e.changes.firstOrNull { it.id == down.id } ?: break
+                                        if (!c.pressed) break
+                                        c.consume()
+                                    }
+                                    return@awaitEachGesture
+                                }
                                 dragging = true
                                 if (downX < appScreenWidth * 0.5f) {
 

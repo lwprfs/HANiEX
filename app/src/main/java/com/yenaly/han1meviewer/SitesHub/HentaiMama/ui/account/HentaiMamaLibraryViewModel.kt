@@ -156,7 +156,6 @@ class HentaiMamaLibraryViewModel : ViewModel() {
         }
     }
 
-    /** Un-favorite a series from the list; removes the row once the server confirms. */
     fun unfavorite(card: SeriesCard) {
         val postId = card.postId ?: return
         val nonce = card.nonce ?: return
