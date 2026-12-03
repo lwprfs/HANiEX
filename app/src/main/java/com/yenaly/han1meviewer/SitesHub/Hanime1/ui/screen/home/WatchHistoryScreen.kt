@@ -1,6 +1,5 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -35,6 +34,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import com.yenaly.han1meviewer.ui.component.HanimePullToRefreshBox
+import com.yenaly.han1meviewer.ui.component.layout.CollapsingHeaderBox
+import com.yenaly.han1meviewer.ui.component.rememberUserRefreshFeedback
+import androidx.compose.ui.unit.Dp
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
@@ -463,8 +465,15 @@ private fun OnlineWatchHistoryScreen(
         onDismiss = { pendingDelete = null },
     )
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        AnimatedVisibility(visible = sortBarVisible) {
+    val onPullRefresh = rememberUserRefreshFeedback(
+        loading = refreshing,
+        failed = state is PageLoadingState.Error,
+    )
+
+    CollapsingHeaderBox(
+        headerVisible = sortBarVisible,
+        modifier = Modifier.fillMaxSize(),
+        header = {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -487,13 +496,17 @@ private fun OnlineWatchHistoryScreen(
                     onClick = { onRefresh(OnlineWatchHistorySort.Oldest) },
                 )
             }
-        }
-
+        },
+    ) { contentPaddingTop ->
         HanimePullToRefreshBox(
             isRefreshing = refreshing,
             state = refreshState,
-            onRefresh = { onRefresh(sort) },
+            onRefresh = {
+                onPullRefresh()
+                onRefresh(sort)
+            },
             modifier = Modifier.fillMaxSize(),
+            indicatorTopPadding = contentPaddingTop,
         ) {
             PageContent(
                 isLoading = state is PageLoadingState.Loading && items.isEmpty(),
@@ -528,6 +541,7 @@ private fun OnlineWatchHistoryScreen(
                     onDeleteVideo = { pendingDelete = it },
                     totalPages = totalPages,
                     onGoToPage = onGoToPage,
+                    contentPaddingTop = contentPaddingTop,
                 )
             }
         }
@@ -546,6 +560,8 @@ private fun OnlineWatchHistoryGrid(
     onDeleteVideo: (HanimeInfo) -> Unit,
     totalPages: Int,
     onGoToPage: (Int) -> Unit,
+    // Space reserved for the collapsing sort bar, see CollapsingHeaderBox
+    contentPaddingTop: Dp = 0.dp,
 ) {
     val videoColumns = rememberVideoGridColumns()
     val scope = rememberCoroutineScope()
@@ -555,7 +571,10 @@ private fun OnlineWatchHistoryGrid(
             columns = GridCells.Fixed(videoColumns),
             state = gridState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(SpacingNormal),
+            contentPadding = PaddingValues(
+                start = SpacingNormal, end = SpacingNormal,
+                top = SpacingNormal + contentPaddingTop, bottom = SpacingNormal,
+            ),
             horizontalArrangement = Arrangement.spacedBy(SpacingNormal),
             verticalArrangement = Arrangement.spacedBy(SpacingNormal),
         ) {

@@ -12,6 +12,7 @@ plugins {
     alias(libs.plugins.org.jetbrains.kotlin.plugin.parcelize)
     alias(libs.plugins.org.jetbrains.kotlin.plugin.serialization)
     alias(libs.plugins.com.google.devtools.ksp)
+    alias(libs.plugins.com.google.dagger.hilt.android)
     alias(libs.plugins.com.google.gms.google.services)
     alias(libs.plugins.com.google.firebase.crashlytics)
     alias(libs.plugins.com.google.firebase.firebase.pref)
@@ -138,6 +139,12 @@ kotlin {
 }
 
 
+// The Hilt aggregating task does not know the KSP 2.x task classes yet; turning it off only loses
+// incremental aggregation (same setting as upstream).
+hilt {
+    enableAggregatingTask = false
+}
+
 androidComponents {
     onVariants { variant ->
         variant.outputs.forEach { output ->
@@ -228,6 +235,10 @@ dependencies {
     debugImplementation(libs.androidx.ui.test.manifest)
     implementation(libs.firebase.database)
     ksp(libs.room.compiler)
+
+    // Hilt (Phase 0: plumbing only)
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
 
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     testImplementation(libs.junit)

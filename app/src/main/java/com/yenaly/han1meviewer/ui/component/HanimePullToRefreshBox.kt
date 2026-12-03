@@ -16,12 +16,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/**
- * 全局统一的下拉刷新容器：M3 [PullToRefreshBox] + expressive 指示器，从容器顶边（顶栏下方）滑出。
- * 页面不要直接用 PullToRefreshBox 或 Modifier.pullToRefresh。
- *
- * @param indicatorTopPadding 指示器距容器顶部的让位
- */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun HanimePullToRefreshBox(
@@ -40,7 +34,7 @@ fun HanimePullToRefreshBox(
         state = state,
         enabled = enabled,
         indicator = {
-            // 以顶边为锚点缩放，围绕中心缩放会让指示器在槽位中间凭空出现
+
             val scale = if (isRefreshing) 1f
             else LinearOutSlowInEasing.transform(state.distanceFraction).coerceIn(0f, 1f)
             PullToRefreshDefaults.LoadingIndicator(

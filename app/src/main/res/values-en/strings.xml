@@ -4096,4 +4096,6 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="hm_acc_sort_az">A-Z</string>
     <string name="hm_acc_sort_views">Views</string>
     <string name="hm_acc_remove_favorite">Remove from favorites</string>
+    <string name="refresh_success">Refreshed</string>
+    <string name="refresh_failed">Refresh failed</string>
 </resources>

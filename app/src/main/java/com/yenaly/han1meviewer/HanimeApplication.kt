@@ -37,6 +37,7 @@ import com.yenaly.han1meviewer.ui.viewmodel.AppViewModel
 import com.yenaly.han1meviewer.util.AnimeShaders
 import com.yenaly.han1meviewer.util.HAnalytics
 import com.yenaly.han1meviewer.util.ThemeUtils
+import dagger.hilt.android.HiltAndroidApp
 import `is`.xyz.mpv.MPVLib
 import okhttp3.OkHttpClient
 import java.net.ProxySelector
@@ -45,6 +46,7 @@ import com.yenaly.han1meviewer.SitesHub.MissAV.ui.video.MissAvSubtitleHelper
 import com.yenaly.han1meviewer.SitesHub.SupJav.common.SupJavImageLoader
 import java.util.concurrent.TimeUnit
 
+@HiltAndroidApp
 class HanimeApplication : BaseApplication(), SingletonImageLoader.Factory {
 
     companion object {

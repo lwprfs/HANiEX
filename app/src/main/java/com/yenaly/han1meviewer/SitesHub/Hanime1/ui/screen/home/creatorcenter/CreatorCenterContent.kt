@@ -1,6 +1,5 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home.creatorcenter
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,6 +12,8 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import com.yenaly.han1meviewer.ui.component.HanimePullToRefreshBox
+import com.yenaly.han1meviewer.ui.component.layout.CollapsingHeaderBox
+import com.yenaly.han1meviewer.ui.component.rememberUserRefreshFeedback
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
@@ -87,8 +88,15 @@ fun CreatorUploadedPage(
             }
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        AnimatedVisibility(visible = sortBarVisible) {
+    val onPullRefresh = rememberUserRefreshFeedback(
+        loading = refreshing,
+        failed = state is PageLoadingState.Error,
+    )
+
+    CollapsingHeaderBox(
+        headerVisible = sortBarVisible,
+        modifier = Modifier.fillMaxSize(),
+        header = {
             CreatorSortRow(
                 sort = sort,
                 onRefresh = { s ->
@@ -99,12 +107,17 @@ fun CreatorUploadedPage(
                         )
                     )
                 })
-        }
+        },
+    ) { contentPaddingTop ->
         HanimePullToRefreshBox(
             isRefreshing = refreshing,
             state = refreshState,
-            onRefresh = { onEvent(CreatorCenterEvent.OnSortChange(CreatorTab.Uploaded, sort)) },
+            onRefresh = {
+                onPullRefresh()
+                onEvent(CreatorCenterEvent.OnSortChange(CreatorTab.Uploaded, sort))
+            },
             modifier = Modifier.fillMaxSize(),
+            indicatorTopPadding = contentPaddingTop,
         ) {
             PageContent(
                 isLoading = state is PageLoadingState.Loading && items.isEmpty(),
@@ -132,7 +145,10 @@ fun CreatorUploadedPage(
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(columns), state = gridState,
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(SpacingNormal),
+                    contentPadding = PaddingValues(
+                        start = SpacingNormal, end = SpacingNormal,
+                        top = SpacingNormal + contentPaddingTop, bottom = SpacingNormal,
+                    ),
                     horizontalArrangement = Arrangement.spacedBy(SpacingNormal),
                     verticalArrangement = Arrangement.spacedBy(SpacingNormal),
                 ) {
@@ -220,8 +236,15 @@ fun CreatorUploadingPage(
             }
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        AnimatedVisibility(visible = sortBarVisible) {
+    val onPullRefresh = rememberUserRefreshFeedback(
+        loading = refreshing,
+        failed = state is PageLoadingState.Error,
+    )
+
+    CollapsingHeaderBox(
+        headerVisible = sortBarVisible,
+        modifier = Modifier.fillMaxSize(),
+        header = {
             CreatorSortRow(
                 sort = sort,
                 onRefresh = { s ->
@@ -232,12 +255,17 @@ fun CreatorUploadingPage(
                         )
                     )
                 })
-        }
+        },
+    ) { contentPaddingTop ->
         HanimePullToRefreshBox(
             isRefreshing = refreshing,
             state = refreshState,
-            onRefresh = { onEvent(CreatorCenterEvent.OnSortChange(CreatorTab.Uploading, sort)) },
+            onRefresh = {
+                onPullRefresh()
+                onEvent(CreatorCenterEvent.OnSortChange(CreatorTab.Uploading, sort))
+            },
             modifier = Modifier.fillMaxSize(),
+            indicatorTopPadding = contentPaddingTop,
         ) {
             PageContent(
                 isLoading = state is PageLoadingState.Loading && items.isEmpty(),
@@ -265,7 +293,10 @@ fun CreatorUploadingPage(
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(columns), state = gridState,
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(SpacingNormal),
+                    contentPadding = PaddingValues(
+                        start = SpacingNormal, end = SpacingNormal,
+                        top = SpacingNormal + contentPaddingTop, bottom = SpacingNormal,
+                    ),
                     horizontalArrangement = Arrangement.spacedBy(SpacingNormal),
                     verticalArrangement = Arrangement.spacedBy(SpacingNormal),
                 ) {

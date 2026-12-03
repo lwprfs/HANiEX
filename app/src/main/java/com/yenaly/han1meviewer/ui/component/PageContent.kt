@@ -12,11 +12,6 @@ import com.yenaly.han1meviewer.ui.component.content.ErrorContent
 import com.yenaly.han1meviewer.ui.component.content.LoadingContent
 import com.yenaly.han1meviewer.ui.screen.rememberRandomLoadingHint
 
-/**
- * 页面三态视图：加载中 / 出错 / 空时各自渲染默认内容，否则渲染 [content]。
- *
- * 页面手里有 [PageState] 时优先用 state 重载；这里保留布尔版本给数据不在 state 里的页面。
- */
 @Composable
 fun PageContent(
     isLoading: Boolean,
@@ -54,12 +49,6 @@ fun PageContent(
     }
 }
 
-/**
- * [PageState] 版本：手里有数据（含 [PageState.Error.cachedInfo]）就直接把数据交给 [content]；
- * 首次加载、无缓存的错误、[PageState.Empty] 走默认三态。
- *
- * @param isEmpty 数据为空的判定（如分页列表一条都没有），命中时显示空态
- */
 @Composable
 fun <T> PageContent(
     state: PageState<T>,

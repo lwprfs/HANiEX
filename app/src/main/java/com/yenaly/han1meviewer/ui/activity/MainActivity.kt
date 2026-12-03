@@ -3,6 +3,7 @@ package com.yenaly.han1meviewer.ui.activity
 import com.yenaly.han1meviewer.ui.component.player.PlayerMediaControl
 import com.yenaly.han1meviewer.ui.component.player.PipSupport
 import android.view.KeyEvent
+import dagger.hilt.android.AndroidEntryPoint
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.KeyguardManager
@@ -139,6 +140,7 @@ import com.yenaly.han1meviewer.SitesHub.MissAV.data.remote.MissAvNetwork
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.common.HentaiMamaConstants
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaNetwork
 
+@AndroidEntryPoint
 class MainActivity : BaseFragmentActivity(), PermissionRequester {
 
     val viewModel: HomePageViewModel by viewModels()

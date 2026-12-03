@@ -1975,4 +1975,6 @@
     <string name="hm_acc_sort_az">A-Z</string>
     <string name="hm_acc_sort_views">观看数</string>
     <string name="hm_acc_remove_favorite">取消收藏</string>
+    <string name="refresh_success">刷新成功</string>
+    <string name="refresh_failed">刷新失败</string>
 </resources>

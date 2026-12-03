@@ -30,7 +30,7 @@ fun HanimeTopAppBar(
             colors = hanimeTopAppBarColors(),
             title = {
                 when {
-                    // 需要下拉菜单等交互的标题走这里
+
                     titleContent != null -> titleContent()
                     subtitle != null -> {
                         Column {

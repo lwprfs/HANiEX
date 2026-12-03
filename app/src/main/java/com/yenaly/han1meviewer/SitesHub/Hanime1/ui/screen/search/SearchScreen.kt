@@ -3,10 +3,8 @@ package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.search
 import android.util.SparseArray
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
@@ -51,6 +49,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import com.yenaly.han1meviewer.ui.component.HanimePullToRefreshBox
+import com.yenaly.han1meviewer.ui.component.layout.CollapsingHeaderBox
+import com.yenaly.han1meviewer.ui.component.rememberUserRefreshFeedback
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
@@ -76,6 +76,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yenaly.han1meviewer.Preferences
@@ -323,6 +324,11 @@ fun SearchScreen(
 
     BackHandler(enabled = isSearchFocused) { focusMgr.clearFocus(); kb?.hide() }
 
+    val onPullRefresh = rememberUserRefreshFeedback(
+        loading = isRefreshing,
+        failed = searchState is PageLoadingState.Error,
+    )
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -350,103 +356,106 @@ fun SearchScreen(
             })
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        AnimatedVisibility(
-            visible = filter.isNotEmpty() && isCriteriaVisible,
-            enter = fadeIn() + expandVertically(expandFrom = Alignment.Top),
-            exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Top),
-        ) {
-            ActiveSearchCriteria(
-                filter = filter,
-                viewModel = viewModel,
-                onClearAll = {
-                    clearSearchCriteria(
-                        clearGenre = true,
-                        clearSort = true,
-                        clearDuration = true,
-                        clearTags = true,
-                        clearBrands = true,
-                        clearBroad = true,
-                    )
-                },
-                onClearGenre = { clearSearchCriteria(clearGenre = true) },
-                onClearSort = { clearSearchCriteria(clearSort = true) },
-                onClearDuration = { clearSearchCriteria(clearDuration = true) },
-                onClearTagCount = { clearSearchCriteria(clearTags = true) },
-                onClearBrandCount = { clearSearchCriteria(clearBrands = true) },
-                onClearBroad = { clearSearchCriteria(clearBroad = true) },
-            )
-        }
-
-        HanimePullToRefreshBox(
-            isRefreshing = isRefreshing,
-            onRefresh = {
-                isRefreshing = true
-                doSearch()
-            },
-            state = refreshState,
+        CollapsingHeaderBox(
+            headerVisible = filter.isNotEmpty() && isCriteriaVisible,
             modifier = Modifier.fillMaxSize(),
-        ) {
-            if (hasSearched) {
+            header = {
+                ActiveSearchCriteria(
+                    filter = filter,
+                    viewModel = viewModel,
+                    onClearAll = {
+                        clearSearchCriteria(
+                            clearGenre = true,
+                            clearSort = true,
+                            clearDuration = true,
+                            clearTags = true,
+                            clearBrands = true,
+                            clearBroad = true,
+                        )
+                    },
+                    onClearGenre = { clearSearchCriteria(clearGenre = true) },
+                    onClearSort = { clearSearchCriteria(clearSort = true) },
+                    onClearDuration = { clearSearchCriteria(clearDuration = true) },
+                    onClearTagCount = { clearSearchCriteria(clearTags = true) },
+                    onClearBrandCount = { clearSearchCriteria(clearBrands = true) },
+                    onClearBroad = { clearSearchCriteria(clearBroad = true) },
+                )
+            },
+        ) { contentPaddingTop ->
+            HanimePullToRefreshBox(
+                isRefreshing = isRefreshing,
+                onRefresh = {
+                    onPullRefresh()
+                    isRefreshing = true
+                    doSearch()
+                },
+                state = refreshState,
+                modifier = Modifier.fillMaxSize(),
+                indicatorTopPadding = contentPaddingTop,
+            ) {
+                if (hasSearched) {
 
-                val rawResults = searchResults.ifEmpty {
-                    (searchState as? PageLoadingState.Success)?.info?.list ?: emptyList()
-                }
+                    val rawResults = searchResults.ifEmpty {
+                        (searchState as? PageLoadingState.Success)?.info?.list ?: emptyList()
+                    }
 
-                val showResults =
-                    if (hideWatched) rawResults.filterNot { it.watched == true } else rawResults
-                val allResultsWatched =
-                    hideWatched && rawResults.isNotEmpty() && showResults.isEmpty()
-                Box(Modifier.fillMaxSize()) {
-                    if (!isRefreshing) {
-                        if (allResultsWatched) {
-                            EmptyContent(hint = stringResource(R.string.search_all_results_watched_hidden))
-                        } else {
-                            SearchStateIndicator(searchState, showResults.size)
+                    val showResults =
+                        if (hideWatched) rawResults.filterNot { it.watched == true } else rawResults
+                    val allResultsWatched =
+                        hideWatched && rawResults.isNotEmpty() && showResults.isEmpty()
+                    Box(Modifier.fillMaxSize()) {
+                        if (!isRefreshing) {
+                            if (allResultsWatched) {
+                                EmptyContent(hint = stringResource(R.string.search_all_results_watched_hidden))
+                            } else {
+                                SearchStateIndicator(searchState, showResults.size)
+                            }
+                        }
+                        if (showResults.isNotEmpty()) {
+                            SearchResultsGrid(
+                                showResults,
+                                searchState,
+                                showPlayedIndicator,
+                                onOpenVideo,
+                                onLongPressCopy,
+                                { viewModel.page++; executeSearch() },
+                                !searchPagination && searchState !is PageLoadingState.NoMoreData,
+                                gridState,
+                                pagination = if (searchPagination) SearchPagination(
+                                    currentPage = currentPage,
+                                    totalPages = totalPages,
+                                    onPageSelected = { newPage ->
+                                        viewModel.page = newPage
+                                        executeSearch()
+                                        scope.launch { gridState.scrollToItem(0) }
+                                    },
+                                ) else null,
+                                contentPaddingTop = contentPaddingTop,
+                            )
                         }
                     }
-                    if (showResults.isNotEmpty()) {
-                        SearchResultsGrid(
-                            showResults,
-                            searchState,
-                            showPlayedIndicator,
-                            onOpenVideo,
-                            onLongPressCopy,
-                            { viewModel.page++; executeSearch() },
-                            !searchPagination && searchState !is PageLoadingState.NoMoreData,
-                            gridState,
-                            pagination = if (searchPagination) SearchPagination(
-                                currentPage = currentPage,
-                                totalPages = totalPages,
-                                onPageSelected = { newPage ->
-                                    viewModel.page = newPage
-                                    executeSearch()
-                                    scope.launch { gridState.scrollToItem(0) }
-                                },
-                            ) else null,
-                        )
-                    }
-                }
-            } else if (searchQuery.isBlank() && histories.isNotEmpty()) {
+                } else if (searchQuery.isBlank() && histories.isNotEmpty()) {
 
-                Column(Modifier.fillMaxSize()) {
-                    Text(
-                        stringResource(R.string.recent_searches),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                    )
-                    SearchHistoryList(
-                        histories,
-                        { query ->
-                            searchQuery = query; hasSearched = true; viewModel.query =
-                            query; focusMgr.clearFocus(); kb?.hide(); viewModel.insertSearchHistory(
-                            SearchHistoryEntity(query = query)
-                        ); doSearch(resetScroll = true)
-                        },
-                        { h ->
-                            viewModel.deleteSearchHistory(h); histories =
-                            histories.filter { it.id != h.id }
-                        })
+                    Column(Modifier.fillMaxSize().padding(top = contentPaddingTop)) {
+                        Text(
+                            stringResource(R.string.recent_searches),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                        )
+                        SearchHistoryList(
+                            histories,
+                            { query ->
+                                searchQuery = query; hasSearched = true; viewModel.query =
+                                query; focusMgr.clearFocus(); kb?.hide(); viewModel.insertSearchHistory(
+                                SearchHistoryEntity(query = query)
+                            ); doSearch(resetScroll = true)
+                            },
+                            { h ->
+                                viewModel.deleteSearchHistory(h); histories =
+                                histories.filter { it.id != h.id }
+                            })
+                    }
                 }
             }
         }
@@ -617,6 +626,8 @@ fun SearchResultsGrid(
     onVideoLongClick: (String, String) -> Unit, onLoadMore: () -> Unit,
     canLoadMore: Boolean, gridState: LazyGridState, modifier: Modifier = Modifier,
     pagination: SearchPagination? = null,
+    // Space reserved for the collapsing criteria bar, see CollapsingHeaderBox
+    contentPaddingTop: Dp = 0.dp,
 ) {
     var isLoadingMore by remember { mutableStateOf(false) }
     LaunchedEffect(gridState, videos.size) {
@@ -643,7 +654,10 @@ fun SearchResultsGrid(
             columns = GridCells.Fixed(columns),
             state = gridState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(SpacingNormal),
+            contentPadding = PaddingValues(
+                start = SpacingNormal, end = SpacingNormal,
+                top = SpacingNormal + contentPaddingTop, bottom = SpacingNormal,
+            ),
             horizontalArrangement = Arrangement.spacedBy(SpacingNormal),
             verticalArrangement = Arrangement.spacedBy(SpacingNormal)
         ) {

@@ -4137,4 +4137,6 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="hm_acc_sort_az">A-Z</string>
     <string name="hm_acc_sort_views">觀看數</string>
     <string name="hm_acc_remove_favorite">取消收藏</string>
+    <string name="refresh_success">重新整理成功</string>
+    <string name="refresh_failed">重新整理失敗</string>
 </resources>

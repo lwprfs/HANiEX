@@ -27,7 +27,7 @@ fun HanimeScaffold(
     titleContent: (@Composable () -> Unit)? = null,
     actions: @Composable () -> Unit = {},
     scrollBehavior: TopAppBarScrollBehavior? = null,
-    // 不需要顶栏的页面置为 false；content 的 innerPadding.top 退化为状态栏高度
+
     showTopBar: Boolean = true,
     floatingActionButton: @Composable () -> Unit = {},
     snackbarHost: @Composable () -> Unit = {},

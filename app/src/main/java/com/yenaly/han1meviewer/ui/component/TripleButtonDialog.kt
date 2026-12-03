@@ -19,7 +19,7 @@ fun TripleButtonDialog(
     visible: Boolean,
     title: String,
     message: String? = null,
-    // 任一按钮文案为 null 即不显示该按钮
+
     negativeText: String? = null,
     neutralText: String? = null,
     positiveText: String? = null,
@@ -29,11 +29,11 @@ fun TripleButtonDialog(
     onDismiss: () -> Unit,
     cancelable: Boolean = true,
     positiveEnabled: Boolean = true,
-    // 自定义正文，自行决定滚动；为空时展示 message
+
     content: (@Composable () -> Unit)? = null,
 ) {
     if (!visible) return
-    // 须在父 composition 读，见 DialogBody
+
     val windowHeightPx = LocalWindowInfo.current.containerSize.height
 
     AlertDialog(

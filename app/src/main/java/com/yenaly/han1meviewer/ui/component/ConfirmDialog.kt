@@ -15,7 +15,7 @@ fun ConfirmDialog(
     visible: Boolean,
     title: String,
     message: String?,
-    // 任一按钮文案为 null 时不显示该按钮，用于只有「取消」的选择列表类对话框
+
     confirmText: String?,
     dismissText: String?,
     onConfirm: () -> Unit,
@@ -23,11 +23,11 @@ fun ConfirmDialog(
     cancelable: Boolean = true,
     destructive: Boolean = false,
     confirmEnabled: Boolean = true,
-    // 自定义正文（例如带图片的说明），非空时忽略 message；自行决定滚动
+
     content: (@Composable () -> Unit)? = null,
 ) {
     if (!visible) return
-    // 须在父 composition 读，见 DialogBody
+
     val windowHeightPx = LocalWindowInfo.current.containerSize.height
 
     AlertDialog(

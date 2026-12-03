@@ -9,9 +9,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.ui.preview.ComponentPreview
 
-/**
- * 权限被永久拒绝后的引导对话框：说明 + 「前往设置」/「取消」。
- */
 @Composable
 fun PermissionSettingsDialog(
     visible: Boolean,
