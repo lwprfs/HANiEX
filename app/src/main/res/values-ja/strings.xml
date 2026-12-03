@@ -1979,4 +1979,6 @@ hanime1.me以外のドメインは、特定の時間帯にhanime1.meにリダイ
     <string name="hm_acc_remove_favorite">お気に入りから削除</string>
     <string name="refresh_success">更新に成功しました</string>
     <string name="refresh_failed">更新に失敗しました</string>
+    <string name="term_pinned">先頭に固定しました</string>
+    <string name="term_unpinned">固定を解除しました</string>
 </resources>

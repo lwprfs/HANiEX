@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.XHamster.ui.categories
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.draw.clip
+import com.yenaly.han1meviewer.ui.component.rememberTermPins
+import com.yenaly.han1meviewer.ui.component.PinnedBadge
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,6 +56,9 @@ fun XHamsterCategoriesScreen(
         }
     }
 
+    val pins = rememberTermPins("XHamster:categories")
+    val orderedCategories = remember(pins, categories) { pins.order(categories) { it.first } }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -69,23 +77,34 @@ fun XHamsterCategoriesScreen(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            items(categories, key = { it.first }) { (path, title) ->
+            items(orderedCategories, key = { it.first }) { (path, title) ->
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { onOpenCategory(path, title) },
+                        .clip(RoundedCornerShape(12.dp))
+                        .combinedClickable(
+                            onClick = { onOpenCategory(path, title) },
+                            onLongClick = { pins.toggle(path) },
+                        ),
                     shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    color = if (pins.isPinned(path)) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceVariant
+                    },
                 ) {
                     Box(
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 16.dp),
                         contentAlignment = Alignment.CenterStart,
                     ) {
-                        Text(
-                            text = title,
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (pins.isPinned(path)) PinnedBadge(Modifier.padding(end = 6.dp))
+                            Text(
+                                text = title,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
             }

@@ -1979,4 +1979,6 @@
     <string name="hm_acc_remove_favorite">取消收藏</string>
     <string name="refresh_success">刷新成功</string>
     <string name="refresh_failed">刷新失败</string>
+    <string name="term_pinned">已置顶</string>
+    <string name="term_unpinned">已取消置顶</string>
 </resources>

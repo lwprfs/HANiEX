@@ -1,5 +1,8 @@
 package com.yenaly.han1meviewer.SitesHub.Strawberry.ui.tag
 
+import com.yenaly.han1meviewer.ui.component.rememberTermPins
+import com.yenaly.han1meviewer.ui.component.PinnedBadge
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.res.stringResource
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.ui.component.SiteBackButton
@@ -76,6 +79,17 @@ fun StrawberryTagsIndexScreen(
     var isLoadingMore by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var sortMode by remember { mutableStateOf("popular") }
+    val pins = rememberTermPins("Strawberry:tags")
+    val shownTags = remember(pins, tags, query) {
+        val ordered = pins.order(tags) { it.name }
+        if (query.isBlank()) {
+            // Pinned tags may live on pages that are not loaded yet, so always show them.
+            val loaded = tags.mapTo(HashSet()) { it.name }
+            pins.pinnedKeys.filter { it !in loaded }.map { StrawberryTag(name = it, url = "", count = null) } + ordered
+        } else {
+            ordered
+        }
+    }
 
     fun load(page: Int, replace: Boolean) {
         if (isLoadingMore) return
@@ -242,16 +256,27 @@ fun StrawberryTagsIndexScreen(
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                     enableItemAnimation = false,
                 ) {
-                    items(tags, key = { it.name }) { tag ->
+                    items(shownTags, key = { it.name }) { tag ->
+                        val pinned = pins.isPinned(tag.name)
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerLow,
-                            onClick = { onOpenTag(tag.name) },
+                            color = if (pinned) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.surfaceContainerLow
+                            },
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .combinedClickable(
+                                    onClick = { onOpenTag(tag.name) },
+                                    onLongClick = { pins.toggle(tag.name) },
+                                ),
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
+                                if (pinned) PinnedBadge(Modifier.padding(end = 6.dp))
                                 Text(
                                     text = tag.name,
                                     style = MaterialTheme.typography.bodyMedium,

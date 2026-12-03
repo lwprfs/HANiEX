@@ -4141,4 +4141,6 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="hm_acc_remove_favorite">取消收藏</string>
     <string name="refresh_success">重新整理成功</string>
     <string name="refresh_failed">重新整理失敗</string>
+    <string name="term_pinned">已置頂</string>
+    <string name="term_unpinned">已取消置頂</string>
 </resources>

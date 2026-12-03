@@ -1,5 +1,8 @@
 package com.yenaly.han1meviewer.SitesHub.Blinkgirl.ui.browse
 
+import com.yenaly.han1meviewer.ui.component.rememberTermPins
+import com.yenaly.han1meviewer.ui.component.PinnedBadge
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -64,9 +67,12 @@ fun BlinkgirlBrowseScreen(
                     val groups = BlinkgirlConstants.CategoryGroup.entries
                         .filter { g -> state.categories.any { it.group == g } }
                     val group = groups.firstOrNull { it.key == groupKey } ?: groups.first()
-                    val items = state.categories
-                        .filter { it.group == group && it.count > 0 }
-                        .sortedByDescending { it.count }
+                    val pins = rememberTermPins("Blinkgirl:categories:${group.key}")
+                    val items = pins.order(
+                        state.categories
+                            .filter { it.group == group && it.count > 0 }
+                            .sortedByDescending { it.count },
+                    ) { it.url }
                     Column(Modifier.fillMaxSize()) {
                         SiteChipRow(
                             options = groups,
@@ -86,10 +92,16 @@ fun BlinkgirlBrowseScreen(
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clickable { onNavigateToCategory(cat.url, cat.name) }
+                                        .combinedClickable(
+                                            onClick = { onNavigateToCategory(cat.url, cat.name) },
+                                            onLongClick = { pins.toggle(cat.url) },
+                                        )
                                         .padding(horizontal = 16.dp, vertical = 14.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
+                                    if (pins.isPinned(cat.url)) {
+                                        PinnedBadge(Modifier.padding(end = 8.dp))
+                                    }
                                     Text(
                                         text = cat.name,
                                         style = MaterialTheme.typography.bodyLarge,

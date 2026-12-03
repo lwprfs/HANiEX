@@ -318,6 +318,7 @@ fun SiteVideoCard(
     playlistCode: String? = null,
     playlistSite: SiteType? = null,
     playlistWebUrl: String? = null,
+    isPinned: Boolean = false,
 ) {
     val site = if (LocalInspectionMode.current) null else Preferences.siteType
     val playlistLongClick = rememberPlaylistLongPress(
@@ -350,6 +351,7 @@ fun SiteVideoCard(
             contentScale = contentScale,
             placeholder = placeholder,
             compactText = true,
+            isPinned = isPinned,
         )
         return
     }
@@ -376,6 +378,7 @@ fun SiteVideoCard(
         imageLoader = imageLoader,
         contentScale = contentScale,
         placeholder = placeholder,
+        isPinned = isPinned,
     )
 }
 
@@ -399,6 +402,7 @@ private fun SiteVideoCardLayout(
     contentScale: ContentScale = ContentScale.FillWidth,
     placeholder: androidx.compose.ui.graphics.painter.Painter? = null,
     compactText: Boolean = false,
+    isPinned: Boolean = false,
 ) {
     val iconSize = dimensionResource(id = R.dimen.view_view_and_time_icon_size)
 
@@ -440,6 +444,14 @@ private fun SiteVideoCardLayout(
                     contentScale = resolvedContentScale,
                     imageLoader = imageLoader,
                 )
+
+                if (isPinned) {
+                    PinnedBadge(
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(end = 6.dp, bottom = 6.dp),
+                    )
+                }
 
                 val topEndText = when {
                     isWatched -> stringResource(R.string.played)

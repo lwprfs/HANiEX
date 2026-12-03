@@ -48,7 +48,7 @@ object HentaiMamaAccountRepo {
         val request = Request.Builder().url(accountUrl).get().build()
         client.newCall(request).execute().use { resp ->
             if (!resp.isSuccessful) error("HTTP ${resp.code}")
-            val body = resp.body?.string().orEmpty()
+            val body = resp.body.string()
             val info = HentaiMamaAccountParser.parseAccount(body, HentaiMamaNetwork.baseUrl)
             cached = info
             return info
@@ -75,7 +75,7 @@ object HentaiMamaAccountRepo {
             .header("Accept", "application/json, text/javascript, */*; q=0.01")
             .build()
         HentaiMamaNetwork.sharedOkHttpClient.newCall(request).execute().use { resp ->
-            val text = resp.body?.string().orEmpty()
+            val text = resp.body.string()
             if (resp.code == 403 || text.trim() == "-1" || text.trim() == "0") {
                 throw HentaiMamaNotSignedInException()
             }
@@ -184,7 +184,7 @@ object HentaiMamaAccountRepo {
                     .build()
                 HentaiMamaNetwork.sharedOkHttpClient.newCall(request).execute().use { resp ->
                     if (!resp.isSuccessful) error("HTTP ${resp.code}")
-                    val json = JSONObject(resp.body?.string().orEmpty())
+                    val json = JSONObject(resp.body.string())
                     invalidate()
                     json.optString("status") != "unliked"
                 }

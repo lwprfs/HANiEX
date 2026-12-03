@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.RouVideo.ui.categories
 
+import com.yenaly.han1meviewer.ui.component.rememberTermPins
+import com.yenaly.han1meviewer.ui.component.TermPins
+import com.yenaly.han1meviewer.ui.component.PinnedBadge
+import com.yenaly.han1meviewer.ui.component.PinnableChip
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -107,6 +112,9 @@ fun RouVideoCategoriesScreen(
     var filter by rememberSaveable { mutableStateOf("") }
     var expanded by rememberSaveable { mutableStateOf(setOf<String>()) }
     val context = LocalContext.current
+    val catPins = rememberTermPins("RouVideo:categories")
+    val genrePins = rememberTermPins("RouVideo:genres")
+    val studioPins = rememberTermPins("RouVideo:studios")
 
     Scaffold(
         topBar = {
@@ -129,8 +137,8 @@ fun RouVideoCategoriesScreen(
                 val needle = filter.trim()
                 fun matches(tag: String) = needle.isEmpty() || RouVideoTagLabels.matches(tag, needle)
 
-                val cats = tax.cats.filter { matches(it.id) }
-                val genres = tax.genre.filter { matches(it.id) }
+                val cats = catPins.order(tax.cats.filter { matches(it.id) }) { it.id }
+                val genres = genrePins.order(tax.genre.filter { matches(it.id) }) { it.id }
                 val parents = tax.byParent.mapValues { (_, list) -> list.filter { matches(it.id) } }
                     .filterValues { it.isNotEmpty() }
                 val nothing = cats.isEmpty() && genres.isEmpty() && parents.isEmpty()
@@ -185,9 +193,19 @@ fun RouVideoCategoriesScreen(
                                     .fillMaxWidth()
                                     .aspectRatio(16f / 10f)
                                     .clip(RoundedCornerShape(16.dp))
-                                    .clickable { onOpenTag(cat.id) },
+                                    .combinedClickable(
+                                        onClick = { onOpenTag(cat.id) },
+                                        onLongClick = { catPins.toggle(cat.id) },
+                                    ),
                             ) {
                                 Box {
+                                    if (catPins.isPinned(cat.id)) {
+                                        PinnedBadge(
+                                            Modifier
+                                                .align(Alignment.TopEnd)
+                                                .padding(8.dp),
+                                        )
+                                    }
                                     if (!cat.coverUrl.isNullOrBlank()) {
                                         AsyncImage(
                                             model = cat.coverUrl,
@@ -232,14 +250,15 @@ fun RouVideoCategoriesScreen(
                         item(span = { GridItemSpan(maxLineSpan) }) {
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 SiteVideoSectionHeader(title = stringResource(R.string.rouvideo_genres))
-                                TagChips(genres, onOpenTag)
+                                TagChips(genres, genrePins, onOpenTag)
                             }
                         }
                     }
                     parents.forEach { (parent, studios) ->
                         item(key = "parent_$parent", span = { GridItemSpan(maxLineSpan) }) {
                             val open = parent in expanded || needle.isNotEmpty()
-                            val shown = if (open) studios else studios.take(STUDIOS_COLLAPSED)
+                            val ordered = studioPins.order(studios) { it.id }
+                            val shown = if (open) ordered else ordered.take(STUDIOS_COLLAPSED)
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 SiteVideoSectionHeader(
                                     title = stringResource(R.string.rouvideo_studios_of, RouVideoTagLabels.label(parent)),
@@ -248,7 +267,7 @@ fun RouVideoCategoriesScreen(
                                     } else null,
                                     onActionClick = { expanded = expanded + parent },
                                 )
-                                TagChips(shown, onOpenTag)
+                                TagChips(shown, studioPins, onOpenTag)
                             }
                         }
                     }
@@ -260,18 +279,22 @@ fun RouVideoCategoriesScreen(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TagChips(tags: List<RouVideoTagCount>, onOpenTag: (String) -> Unit) {
+private fun TagChips(
+    tags: List<RouVideoTagCount>,
+    pins: TermPins,
+    onOpenTag: (String) -> Unit,
+) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         tags.forEach { tag ->
-            AssistChip(
+            val name = RouVideoTagLabels.label(tag.id)
+            PinnableChip(
+                label = if (tag.count > 0) "$name · ${tag.count}" else name,
+                pinned = pins.isPinned(tag.id),
                 onClick = { onOpenTag(tag.id) },
-                label = {
-                    val name = RouVideoTagLabels.label(tag.id)
-                    Text(if (tag.count > 0) "$name · ${tag.count}" else name)
-                },
+                onLongClick = { pins.toggle(tag.id) },
             )
         }
     }

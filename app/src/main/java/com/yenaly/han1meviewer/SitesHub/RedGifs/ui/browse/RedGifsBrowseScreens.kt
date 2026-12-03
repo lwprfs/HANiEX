@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.RedGifs.ui.browse
 
+import com.yenaly.han1meviewer.ui.component.rememberTermPins
 import com.yenaly.han1meviewer.ui.component.social.SocialCommunityCard
 import com.yenaly.han1meviewer.ui.component.social.SocialUserCard
 import androidx.compose.foundation.clickable
@@ -58,6 +59,7 @@ internal fun <T : Any> RedGifsPagedList(
     itemKey: (T) -> Any,
     emptyHint: String,
     modifier: Modifier = Modifier,
+    order: (List<T>) -> List<T> = { it },
     row: @Composable (T) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -120,7 +122,7 @@ internal fun <T : Any> RedGifsPagedList(
             items.isEmpty() && error != null -> SiteErrorContent(message = error, onRetry = { reload++ })
             items.isEmpty() -> SiteEmptyContent(hint = emptyHint)
             else -> LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
-                itemsIndexed(items, key = { _, entry -> itemKey(entry) }) { _, item -> row(item) }
+                itemsIndexed(order(items), key = { _, entry -> itemKey(entry) }) { _, item -> row(item) }
                 if (loadingMore) item {
                     Box(Modifier.fillMaxWidth().padding(12.dp), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
@@ -138,7 +140,12 @@ private fun compact(n: Long): String = when {
 }
 
 @Composable
-internal fun RedGifsNicheRow(niche: RedGifsNiche, onClick: () -> Unit) {
+internal fun RedGifsNicheRow(
+    niche: RedGifsNiche,
+    onLongClick: (() -> Unit)? = null,
+    pinned: Boolean = false,
+    onClick: () -> Unit,
+) {
     val imageLoader = RedGifsImageLoader.get(LocalContext.current)
     SocialCommunityCard(
         name = niche.name,
@@ -146,6 +153,8 @@ internal fun RedGifsNicheRow(niche: RedGifsNiche, onClick: () -> Unit) {
         description = niche.description.takeIf { it.isNotBlank() },
         meta = stringResource(R.string.redgifs_niche_stats, compact(niche.gifs), compact(niche.subscribers)),
         onClick = onClick,
+        onLongClick = onLongClick,
+        pinned = pinned,
         imageLoader = imageLoader,
         modifier = Modifier.padding(vertical = 6.dp),
     )
@@ -177,6 +186,7 @@ fun RedGifsNichesScreen(
     var categories by remember { mutableStateOf<List<String>>(emptyList()) }
     var category by rememberSaveable { mutableStateOf("") }
     val allLabel = stringResource(R.string.redgifs_all)
+    val pins = rememberTermPins("RedGifs:niches")
 
     LaunchedEffect(following) {
         if (!following) RedGifsRepo.nicheCategories().onSuccess { categories = it }
@@ -215,7 +225,14 @@ fun RedGifsNichesScreen(
                 },
                 itemKey = { it.id },
                 emptyHint = stringResource(R.string.redgifs_empty),
-            ) { niche -> RedGifsNicheRow(niche) { onOpenNiche(niche) } }
+                order = { list -> pins.order(list) { it.id.toString() } },
+            ) { niche ->
+                RedGifsNicheRow(
+                    niche = niche,
+                    onLongClick = { pins.toggle(niche.id.toString()) },
+                    pinned = pins.isPinned(niche.id.toString()),
+                ) { onOpenNiche(niche) }
+            }
         }
     }
 }

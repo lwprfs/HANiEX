@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.XHamster.ui.entities
 
+import com.yenaly.han1meviewer.ui.component.rememberTermPins
 import com.yenaly.han1meviewer.ui.component.social.SocialCommunityCard
 import com.yenaly.han1meviewer.ui.component.social.SocialUserCard
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -198,6 +199,8 @@ fun XHamsterChannelsScreen(
     LaunchedEffect(Unit) { viewModel.setUrl(XHamsterConstants.listUrl("/channels")) }
     val gridState = rememberLazyGridState()
     NearEndEffect(gridState, state.items.size) { viewModel.loadMore() }
+    val pins = rememberTermPins("XHamster:channels")
+    val orderedChannels = remember(pins, state.items) { pins.order(state.items) { it.path } }
 
     EntityScaffold(stringResource(R.string.xhamster_channels), onBack) {
         when {
@@ -214,7 +217,7 @@ fun XHamsterChannelsScreen(
                 horizontalArrangement = Arrangement.spacedBy(0.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                items(state.items, key = { it.path }) { channel ->
+                items(orderedChannels, key = { it.path }) { channel ->
                     val meta = listOfNotNull(
                         formatCount(channel.videoCount)?.let {
                             stringResource(R.string.xhamster_n_videos, it)
@@ -228,6 +231,8 @@ fun XHamsterChannelsScreen(
                         avatarUrl = channel.logoUrl.takeIf { it.isNotBlank() },
                         meta = meta.takeIf { it.isNotEmpty() },
                         onClick = { onOpenChannel(channel.path, channel.name) },
+                        onLongClick = { pins.toggle(channel.path) },
+                        pinned = pins.isPinned(channel.path),
                         imageLoader = XHamsterImageLoader.get(LocalContext.current),
                         modifier = Modifier.padding(vertical = 2.dp),
                     )
@@ -731,6 +736,8 @@ fun XHamsterStarsScreen(
     LaunchedEffect(url) { if (url.isNotBlank()) viewModel.setUrl(XHamsterConstants.listUrl(url)) }
     val listState = rememberLazyListState()
     NearEndEffect(listState, state.items.size) { viewModel.loadMore() }
+    val pins = rememberTermPins("XHamster:stars:${tab.name}")
+    val orderedStars = remember(pins, state.items) { pins.order(state.items) { it.path } }
 
     EntityScaffold(stringResource(R.string.xhamster_stars), onBack) {
         Column(Modifier.fillMaxSize()) {
@@ -762,7 +769,7 @@ fun XHamsterStarsScreen(
                     if (state.items.isEmpty()) item(key = "empty") {
                         SiteEmptyContent(hint = stringResource(R.string.xhamster_nothing_here))
                     }
-                    items(state.items, key = { it.path }) { star ->
+                    items(orderedStars, key = { it.path }) { star ->
                         SocialUserCard(
                             name = star.name,
                             avatarUrl = star.avatarUrl.takeIf { it.isNotBlank() },
@@ -770,6 +777,8 @@ fun XHamsterStarsScreen(
                                 ?.let { stringResource(R.string.xhamster_n_videos, it) },
                             verified = star.verified,
                             onClick = { onOpenStar(star.path, star.name) },
+                            onLongClick = { pins.toggle(star.path) },
+                            pinned = pins.isPinned(star.path),
                             imageLoader = XHamsterImageLoader.get(LocalContext.current),
                         )
                     }

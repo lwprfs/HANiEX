@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.FullVideos.ui.home
 
+import com.yenaly.han1meviewer.ui.component.rememberTermPins
+import com.yenaly.han1meviewer.ui.component.PinnedBadge
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -68,6 +72,8 @@ fun FullVideosBrowseScreen(
     val sort = sorts.firstOrNull { it.key == sortKey } ?: sorts.firstOrNull()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val imageLoader = FullVideosImageLoader.get(LocalContext.current)
+    val pins = rememberTermPins("FullVideos:${kind.name}")
+    val orderedItems = remember(pins, state.items) { pins.order(state.items) { it.path } }
 
     LaunchedEffect(kind, sort?.key) {
         viewModel.setSource(kind, sort?.path.orEmpty())
@@ -135,11 +141,13 @@ fun FullVideosBrowseScreen(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 verticalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
-                                items(state.items, key = { it.path }) { entity ->
+                                items(orderedItems, key = { it.path }) { entity ->
                                     EntityCard(
                                         entity = entity,
                                         imageLoader = imageLoader,
                                         onClick = { onOpenEntity(entity.name, entity.path) },
+                                        onLongClick = { pins.toggle(entity.path) },
+                                        isPinned = pins.isPinned(entity.path),
                                     )
                                 }
                                 if (state.isLoadingMore) {
@@ -167,6 +175,8 @@ internal fun EntityCard(
     entity: FullVideosEntity,
     imageLoader: coil3.ImageLoader,
     onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
+    isPinned: Boolean = false,
 ) {
     Surface(
         shape = RoundedCornerShape(12.dp),
@@ -174,7 +184,7 @@ internal fun EntityCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick),
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
     ) {
         Column {
             if (entity.imageUrl.isNotBlank()) {
@@ -189,12 +199,15 @@ internal fun EntityCard(
                 )
             }
             Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
-                Text(
-                    text = entity.name,
-                    style = MaterialTheme.typography.titleSmall,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (isPinned) PinnedBadge(Modifier.padding(end = 6.dp))
+                    Text(
+                        text = entity.name,
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 if (entity.subtitle.isNotBlank()) {
                     Text(
                         text = entity.subtitle,

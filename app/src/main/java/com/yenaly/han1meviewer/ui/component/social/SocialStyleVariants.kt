@@ -214,7 +214,7 @@ private fun ShowcaseEntity(
             .fillMaxWidth()
             .padding(horizontal = 12.dp)
             .clip(shape)
-            .clickable(onClick = onClick),
+            .entityClickable(onClick),
         shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
@@ -335,7 +335,7 @@ private fun CenteredEntity(
             .fillMaxWidth()
             .padding(horizontal = 12.dp)
             .clip(shape)
-            .clickable(onClick = onClick),
+            .entityClickable(onClick),
         shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
@@ -396,7 +396,7 @@ private fun CompactEntity(
             .fillMaxWidth()
             .padding(horizontal = 12.dp)
             .clip(shape)
-            .clickable(onClick = onClick),
+            .entityClickable(onClick),
         shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
@@ -456,7 +456,7 @@ private fun FlatEntity(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(onClick = onClick)
+                .entityClickable(onClick)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),

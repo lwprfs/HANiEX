@@ -62,6 +62,7 @@ fun ThotvidEntityScreen(
                     onLoadMore = { viewModel.loadMore() },
                     onOpen = onOpen,
                     gridState = gridState,
+                    pinScope = "Thotvid:${kind.name}",
                 )
             }
             SiteScrollToTopButton(gridState)

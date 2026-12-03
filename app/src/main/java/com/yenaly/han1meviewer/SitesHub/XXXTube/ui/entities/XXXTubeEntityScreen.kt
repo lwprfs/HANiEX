@@ -62,6 +62,7 @@ fun XXXTubeEntityScreen(
                     onLoadMore = { viewModel.loadMore() },
                     onOpen = onOpen,
                     gridState = gridState,
+                    pinScope = "XXXTube:${kind.name}",
                 )
             }
             SiteScrollToTopButton(gridState)

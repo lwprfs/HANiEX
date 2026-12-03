@@ -1,5 +1,8 @@
 package com.yenaly.han1meviewer.SitesHub.Cosplaytele.ui.list
 
+import com.yenaly.han1meviewer.ui.component.rememberTermPins
+import com.yenaly.han1meviewer.ui.component.PinnedBadge
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.aspectRatio
@@ -103,6 +106,8 @@ fun CosplayteleCardGrid(
     LaunchedEffect(gridState, state.cards.size) {
         snapshotFlow { nearEnd }.distinctUntilChanged().filter { it }.collect { onLoadMore() }
     }
+    val pins = rememberTermPins("Cosplaytele:terms")
+    val orderedTerms = remember(pins, state.terms) { pins.order(state.terms) { "${it.kind.name}_${it.slug}" } }
     val columns = rememberVideoGridColumns().coerceAtLeast(2)
     LazyVerticalGrid(
         columns = GridCells.Fixed(columns),
@@ -113,10 +118,12 @@ fun CosplayteleCardGrid(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         if (header != null) item(span = { GridItemSpan(maxLineSpan) }) { header() }
-        items(state.terms, key = { "term_${it.kind.name}_${it.slug}" }) { term ->
+        items(orderedTerms, key = { "term_${it.kind.name}_${it.slug}" }) { term ->
             CosplayteleTermCard(
                 term = term,
                 onClick = { onOpenTerm(term) },
+                onLongClick = { pins.toggle("${term.kind.name}_${term.slug}") },
+                isPinned = pins.isPinned("${term.kind.name}_${term.slug}"),
                 imageLoader = imageLoader,
             )
         }
@@ -149,6 +156,8 @@ fun CosplayteleCardGrid(
 fun CosplayteleTermCard(
     term: CosplayteleTerm,
     onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
+    isPinned: Boolean = false,
     imageLoader: coil3.ImageLoader,
     modifier: Modifier = Modifier,
 ) {
@@ -158,6 +167,8 @@ fun CosplayteleTermCard(
             title = term.name,
             coverUrl = term.thumbUrl,
             onClick = onClick,
+            onLongClick = onLongClick,
+            isPinned = isPinned,
             modifier = modifier,
             aspectRatio = COSPLAYTELE_CARD_RATIO,
             topEndBadge = badge,
@@ -167,7 +178,7 @@ fun CosplayteleTermCard(
         return
     }
     Surface(
-        modifier = modifier.fillMaxWidth().clickable(onClick = onClick),
+        modifier = modifier.fillMaxWidth().combinedClickable(onClick = onClick, onLongClick = onLongClick),
         shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
@@ -184,6 +195,9 @@ fun CosplayteleTermCard(
                     style = MaterialTheme.typography.displayMedium,
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                 )
+                if (isPinned) {
+                    PinnedBadge(Modifier.align(Alignment.BottomEnd).padding(6.dp))
+                }
                 if (badge != null) {
                     Surface(
                         modifier = Modifier.align(Alignment.TopEnd).padding(6.dp),

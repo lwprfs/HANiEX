@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.Strawberry.ui.categories
 
+import androidx.compose.ui.draw.clip
+import com.yenaly.han1meviewer.ui.component.rememberTermPins
+import com.yenaly.han1meviewer.ui.component.PinnedBadge
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,6 +50,7 @@ fun StrawberryCategoriesScreen(
 ) {
     var state by remember { mutableStateOf<WebsiteState<List<StrawberryCategory>>>(WebsiteState.Loading) }
     var tick by remember { mutableIntStateOf(0) }
+    val pins = rememberTermPins("Strawberry:categories")
 
     LaunchedEffect(tick) {
         StrawberryNetworkRepo.getCategories().collect { state = it }
@@ -74,7 +79,7 @@ fun StrawberryCategoriesScreen(
                         contentPadding = PaddingValues(12.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        items(s.info, key = { it.id }) { c ->
+                        items(pins.order(s.info) { it.id }, key = { it.id }) { c ->
                             Card(
                                 shape = RoundedCornerShape(12.dp),
                                 colors = CardDefaults.cardColors(
@@ -82,7 +87,11 @@ fun StrawberryCategoriesScreen(
                                 ),
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable { onOpenCategory(c.id, c.name) },
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .combinedClickable(
+                                        onClick = { onOpenCategory(c.id, c.name) },
+                                        onLongClick = { pins.toggle(c.id) },
+                                    ),
                             ) {
                                 Row(
                                     modifier = Modifier
@@ -91,6 +100,7 @@ fun StrawberryCategoriesScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                 ) {
+                                    if (pins.isPinned(c.id)) PinnedBadge(Modifier.padding(end = 8.dp))
                                     Text(
                                         text = c.name,
                                         style = MaterialTheme.typography.titleSmall,

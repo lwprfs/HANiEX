@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Thotvid.ui.entities
 
+import com.yenaly.han1meviewer.ui.component.rememberTermPins
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -43,6 +44,7 @@ fun ThotvidEntityGrid(
     onOpen: (ThotvidEntity) -> Unit,
     modifier: Modifier = Modifier,
     emptyHint: String = stringResource(R.string.thotvid_nothing_here),
+    pinScope: String = "Thotvid:entities",
     gridState: LazyGridState = rememberLazyGridState(),
 ) {
     val imageLoader = ThotvidImageLoader.get(LocalContext.current)
@@ -69,6 +71,8 @@ fun ThotvidEntityGrid(
             .filter { it }
             .collect { onLoadMore() }
     }
+    val pins = rememberTermPins(pinScope)
+    val orderedItems = remember(pins, state.items) { pins.order(state.items) { it.path } }
     LazyVerticalGrid(
         columns = GridCells.Fixed(rememberVideoGridColumns()),
         state = gridState,
@@ -77,11 +81,13 @@ fun ThotvidEntityGrid(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        items(state.items, key = { it.path }) { entity ->
+        items(orderedItems, key = { it.path }) { entity ->
             SiteVideoCard(
                 title = entity.title,
                 coverUrl = entity.coverUrl,
                 onClick = { onOpen(entity) },
+                onLongClick = { pins.toggle(entity.path) },
+                isPinned = pins.isPinned(entity.path),
                 aspectRatio = 16f / 9f,
                 imageLoader = imageLoader,
             )

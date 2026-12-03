@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.ui.component.social
 
+import com.yenaly.han1meviewer.ui.component.PinnedBadge
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
@@ -406,8 +410,51 @@ fun SocialTabRow(
     }
 }
 
+internal val LocalEntityLongClick = compositionLocalOf<(() -> Unit)?> { null }
+
+/** Tap + optional long-press for social entity cards (used by pin-to-top on index pages). */
+@Composable
+internal fun Modifier.entityClickable(onClick: () -> Unit): Modifier =
+    combinedClickable(onClick = onClick, onLongClick = LocalEntityLongClick.current)
+
 @Composable
 fun SocialEntityCard(
+    name: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    avatarUrl: String? = null,
+    avatarShape: Shape = CircleShape,
+    username: String? = null,
+    description: String? = null,
+    meta: String? = null,
+    verified: Boolean = false,
+    chips: List<SocialChip> = emptyList(),
+    trailing: (@Composable () -> Unit)? = null,
+    showChevron: Boolean = false,
+    imageLoader: ImageLoader? = null,
+    metaIcon: ImageVector? = null,
+    isCommunity: Boolean = false,
+    onLongClick: (() -> Unit)? = null,
+    pinned: Boolean = false,
+) {
+    CompositionLocalProvider(LocalEntityLongClick provides onLongClick) {
+        Box {
+            SocialEntityCardContent(
+                name = name, onClick = onClick, modifier = modifier, avatarUrl = avatarUrl,
+                avatarShape = avatarShape, username = username, description = description,
+                meta = meta, verified = verified, chips = chips, trailing = trailing,
+                showChevron = showChevron, imageLoader = imageLoader, metaIcon = metaIcon,
+                isCommunity = isCommunity,
+            )
+            if (pinned) {
+                PinnedBadge(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 20.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun SocialEntityCardContent(
     name: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -450,7 +497,7 @@ fun SocialEntityCard(
             .fillMaxWidth()
             .padding(horizontal = 12.dp)
             .clip(RoundedCornerShape(SocialDefaults.CardRadius))
-            .clickable(onClick = onClick),
+            .entityClickable(onClick),
         shape = RoundedCornerShape(SocialDefaults.CardRadius),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
@@ -544,7 +591,10 @@ fun SocialUserCard(
     trailing: (@Composable () -> Unit)? = null,
     imageLoader: ImageLoader? = null,
     metaIcon: ImageVector? = null,
+    onLongClick: (() -> Unit)? = null,
+    pinned: Boolean = false,
 ) = SocialEntityCard(
+    onLongClick = onLongClick, pinned = pinned,
     name = name, onClick = onClick, modifier = modifier, avatarUrl = avatarUrl,
     avatarShape = CircleShape, username = username, description = bio, meta = meta,
     verified = verified, chips = chips, trailing = trailing, imageLoader = imageLoader,
@@ -565,7 +615,10 @@ fun SocialCommunityCard(
     showChevron: Boolean = true,
     imageLoader: ImageLoader? = null,
     metaIcon: ImageVector? = null,
+    onLongClick: (() -> Unit)? = null,
+    pinned: Boolean = false,
 ) = SocialEntityCard(
+    onLongClick = onLongClick, pinned = pinned,
     name = name, onClick = onClick, modifier = modifier, avatarUrl = avatarUrl,
     avatarShape = SocialDefaults.CommunityAvatarShape, description = description, meta = meta,
     verified = verified, chips = chips, trailing = trailing, showChevron = showChevron,

@@ -1,5 +1,8 @@
 package com.yenaly.han1meviewer.SitesHub.HornySimp.ui.home
 
+import com.yenaly.han1meviewer.ui.component.rememberTermPins
+import com.yenaly.han1meviewer.ui.component.PinnedBadge
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -81,6 +84,8 @@ fun HornySimpModelsScreen(
     var input by rememberSaveable { mutableStateOf("") }
     var query by rememberSaveable { mutableStateOf("") }
     val allLabel = stringResource(R.string.hornysimp_models_all)
+    val pins = rememberTermPins("HornySimp:models")
+    val orderedModels = remember(pins, state.items) { pins.order(state.items) { it.slug } }
 
     LaunchedEffect(letter, query) { viewModel.setFilter(letter, query) }
 
@@ -177,10 +182,12 @@ fun HornySimpModelsScreen(
                                 }
                             }
 
-                            else -> items(state.items, key = { it.slug }) { model ->
+                            else -> items(orderedModels, key = { it.slug }) { model ->
                                 HornySimpModelTile(
                                     model = model,
                                     onClick = { onNavigateToModel(model.name, model.slug) },
+                                    onLongClick = { pins.toggle(model.slug) },
+                                    isPinned = pins.isPinned(model.slug),
                                 )
                             }
                         }
@@ -200,7 +207,12 @@ fun HornySimpModelsScreen(
 }
 
 @Composable
-private fun HornySimpModelTile(model: HornySimpModelCard, onClick: () -> Unit) {
+private fun HornySimpModelTile(
+    model: HornySimpModelCard,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    isPinned: Boolean,
+) {
     val context = LocalContext.current
     val imageLoader = remember { HornySimpImageLoader.get(context) }
     val fallback = rememberVectorPainter(Icons.Default.Person)
@@ -212,7 +224,7 @@ private fun HornySimpModelTile(model: HornySimpModelCard, onClick: () -> Unit) {
         modifier = Modifier
             .clip(RoundedCornerShape(16.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .clickable(onClick = onClick)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -242,6 +254,9 @@ private fun HornySimpModelTile(model: HornySimpModelCard, onClick: () -> Unit) {
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(40.dp),
                 )
+            }
+            if (isPinned) {
+                PinnedBadge(Modifier.align(Alignment.TopEnd).padding(6.dp))
             }
         }
         Text(

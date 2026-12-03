@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.FullVideos.ui.pages
 
+import com.yenaly.han1meviewer.ui.component.rememberTermPins
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -83,6 +84,9 @@ fun FullVideosPagesScreen(
     val filter = filters.firstOrNull { it.key == filterKey } ?: filters.firstOrNull()
     val sorts = page.kind?.let { FullVideosConstants.entitySorts(it) }.orEmpty()
     val sort = sorts.firstOrNull { it.key == sortKey } ?: sorts.firstOrNull()
+
+    val pins = rememberTermPins("FullVideos:${page.kind?.name ?: page.key}")
+    val orderedEntities = remember(pins, entityState.items) { pins.order(entityState.items) { it.path } }
 
     val labels = PAGE_OPTIONS.associate { option ->
         option.key to (option.section?.title ?: browseLabel(option.kind!!))
@@ -206,11 +210,13 @@ fun FullVideosPagesScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             item(span = { GridItemSpan(maxLineSpan) }) { header() }
-                            items(entityState.items, key = { it.path }) { entity ->
+                            items(orderedEntities, key = { it.path }) { entity ->
                                 EntityCard(
                                     entity = entity,
                                     imageLoader = imageLoader,
                                     onClick = { onOpenEntity(entity.name, entity.path) },
+                                    onLongClick = { pins.toggle(entity.path) },
+                                    isPinned = pins.isPinned(entity.path),
                                 )
                             }
                             if (entityState.isLoadingMore) {
