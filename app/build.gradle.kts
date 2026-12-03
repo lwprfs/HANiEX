@@ -240,6 +240,10 @@ dependencies {
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 
+    // DataStore (Phase 1: mirror of SharedPreferences; same artifacts as upstream)
+    implementation(libs.androidx.datastore)
+    implementation(libs.androidx.datastore.core.okio)
+
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     testImplementation(libs.junit)
     androidTestImplementation(libs.test.junit)
