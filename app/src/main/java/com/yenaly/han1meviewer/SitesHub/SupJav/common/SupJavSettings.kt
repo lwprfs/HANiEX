@@ -1,6 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.SupJav.common
 
-import com.yenaly.han1meviewer.Preferences
+import com.yenaly.han1meviewer.logic.prefs.SettingsStore
 
 object SupJavSettings {
 
@@ -13,7 +13,7 @@ object SupJavSettings {
     private const val KEY_SUB_LANGUAGE = "supjav_subtitlecat_language"
     private const val KEY_SUB_TRANSLATE = "supjav_subtitlecat_translate"
 
-    private val sp get() = Preferences.preferenceSp
+    private val sp get() = SettingsStore.preferences
 
     var preferredQuality: String
         get() = sp.getString(KEY_QUALITY, null)

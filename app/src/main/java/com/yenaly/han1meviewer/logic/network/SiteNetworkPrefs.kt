@@ -1,47 +1,43 @@
 package com.yenaly.han1meviewer.logic.network
 
-import androidx.core.content.edit
 import com.yenaly.han1meviewer.SitesHub.OnAir.common.OnAirConstants
 import com.yenaly.han1meviewer.SitesHub.OnAir.common.OnAirSitePreferences
 import com.yenaly.han1meviewer.SitesHub.Strawberry.common.StrawberryConstants
 import com.yenaly.han1meviewer.SitesHub.Strawberry.common.StrawberrySitePreferences
-import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.SiteType
+import com.yenaly.han1meviewer.logic.prefs.SettingsStore
 import com.yenaly.han1meviewer.ui.navigation.settings.SettingsPreferenceKeys
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
+/**
+ * Facade with the same 27 public functions as before. Reads come from the in-memory
+ * [com.yenaly.han1meviewer.logic.prefs.SettingsSnapshot] through [SiteNetworkLogic] (the old rules,
+ * unchanged); writes go through [SettingsStore], which updates the snapshot immediately and writes
+ * SharedPreferences with `commit` as before (dual-write; the DataStore mirror follows from that).
+ */
 object SiteNetworkPrefs {
 
-    private const val SEP = "__"
-    private const val LAST_HANIME_DOMAIN = "last_hanime_domain"
+    private val snap get() = SettingsStore.snapshot
 
-    private val sp
-        get() = Preferences.preferenceSp
+    private fun key(base: String, site: SiteType): String = SiteNetworkLogic.key(base, site)
 
-    private fun key(base: String, site: SiteType): String =
-        if (site == SiteType.HANIME) base else base + SEP + site.name.lowercase()
-
-    private fun mirrorKey(site: SiteType): String = when (site) {
-        SiteType.HANIME -> SettingsPreferenceKeys.DOMAIN_NAME
-        SiteType.MISSAV -> "missav_base_url"
-        SiteType.HENTAIMAMA -> "hentaimama_base_url"
-        SiteType.JAVCHU -> "javchu_base_url"
-        else -> "site_base_url" + SEP + site.name.lowercase()
-    }
-
-    fun selectedMirrorUrl(site: SiteType): String {
-        if (site == SiteType.ONAIR) return OnAirSitePreferences.selectedBaseUrl
-        if (site == SiteType.STRAWBERRY) return StrawberrySitePreferences.selectedBaseUrl
-        val profile = SiteNetworks.forSite(site)
-        var raw = sp.getString(mirrorKey(site), null)
-        if (site == SiteType.HANIME && raw != null &&
-            raw.toHttpUrlOrNull()?.host.equals("javchu.com", ignoreCase = true)
-        ) {
-
-            raw = sp.getString(LAST_HANIME_DOMAIN, null)
+    private val env = object : SiteNetworkEnv {
+        override fun profile(site: SiteType): MirrorProfile {
+            val profile = SiteNetworks.forSite(site)
+            return object : MirrorProfile {
+                override val defaultBaseUrl: String get() = profile.defaultBaseUrl
+                override fun normalizeBase(raw: String): String = profile.normalizeBase(raw)
+            }
         }
-        return if (raw.isNullOrBlank()) profile.defaultBaseUrl else profile.normalizeBase(raw)
+
+        override fun delegatedMirrorUrl(site: SiteType): String? = when (site) {
+            SiteType.ONAIR -> OnAirSitePreferences.selectedBaseUrl
+            SiteType.STRAWBERRY -> StrawberrySitePreferences.selectedBaseUrl
+            else -> null
+        }
     }
+
+    fun selectedMirrorUrl(site: SiteType): String =
+        SiteNetworkLogic.selectedMirrorUrl(snap, env, site)
 
     fun setSelectedMirrorUrl(site: SiteType, url: String) {
         if (site == SiteType.ONAIR) {
@@ -57,118 +53,66 @@ object SiteNetworkPrefs {
             return
         }
         val normalized = SiteNetworks.forSite(site).normalizeBase(url)
-        sp.edit(commit = true) {
-            putString(mirrorKey(site), normalized)
+        SettingsStore.write(commit = true) {
+            putString(SiteNetworkLogic.mirrorKey(site), normalized)
             if (site == SiteType.HANIME) {
                 putString(SettingsPreferenceKeys.SELECTED_BASE_URL, normalized)
             }
         }
     }
 
-    fun useCustomMirror(site: SiteType): Boolean =
-        sp.getBoolean(key(SettingsPreferenceKeys.USE_CUSTOM_MIRROR_SITE, site), false)
+    fun useCustomMirror(site: SiteType): Boolean = SiteNetworkLogic.useCustomMirror(snap, site)
 
-    fun customMirror(site: SiteType): String =
-        sp.getString(key(SettingsPreferenceKeys.CUSTOM_MIRROR_SITE, site), "").orEmpty()
+    fun customMirror(site: SiteType): String = SiteNetworkLogic.customMirror(snap, site)
 
-    fun appendCustomPath(site: SiteType): Boolean =
-        sp.getBoolean(key(SettingsPreferenceKeys.APPEND_CUSTOM_MIRROR_PATH, site), true)
+    fun appendCustomPath(site: SiteType): Boolean = SiteNetworkLogic.appendCustomPath(snap, site)
 
     fun setCustomMirror(site: SiteType, enabled: Boolean, url: String, appendPath: Boolean) {
-        sp.edit(commit = true) {
+        SettingsStore.write(commit = true) {
             putBoolean(key(SettingsPreferenceKeys.USE_CUSTOM_MIRROR_SITE, site), enabled)
             putString(key(SettingsPreferenceKeys.CUSTOM_MIRROR_SITE, site), url)
             putBoolean(key(SettingsPreferenceKeys.APPEND_CUSTOM_MIRROR_PATH, site), appendPath)
         }
     }
 
-    fun customMirrorHost(site: SiteType): String? {
-        if (!useCustomMirror(site)) return null
-        return customMirror(site).trim().toHttpUrlOrNull()?.host
-    }
+    fun customMirrorHost(site: SiteType): String? = SiteNetworkLogic.customMirrorHost(snap, site)
 
-    private fun rootOf(url: String): String {
-        val parsed = url.toHttpUrlOrNull() ?: return url
-        return parsed.newBuilder().encodedPath("/").query(null).fragment(null).build().toString()
-    }
+    fun baseUrl(site: SiteType): String = SiteNetworkLogic.baseUrl(snap, env, site)
 
-    fun baseUrl(site: SiteType): String {
-        val custom = customMirror(site).trim()
-        if (useCustomMirror(site) && custom.isNotBlank()) {
-            val url = if (appendCustomPath(site)) custom else rootOf(custom)
-            return SiteNetworks.forSite(site).normalizeBase(url)
-        }
-        return selectedMirrorUrl(site)
-    }
+    fun knownHosts(site: SiteType, defaults: List<String>): Array<String> =
+        SiteNetworkLogic.knownHosts(snap, env, site, defaults)
 
-    fun knownHosts(site: SiteType, defaults: List<String>): Array<String> {
-        val current = baseUrl(site).toHttpUrlOrNull()?.host
-        return (defaults + listOfNotNull(current)).distinct().toTypedArray()
-    }
+    fun homeUrl(site: SiteType): String = SiteNetworkLogic.homeUrl(snap, env, site)
 
-    fun homeUrl(site: SiteType): String {
-        val custom = customMirror(site).trim()
-        if (useCustomMirror(site) && custom.isNotBlank()) return custom
-        val base = baseUrl(site)
-        return if (site == SiteType.JAVCHU) base.trimEnd('/') else base
-    }
+    fun displayUrl(site: SiteType): String = SiteNetworkLogic.displayUrl(snap, env, site)
 
-    fun displayUrl(site: SiteType): String {
-        val custom = customMirror(site).trim()
-        if (useCustomMirror(site) && custom.isNotBlank()) return "$custom (Custom)"
-        return baseUrl(site)
-    }
+    fun isProxyInherited(site: SiteType): Boolean = SiteNetworkLogic.isProxyInherited(snap, site)
 
-    private fun proxyOwned(site: SiteType): Boolean =
-        site == SiteType.HANIME || sp.contains(key(SettingsPreferenceKeys.PROXY_TYPE, site))
+    fun proxyType(site: SiteType): Int = SiteNetworkLogic.proxyType(snap, site)
 
-    private fun proxySite(site: SiteType): SiteType =
-        if (proxyOwned(site)) site else SiteType.HANIME
+    fun proxyIp(site: SiteType): String = SiteNetworkLogic.proxyIp(snap, site)
 
-    fun isProxyInherited(site: SiteType): Boolean = !proxyOwned(site)
-
-    fun proxyType(site: SiteType): Int =
-        sp.getInt(
-            key(SettingsPreferenceKeys.PROXY_TYPE, proxySite(site)),
-            HProxySelector.TYPE_SYSTEM
-        )
-
-    fun proxyIp(site: SiteType): String =
-        sp.getString(key(SettingsPreferenceKeys.PROXY_IP, proxySite(site)), "").orEmpty()
-
-    fun proxyPort(site: SiteType): Int =
-        sp.getInt(key(SettingsPreferenceKeys.PROXY_PORT, proxySite(site)), -1)
+    fun proxyPort(site: SiteType): Int = SiteNetworkLogic.proxyPort(snap, site)
 
     fun setProxy(site: SiteType, type: Int, ip: String, port: Int) {
-        sp.edit(commit = true) {
+        SettingsStore.write(commit = true) {
             putInt(key(SettingsPreferenceKeys.PROXY_TYPE, site), type)
             putString(key(SettingsPreferenceKeys.PROXY_IP, site), ip)
             putInt(key(SettingsPreferenceKeys.PROXY_PORT, site), port)
         }
     }
 
-    private fun dohOwned(site: SiteType): Boolean =
-        site == SiteType.HANIME || sp.contains(key(SettingsPreferenceKeys.USE_DOH, site))
+    fun isDohInherited(site: SiteType): Boolean = SiteNetworkLogic.isDohInherited(snap, site)
 
-    private fun dohSite(site: SiteType): SiteType =
-        if (dohOwned(site)) site else SiteType.HANIME
+    fun useDoH(site: SiteType): Boolean = SiteNetworkLogic.useDoH(snap, site)
 
-    fun isDohInherited(site: SiteType): Boolean = !dohOwned(site)
+    fun dohPreset(site: SiteType): String = SiteNetworkLogic.dohPreset(snap, site)
 
-    fun useDoH(site: SiteType): Boolean =
-        sp.getBoolean(key(SettingsPreferenceKeys.USE_DOH, dohSite(site)), false)
+    fun dohCustomUrl(site: SiteType): String = SiteNetworkLogic.dohCustomUrl(snap, site)
 
-    fun dohPreset(site: SiteType): String =
-        sp.getString(key(SettingsPreferenceKeys.DOH_PRESET, dohSite(site)), "alidns") ?: "alidns"
+    fun dohBootstrapIps(site: SiteType): String = SiteNetworkLogic.dohBootstrapIps(snap, site)
 
-    fun dohCustomUrl(site: SiteType): String =
-        sp.getString(key(SettingsPreferenceKeys.DOH_CUSTOM_URL, dohSite(site)), "").orEmpty()
-
-    fun dohBootstrapIps(site: SiteType): String =
-        sp.getString(key(SettingsPreferenceKeys.DOH_BOOTSTRAP_IPS, dohSite(site)), "").orEmpty()
-
-    fun dohTimeoutSeconds(site: SiteType): Int =
-        sp.getInt(key(SettingsPreferenceKeys.DOH_TIMEOUT_SECONDS, dohSite(site)), 10)
+    fun dohTimeoutSeconds(site: SiteType): Int = SiteNetworkLogic.dohTimeoutSeconds(snap, site)
 
     fun setDoH(
         site: SiteType,
@@ -178,7 +122,7 @@ object SiteNetworkPrefs {
         bootstrapIps: String,
         timeoutSeconds: Int,
     ) {
-        sp.edit(commit = true) {
+        SettingsStore.write(commit = true) {
             putBoolean(key(SettingsPreferenceKeys.USE_DOH, site), enabled)
             putString(key(SettingsPreferenceKeys.DOH_PRESET, site), preset)
             putString(key(SettingsPreferenceKeys.DOH_CUSTOM_URL, site), customUrl)
@@ -190,25 +134,18 @@ object SiteNetworkPrefs {
         }
     }
 
-    private fun hostsSite(site: SiteType): SiteType =
-        if (site == SiteType.JAVCHU &&
-            !sp.contains(key(SettingsPreferenceKeys.USE_BUILT_IN_HOSTS, site))
-        ) SiteType.HANIME else site
+    fun useBuiltInHosts(site: SiteType): Boolean = SiteNetworkLogic.useBuiltInHosts(snap, site)
 
-    fun useBuiltInHosts(site: SiteType): Boolean =
-        sp.getBoolean(key(SettingsPreferenceKeys.USE_BUILT_IN_HOSTS, hostsSite(site)), false)
-
-    fun customHostsData(site: SiteType): String =
-        sp.getString(key(SettingsPreferenceKeys.CUSTOM_HOSTS_DATA, hostsSite(site)), "").orEmpty()
+    fun customHostsData(site: SiteType): String = SiteNetworkLogic.customHostsData(snap, site)
 
     fun setUseBuiltInHosts(site: SiteType, enabled: Boolean) {
-        sp.edit(commit = true) {
+        SettingsStore.write(commit = true) {
             putBoolean(key(SettingsPreferenceKeys.USE_BUILT_IN_HOSTS, site), enabled)
         }
     }
 
     fun setCustomHostsData(site: SiteType, data: String) {
-        sp.edit(commit = true) {
+        SettingsStore.write(commit = true) {
             putString(key(SettingsPreferenceKeys.CUSTOM_HOSTS_DATA, site), data)
         }
     }

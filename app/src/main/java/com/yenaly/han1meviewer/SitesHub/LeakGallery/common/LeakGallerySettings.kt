@@ -1,6 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.LeakGallery.common
 
-import com.yenaly.han1meviewer.Preferences
+import com.yenaly.han1meviewer.logic.prefs.SettingsStore
 
 object LeakGallerySettings {
 
@@ -8,7 +8,7 @@ object LeakGallerySettings {
     private const val KEY_VIEWER_TAP_NEXT = "leakgallery_viewer_tap_next"
     private const val KEY_DEFAULT_SECTION = "leakgallery_default_section"
 
-    private val sp get() = Preferences.preferenceSp
+    private val sp get() = SettingsStore.preferences
 
     var photoColumns: Int
         get() = sp.getInt(KEY_PHOTO_COLUMNS, LeakGalleryConstants.DEFAULT_PHOTO_COLUMNS)

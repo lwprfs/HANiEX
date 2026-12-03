@@ -1,6 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.RedGifs.common
 
-import com.yenaly.han1meviewer.Preferences
+import com.yenaly.han1meviewer.logic.prefs.SettingsStore
 
 object RedGifsSettings {
 
@@ -10,7 +10,7 @@ object RedGifsSettings {
     const val QUALITY_HD = "hd"
     const val QUALITY_SD = "sd"
 
-    private val sp get() = Preferences.preferenceSp
+    private val sp get() = SettingsStore.preferences
 
     var quality: String
         get() = sp.getString(KEY_QUALITY, null)?.takeIf { it == QUALITY_SD } ?: QUALITY_HD

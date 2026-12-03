@@ -1,6 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Wumaobi.common
 
-import com.yenaly.han1meviewer.Preferences
+import com.yenaly.han1meviewer.logic.prefs.SettingsStore
 
 object WumaobiSettings {
 
@@ -9,7 +9,7 @@ object WumaobiSettings {
     private const val KEY_SECTION_ORDER = "wumaobi_section_order"
     private const val KEY_SECTION_HIDDEN = "wumaobi_sections_hidden"
 
-    private val sp get() = Preferences.preferenceSp
+    private val sp get() = SettingsStore.preferences
 
     private fun readList(key: String): List<String> =
         sp.getString(key, null).orEmpty()

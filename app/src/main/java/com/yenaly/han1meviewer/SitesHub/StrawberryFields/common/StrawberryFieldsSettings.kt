@@ -1,13 +1,13 @@
 package com.yenaly.han1meviewer.SitesHub.StrawberryFields.common
 
-import com.yenaly.han1meviewer.Preferences
+import com.yenaly.han1meviewer.logic.prefs.SettingsStore
 
 object StrawberryFieldsSettings {
 
     private const val KEY_PHOTO_COLUMNS = "strawberryfields_photo_columns"
     private const val KEY_VIEWER_TAP_NEXT = "strawberryfields_viewer_tap_next"
 
-    private val sp get() = Preferences.preferenceSp
+    private val sp get() = SettingsStore.preferences
 
     var photoColumns: Int
         get() = sp.getInt(KEY_PHOTO_COLUMNS, StrawberryFieldsConstants.DEFAULT_PHOTO_COLUMNS)

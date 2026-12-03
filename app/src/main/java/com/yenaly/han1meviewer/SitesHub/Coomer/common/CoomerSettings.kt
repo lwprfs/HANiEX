@@ -1,13 +1,13 @@
 package com.yenaly.han1meviewer.SitesHub.Coomer.common
 
-import com.yenaly.han1meviewer.Preferences
+import com.yenaly.han1meviewer.logic.prefs.SettingsStore
 
 object CoomerSettings {
 
     private const val KEY_PHOTO_COLUMNS = "coomer_photo_columns"
     private const val KEY_VIEWER_TAP_NEXT = "coomer_viewer_tap_next"
 
-    private val sp get() = Preferences.preferenceSp
+    private val sp get() = SettingsStore.preferences
 
     var photoColumns: Int
         get() = sp.getInt(KEY_PHOTO_COLUMNS, CoomerConstants.DEFAULT_PHOTO_COLUMNS)

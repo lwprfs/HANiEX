@@ -1,6 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Coser.common
 
-import com.yenaly.han1meviewer.Preferences
+import com.yenaly.han1meviewer.logic.prefs.SettingsStore
 
 object CoserSettings {
 
@@ -8,7 +8,7 @@ object CoserSettings {
     private const val KEY_PHOTO_COLUMNS = "coser_photo_columns"
     private const val KEY_VIEWER_TAP_NEXT = "coser_viewer_tap_next"
 
-    private val sp get() = Preferences.preferenceSp
+    private val sp get() = SettingsStore.preferences
 
     var preferredQuality: String
         get() = sp.getString(KEY_QUALITY, null)

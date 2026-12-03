@@ -6,6 +6,7 @@ import androidx.core.net.toUri
 import androidx.preference.PreferenceManager
 import com.yenaly.han1meviewer.HanimeConstants.HANIME_URL
 import com.yenaly.han1meviewer.logic.network.SiteNetworkPrefs
+import com.yenaly.han1meviewer.logic.prefs.SettingsStore
 import com.yenaly.han1meviewer.base.AppDisplayDensity
 import com.yenaly.han1meviewer.base.AppFontScale
 import com.yenaly.han1meviewer.logic.network.interceptor.SpeedLimitInterceptor
@@ -304,7 +305,7 @@ object Preferences {
         get() = preferenceSp.getString(SettingsPreferenceKeys.DEFAULT_VIDEO_QUALITY, "1080P") ?: "1080P"
 
     val showPlayedIndicator: Boolean
-        get() = preferenceSp.getBoolean(SettingsPreferenceKeys.SHOW_PLAYED_INDICATOR,true)
+        get() = SettingsStore.preferences.getBoolean(SettingsPreferenceKeys.SHOW_PLAYED_INDICATOR, true)
 
     val watchedProgressThreshold: Int
         get() = preferenceSp.getInt(SettingsPreferenceKeys.WATCHED_PROGRESS_THRESHOLD, 90)

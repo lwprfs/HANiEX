@@ -32,6 +32,7 @@ import com.yenaly.han1meviewer.base.BaseApplication
 import com.yenaly.han1meviewer.logic.network.HDns
 import com.yenaly.han1meviewer.logic.network.HProxySelector
 import com.yenaly.han1meviewer.logic.prefs.AppDataStore
+import com.yenaly.han1meviewer.logic.prefs.SettingsStore
 import com.yenaly.han1meviewer.ui.activity.MainActivity
 import com.yenaly.han1meviewer.ui.component.shorts.ShortsSessionCache
 import com.yenaly.han1meviewer.ui.viewmodel.AppViewModel
@@ -122,6 +123,9 @@ class HanimeApplication : BaseApplication(), SingletonImageLoader.Factory {
 
         // Phase 1: mirror SharedPreferences into DataStore (non-blocking, SP stays authoritative)
         AppDataStore.init(this)
+
+        // Phase 2: synchronous settings snapshot (DataStore seed with timeout, SharedPreferences fallback)
+        SettingsStore.init(this)
 
         ShortsSessionCache.onAppStart(this)
 
