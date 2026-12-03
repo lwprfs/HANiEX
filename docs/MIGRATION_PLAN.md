@@ -1,6 +1,6 @@
 # HANiEX: Hilt + DataStore migration plan (Task 4)
 
-> Status: **plan only, no code changed for this task.** Waiting for approval before Phase 0.
+> Status: Phases 0-4 are implemented (all UNBUILT: no SDK in the authoring sandbox). See `PHASE0_REPORT.md`, `PHASE1_REPORT.md`, `PHASE2_STEP1_REPORT.md` and `PHASE2_PHASE3_PHASE4_REPORT.md`. The one deliberately deferred item is Phase 4's "stop dual-writing to SharedPreferences" (plan: two shipped releases after Phase 1).
 
 Upstream reference: `../Han1meViewer` (`logic/prefs/AppDataStore.kt`, `AppSettings.kt`, `LegacySettingsMigration.kt`, `logic/session/*`, `di/AppModule.kt`, `ui/viewmodel/PagedListLoader.kt`, `UiEffect.kt`). Target versions from upstream `libs.versions.toml`: hilt 2.60.1, androidx-hilt 1.4.0, datastore 1.1.7. HANiEX already uses KSP 2.3.11, so the Hilt compilers run through KSP (no kapt). HANiEX currently has **no** Hilt or DataStore dependency.
 

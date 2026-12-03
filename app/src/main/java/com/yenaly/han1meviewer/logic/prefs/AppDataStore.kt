@@ -76,6 +76,17 @@ object AppDataStore {
         launchFullSync(dataStore, prefs)
     }
 
+    /**
+     * Debug / recovery action from the plan (section 5): clears `settings_migrated_v1` and the
+     * mirrored entries and rebuilds them from SharedPreferences. The mirror never owns data (it is
+     * rebuilt from SharedPreferences on every start anyway), so this is always safe.
+     */
+    suspend fun resetMigrationFlag(context: Context) {
+        val dataStore = store ?: return
+        dataStore.updateData { MirrorState() }
+        launchFullSync(dataStore, PreferenceManager.getDefaultSharedPreferences(context.applicationContext))
+    }
+
     /** The mirrored settings. Null before [init] (or in a non-main process). */
     val data: Flow<MirrorState>?
         get() = store?.data

@@ -70,3 +70,7 @@ Thumbs.db
 
 # 忽略 debug 测试构建
 /app/build/outputs/apk/debug/
+
+# stray hand-off archives
+changed_files.zip
+*.patch

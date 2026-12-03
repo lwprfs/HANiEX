@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.ui.activity
 
+import com.yenaly.han1meviewer.logic.prefs.SettingsStore
 import com.yenaly.han1meviewer.ui.component.player.PlayerMediaControl
 import com.yenaly.han1meviewer.ui.component.player.PipSupport
 import android.view.KeyEvent
@@ -78,7 +79,6 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
-import androidx.preference.PreferenceManager
 import com.google.android.material.snackbar.Snackbar
 import com.yenaly.han1meviewer.SitesHub.Blinkgirl.data.remote.BlinkgirlNetwork
 import com.yenaly.han1meviewer.SitesHub.Buondua.data.remote.BuonduaNetwork
@@ -269,7 +269,7 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
         }
         super.onCreate(savedInstanceState)
 
-        val prefs = PreferenceManager.getDefaultSharedPreferences(this)
+        val prefs = SettingsStore.sharedPreferencesFor(this)
         val useLock = prefs.getBoolean("use_lock_screen", false)
 
         if (useLock && isDeviceSecureCompat(this)) {

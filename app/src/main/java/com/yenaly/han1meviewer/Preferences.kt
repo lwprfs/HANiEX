@@ -3,7 +3,6 @@ package com.yenaly.han1meviewer
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import androidx.core.net.toUri
-import androidx.preference.PreferenceManager
 import com.yenaly.han1meviewer.HanimeConstants.HANIME_URL
 import com.yenaly.han1meviewer.logic.network.SiteNetworkPrefs
 import com.yenaly.han1meviewer.logic.prefs.SettingsStore
@@ -16,8 +15,7 @@ import com.yenaly.han1meviewer.ui.player.kernel.KernelType
 import com.yenaly.han1meviewer.util.CookieString
 import com.yenaly.han1meviewer.util.SafFileManager
 import com.yenaly.han1meviewer.util.applicationContext
-import com.yenaly.han1meviewer.util.getSpValue
-import com.yenaly.han1meviewer.util.putSpValue
+import com.yenaly.han1meviewer.logic.prefs.LegacyFilePrefs
 import com.yenaly.han1meviewer.worker.HanimeDownloadManagerV2
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlin.time.Duration.Companion.days
@@ -38,16 +36,22 @@ object HentaiMamaConstants {
 object Preferences {
     private const val USAGE_NOTICE_ACCEPTED = "usage_notice_accepted"
 
+    /**
+     * The default settings file. Since Phase 2/3 this is the snapshot-backed
+     * [com.yenaly.han1meviewer.logic.prefs.SnapshotSharedPreferences]: same interface, reads served
+     * from memory, writes dual-written to SharedPreferences (and mirrored to DataStore). Cookie /
+     * login / token keys pass straight through to the real file.
+     */
     val preferenceSp: SharedPreferences
-        get() = PreferenceManager.getDefaultSharedPreferences(
-            applicationContext
-        )
+        get() = SettingsStore.sharedPreferences
+
+    private val packageFile get() = LegacyFilePrefs.packageFile()
 
     var isAlreadyLogin: Boolean
-        get() = getSpValue(ALREADY_LOGIN, false)
+        get() = LegacyFilePrefs.getBoolean(packageFile, ALREADY_LOGIN, false)
         set(value) {
             loginStateFlow.value = value
-            putSpValue(ALREADY_LOGIN, value)
+            LegacyFilePrefs.putBoolean(packageFile, ALREADY_LOGIN, value)
         }
 
     val loginStateFlow = MutableStateFlow(isAlreadyLogin)
@@ -59,38 +63,38 @@ object Preferences {
     private const val LAST_HANDLED_CLIPBOARD = "last_handled_clipboard"
 
     var lastHandledClipboard: String
-        get() = getSpValue(LAST_HANDLED_CLIPBOARD, EMPTY_STRING)
-        set(value) = putSpValue(LAST_HANDLED_CLIPBOARD, value)
+        get() = LegacyFilePrefs.getString(packageFile, LAST_HANDLED_CLIPBOARD, EMPTY_STRING)
+        set(value) = LegacyFilePrefs.putString(packageFile, LAST_HANDLED_CLIPBOARD, value)
 
     val savedUserId: String
         get() = preferenceSp.getString(SAVED_USER_ID,"") ?: ""
 
     var loginCookie
-        get() = CookieString(getSpValue(LOGIN_COOKIE, EMPTY_STRING))
+        get() = CookieString(LegacyFilePrefs.getString(packageFile, LOGIN_COOKIE, EMPTY_STRING))
         set(value) {
             loginCookieStateFlow.value = value
-            putSpValue(LOGIN_COOKIE, value.cookie)
+            LegacyFilePrefs.putString(packageFile, LOGIN_COOKIE, value.cookie)
         }
 
     val loginCookieStateFlow = MutableStateFlow(loginCookie)
 
     var cloudFlareCookie
-        get() = CookieString(getSpValue(CLOUDFLARE_COOKIE   , EMPTY_STRING))
+        get() = CookieString(LegacyFilePrefs.getString(packageFile, CLOUDFLARE_COOKIE, EMPTY_STRING))
         set(value) {
             cloudFlareCookieStateFlow.value = value
-            putSpValue(CLOUDFLARE_COOKIE, value.cookie)
+            LegacyFilePrefs.putString(packageFile, CLOUDFLARE_COOKIE, value.cookie)
         }
     val cloudFlareCookieStateFlow = MutableStateFlow(cloudFlareCookie)
 
     private const val UPDATE_NODE_ID = "update_node_id"
 
     var updateNodeId: String
-        get() = getSpValue(UPDATE_NODE_ID, EMPTY_STRING)
-        set(value) = putSpValue(UPDATE_NODE_ID, value)
+        get() = LegacyFilePrefs.getString(packageFile, UPDATE_NODE_ID, EMPTY_STRING)
+        set(value) = LegacyFilePrefs.putString(packageFile, UPDATE_NODE_ID, value)
 
     var lastUpdatePopupTime
-        get() = getSpValue(SettingsPreferenceKeys.LAST_UPDATE_POPUP_TIME, 0L)
-        set(value) = putSpValue(SettingsPreferenceKeys.LAST_UPDATE_POPUP_TIME, value)
+        get() = LegacyFilePrefs.getLong(packageFile, SettingsPreferenceKeys.LAST_UPDATE_POPUP_TIME, 0L)
+        set(value) = LegacyFilePrefs.putLong(packageFile, SettingsPreferenceKeys.LAST_UPDATE_POPUP_TIME, value)
 
     val updatePopupIntervalDays
         get() = preferenceSp.getInt(SettingsPreferenceKeys.UPDATE_POPUP_INTERVAL_DAYS, 0)

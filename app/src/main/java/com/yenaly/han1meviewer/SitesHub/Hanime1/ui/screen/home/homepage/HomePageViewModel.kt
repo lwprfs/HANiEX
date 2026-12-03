@@ -20,8 +20,7 @@ import com.yenaly.han1meviewer.logic.state.PageState
 import com.yenaly.han1meviewer.logic.state.WebsiteState
 import com.yenaly.han1meviewer.logout
 import com.yenaly.han1meviewer.ui.viewmodel.AppViewModel
-import com.yenaly.han1meviewer.util.getSpValue
-import com.yenaly.han1meviewer.util.putSpValue
+import com.yenaly.han1meviewer.logic.prefs.LegacyFilePrefs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -111,7 +110,7 @@ class HomePageViewModel: ViewModel() {
     }
     private suspend fun fetchAnnouncementsFromFirebase(): List<Announcement> =
         suspendCancellableCoroutine { continuation ->
-            val lastDismissTime = getSpValue("last_dismiss_time", 0L, "setting_pref")
+            val lastDismissTime = LegacyFilePrefs.getLong(LegacyFilePrefs.settingPref(), "last_dismiss_time", 0L)
             val shouldShowAnno = System.currentTimeMillis() - lastDismissTime > 24 * 60 * 60 * 1000L
             if (!shouldShowAnno) {
                 continuation.resume(emptyList())
@@ -149,7 +148,7 @@ class HomePageViewModel: ViewModel() {
     }
 
     fun dismissAnnouncements(){
-        putSpValue("last_dismiss_time", System.currentTimeMillis(), "setting_pref")
+        LegacyFilePrefs.putLong(LegacyFilePrefs.settingPref(), "last_dismiss_time", System.currentTimeMillis())
         val current = _homePageFlow.value
         if (current is PageState.Success) {
             _homePageFlow.value = current.copy(info = current.info.copy(announcements = emptyList()))

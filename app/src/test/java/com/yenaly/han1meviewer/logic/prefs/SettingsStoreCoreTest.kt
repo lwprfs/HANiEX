@@ -12,9 +12,12 @@ class SettingsStoreCoreTest {
     class FakeBackend(initial: Map<String, Any> = emptyMap()) : LegacyBackend {
         val data = LinkedHashMap(initial)
         val commits = ArrayList<Boolean>()
-        override fun apply(changes: Map<String, Any?>, commit: Boolean) {
+        var failNext = false
+        override fun apply(changes: Map<String, Any?>, commit: Boolean): Boolean {
+            if (failNext) { failNext = false; throw IllegalStateException("disk full") }
             commits += commit
             for ((k, v) in changes) if (v == null) data.remove(k) else data[k] = v
+            return true
         }
         override fun readAll(): Map<String, *> = LinkedHashMap(data)
         /** A write that bypasses the setters (preferenceSp / BackupManager). */
@@ -68,7 +71,11 @@ class SettingsStoreCoreTest {
             .putString("some_core_setting", "v")
             .putInt("proxy_type__redgifs", 1)
             .apply()
-        assertEquals(setOf("proxy_type__redgifs"), core.current.toMap().keys)
+        // every non-sensitive key is held; cookie / auth keys never are
+        assertEquals(
+            setOf("wumaobi_user_name", "some_core_setting", "proxy_type__redgifs"),
+            core.current.toMap().keys,
+        )
         assertEquals(5, backend.data.size) // dual-write is not filtered
     }
 
@@ -97,10 +104,15 @@ class SettingsStoreCoreTest {
         core.onLegacyKeyChanged("show_played_indicator")
         assertFalse("show_played_indicator" in core.current)
 
-        // unmanaged key: ignored
+        // core settings are held too since Phase 3
         backend.rawPut("download_wifi_only", true)
         core.onLegacyKeyChanged("download_wifi_only")
-        assertFalse("download_wifi_only" in core.current)
+        assertTrue(core.current.getBoolean("download_wifi_only", false))
+
+        // sensitive key: ignored
+        backend.rawPut("login_cookie", "a=b")
+        core.onLegacyKeyChanged("login_cookie")
+        assertFalse("login_cookie" in core.current)
     }
 
     @Test
@@ -151,5 +163,64 @@ class SettingsStoreCoreTest {
         assertEquals(a, b)
         assertEquals(a.hashCode(), b.hashCode())
         assertEquals(a, a.with(mapOf("supjav_language" to "en")))
+    }
+
+    @Test
+    fun allValueTypesRoundTripThroughTheSnapshot() {
+        val backend = FakeBackend()
+        val core = core(backend)
+        val access = SettingsAccess { core }
+        access.edit()
+            .putLong("last_update_popup_time", 5_000_000_000L)
+            .putFloat("player_speed", 1.5f)
+            .putStringSet("disabled_sites", setOf("COSER", "THOTVID"))
+            .putString("site_type", "COSER")
+            .apply()
+        assertEquals(5_000_000_000L, access.getLong("last_update_popup_time", 0L))
+        assertEquals(1.5f, access.getFloat("player_speed", 1f))
+        assertEquals(setOf("COSER", "THOTVID"), access.getStringSet("disabled_sites", null))
+        assertEquals(setOf("COSER", "THOTVID"), backend.data["disabled_sites"])
+        // a wrong-typed read falls back to the default instead of throwing
+        assertEquals(7L, access.getLong("site_type", 7L))
+    }
+
+    @Test
+    fun snapshotIsPublishedBeforeTheBackendSoListenersSeeTheNewValue() {
+        var seenByBackend: Any? = "unset"
+        lateinit var core: SettingsStoreCore
+        val backend = object : LegacyBackend {
+            val data = LinkedHashMap<String, Any>()
+            override fun apply(changes: Map<String, Any?>, commit: Boolean): Boolean {
+                // what a commit()-time change listener would observe
+                seenByBackend = core.current.getInt("proxy_type__coser", -1)
+                for ((k, v) in changes) if (v == null) data.remove(k) else data[k] = v
+                return true
+            }
+            override fun readAll(): Map<String, *> = LinkedHashMap(data)
+        }
+        core = SettingsStoreCore(backend, SettingsSnapshot.EMPTY)
+        core.write(mapOf("proxy_type__coser" to 3), commit = true)
+        assertEquals(3, seenByBackend)
+    }
+
+    @Test
+    fun aFailingBackendRollsTheSnapshotBack() {
+        val backend = FakeBackend(mapOf("supjav_language" to "en"))
+        val core = core(backend)
+        backend.failNext = true
+        try {
+            core.write(mapOf("supjav_language" to "ja"), commit = false)
+            org.junit.Assert.fail("expected the backend failure to propagate")
+        } catch (_: IllegalStateException) {
+        }
+        assertEquals("en", core.current.getString("supjav_language", null))
+    }
+
+    @Test
+    fun setsInTheSnapshotAreCopies() {
+        val mine = linkedSetOf("a")
+        val snap = SettingsSnapshot.EMPTY.with(mapOf("disabled_sites" to mine))
+        mine += "b"
+        assertEquals(setOf("a"), snap.getStringSet("disabled_sites", null))
     }
 }

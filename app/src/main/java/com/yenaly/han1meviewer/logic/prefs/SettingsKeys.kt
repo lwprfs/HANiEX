@@ -4,9 +4,10 @@ import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.ui.navigation.settings.SettingsPreferenceKeys
 
 /**
- * Which legacy SharedPreferences keys the [SettingsSnapshot] holds.
+ * Which legacy SharedPreferences keys the [SettingsSnapshot] holds (see [isManaged]: all
+ * non-sensitive keys since Phase 2 steps 2-6).
  *
- * Phase 2, sub-step 1: per-site network keys (`<base>` for Hanime1, `<base>__<site lowercased>`
+ * Phase 2, sub-step 1 (still available as [isManagedInSubStep1]): per-site network keys (`<base>` for Hanime1, `<base>__<site lowercased>`
  * for every other site, plus the special mirror keys) and the exact keys of the 16 low-risk sites'
  * `*Settings.kt` files. Cookie / auth / token keys are never managed
  * ([LegacyKeyMapper.isSensitiveKey]); they stay in SharedPreferences only.
@@ -81,7 +82,20 @@ object SettingsKeys {
     fun siteKey(base: String, site: SiteType): String =
         if (site == SiteType.HANIME) base else base + SEP + site.name.lowercase()
 
-    fun isManaged(key: String): Boolean {
+    /**
+     * Phase 2 steps 2-6 / Phase 3: the snapshot holds **every** key of the default SharedPreferences
+     * file except cookie / auth / token / login keys ([LegacyKeyMapper.isSensitiveKey]). That is the
+     * same set the DataStore mirror already copies, so snapshot, mirror and the legacy file agree on
+     * what is "settings". Sensitive keys keep being served straight from SharedPreferences by
+     * [SnapshotSharedPreferences].
+     */
+    fun isManaged(key: String): Boolean = !LegacyKeyMapper.isSensitiveKey(key)
+
+    /**
+     * The narrower rule of Phase 2 sub-step 1 (per-site network keys, mirror keys, the 16 sites'
+     * settings). Kept only so tests can prove the wider rule is a strict superset of it.
+     */
+    fun isManagedInSubStep1(key: String): Boolean {
         if (LegacyKeyMapper.isSensitiveKey(key)) return false
         if (key in BARE_KEYS || key in SITE_SETTING_KEYS || key in SUFFIXED_BASES) return true
         val at = key.indexOf(SEP)

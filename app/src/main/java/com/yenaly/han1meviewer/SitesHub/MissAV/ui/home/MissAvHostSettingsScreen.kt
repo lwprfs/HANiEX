@@ -1,4 +1,5 @@
 package com.yenaly.han1meviewer.SitesHub.MissAV.ui.home
+import com.yenaly.han1meviewer.logic.prefs.SettingsStore
 import androidx.compose.ui.res.stringResource
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.ui.component.SettingHintText
@@ -35,7 +36,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.preference.PreferenceManager
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.logic.network.SiteNetworkPrefs
 import com.yenaly.han1meviewer.logic.network.SiteNetworks
@@ -67,7 +67,7 @@ object MissAvHostRepo {
     }
 
     fun setCurrent(context: Context, option: MissAvHostOption) {
-        PreferenceManager.getDefaultSharedPreferences(context)
+        SettingsStore.sharedPreferencesFor(context)
             .edit()
             .putString(PREF_HOST, option.hostname)
             .apply()

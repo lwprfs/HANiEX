@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video
 
+import com.yenaly.han1meviewer.logic.prefs.SettingsStore
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -7,7 +8,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.preference.PreferenceManager
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.VIDEO_COMMENT_PREFIX
 import com.yenaly.han1meviewer.logic.entity.download.HanimeDownloadEntity
@@ -55,7 +55,7 @@ fun VideoRouteContent(
     val hostUiState by videoViewModel.videoHostUiStateFlow.collectAsStateWithLifecycle()
     val commentBadgeCount by videoViewModel.commentBadgeCount.collectAsStateWithLifecycle()
     val disableComments = remember {
-        PreferenceManager.getDefaultSharedPreferences(application)
+        SettingsStore.sharedPreferencesFor(application)
             .getBoolean("disable_comments", false)
     }
     val relatedAsTab = !fromDownload && com.yenaly.han1meviewer.Preferences.relatedVideoAsTab

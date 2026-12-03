@@ -1,7 +1,7 @@
 package com.yenaly.han1meviewer.logic.prefs
 
 /**
- * Immutable, in-memory view of the managed settings (see [SettingsKeys]) keyed by the **legacy
+ * Immutable, in-memory view of the managed settings (every non-sensitive key, see [SettingsKeys]) keyed by the **legacy
  * SharedPreferences key name, byte for byte**. Key presence is meaningful: per-site network
  * inheritance ("a site owns proxy/DoH/hosts only if its own `proxy_type__<site>` / `use_doh__<site>`
  * key exists") is answered by [contains], exactly as `SharedPreferences.contains` did.
@@ -23,12 +23,23 @@ class SettingsSnapshot private constructor(private val values: Map<String, Any>)
     fun getBoolean(key: String, default: Boolean): Boolean =
         (values[key] as? Boolean) ?: default
 
+    fun getLong(key: String, default: Long): Long =
+        (values[key] as? Long) ?: default
+
+    fun getFloat(key: String, default: Float): Float =
+        (values[key] as? Float) ?: default
+
+    @Suppress("UNCHECKED_CAST")
+    fun getStringSet(key: String, default: Set<String>?): Set<String>? =
+        ((values[key] as? Set<*>)?.takeIf { set -> set.all { it is String } } as? Set<String>)
+            ?: default
+
     /** New snapshot with [changes] applied; a null value removes the key. */
     fun with(changes: Map<String, Any?>): SettingsSnapshot {
         if (changes.isEmpty()) return this
         val next = LinkedHashMap(values)
         for ((key, value) in changes) {
-            if (value == null) next.remove(key) else next[key] = value
+            if (value == null) next.remove(key) else next[key] = frozen(value)
         }
         return SettingsSnapshot(next)
     }
@@ -45,6 +56,10 @@ class SettingsSnapshot private constructor(private val values: Map<String, Any>)
     override fun toString(): String = "SettingsSnapshot(${values.size} keys)"
 
     companion object {
+        /** Sets are copied so a caller mutating its own set can never change the snapshot. */
+        private fun frozen(value: Any): Any =
+            if (value is Set<*>) LinkedHashSet(value) else value
+
         val EMPTY = SettingsSnapshot(emptyMap())
 
         /**
@@ -55,7 +70,7 @@ class SettingsSnapshot private constructor(private val values: Map<String, Any>)
             val result = LinkedHashMap<String, Any>()
             for ((key, value) in all) {
                 if (value == null || !SettingsKeys.isManaged(key)) continue
-                result[key] = value
+                result[key] = frozen(value)
             }
             return SettingsSnapshot(result)
         }

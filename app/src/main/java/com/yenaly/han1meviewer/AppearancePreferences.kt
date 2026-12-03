@@ -1,8 +1,8 @@
 package com.yenaly.han1meviewer
 
+import com.yenaly.han1meviewer.logic.prefs.SettingsStore
 import android.content.Context
 import android.content.SharedPreferences
-import androidx.preference.PreferenceManager
 import com.yenaly.han1meviewer.base.AppDisplayDensity
 import com.yenaly.han1meviewer.base.AppFontScale
 import com.yenaly.han1meviewer.ui.navigation.settings.SettingsPreferenceKeys
@@ -55,7 +55,7 @@ object AppearancePreferences {
 
     fun init(context: Context) {
         if (::prefs.isInitialized) return
-        prefs = PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
+        prefs = SettingsStore.sharedPreferencesFor(context.applicationContext)
         _state.value = read(prefs)
         prefs.registerOnSharedPreferenceChangeListener(listener)
     }

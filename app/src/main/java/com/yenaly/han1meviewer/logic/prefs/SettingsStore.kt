@@ -14,7 +14,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * Phase 2 (sub-step 1): the synchronous, in-memory settings snapshot.
+ * Phase 2 / 3: the synchronous, in-memory settings snapshot (all non-sensitive keys).
  *
  * SharedPreferences is still the source of truth and every setter still writes it (dual-write), so
  * rolling back to the previous APK sees current values. The DataStore mirror of Phase 1 is fed by
@@ -68,6 +68,26 @@ object SettingsStore {
     /** SharedPreferences-shaped reads and edits served from the snapshot. */
     val preferences: SettingsAccess = SettingsAccess { ensureCore() }
 
+    // The real default SharedPreferences, kept for the wrapper below (sensitive keys, getAll, listeners).
+    @Volatile
+    private var legacyPrefs: SharedPreferences? = null
+
+    /**
+     * The default settings file as a [SharedPreferences] whose reads come from the snapshot
+     * (Phase 2 steps 2-6 / Phase 3). `Preferences.preferenceSp` returns this, which moves every raw
+     * call site over without editing it. Sensitive keys pass through to the real file.
+     */
+    val sharedPreferences: SharedPreferences by lazy {
+        ensureCore()
+        SnapshotSharedPreferences(checkNotNull(legacyPrefs)) { ensureCore() }
+    }
+
+    /** Same as [sharedPreferences], for callers that run before `applicationContext` is set (attachBaseContext). */
+    fun sharedPreferencesFor(context: Context): SharedPreferences {
+        ensureCore(context)
+        return sharedPreferences
+    }
+
     val snapshot: SettingsSnapshot get() = ensureCore().current
 
     val flow: StateFlow<SettingsSnapshot> get() = ensureCore().snapshot
@@ -92,6 +112,7 @@ object SettingsStore {
     private fun build(context: Context): SettingsStoreCore {
         val started = System.nanoTime()
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        legacyPrefs = prefs
 
         var seed: SettingsSnapshot? = null
         var skipped: String? = null
@@ -134,20 +155,23 @@ object SettingsStore {
 
     private class SharedPreferencesBackend(private val prefs: SharedPreferences) : LegacyBackend {
 
-        override fun apply(changes: Map<String, Any?>, commit: Boolean) {
+        override fun apply(changes: Map<String, Any?>, commit: Boolean): Boolean {
             val editor = prefs.edit()
             for ((key, value) in changes) {
                 when (value) {
                     null -> editor.remove(key)
                     is String -> editor.putString(key, value)
                     is Int -> editor.putInt(key, value)
+                    is Long -> editor.putLong(key, value)
+                    is Float -> editor.putFloat(key, value)
                     is Boolean -> editor.putBoolean(key, value)
+                    is Set<*> -> editor.putStringSet(key, value.filterIsInstance<String>().toSet())
                     else -> throw IllegalArgumentException(
                         "Unsupported value type ${value::class.java.name} for key $key"
                     )
                 }
             }
-            if (commit) editor.commit() else editor.apply()
+            return if (commit) editor.commit() else { editor.apply(); true }
         }
 
         override fun readAll(): Map<String, *> = prefs.all

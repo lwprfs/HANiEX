@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.base
 
+import com.yenaly.han1meviewer.logic.prefs.SettingsStore
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -9,7 +10,6 @@ import android.content.res.Resources
 import android.os.LocaleList
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
-import androidx.preference.PreferenceManager
 import com.yenaly.han1meviewer.ui.navigation.settings.SettingsPreferenceKeys
 import com.yenaly.han1meviewer.util.findActivityOrNull
 import java.util.Locale
@@ -28,7 +28,7 @@ object AppLocale {
     }
 
     fun wrap(context: Context): Context {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        val prefs = SettingsStore.sharedPreferencesFor(context)
         val lang = prefs.getString(SettingsPreferenceKeys.APP_LANGUAGE, "system") ?: "system"
 
         val newLocale = localeFor(lang) ?: systemLocale()
@@ -57,7 +57,7 @@ object AppLocale {
     }
 
     fun wrapForRuntime(context: Context): Context {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        val prefs = SettingsStore.sharedPreferencesFor(context)
         val language = prefs.getString(SettingsPreferenceKeys.APP_LANGUAGE, "system") ?: "system"
         val fontScalePref = AppFontScale.fromKey(
             prefs.getString(SettingsPreferenceKeys.APP_FONT_SCALE, AppFontScale.DEFAULT.key)
@@ -100,7 +100,7 @@ object AppLocale {
     }
 
     fun syncApplicationLocales(context: Context) {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        val prefs = SettingsStore.sharedPreferencesFor(context)
         val language = prefs.getString(SettingsPreferenceKeys.APP_LANGUAGE, "system") ?: "system"
         val desired = localesFor(language)
         if (AppCompatDelegate.getApplicationLocales() != desired) {

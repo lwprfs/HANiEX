@@ -67,12 +67,36 @@ class SettingsKeysTest {
     }
 
     @Test
-    fun unknownSuffixesAndOtherCoreKeysAreNotManaged() {
-        assertFalse(SettingsKeys.isManaged("proxy_type__notasite"))
-        assertFalse(SettingsKeys.isManaged("proxy_type__"))
-        assertFalse(SettingsKeys.isManaged("__coser"))
-        assertFalse(SettingsKeys.isManaged("use_dark_mode"))
-        assertFalse(SettingsKeys.isManaged("site_type"))
-        assertFalse(SettingsKeys.isManaged("download_wifi_only"))
+    fun everyNonSensitiveKeyIsManagedSincePhase3() {
+        listOf("use_dark_mode", "site_type", "download_wifi_only", "hentaimama_card_height_multiplier",
+            "missav_preferred_quality", "onair_mirror_index", "strawberry_mirror_index",
+            "allow_pip_mode", "KEY_TREE_URI", "proxy_type__notasite", "xhamster_pref_quality",
+            "rouvideo_tab_order").forEach {
+            assertFalse("$it must not be sensitive", LegacyKeyMapper.isSensitiveKey(it))
+            assertTrue("$it must be managed", SettingsKeys.isManaged(it))
+        }
+    }
+
+    @Test
+    fun managedIsAStrictSupersetOfTheSubStep1Rule() {
+        val probes = SettingsKeys.SITE_SETTING_KEYS + SiteType.entries.flatMap { site ->
+            listOf("proxy_type", "use_doh", "site_base_url", "custom_hosts_data")
+                .map { SettingsKeys.siteKey(it, site) }
+        } + listOf("domain_name", "selectedBaseUrl", "use_dark_mode", "login_cookie", "x_token")
+        for (key in probes) {
+            if (SettingsKeys.isManagedInSubStep1(key)) assertTrue(key, SettingsKeys.isManaged(key))
+        }
+        // and sensitive keys stay out under both rules
+        assertFalse(SettingsKeys.isManaged("login_cookie"))
+        assertFalse(SettingsKeys.isManagedInSubStep1("login_cookie"))
+    }
+
+    @Test
+    fun cookieAuthAndTokenKeysOfEveryMigratedSiteAreNeverManaged() {
+        listOf(
+            "rouvideo_user_id", "rouvideo_cookies_raw", "xhamster_cookies_v1", "xhamster_user_cache",
+            "hentaimama_user_name", "hm_cf_clearance", "missav_cf_clearance", "missav_uuid",
+            "onair_cookies_raw", "strawberry_cookies_raw", "strawberry_auth_token", "cookie", "cf_cookie",
+        ).forEach { assertFalse("$it must not be managed", SettingsKeys.isManaged(it)) }
     }
 }
