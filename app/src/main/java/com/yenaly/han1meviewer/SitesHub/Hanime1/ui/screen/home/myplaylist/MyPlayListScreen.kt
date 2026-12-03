@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home.myplaylist
 
+import com.yenaly.han1meviewer.ui.component.HanimePullToRefreshBox
 import com.yenaly.han1meviewer.ui.component.animation.SittingCatLoadingAnimation
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.size
@@ -131,14 +132,13 @@ fun PlaylistScreen(
             }
         },
     ) { innerPadding ->
-        Box(
+        HanimePullToRefreshBox(
+            isRefreshing = isRefreshing,
+            onRefresh = { handleEvent(PlaylistEvent.OnRefresh) },
+            state = refreshState,
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
-                .pullToRefresh(
-                    state = refreshState,
-                    isRefreshing = isRefreshing,
-                    onRefresh = { handleEvent(PlaylistEvent.OnRefresh) })
                 .background(MaterialTheme.colorScheme.background)
         ) {
             when (state) {
@@ -168,8 +168,6 @@ fun PlaylistScreen(
                     PlaylistContent(uiState = uiState, onEvent = handleEvent, rawState = state)
                 }
             }
-
-            PullRefreshOverlay(state = refreshState, isRefreshing = isRefreshing)
 
             if (uiState.showSheet && !temporarilyHideSheetForNavigation) {
                 PlaylistBottomSheet(

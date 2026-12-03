@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home
 
+import com.yenaly.han1meviewer.ui.component.HanimePullToRefreshBox
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -115,15 +116,13 @@ fun SubscriptionScreen(
         onBack = null,
         scrollBehavior = scrollBehavior,
     ) { innerPadding ->
-        Box(
+        HanimePullToRefreshBox(
+            isRefreshing = isRefreshing,
+            onRefresh = { handleEvent(SubscriptionEvent.OnRefresh) },
+            state = refreshState,
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
-                .pullToRefresh(
-                    state = refreshState,
-                    isRefreshing = isRefreshing,
-                    onRefresh = { handleEvent(SubscriptionEvent.OnRefresh) }
-                )
                 .background(MaterialTheme.colorScheme.background)
         ) {
             when (state) {
@@ -182,11 +181,6 @@ fun SubscriptionScreen(
                     }
                 }
             }
-
-            PullRefreshOverlay(
-                state = refreshState,
-                isRefreshing = isRefreshing,
-            )
         }
     }
 }

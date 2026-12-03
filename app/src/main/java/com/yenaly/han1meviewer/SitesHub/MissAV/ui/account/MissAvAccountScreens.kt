@@ -63,7 +63,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import com.yenaly.han1meviewer.ui.component.HanimePullToRefreshBox
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.PrimaryTabRow
@@ -161,7 +161,7 @@ private fun <T> PagedGrid(
             state.error != null && state.items.isEmpty() ->
                 SiteErrorContent(message = state.error, onRetry = { loader.refresh() })
             state.items.isEmpty() -> SiteEmptyContent(hint = emptyHint)
-            else -> PullToRefreshBox(isRefreshing = state.loading, onRefresh = { loader.refresh() }, modifier = Modifier.fillMaxSize()) {
+            else -> HanimePullToRefreshBox(isRefreshing = state.loading, onRefresh = { loader.refresh() }, modifier = Modifier.fillMaxSize()) {
                 LazyVerticalGrid(
                     state = gridState,
                     columns = GridCells.Fixed(columns),
@@ -610,7 +610,7 @@ private fun <T> PagedList(
         state.loading && state.items.isEmpty() -> SiteLoadingContent()
         state.error != null && state.items.isEmpty() -> SiteErrorContent(message = state.error, onRetry = { loader.refresh() })
         state.items.isEmpty() -> SiteEmptyContent(hint = emptyHint)
-        else -> PullToRefreshBox(isRefreshing = state.loading, onRefresh = { loader.refresh() }, modifier = Modifier.fillMaxSize()) {
+        else -> HanimePullToRefreshBox(isRefreshing = state.loading, onRefresh = { loader.refresh() }, modifier = Modifier.fillMaxSize()) {
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),

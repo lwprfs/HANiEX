@@ -2,7 +2,6 @@ package com.yenaly.han1meviewer.ui.component
 
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,7 +33,7 @@ fun SitePullToRefresh(
         }
     }
 
-    PullToRefreshBox(
+    HanimePullToRefreshBox(
         isRefreshing = refreshing,
         onRefresh = {
             refreshing = true

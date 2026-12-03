@@ -15,7 +15,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import com.yenaly.han1meviewer.ui.component.HanimePullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
@@ -63,20 +63,13 @@ fun LoginScreen(
             )
         },
     ) { paddingValues ->
-        PullToRefreshBox(
+        HanimePullToRefreshBox(
             isRefreshing = isRefreshing,
             onRefresh = onRefresh,
             state = refreshingState,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues),
-            indicator = {
-                PullToRefreshDefaults.LoadingIndicator(
-                    state = refreshingState,
-                    isRefreshing = isRefreshing,
-                    modifier = Modifier.align(Alignment.TopCenter),
-                )
-            }
         ) {
             AndroidView(
                 factory = { webViewFactory() },

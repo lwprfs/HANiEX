@@ -1,6 +1,7 @@
 package com.yenaly.han1meviewer.ui.component.content
 
 import com.yenaly.han1meviewer.R
+import com.yenaly.han1meviewer.ui.screen.rememberRandomLoadingHint
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,7 +23,7 @@ import com.yenaly.han1meviewer.ui.preview.ComponentPreview
 @Composable
 fun LoadingContent(
     modifier: Modifier = Modifier,
-    message: String = stringResource(R.string.loading),
+    message: String = rememberRandomLoadingHint(),
 ) {
     Column(
         modifier = modifier

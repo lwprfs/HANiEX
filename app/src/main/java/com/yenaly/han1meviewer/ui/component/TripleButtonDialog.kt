@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -18,29 +19,38 @@ fun TripleButtonDialog(
     visible: Boolean,
     title: String,
     message: String? = null,
-    negativeText: String,
-    neutralText: String,
-    positiveText: String,
-    onNegative: () -> Unit,
-    onNeutral: () -> Unit,
-    onPositive: () -> Unit,
+    // 任一按钮文案为 null 即不显示该按钮
+    negativeText: String? = null,
+    neutralText: String? = null,
+    positiveText: String? = null,
+    onNegative: () -> Unit = {},
+    onNeutral: () -> Unit = {},
+    onPositive: () -> Unit = {},
     onDismiss: () -> Unit,
+    cancelable: Boolean = true,
+    positiveEnabled: Boolean = true,
+    // 自定义正文，自行决定滚动；为空时展示 message
+    content: (@Composable () -> Unit)? = null,
 ) {
     if (!visible) return
+    // 须在父 composition 读，见 DialogBody
+    val windowHeightPx = LocalWindowInfo.current.containerSize.height
 
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { if (cancelable) onDismiss() },
         title = { Text(title) },
-        text = message?.let { { Text(it) } },
+        text = content ?: message?.let { { DialogBody(windowHeightPx) { Text(it) } } },
         confirmButton = {
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End,
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                TextButton(onClick = onNegative) { DialogButtonText(negativeText) }
-                TextButton(onClick = onNeutral) { DialogButtonText(neutralText) }
-                TextButton(onClick = onPositive) { DialogButtonText(positiveText) }
+                neutralText?.let { TextButton(onClick = onNeutral) { DialogButtonText(it) } }
+                negativeText?.let { TextButton(onClick = onNegative) { DialogButtonText(it) } }
+                positiveText?.let {
+                    TextButton(onClick = onPositive, enabled = positiveEnabled) { DialogButtonText(it) }
+                }
             }
         },
     )
@@ -69,6 +79,7 @@ private fun TripleButtonDialogPreview(){
             onNegative = { },
             onNeutral = { },
             onPositive = { },
-        ) { }
+            onDismiss = { },
+        )
     }
 }

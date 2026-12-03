@@ -63,7 +63,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import com.yenaly.han1meviewer.ui.component.HanimePullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -381,7 +381,7 @@ fun MissAvSearchScreen(
                 }
             }
 
-            PullToRefreshBox(
+            HanimePullToRefreshBox(
                 isRefreshing = false,
                 onRefresh = {
                     coroutineScope.launch { gridState.scrollToItem(0) }

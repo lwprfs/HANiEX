@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home.homepage
 
+import com.yenaly.han1meviewer.ui.component.HanimePullToRefreshBox
 import android.annotation.SuppressLint
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -85,16 +86,11 @@ fun HomePageScreen(
                 onSearchClick = { onEvent(HomeUiEvent.OpenSearchPage()) },
                 onNavigateToPreview = { onEvent(HomeUiEvent.NavigateToPreview) }
             )
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .pullToRefresh(
-                        state = refreshState,
-                        isRefreshing = isCurrentlyRefreshing,
-                        onRefresh = {
-                            viewModel.getHomePage(isRefresh = true)
-                        }
-                    )
+            HanimePullToRefreshBox(
+                isRefreshing = isCurrentlyRefreshing,
+                onRefresh = { viewModel.getHomePage(isRefresh = true) },
+                state = refreshState,
+                modifier = Modifier.fillMaxSize(),
             ) {
                 PageContent(
                     isLoading = pageState.isFirstPageLoading,
@@ -122,12 +118,6 @@ fun HomePageScreen(
                         }
                     }
                 }
-
-                PullRefreshOverlay(
-                    state = refreshState,
-                    isRefreshing = isCurrentlyRefreshing,
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                )
             }
         }
     }
