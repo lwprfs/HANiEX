@@ -2,24 +2,6 @@ package com.yenaly.han1meviewer.logic.prefs
 
 import android.content.SharedPreferences
 
-/**
- * A drop-in [SharedPreferences] for the default settings file whose reads are served from the
- * in-memory [SettingsSnapshot] and whose writes go through [SettingsStoreCore] (snapshot first,
- * then the real SharedPreferences, which the DataStore mirror follows).
- *
- * This is how the ~240 raw `Preferences.preferenceSp` call sites of every site module and of the core
- * (including KTX `edit { }`, `registerOnSharedPreferenceChangeListener` and `BackupManager`) move to the
- * snapshot at once without touching them: they keep compiling against the same interface.
- *
- * - Sensitive keys ([LegacyKeyMapper.isSensitiveKey]: cookies, login, tokens, auth) are never in the
- *   snapshot; reads and writes of those keys go straight to the real SharedPreferences, exactly as
- *   before, so cookie key names and behaviour are untouched.
- * - [getAll] returns the real file's content, so `BackupManager.export` sees exactly what it saw.
- * - Listener registration is forwarded to the real SharedPreferences (same identity semantics, same
- *   main-thread delivery); the snapshot is already up to date when a listener runs.
- * - Behaviour difference (documented): a value of the wrong type for a snapshot key reads as the
- *   default instead of throwing `ClassCastException`.
- */
 class SnapshotSharedPreferences(
     private val delegate: SharedPreferences,
     private val core: () -> SettingsStoreCore,
@@ -64,7 +46,6 @@ class SnapshotSharedPreferences(
         listener: SharedPreferences.OnSharedPreferenceChangeListener,
     ) = delegate.unregisterOnSharedPreferenceChangeListener(listener)
 
-    /** Same semantics as the platform editor: nothing happens until apply/commit; clear() goes first. */
     private inner class SnapshotEditor : SharedPreferences.Editor {
         private val changes = LinkedHashMap<String, Any?>()
         private var clearFirst = false
@@ -84,7 +65,6 @@ class SnapshotSharedPreferences(
         }
 
         private fun record(key: String?, value: Any?) {
-            // The platform editor stores a null key as-is; none of the app's call sites do that.
             if (key != null) changes[key] = value
         }
 

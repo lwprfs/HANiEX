@@ -324,7 +324,12 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
     }
 
     fun requestSiteSwitch() {
-        showSiteSwitchConfirm = true
+        if (Preferences.confirmSiteSwitch) {
+            showSiteSwitchConfirm = true
+        } else {
+            showSiteSwitchConfirm = false
+            showSiteSelectDialog = true
+        }
     }
 
     fun requestCrossSiteOpen(request: PendingVideoOpen) {

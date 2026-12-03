@@ -19,17 +19,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.zIndex
 
-/**
- * 顶部可折叠条 + 内容区。
- *
- * 条显隐只做平移 / 淡入淡出，内容区的顶部让位固定为条的全高，不随动画变化：
- * 内容区既不改尺寸也不位移（挤压会让顶部锚定的 LazyGrid 末尾拉不上来）。
- * 预留的空白只在列表 offset = 0 时可见，而那时条一定显示着。
- *
- * @param headerVisible 是否显示顶部条
- * @param header 顶部条内容；隐藏时仍会被测量（不绘制、不接收触摸）
- * @param content 内容区，参数为顶部让位高度
- */
 @Composable
 fun CollapsingHeaderBox(
     headerVisible: Boolean,
@@ -60,7 +49,6 @@ fun CollapsingHeaderBox(
                 header()
             }
         } else {
-            // 0x0 测量壳：不绘制，子节点在父边界外所以不命中触摸
             Box(
                 modifier = Modifier
                     .align(Alignment.TopCenter)

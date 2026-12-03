@@ -876,6 +876,8 @@ Recommendations are as follows:\n
     <string name="version_check_failed">\n⚠️ Version check failed</string>
     <string name="switch_site">Switch Site</string>
     <string name="confirm_switch_site">Are you sure you want to switch site?</string>
+    <string name="site_switch_confirm_title">Confirm before switching site</string>
+    <string name="site_switch_confirm_summary">Ask for confirmation before opening the site switcher</string>
     <string name="play_trailer">Play Trailer</string>
     <string name="load_complete">Load complete !</string>
     <string name="search_video_hint">Search videos…</string>

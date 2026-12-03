@@ -98,6 +98,7 @@ fun missAvHubConfig(navigator: Navigator, activity: MainActivity): SiteHubConfig
             common.checkIn,
             common.switchSite,
             common.allHistory,
+            common.update,
         ),
         profileSections = listOf(SiteHubSection(stringResource(R.string.site_drawer_section_account), listOf(account))),
     )

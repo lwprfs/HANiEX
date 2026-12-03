@@ -52,6 +52,21 @@ fun SiteVisibilitySettings() {
 }
 
 @Composable
+fun SiteSwitchConfirmSetting() {
+    var enabled by remember { mutableStateOf(Preferences.confirmSiteSwitch) }
+    SettingSwitchItem(
+        title = stringResource(R.string.site_switch_confirm_title),
+        summary = stringResource(R.string.site_switch_confirm_summary),
+        checked = enabled,
+        iconRes = R.drawable.ic_settings_apps_24,
+        onCheckedChange = {
+            Preferences.confirmSiteSwitch = it
+            enabled = it
+        },
+    )
+}
+
+@Composable
 private fun SiteVisibilityDialog(
     disabled: Set<com.yenaly.han1meviewer.SiteType>,
     onDisabledChange: (Set<com.yenaly.han1meviewer.SiteType>) -> Unit,

@@ -882,6 +882,8 @@
     <string name="version_check_failed">\n⚠️ 版本检查失败</string>
     <string name="switch_site">切换站点</string>
     <string name="confirm_switch_site">确定要切换站点吗？</string>
+    <string name="site_switch_confirm_title">切换站点前确认</string>
+    <string name="site_switch_confirm_summary">切换站点时显示确认对话框</string>
     <string name="play_trailer">播放预告</string>
     <string name="search_video_hint">搜索影片…</string>
     <string name="recent_searches">最近搜索</string>

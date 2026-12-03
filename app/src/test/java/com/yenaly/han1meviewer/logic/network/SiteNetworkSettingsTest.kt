@@ -48,10 +48,8 @@ class SiteNetworkSettingsTest {
             assertTrue(hanime.proxy != null && hanime.doh != null && hanime.hosts != null)
             for (site in SiteType.entries) {
                 val m = SiteNetworkSettingsMapper.read(s, site)
-                // null <=> inherited, exactly as SiteNetworkLogic says
                 assertEquals("proxy inherit $site #$i", SiteNetworkLogic.isProxyInherited(s, site), m.proxy == null)
                 assertEquals("doh inherit $site #$i", SiteNetworkLogic.isDohInherited(s, site), m.doh == null)
-                // and the effective values equal what SiteNetworkLogic returns
                 val p = SiteNetworkSettingsMapper.effectiveProxy(m, hanime)
                 assertEquals(SiteNetworkLogic.proxyType(s, site), p.type)
                 assertEquals(SiteNetworkLogic.proxyIp(s, site), p.ip)
@@ -65,7 +63,6 @@ class SiteNetworkSettingsTest {
                 val h = SiteNetworkSettingsMapper.effectiveHosts(m, hanime)
                 assertEquals(SiteNetworkLogic.useBuiltInHosts(s, site), h.useBuiltIn)
                 assertEquals(SiteNetworkLogic.customHostsData(s, site), h.customHostsData)
-                // only Javchu can have inherited hosts
                 if (site != SiteType.JAVCHU) assertNotNullHosts(m)
             }
         }

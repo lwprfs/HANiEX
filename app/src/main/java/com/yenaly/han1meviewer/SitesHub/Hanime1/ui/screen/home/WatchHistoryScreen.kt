@@ -560,7 +560,6 @@ private fun OnlineWatchHistoryGrid(
     onDeleteVideo: (HanimeInfo) -> Unit,
     totalPages: Int,
     onGoToPage: (Int) -> Unit,
-    // Space reserved for the collapsing sort bar, see CollapsingHeaderBox
     contentPaddingTop: Dp = 0.dp,
 ) {
     val videoColumns = rememberVideoGridColumns()

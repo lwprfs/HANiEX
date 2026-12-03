@@ -36,12 +36,6 @@ object HentaiMamaConstants {
 object Preferences {
     private const val USAGE_NOTICE_ACCEPTED = "usage_notice_accepted"
 
-    /**
-     * The default settings file. Since Phase 2/3 this is the snapshot-backed
-     * [com.yenaly.han1meviewer.logic.prefs.SnapshotSharedPreferences]: same interface, reads served
-     * from memory, writes dual-written to SharedPreferences (and mirrored to DataStore). Cookie /
-     * login / token keys pass straight through to the real file.
-     */
     val preferenceSp: SharedPreferences
         get() = SettingsStore.sharedPreferences
 
@@ -129,6 +123,12 @@ object Preferences {
             .mapNotNull { name -> SiteType.entries.firstOrNull { it.name == name } }
             .toSet()
         set(value) = preferenceSp.edit { putStringSet(DISABLED_SITES, value.map { it.name }.toSet()) }
+
+    private const val CONFIRM_SITE_SWITCH = "confirm_site_switch"
+
+    var confirmSiteSwitch: Boolean
+        get() = preferenceSp.getBoolean(CONFIRM_SITE_SWITCH, true)
+        set(value) = preferenceSp.edit { putBoolean(CONFIRM_SITE_SWITCH, value) }
 
     fun isSiteEnabled(site: SiteType): Boolean = site !in disabledSites
 

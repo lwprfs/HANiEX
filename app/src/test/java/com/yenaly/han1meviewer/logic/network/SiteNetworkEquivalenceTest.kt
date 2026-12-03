@@ -9,19 +9,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
 
-/**
- * For every SiteType x every read function of SiteNetworkPrefs: the new implementation
- * (SiteNetworkLogic over a SettingsSnapshot) must return exactly what the old one returned for the
- * same SharedPreferences content.
- *
- * Oracle = [LegacySiteNetworkPrefs], a verbatim copy of the read functions of the pre-change
- * SiteNetworkPrefs, running over [FakeSp] (an in-memory map with SharedPreferences' contains / typed
- * get semantics). This is an in-memory fake, not Robolectric. The setters are covered by key-name
- * equality here and by SettingsStoreCoreTest.
- */
 class SiteNetworkEquivalenceTest {
-
-    // ---------------------------------------------------------------- fakes
 
     private class FakeSp(val map: Map<String, Any>) {
         fun contains(key: String) = map.containsKey(key)
@@ -48,8 +36,6 @@ class SiteNetworkEquivalenceTest {
         }
     }
 
-    // ---------------------------------------------------------------- oracle (old code, verbatim)
-
     private class LegacySiteNetworkPrefs(private val sp: FakeSp, private val env: SiteNetworkEnv) {
         private val SEP = "__"
         private val LAST_HANIME_DOMAIN = "last_hanime_domain"
@@ -66,7 +52,7 @@ class SiteNetworkEquivalenceTest {
         }
 
         fun selectedMirrorUrl(site: SiteType): String {
-            env.delegatedMirrorUrl(site)?.let { return it } // was: OnAir/Strawberry preference objects
+            env.delegatedMirrorUrl(site)?.let { return it }
             val profile = env.profile(site)
             var raw = sp.getString(mirrorKey(site), null)
             if (site == SiteType.HANIME && raw != null &&
@@ -174,14 +160,11 @@ class SiteNetworkEquivalenceTest {
             sp.getString(key(K.CUSTOM_HOSTS_DATA, hostsSite(site)), "").orEmpty()
     }
 
-    // ---------------------------------------------------------------- comparison
-
     private val defaults = listOf("a.example", "b.example")
 
     private fun assertEquivalent(label: String, fixture: Map<String, Any>) {
         val old = LegacySiteNetworkPrefs(FakeSp(fixture), env)
         val snap = SettingsSnapshot.of(fixture)
-        // The snapshot must not lose any key the rules read.
         for (site in SiteType.entries) {
             fun <T> same(fn: String, expected: T, actual: T) =
                 assertEquals("$label | $site.$fn", expected, actual)
@@ -207,15 +190,12 @@ class SiteNetworkEquivalenceTest {
             same("dohTimeoutSeconds", old.dohTimeoutSeconds(site), SiteNetworkLogic.dohTimeoutSeconds(snap, site))
             same("useBuiltInHosts", old.useBuiltInHosts(site), SiteNetworkLogic.useBuiltInHosts(snap, site))
             same("customHostsData", old.customHostsData(site), SiteNetworkLogic.customHostsData(snap, site))
-            // key naming used by every setter
             for (base in listOf(K.PROXY_TYPE, K.USE_DOH, K.USE_BUILT_IN_HOSTS, K.CUSTOM_HOSTS_DATA)) {
                 same("key($base)", old.key(base, site), SiteNetworkLogic.key(base, site))
             }
             same("mirrorKey", old.mirrorKey(site), SiteNetworkLogic.mirrorKey(site))
         }
     }
-
-    // ---------------------------------------------------------------- fixtures
 
     private val booleanBases = listOf(
         K.USE_CUSTOM_MIRROR_SITE, K.APPEND_CUSTOM_MIRROR_PATH, K.USE_DOH, K.USE_BUILT_IN_HOSTS,
@@ -261,8 +241,6 @@ class SiteNetworkEquivalenceTest {
         return map
     }
 
-    // ---------------------------------------------------------------- tests
-
     @Test
     fun emptyFixture() = assertEquivalent("empty", emptyMap())
 
@@ -273,7 +251,6 @@ class SiteNetworkEquivalenceTest {
             K.USE_DOH to true, K.DOH_PRESET to "cloudflare",
         )
         assertEquivalent("hanime-only", f)
-        // spot-check the rule itself, not just old == new
         val snap = SettingsSnapshot.of(f)
         assertTrue(SiteNetworkLogic.isProxyInherited(snap, SiteType.THOTVID))
         assertEquals(2, SiteNetworkLogic.proxyType(snap, SiteType.THOTVID))
@@ -290,7 +267,7 @@ class SiteNetworkEquivalenceTest {
         val snap = SettingsSnapshot.of(f)
         assertEquals(false, SiteNetworkLogic.isProxyInherited(snap, SiteType.THOTVID))
         assertEquals(1, SiteNetworkLogic.proxyType(snap, SiteType.THOTVID))
-        assertEquals("", SiteNetworkLogic.proxyIp(snap, SiteType.THOTVID)) // ip comes from its own (absent) key
+        assertEquals("", SiteNetworkLogic.proxyIp(snap, SiteType.THOTVID))
     }
 
     @Test
@@ -301,7 +278,6 @@ class SiteNetworkEquivalenceTest {
         val own = inherit + ("use_built_in_hosts__javchu" to false)
         assertEquivalent("javchu-own", own)
         assertEquals(false, SiteNetworkLogic.useBuiltInHosts(SettingsSnapshot.of(own), SiteType.JAVCHU))
-        // every other site owns its hosts: never inherits
         assertEquals(false, SiteNetworkLogic.useBuiltInHosts(SettingsSnapshot.of(inherit), SiteType.COSER))
     }
 
@@ -313,7 +289,6 @@ class SiteNetworkEquivalenceTest {
             "https://hanime1.me/",
             SiteNetworkLogic.selectedMirrorUrl(SettingsSnapshot.of(f), env, SiteType.HANIME)
         )
-        // no fallback value: default base url
         assertEquivalent("javchu.com no fallback", mapOf(K.DOMAIN_NAME to "https://javchu.com/"))
     }
 
@@ -349,7 +324,6 @@ class SiteNetworkEquivalenceTest {
 
     @Test
     fun snapshotKeepsEveryNetworkKeyThatTheRulesRead() {
-        // If SettingsKeys.isManaged dropped a network key, "key present" (inheritance) would change.
         val random = Random(7)
         val f = randomFixture(random, 1.0)
         val snap = SettingsSnapshot.of(f)

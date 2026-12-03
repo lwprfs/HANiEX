@@ -8,12 +8,6 @@ import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.logic.prefs.SettingsStore
 import com.yenaly.han1meviewer.ui.navigation.settings.SettingsPreferenceKeys
 
-/**
- * Facade with the same 27 public functions as before. Reads come from the in-memory
- * [com.yenaly.han1meviewer.logic.prefs.SettingsSnapshot] through [SiteNetworkLogic] (the old rules,
- * unchanged); writes go through [SettingsStore], which updates the snapshot immediately and writes
- * SharedPreferences with `commit` as before (dual-write; the DataStore mirror follows from that).
- */
 object SiteNetworkPrefs {
 
     private val snap get() = SettingsStore.snapshot

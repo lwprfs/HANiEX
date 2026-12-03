@@ -5,12 +5,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
-/**
- * Phase 3: typed flows over the snapshot, for Compose / ViewModel code that used to register a
- * `SharedPreferences.OnSharedPreferenceChangeListener` by hand. Each flow emits the current value
- * immediately and then only when that one key's value actually changes. The key is still the exact
- * legacy SharedPreferences name.
- */
 fun StateFlow<SettingsSnapshot>.booleanFlow(key: String, default: Boolean): Flow<Boolean> =
     map { it.getBoolean(key, default) }.distinctUntilChanged()
 

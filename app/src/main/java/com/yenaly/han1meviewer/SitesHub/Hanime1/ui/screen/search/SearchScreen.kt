@@ -626,7 +626,6 @@ fun SearchResultsGrid(
     onVideoLongClick: (String, String) -> Unit, onLoadMore: () -> Unit,
     canLoadMore: Boolean, gridState: LazyGridState, modifier: Modifier = Modifier,
     pagination: SearchPagination? = null,
-    // Space reserved for the collapsing criteria bar, see CollapsingHeaderBox
     contentPaddingTop: Dp = 0.dp,
 ) {
     var isLoadingMore by remember { mutableStateOf(false) }

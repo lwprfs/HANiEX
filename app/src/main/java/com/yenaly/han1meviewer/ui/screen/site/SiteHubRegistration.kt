@@ -1,8 +1,10 @@
 package com.yenaly.han1meviewer.ui.screen.site
 
 import com.yenaly.han1meviewer.ui.navigation.settings.HomeSettingsRoute
+import com.yenaly.han1meviewer.ui.navigation.settings.UpdateSettingsRoute
 import com.yenaly.han1meviewer.ui.navigation.settings.SettingsRedirect
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Subscriptions
@@ -74,6 +76,7 @@ class CommonProfileEntries(
     val checkIn: SiteHubEntry,
     val switchSite: SiteHubEntry,
     val allHistory: SiteHubEntry,
+    val update: SiteHubEntry,
     val offlinePlaylist: SiteHubEntry,
     val downloads: SiteHubEntry,
     val imageDownloads: SiteHubEntry,
@@ -93,6 +96,8 @@ fun rememberCommonProfileEntries(
     val switchDesc = stringResource(R.string.hub_switch_site_desc)
     val historyTitle = stringResource(R.string.drawer_watch_history_all)
     val historyDesc = stringResource(R.string.hub_all_history_desc)
+    val updateTitle = stringResource(R.string.upd_screen_title)
+    val updateDesc = stringResource(R.string.hub_update_desc)
     val playlistTitle = stringResource(R.string.hub_offline_playlist)
     val playlistDesc = stringResource(R.string.hub_offline_playlist_desc)
     val downloadsTitle = stringResource(R.string.hub_downloads)
@@ -129,6 +134,13 @@ fun rememberCommonProfileEntries(
             subtitle = historyDesc,
             icon = Icons.Filled.History,
             onClick = { navigator.navigateSafely(UnifiedHistoryRoute) },
+        ),
+        update = SiteHubEntry(
+            key = "update",
+            title = updateTitle,
+            subtitle = updateDesc,
+            icon = Icons.Filled.SystemUpdate,
+            onClick = { navigator.navigateSafely(UpdateSettingsRoute) },
         ),
         offlinePlaylist = SiteHubEntry(
             key = "offline_playlist",
@@ -250,6 +262,7 @@ fun standardSiteHubConfig(
             add(common.switchSite)
             addAll(profileExtraQuickActions)
             add(common.allHistory)
+            add(common.update)
         },
         profileSections = emptyList(),
         subscriptionContent = subscriptionContent,

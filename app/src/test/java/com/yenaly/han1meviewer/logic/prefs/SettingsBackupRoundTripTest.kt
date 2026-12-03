@@ -3,18 +3,8 @@ package com.yenaly.han1meviewer.logic.prefs
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/**
- * A settings export of the previous format is a flat map of legacy key -> typed value (cookie keys
- * are in separate sections). Importing writes it into SharedPreferences with raw editor calls; the
- * export reads SharedPreferences back. BackupManager itself is unchanged by this step (its
- * file-level diff is empty), so this test covers what changed around it: the snapshot and the
- * DataStore-mirror mapping must neither alter nor drop any flat setting.
- *
- * Not covered here (needs Robolectric or a device): the real BackupManager.export/import.
- */
 class SettingsBackupRoundTripTest {
 
-    /** Shape of a real previous-format export: all value types, per-site keys, site settings. */
     private val previousExport: Map<String, Any> = linkedMapOf(
         "site_type" to "COSER",
         "use_dark_mode" to 2,
@@ -39,13 +29,10 @@ class SettingsBackupRoundTripTest {
         val backend = SettingsStoreCoreTest.FakeBackend()
         val core = SettingsStoreCore(backend, SettingsSnapshot.EMPTY)
 
-        // import: raw writes (what applyPrefs does), then SharedPreferences' change events
         previousExport.forEach { (k, v) -> backend.rawPut(k, v) }
         previousExport.keys.forEach { core.onLegacyKeyChanged(it) }
 
-        // export: the flat dump of the legacy store
         assertEquals(previousExport, backend.data)
-        // the snapshot saw every managed setting and nothing else
         val managed = previousExport.filterKeys { SettingsKeys.isManaged(it) }
         assertEquals(managed, core.current.toMap())
     }
@@ -60,7 +47,6 @@ class SettingsBackupRoundTripTest {
     fun exportAfterANewFormatWriteEqualsTheOldFormatWrite() {
         val backend = SettingsStoreCoreTest.FakeBackend()
         val core = SettingsStoreCore(backend, SettingsSnapshot.EMPTY)
-        // what SiteNetworkPrefs.setProxy / setDoH write for a non-Hanime1 site
         SettingsAccess { core }.edit()
             .putInt("proxy_type__thotvid", 1).putString("proxy_ip__thotvid", "1.1.1.1")
             .putInt("proxy_port__thotvid", 9)

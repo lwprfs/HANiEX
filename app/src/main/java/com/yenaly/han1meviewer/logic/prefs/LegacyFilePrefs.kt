@@ -4,23 +4,10 @@ import android.content.Context
 import android.content.SharedPreferences
 import com.yenaly.han1meviewer.util.applicationContext
 
-/**
- * Phase 4: replacement for the generic `getSpValue` / `putSpValue` helpers (deleted).
- *
- * A handful of old keys never lived in the default settings file but in SharedPreferences files of
- * their own: `<package name>` (login flag, login / Cloudflare cookie, clipboard, update node and popup
- * time) and `setting_pref` (home announcement dismiss time). Moving them would break rollback to an
- * older APK, so they stay in exactly those files under exactly those keys; only the untyped generic
- * helper (which could also Java-serialize arbitrary objects, which no caller used) is gone.
- *
- * These files are not part of the DataStore mirror and not part of `BackupManager` settings, as before.
- */
 object LegacyFilePrefs {
 
-    /** File name = package name, the default of the old helpers. */
     fun packageFile(): SharedPreferences = file(applicationContext.packageName)
 
-    /** File used by the home announcement dialog. */
     fun settingPref(): SharedPreferences = file("setting_pref")
 
     private fun file(name: String): SharedPreferences =

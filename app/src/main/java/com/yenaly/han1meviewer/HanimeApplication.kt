@@ -121,10 +121,8 @@ class HanimeApplication : BaseApplication(), SingletonImageLoader.Factory {
         super.onCreate()
         if (!isMainProcess()) return
 
-        // Phase 1: mirror SharedPreferences into DataStore (non-blocking, SP stays authoritative)
         AppDataStore.init(this)
 
-        // Phase 2: synchronous settings snapshot (DataStore seed with timeout, SharedPreferences fallback)
         SettingsStore.init(this)
 
         ShortsSessionCache.onAppStart(this)

@@ -8,14 +8,8 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * JVM tests of the drop-in SharedPreferences wrapper behind `Preferences.preferenceSp`. The "real"
- * SharedPreferences is an in-memory fake that implements the interface (no Android runtime needed),
- * wired through a [SettingsStoreCore] exactly like production.
- */
 class SnapshotSharedPreferencesTest {
 
-    /** In-memory SharedPreferences with the platform's semantics: typed gets, apply/commit, clear first. */
     class FakeSharedPreferences(initial: Map<String, Any> = emptyMap()) : SharedPreferences {
         val data = LinkedHashMap(initial)
         val listeners = ArrayList<SharedPreferences.OnSharedPreferenceChangeListener>()
@@ -59,7 +53,6 @@ class SnapshotSharedPreferencesTest {
 
     private class Rig(initial: Map<String, Any> = emptyMap()) {
         val real = FakeSharedPreferences(initial)
-        // LegacyBackend over the fake, like SettingsStore.SharedPreferencesBackend
         val backend = object : LegacyBackend {
             override fun apply(changes: Map<String, Any?>, commit: Boolean): Boolean {
                 val e = real.edit()
@@ -88,7 +81,6 @@ class SnapshotSharedPreferencesTest {
         assertEquals(2.5f, r.sp.getFloat("hentaimama_card_height_multiplier", 1f))
         assertEquals("a=b", r.sp.getString("cookie", null))
         assertFalse("cookie" in r.core.current)
-        // a change that bypasses the wrapper is invisible to the snapshot until its listener folds it in
         r.real.data["use_dark_mode"] = "always_off"
         assertEquals("always_on", r.sp.getString("use_dark_mode", null))
         r.core.onLegacyKeyChanged("use_dark_mode")
@@ -110,7 +102,6 @@ class SnapshotSharedPreferencesTest {
         assertEquals(2f, r.sp.getFloat("player_speed", 0f))
         assertTrue(r.sp.getBoolean("allow_pip_mode", false))
         assertEquals(setOf("A", "B"), r.sp.getStringSet("disabled_sites", null))
-        // dual-write: the real file has all of it, including the sensitive key, byte-identical names
         assertEquals("COSER", r.real.data["site_type"])
         assertEquals("x=y", r.real.data["login_cookie"])
         assertEquals(setOf("A", "B"), r.real.data["disabled_sites"])
@@ -131,7 +122,6 @@ class SnapshotSharedPreferencesTest {
     fun clearRunsFirstThenThePutsOfTheSameEditor() {
         val r = Rig(mapOf("site_type" to "COSER", "cookie" to "c", "use_dark_mode" to "x"))
         r.sp.edit().putString("use_dark_mode", "kept").clear().putString("site_type", "HANIME").apply()
-        // platform semantics: clear() wins over earlier puts, later puts survive it
         assertEquals(mapOf<String, Any>("site_type" to "HANIME"), r.real.data)
         assertEquals("HANIME", r.sp.getString("site_type", null))
         assertFalse(r.sp.contains("use_dark_mode"))
@@ -142,7 +132,7 @@ class SnapshotSharedPreferencesTest {
         val r = Rig()
         assertTrue(r.sp.edit().putInt("proxy_type__coser", 1).commit())
         assertEquals(1, r.real.commits)
-        assertTrue(r.sp.edit().commit()) // empty editor
+        assertTrue(r.sp.edit().commit())
     }
 
     @Test

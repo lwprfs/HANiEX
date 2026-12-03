@@ -11,7 +11,6 @@ class LegacyKeyMapperTest {
 
     private val json = Json { encodeDefaults = true; allowSpecialFloatingPointValues = true }
 
-    /** Shape of a real default SharedPreferences file: every supported type, per-site suffixes. */
     private val fixture: Map<String, Any> = linkedMapOf(
         "site_type" to "MISSAV",
         "allow_pip_mode" to true,

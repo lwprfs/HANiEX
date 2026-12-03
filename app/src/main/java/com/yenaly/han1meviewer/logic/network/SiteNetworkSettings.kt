@@ -4,16 +4,6 @@ import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.logic.prefs.SettingsSnapshot
 import com.yenaly.han1meviewer.ui.navigation.settings.SettingsPreferenceKeys as K
 
-/**
- * Docs/MIGRATION_PLAN.md section 4: the explicit, testable form of the per-site inheritance rule.
- *
- * A group that is `null` means "inherit from Hanime1" (Javchu for hosts). Today that is encoded by
- * key presence (`proxy_type__<site>` exists or not); [SiteNetworkSettingsMapper] translates between
- * the two in both directions. Hanime1 itself always owns all three groups.
- *
- * Purely additive: `SiteNetworkPrefs` / `SiteNetworkLogic` still answer every read, so nothing in the
- * app changes behaviour. The mapper's tests prove the model and the key-presence rules agree.
- */
 internal data class ProxyGroup(val type: Int, val ip: String, val port: Int)
 
 internal data class DohGroup(
@@ -28,7 +18,6 @@ internal data class HostsGroup(val useBuiltIn: Boolean, val customHostsData: Str
 
 internal data class SiteNetworkSettings(
     val site: SiteType,
-    /** Raw stored mirror value (null = key absent, the profile default applies). */
     val selectedMirrorRaw: String?,
     val useCustomMirror: Boolean,
     val customMirror: String,
@@ -48,7 +37,6 @@ internal object SiteNetworkSettingsMapper {
     )
     private val HOSTS_BASES = listOf(K.USE_BUILT_IN_HOSTS, K.CUSTOM_HOSTS_DATA)
 
-    /** Only Javchu may have inherited hosts; every other site owns them (defaults when unset). */
     private fun hostsInherited(s: SettingsSnapshot, site: SiteType): Boolean =
         site == SiteType.JAVCHU && key(K.USE_BUILT_IN_HOSTS, site) !in s
 
@@ -76,10 +64,6 @@ internal object SiteNetworkSettingsMapper {
         ),
     )
 
-    /**
-     * Legacy-key changes that make a snapshot read back as [settings] (null value = remove the key).
-     * A null group removes all of its keys, which is exactly "inherit" under the key-presence rule.
-     */
     fun toChanges(settings: SiteNetworkSettings): Map<String, Any?> {
         val site = settings.site
         if (site == SiteType.HANIME) {
@@ -116,7 +100,6 @@ internal object SiteNetworkSettingsMapper {
         return out
     }
 
-    /** The effective group a site really uses: its own, else Hanime1's. */
     fun effectiveProxy(site: SiteNetworkSettings, hanime: SiteNetworkSettings): ProxyGroup =
         site.proxy ?: checkNotNull(hanime.proxy)
 
@@ -126,7 +109,6 @@ internal object SiteNetworkSettingsMapper {
     fun effectiveHosts(site: SiteNetworkSettings, hanime: SiteNetworkSettings): HostsGroup =
         site.hosts ?: checkNotNull(hanime.hosts)
 
-    /** For tests: every key base a group owns. */
     internal val groupBases: Map<String, List<String>> =
         mapOf("proxy" to PROXY_BASES, "doh" to DOH_BASES, "hosts" to HOSTS_BASES)
 }

@@ -17,7 +17,6 @@ class SettingsKeysTest {
 
     private fun settingsFile(site: String): File {
         val rel = "src/main/java/com/yenaly/han1meviewer/SitesHub/$site/common/${site}Settings.kt"
-        // Gradle runs unit tests with the module directory as working directory; accept the repo root too.
         return listOf(File(rel), File("app/$rel")).firstOrNull { it.isFile }
             ?: error("cannot find $rel from ${File(".").absoluteFile}")
     }
@@ -86,7 +85,6 @@ class SettingsKeysTest {
         for (key in probes) {
             if (SettingsKeys.isManagedInSubStep1(key)) assertTrue(key, SettingsKeys.isManaged(key))
         }
-        // and sensitive keys stay out under both rules
         assertFalse(SettingsKeys.isManaged("login_cookie"))
         assertFalse(SettingsKeys.isManagedInSubStep1("login_cookie"))
     }

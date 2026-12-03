@@ -8,7 +8,6 @@ import org.junit.Test
 
 class SettingsStoreCoreTest {
 
-    /** In-memory stand-in for SharedPreferences; also records how it was written. */
     class FakeBackend(initial: Map<String, Any> = emptyMap()) : LegacyBackend {
         val data = LinkedHashMap(initial)
         val commits = ArrayList<Boolean>()
@@ -20,7 +19,6 @@ class SettingsStoreCoreTest {
             return true
         }
         override fun readAll(): Map<String, *> = LinkedHashMap(data)
-        /** A write that bypasses the setters (preferenceSp / BackupManager). */
         fun rawPut(key: String, value: Any?) { if (value == null) data.remove(key) else data[key] = value }
     }
 
@@ -35,10 +33,8 @@ class SettingsStoreCoreTest {
 
         access.edit().putInt("proxy_type__thotvid", 2).putString("proxy_ip__thotvid", "1.2.3.4").commit()
 
-        // snapshot reflects the write as soon as the setter returns
         assertEquals(2, access.getInt("proxy_type__thotvid", -9))
         assertTrue(access.contains("proxy_type__thotvid"))
-        // and SharedPreferences got the same values, byte-identical key names, with commit honoured
         assertEquals(2, backend.data["proxy_type__thotvid"])
         assertEquals("1.2.3.4", backend.data["proxy_ip__thotvid"])
         assertEquals(listOf(true), backend.commits)
@@ -71,12 +67,11 @@ class SettingsStoreCoreTest {
             .putString("some_core_setting", "v")
             .putInt("proxy_type__redgifs", 1)
             .apply()
-        // every non-sensitive key is held; cookie / auth keys never are
         assertEquals(
             setOf("wumaobi_user_name", "some_core_setting", "proxy_type__redgifs"),
             core.current.toMap().keys,
         )
-        assertEquals(5, backend.data.size) // dual-write is not filtered
+        assertEquals(5, backend.data.size)
     }
 
     @Test
@@ -84,7 +79,6 @@ class SettingsStoreCoreTest {
         val backend = FakeBackend()
         val core = core(backend)
         val seen = ArrayList<Set<String>>()
-        // Reading right after write sees the full trio, never a partial one.
         SettingsAccess { core }.edit()
             .putInt("proxy_type__coser", 1).putString("proxy_ip__coser", "h").putInt("proxy_port__coser", 3)
             .apply()
@@ -104,12 +98,10 @@ class SettingsStoreCoreTest {
         core.onLegacyKeyChanged("show_played_indicator")
         assertFalse("show_played_indicator" in core.current)
 
-        // core settings are held too since Phase 3
         backend.rawPut("download_wifi_only", true)
         core.onLegacyKeyChanged("download_wifi_only")
         assertTrue(core.current.getBoolean("download_wifi_only", false))
 
-        // sensitive key: ignored
         backend.rawPut("login_cookie", "a=b")
         core.onLegacyKeyChanged("login_cookie")
         assertFalse("login_cookie" in core.current)
@@ -120,7 +112,7 @@ class SettingsStoreCoreTest {
         val backend = FakeBackend()
         val core = core(backend)
         backend.rawPut("supjav_language", "en")
-        backend.rawPut("supjav_language", "ja")  // two writes, then the two (late) events
+        backend.rawPut("supjav_language", "ja")
         core.onLegacyKeyChanged("supjav_language")
         core.onLegacyKeyChanged("supjav_language")
         assertEquals("ja", core.current.getString("supjav_language", null))
@@ -137,13 +129,12 @@ class SettingsStoreCoreTest {
 
     @Test
     fun reconcileLetsSharedPreferencesWinOverAStaleSeed() {
-        // Seed from a stale DataStore mirror: owns proxy_type__thotvid=1, lacks the value SP has.
         val stale = SettingsSnapshot.of(mapOf("proxy_type__thotvid" to 1, "supjav_language" to "en"))
         val backend = FakeBackend(mapOf("supjav_language" to "ja", "use_doh__coser" to true))
         val core = core(backend, stale)
-        assertTrue("proxy_type__thotvid" in core.current) // visible until reconciled
+        assertTrue("proxy_type__thotvid" in core.current)
         core.reconcile()
-        assertFalse("proxy_type__thotvid" in core.current) // site inherits again, as SP says
+        assertFalse("proxy_type__thotvid" in core.current)
         assertEquals("ja", core.current.getString("supjav_language", null))
         assertTrue("use_doh__coser" in core.current)
     }
@@ -180,7 +171,6 @@ class SettingsStoreCoreTest {
         assertEquals(1.5f, access.getFloat("player_speed", 1f))
         assertEquals(setOf("COSER", "THOTVID"), access.getStringSet("disabled_sites", null))
         assertEquals(setOf("COSER", "THOTVID"), backend.data["disabled_sites"])
-        // a wrong-typed read falls back to the default instead of throwing
         assertEquals(7L, access.getLong("site_type", 7L))
     }
 
@@ -191,7 +181,6 @@ class SettingsStoreCoreTest {
         val backend = object : LegacyBackend {
             val data = LinkedHashMap<String, Any>()
             override fun apply(changes: Map<String, Any?>, commit: Boolean): Boolean {
-                // what a commit()-time change listener would observe
                 seenByBackend = core.current.getInt("proxy_type__coser", -1)
                 for ((k, v) in changes) if (v == null) data.remove(k) else data[k] = v
                 return true

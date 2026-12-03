@@ -869,6 +869,8 @@ hanime1.me以外のドメインは、特定の時間帯にhanime1.meにリダイ
     <string name="version_check_failed">\n⚠️ バージョンチェック失敗</string>
     <string name="switch_site">サイト切替</string>
     <string name="confirm_switch_site">サイトを切り替えますか？</string>
+    <string name="site_switch_confirm_title">サイト切り替え前に確認</string>
+    <string name="site_switch_confirm_summary">サイトを切り替える前に確認ダイアログを表示します</string>
     <string name="play_trailer">予告編を再生</string>
     <string name="load_complete">読み込み完了！</string>
     <string name="search_video_hint">動画を検索…</string>

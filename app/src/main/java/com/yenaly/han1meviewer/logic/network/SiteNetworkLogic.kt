@@ -7,32 +7,17 @@ import com.yenaly.han1meviewer.logic.prefs.SettingsSnapshot
 import com.yenaly.han1meviewer.ui.navigation.settings.SettingsPreferenceKeys
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
-/** The two things of a site profile that the mirror logic needs (`SiteNetworkProfile` provides both). */
 internal interface MirrorProfile {
     val defaultBaseUrl: String
     fun normalizeBase(raw: String): String
 }
 
-/** Everything the per-site network rules need from outside the settings snapshot. */
 internal interface SiteNetworkEnv {
     fun profile(site: SiteType): MirrorProfile
 
-    /**
-     * OnAir and Strawberry keep their mirror in their own preferences (a mirror index, not a URL
-     * key). Returns that URL for those two sites and null for every other site.
-     */
     fun delegatedMirrorUrl(site: SiteType): String?
 }
 
-/**
- * The per-site network rules of `SiteNetworkPrefs`, moved here unchanged and reading a
- * [SettingsSnapshot] instead of SharedPreferences. Key naming: bare key for Hanime1,
- * `<key>__<site lowercased>` for every other site.
- *
- * Inheritance is key presence, as before: a site owns proxy / DoH only if its own
- * `proxy_type__<site>` / `use_doh__<site>` key exists (else it reads Hanime1's); Javchu reads
- * Hanime1's hosts until `use_built_in_hosts__javchu` exists; every other site owns its hosts.
- */
 internal object SiteNetworkLogic {
 
     fun key(base: String, site: SiteType): String = SettingsKeys.siteKey(base, site)
@@ -108,8 +93,6 @@ internal object SiteNetworkLogic {
         return baseUrl(s, env, site)
     }
 
-    // ---- proxy: owned iff the site's own proxy_type key exists ----
-
     private fun proxyOwned(s: SettingsSnapshot, site: SiteType): Boolean =
         site == SiteType.HANIME || key(SettingsPreferenceKeys.PROXY_TYPE, site) in s
 
@@ -129,8 +112,6 @@ internal object SiteNetworkLogic {
 
     fun proxyPort(s: SettingsSnapshot, site: SiteType): Int =
         s.getInt(key(SettingsPreferenceKeys.PROXY_PORT, proxySite(s, site)), -1)
-
-    // ---- DoH: owned iff the site's own use_doh key exists ----
 
     private fun dohOwned(s: SettingsSnapshot, site: SiteType): Boolean =
         site == SiteType.HANIME || key(SettingsPreferenceKeys.USE_DOH, site) in s
@@ -154,8 +135,6 @@ internal object SiteNetworkLogic {
 
     fun dohTimeoutSeconds(s: SettingsSnapshot, site: SiteType): Int =
         s.getInt(key(SettingsPreferenceKeys.DOH_TIMEOUT_SECONDS, dohSite(s, site)), 10)
-
-    // ---- hosts: Javchu inherits Hanime1 until its own key exists ----
 
     private fun hostsSite(s: SettingsSnapshot, site: SiteType): SiteType =
         if (site == SiteType.JAVCHU &&

@@ -910,6 +910,8 @@
     <string name="current_site">當前站點：</string>
     <string name="webview_exception">系統 WebView 元件異常，Cloudflare驗證頁面載入失敗！</string>
     <string name="confirm_switch_site">確定要切換站點嗎？</string>
+    <string name="site_switch_confirm_title">切換站點前確認</string>
+    <string name="site_switch_confirm_summary">切換站點時顯示確認對話框</string>
     <string name="play_trailer">播放預告</string>
     <string name="load_complete">載入完畢！</string>
     <string name="search_video_hint">搜尋影片…</string>
