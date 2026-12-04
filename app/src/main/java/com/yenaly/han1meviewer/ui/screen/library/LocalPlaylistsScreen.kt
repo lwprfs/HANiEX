@@ -281,6 +281,7 @@ fun LocalPlaylistsScreen(
                                         PendingVideoOpen(
                                             site = site,
                                             videoCode = item.videoCode,
+                                            path = if (site == SiteType.HENTAIMAMA) item.webUrl else null,
                                             title = item.title,
                                         ),
                                     )

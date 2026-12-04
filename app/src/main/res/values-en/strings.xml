@@ -1170,6 +1170,7 @@ Recommendations are as follows:\n
     <!-- ===== gif_downloads ===== -->
     <string name="site_shorts_download">Download</string>
     <string name="site_shorts_download_saved">Saved</string>
+    <string name="site_shorts_download_started">Downloading…</string>
     <string name="hub_gif_downloads">Gif / short downloads</string>
     <string name="hub_gif_downloads_desc">Saved gifs and shorts, by site and creator</string>
     <string name="gif_downloads_title">Gifs / shorts</string>
@@ -4260,4 +4261,14 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="setup_review_icon">Alternate icon</string>
     <string name="setup_review_edit">Edit</string>
     <string name="setup_review_later">You can change all of this later in Settings.</string>
+
+    <!-- ===== site categories ===== -->
+    <string name="site_category_anime">Anime &amp; Hentai</string>
+    <string name="site_category_jav">JAV</string>
+    <string name="site_category_onion">Onion / Tor Sites</string>
+    <string name="site_category_creator">Creator Content</string>
+    <string name="site_category_gallery">Image Galleries &amp; Cosplay</string>
+    <string name="site_category_gif">GIFs &amp; Short Videos</string>
+    <string name="site_category_video">Video Platforms</string>
+    <string name="site_category_count">%1$d sites</string>
 </resources>

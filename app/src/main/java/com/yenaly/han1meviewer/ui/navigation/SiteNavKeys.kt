@@ -149,7 +149,7 @@ fun siteVideoKey(
     SiteType.MISSAV -> MissAvVideoRoute(videoCode, path ?: "/en/$videoCode")
     SiteType.HENTAIMAMA -> HentaiMamaVideoRoute(
         videoCode = videoCode,
-        path = path ?: "/$videoCode",
+        path = path?.takeIf { it.isNotBlank() } ?: "/episodes/$videoCode/",
         resumePosition = resumePosition,
     )
     SiteType.ONAIR -> OnAirVideoRoute(videoId = videoCode)

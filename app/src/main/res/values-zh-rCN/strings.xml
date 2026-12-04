@@ -1090,6 +1090,7 @@
     <!-- ===== gif_downloads ===== -->
     <string name="site_shorts_download">下载</string>
     <string name="site_shorts_download_saved">已保存</string>
+    <string name="site_shorts_download_started">开始下载…</string>
     <string name="hub_gif_downloads">GIF／短视频下载</string>
     <string name="hub_gif_downloads_desc">按网站和创作者整理的已保存 GIF 与短视频</string>
     <string name="gif_downloads_title">GIF／短视频</string>
@@ -2136,4 +2137,14 @@
     <string name="setup_review_icon">替代图标</string>
     <string name="setup_review_edit">修改</string>
     <string name="setup_review_later">之后可随时在“设置”中更改以上所有项目。</string>
+
+    <!-- ===== site categories ===== -->
+    <string name="site_category_anime">动漫与 Hentai</string>
+    <string name="site_category_jav">JAV</string>
+    <string name="site_category_onion">洋葱 / Tor 站点</string>
+    <string name="site_category_creator">创作者内容</string>
+    <string name="site_category_gallery">图集与 Cosplay</string>
+    <string name="site_category_gif">GIF 与短视频</string>
+    <string name="site_category_video">视频平台</string>
+    <string name="site_category_count">%1$d 个网站</string>
 </resources>

@@ -23,6 +23,8 @@ import com.yenaly.han1meviewer.ui.component.DefaultSiteSwitchOptions
 import com.yenaly.han1meviewer.ui.component.GlobalToasts
 import com.yenaly.han1meviewer.ui.component.SettingNavigationItem
 import com.yenaly.han1meviewer.ui.component.SettingSwitchItem
+import com.yenaly.han1meviewer.ui.component.SiteCategoryHeader
+import com.yenaly.han1meviewer.ui.component.groupSitesByCategory
 
 @Composable
 fun SiteVisibilitySettings() {
@@ -74,6 +76,7 @@ private fun SiteVisibilityDialog(
 ) {
     val currentSiteMessage = stringResource(R.string.site_visibility_current_site)
     val hiddenSummary = stringResource(R.string.site_visibility_hidden)
+    val groups = remember { groupSitesByCategory() }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -84,23 +87,30 @@ private fun SiteVisibilityDialog(
                     .heightIn(max = 460.dp)
                     .verticalScroll(rememberScrollState()),
             ) {
-                DefaultSiteSwitchOptions.forEach { option ->
-                    val enabled = option.siteType !in disabled
-                    SettingSwitchItem(
-                        title = option.name,
-                        summary = if (enabled) option.description else hiddenSummary,
-                        checked = enabled,
-                        onCheckedChange = { on ->
-                            if (Preferences.setSiteEnabled(option.siteType, on)) {
-                                onDisabledChange(Preferences.disabledSites)
-                            } else {
-                                GlobalToasts.show(
-                                    currentSiteMessage,
-                                    level = GlobalToasts.ToastLevel.WARNING,
-                                )
-                            }
-                        },
+                groups.forEach { group ->
+                    SiteCategoryHeader(
+                        category = group.category,
+                        enabledCount = group.options.count { it.siteType !in disabled },
+                        total = group.options.size,
                     )
+                    group.options.forEach { option ->
+                        val enabled = option.siteType !in disabled
+                        SettingSwitchItem(
+                            title = option.name,
+                            summary = if (enabled) option.description else hiddenSummary,
+                            checked = enabled,
+                            onCheckedChange = { on ->
+                                if (Preferences.setSiteEnabled(option.siteType, on)) {
+                                    onDisabledChange(Preferences.disabledSites)
+                                } else {
+                                    GlobalToasts.show(
+                                        currentSiteMessage,
+                                        level = GlobalToasts.ToastLevel.WARNING,
+                                    )
+                                }
+                            },
+                        )
+                    }
                 }
             }
         },

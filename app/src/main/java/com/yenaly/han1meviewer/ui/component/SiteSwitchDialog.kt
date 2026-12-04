@@ -79,7 +79,9 @@ data class SiteSwitchOption(
     @DrawableRes val logoRes: Int?,
 
     val accentColor: Color,
-)
+) {
+    val category: SiteCategory get() = siteType.siteCategory()
+}
 
 val DefaultSiteSwitchOptions: List<SiteSwitchOption> = listOf(
     SiteSwitchOption(

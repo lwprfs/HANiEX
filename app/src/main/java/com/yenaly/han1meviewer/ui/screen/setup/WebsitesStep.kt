@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
@@ -28,6 +29,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -42,13 +44,16 @@ import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.ui.component.DefaultSiteSwitchOptions
+import com.yenaly.han1meviewer.ui.component.SiteCategoryHeader
 import com.yenaly.han1meviewer.ui.component.SiteSwitchOption
+import com.yenaly.han1meviewer.ui.component.groupSitesByCategory
 
 /** Step 3: choose which websites stay available and which one opens first. */
 @Composable
 fun WebsitesStep(vm: SetupViewModel, showMessage: (String) -> Unit) {
     val atLeastOne = stringResource(R.string.setup_sites_min_one)
     val draft = vm.website
+    val groups = remember { groupSitesByCategory() }
     val defaultName = DefaultSiteSwitchOptions.firstOrNull { it.siteType == draft.defaultSite }?.name.orEmpty()
 
     Column(
@@ -78,17 +83,29 @@ fun WebsitesStep(vm: SetupViewModel, showMessage: (String) -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            items(DefaultSiteSwitchOptions, key = { it.siteType.name }) { option ->
-                val enabled = option.siteType !in draft.disabled
-                SiteTile(
-                    option = option,
-                    enabled = enabled,
-                    isDefault = option.siteType == draft.defaultSite,
-                    onToggle = {
-                        if (!vm.setSiteEnabled(option.siteType, !enabled)) showMessage(atLeastOne)
-                    },
-                    onMakeDefault = { vm.setDefaultSite(option.siteType) },
-                )
+            groups.forEach { group ->
+                item(
+                    key = "header_${group.category.name}",
+                    span = { GridItemSpan(maxLineSpan) },
+                ) {
+                    SiteCategoryHeader(
+                        category = group.category,
+                        enabledCount = group.options.count { it.siteType !in draft.disabled },
+                        total = group.options.size,
+                    )
+                }
+                items(group.options, key = { it.siteType.name }) { option ->
+                    val enabled = option.siteType !in draft.disabled
+                    SiteTile(
+                        option = option,
+                        enabled = enabled,
+                        isDefault = option.siteType == draft.defaultSite,
+                        onToggle = {
+                            if (!vm.setSiteEnabled(option.siteType, !enabled)) showMessage(atLeastOne)
+                        },
+                        onMakeDefault = { vm.setDefaultSite(option.siteType) },
+                    )
+                }
             }
         }
 

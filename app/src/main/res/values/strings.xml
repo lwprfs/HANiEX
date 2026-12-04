@@ -1211,6 +1211,7 @@
     <!-- ===== gif_downloads ===== -->
     <string name="site_shorts_download">下載</string>
     <string name="site_shorts_download_saved">已儲存</string>
+    <string name="site_shorts_download_started">開始下載…</string>
     <string name="hub_gif_downloads">GIF／短影片下載</string>
     <string name="hub_gif_downloads_desc">依網站與創作者整理的已儲存 GIF 與短影片</string>
     <string name="gif_downloads_title">GIF／短影片</string>
@@ -4301,4 +4302,14 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="setup_review_icon">替代圖示</string>
     <string name="setup_review_edit">修改</string>
     <string name="setup_review_later">之後可隨時在「設定」中更改以上所有項目。</string>
+
+    <!-- ===== site categories ===== -->
+    <string name="site_category_anime">動漫與 Hentai</string>
+    <string name="site_category_jav">JAV</string>
+    <string name="site_category_onion">洋蔥 / Tor 站點</string>
+    <string name="site_category_creator">創作者內容</string>
+    <string name="site_category_gallery">圖集與 Cosplay</string>
+    <string name="site_category_gif">GIF 與短影片</string>
+    <string name="site_category_video">影片平台</string>
+    <string name="site_category_count">%1$d 個網站</string>
 </resources>

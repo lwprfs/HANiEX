@@ -1090,6 +1090,7 @@ hanime1.me以外のドメインは、特定の時間帯にhanime1.meにリダイ
     <!-- ===== gif_downloads ===== -->
     <string name="site_shorts_download">ダウンロード</string>
     <string name="site_shorts_download_saved">保存しました</string>
+    <string name="site_shorts_download_started">ダウンロード中…</string>
     <string name="hub_gif_downloads">GIF／ショート動画のダウンロード</string>
     <string name="hub_gif_downloads_desc">サイトとクリエイター別の保存済み GIF とショート動画</string>
     <string name="gif_downloads_title">GIF／ショート動画</string>
@@ -2136,4 +2137,14 @@ hanime1.me以外のドメインは、特定の時間帯にhanime1.meにリダイ
     <string name="setup_review_icon">別のアイコン</string>
     <string name="setup_review_edit">編集</string>
     <string name="setup_review_later">これらはすべて、あとから設定で変更できます。</string>
+
+    <!-- ===== site categories ===== -->
+    <string name="site_category_anime">アニメ・Hentai</string>
+    <string name="site_category_jav">JAV</string>
+    <string name="site_category_onion">Onion / Tor サイト</string>
+    <string name="site_category_creator">クリエイターコンテンツ</string>
+    <string name="site_category_gallery">画像ギャラリー・コスプレ</string>
+    <string name="site_category_gif">GIF・ショート動画</string>
+    <string name="site_category_video">動画プラットフォーム</string>
+    <string name="site_category_count">%1$d サイト</string>
 </resources>

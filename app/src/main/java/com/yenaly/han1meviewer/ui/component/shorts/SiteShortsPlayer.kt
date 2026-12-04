@@ -62,6 +62,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -193,6 +194,7 @@ fun SiteShortsPlayer(
     val loginRequired = stringResource(R.string.site_shorts_login_required)
     val actionFailed = stringResource(R.string.site_shorts_action_failed)
     val downloadSaved = stringResource(R.string.site_shorts_download_saved)
+    val downloadStarted = stringResource(R.string.site_shorts_download_started)
     val captchaMsg = stringResource(R.string.xh_comment_captcha)
     val postedMsg = stringResource(R.string.xh_comment_posted)
     val loadingDesc = stringResource(R.string.site_shorts_loading)
@@ -212,6 +214,7 @@ fun SiteShortsPlayer(
     var replyTo by remember { mutableStateOf<SiteShortComment?>(null) }
     var sendingComment by remember { mutableStateOf(false) }
     val metas = remember { mutableStateMapOf<String, SiteShortMeta>().also { it.putAll(initialMetas) } }
+    val downloadingIds = remember { mutableStateListOf<String>() }
     val busy = remember { mutableStateMapOf<String, Boolean>() }
     val attempted = remember { mutableSetOf<String>() }
     val inflight = remember { HashMap<String, Job>() }
@@ -628,11 +631,18 @@ fun SiteShortsPlayer(
     }
 
     fun downloadCurrent(short: SiteShort) {
+        if (short.id in downloadingIds) return
         val creator = metas[short.id]?.owner?.name
+        downloadingIds.add(short.id)
+        GlobalToasts.show(downloadStarted, level = GlobalToasts.ToastLevel.INFO)
         scope.launch {
-            source.downloadShort(context, short, creator)
-                .onSuccess { GlobalToasts.show(downloadSaved, level = GlobalToasts.ToastLevel.SUCCESS) }
-                .onFailure { toastError(it) }
+            try {
+                source.downloadShort(context, short, creator)
+                    .onSuccess { GlobalToasts.show(downloadSaved, level = GlobalToasts.ToastLevel.SUCCESS) }
+                    .onFailure { toastError(it) }
+            } finally {
+                downloadingIds.remove(short.id)
+            }
         }
     }
 
@@ -1130,11 +1140,20 @@ fun SiteShortsPlayer(
                     }
                 }
                 if (currentShort != null && source.supportsDownload) {
+                    val downloadBusy = currentShort.id in downloadingIds
                     ShortsCircleButton(onClick = { downloadCurrent(currentShort) }, scrim = scrim) {
-                        Icon(
-                            Icons.Filled.Download,
-                            stringResource(R.string.site_shorts_download), tint = Color.White,
-                        )
+                        if (downloadBusy) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                                strokeWidth = 2.dp,
+                                color = Color.White,
+                            )
+                        } else {
+                            Icon(
+                                Icons.Filled.Download,
+                                stringResource(R.string.site_shorts_download), tint = Color.White,
+                            )
+                        }
                     }
                 }
                 ShortsCircleButton(onClick = { fullscreen = true }, scrim = scrim) {
