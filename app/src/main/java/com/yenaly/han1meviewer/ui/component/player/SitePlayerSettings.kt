@@ -32,6 +32,7 @@ object SitePlayerSettings {
         SiteType.XXXTUBE,
         SiteType.THOTVID,
         SiteType.JAVMOST,
+        SiteType.PERVERZIJA,
         SiteType.WUMAOBI,
         SiteType.COOMER,
         SiteType.LEAKGALLERY,
@@ -61,6 +62,7 @@ object SitePlayerSettings {
         SiteType.XXXTUBE -> "X-X-X.tube"
         SiteType.THOTVID -> "Thotvid"
         SiteType.JAVMOST -> "JavMost"
+        SiteType.PERVERZIJA -> "PerverZija"
         SiteType.WUMAOBI -> "Wumaobi"
         SiteType.COOMER -> "Coomer"
         SiteType.LEAKGALLERY -> "LeakGallery"

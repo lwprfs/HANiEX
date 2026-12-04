@@ -12,6 +12,7 @@ import com.yenaly.han1meviewer.SitesHub.FuckingSession.common.FuckingSessionCons
 import com.yenaly.han1meviewer.SitesHub.FullVideos.common.FullVideosConstants
 import com.yenaly.han1meviewer.SitesHub.HornySimp.common.HornySimpConstants
 import com.yenaly.han1meviewer.SitesHub.JavMost.common.JavMostConstants
+import com.yenaly.han1meviewer.SitesHub.PerverZija.common.PerverZijaConstants
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.common.LeakGalleryConstants
 import com.yenaly.han1meviewer.SitesHub.StrawberryFields.common.StrawberryFieldsConstants
 import com.yenaly.han1meviewer.SitesHub.Thotvid.common.ThotvidConstants
@@ -192,6 +193,18 @@ object SiteDeepLink {
                 segs.size == 2 && segs[0] == "search" -> Target.Search(segs[1].trim())
                 segs.size == 1 ->
                     JavMostConstants.parseVideoReference(url.rehost(JavMostConstants.HOSTNAME))
+                        ?.let { Target.Video(it) }
+
+                else -> null
+            }
+
+            SiteType.COOMER -> when {                else -> null
+            }
+
+            SiteType.PERVERZIJA -> when {
+                segs.isEmpty() -> url.keyword("s")?.let { Target.Search(it) }
+                segs.size == 1 ->
+                    PerverZijaConstants.parseVideoReference(url.rehost(PerverZijaConstants.HOSTNAME))
                         ?.let { Target.Video(it) }
 
                 else -> null

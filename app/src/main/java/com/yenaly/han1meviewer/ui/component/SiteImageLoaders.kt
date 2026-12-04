@@ -49,6 +49,7 @@ object SiteImageLoaders {
         SiteType.XXXTUBE -> com.yenaly.han1meviewer.SitesHub.XXXTube.common.XXXTubeImageLoader.get(context)
         SiteType.THOTVID -> com.yenaly.han1meviewer.SitesHub.Thotvid.common.ThotvidImageLoader.get(context)
         SiteType.JAVMOST -> com.yenaly.han1meviewer.SitesHub.JavMost.common.JavMostImageLoader.get(context)
+        SiteType.PERVERZIJA -> com.yenaly.han1meviewer.SitesHub.PerverZija.common.PerverZijaImageLoader.get(context)
         SiteType.WUMAOBI -> com.yenaly.han1meviewer.SitesHub.Wumaobi.common.WumaobiImageLoader.get(context)
         else -> null
     }

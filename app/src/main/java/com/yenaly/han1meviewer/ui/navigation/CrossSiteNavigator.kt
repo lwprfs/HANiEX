@@ -86,6 +86,7 @@ object CrossSiteNavigator {
         SiteType.XXXTUBE -> "X-X-X.tube"
         SiteType.THOTVID -> "Thotvid"
         SiteType.JAVMOST -> "JavMost"
+        SiteType.PERVERZIJA -> "PerverZija"
         SiteType.COOMER -> "Coomer"
         SiteType.LEAKGALLERY -> "LeakGallery"
         SiteType.WUMAOBI -> "Wumaobi"

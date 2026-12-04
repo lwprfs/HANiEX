@@ -57,6 +57,8 @@ import com.yenaly.han1meviewer.SitesHub.Thotvid.data.local.ThotvidDatabase
 import com.yenaly.han1meviewer.SitesHub.Thotvid.data.local.ThotvidHistoryEntity
 import com.yenaly.han1meviewer.SitesHub.JavMost.data.local.JavMostDatabase
 import com.yenaly.han1meviewer.SitesHub.JavMost.data.local.JavMostHistoryEntity
+import com.yenaly.han1meviewer.SitesHub.PerverZija.data.local.PerverZijaDatabase
+import com.yenaly.han1meviewer.SitesHub.PerverZija.data.local.PerverZijaHistoryEntity
 import com.yenaly.han1meviewer.logic.local.LocalPlaylist
 import com.yenaly.han1meviewer.logic.local.LocalPlaylistStore
 import com.yenaly.han1meviewer.logic.dao.CheckInRecordDatabase
@@ -127,6 +129,7 @@ object BackupManager {
         XXXTUBE_HISTORY(R.string.backup_section_xxxtube_history, Group.DATA),
         THOTVID_HISTORY(R.string.backup_section_thotvid_history, Group.DATA),
         JAVMOST_HISTORY(R.string.backup_section_javmost_history, Group.DATA),
+        PERVERZIJA_HISTORY(R.string.backup_section_perverzija_history, Group.DATA),
         COOMER_HISTORY(R.string.backup_section_coomer_history, Group.DATA),
         LEAKGALLERY_HISTORY(R.string.backup_section_leakgallery_history, Group.DATA),
         LOCAL_PLAYLISTS(R.string.backup_section_local_playlists, Group.DATA),
@@ -197,6 +200,7 @@ object BackupManager {
         val xxxTubeHistories: List<XXXTubeHistoryEntity>? = null,
         val thotvidHistories: List<ThotvidHistoryEntity>? = null,
         val javMostHistories: List<JavMostHistoryEntity>? = null,
+        val perverZijaHistories: List<PerverZijaHistoryEntity>? = null,
         val coomerHistories: List<CoomerHistoryEntity>? = null,
         val leakgalleryHistories: List<LeakGalleryHistoryEntity>? = null,
         val localPlaylists: List<LocalPlaylist>? = null,
@@ -493,6 +497,11 @@ object BackupManager {
                 deleteAll(); insertAll(it)
             }
         }
+        backup.perverZijaHistories?.takeIf { Section.PERVERZIJA_HISTORY in sections }?.let {
+            PerverZijaDatabase.getInstance(context).perverZijaHistoryDao().apply {
+                deleteAll(); insertAll(it)
+            }
+        }
         backup.localPlaylists?.takeIf { Section.LOCAL_PLAYLISTS in sections }?.let {
             LocalPlaylistStore.replaceAll(it)
         }
@@ -625,6 +634,8 @@ object BackupManager {
                 ThotvidDatabase.getInstance(context).thotvidHistoryDao().getAllHistorySync() else null,
             javMostHistories = if (Section.JAVMOST_HISTORY in sections)
                 JavMostDatabase.getInstance(context).javMostHistoryDao().getAllHistorySync() else null,
+            perverZijaHistories = if (Section.PERVERZIJA_HISTORY in sections)
+                PerverZijaDatabase.getInstance(context).perverZijaHistoryDao().getAllHistorySync() else null,
             localPlaylists = if (Section.LOCAL_PLAYLISTS in sections)
                 LocalPlaylistStore.playlists.value else null,
         )

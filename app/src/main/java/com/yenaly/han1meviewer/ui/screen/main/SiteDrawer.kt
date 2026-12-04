@@ -525,6 +525,31 @@ fun siteDrawerSections(context: Context, site: SiteType, loggedIn: Boolean): Lis
             ),
         )
 
+        SiteType.PERVERZIJA -> listOf(
+            SiteDrawerSection(
+                browse,
+                listOf(
+                    home,
+                    checkIn,
+                    entry(str(R.string.search), R.drawable.ic_baseline_search_24, com.yenaly.han1meviewer.SitesHub.PerverZija.ui.navigation.PerverZijaSearchRoute()),
+                ) + com.yenaly.han1meviewer.SitesHub.PerverZija.common.PerverZijaConstants.SECTIONS.drop(1).map {
+                    entry(
+                        it.title,
+                        R.drawable.baseline_grid_24,
+                        com.yenaly.han1meviewer.SitesHub.PerverZija.ui.navigation.PerverZijaListRoute(it.title, it.path),
+                    )
+                } + listOf(
+                    entry(str(R.string.perverzija_studios), R.drawable.baseline_grid_24, com.yenaly.han1meviewer.SitesHub.PerverZija.ui.navigation.PerverZijaBrowseRoute("studios")),
+                    entry(str(R.string.perverzija_stars), R.drawable.baseline_grid_24, com.yenaly.han1meviewer.SitesHub.PerverZija.ui.navigation.PerverZijaBrowseRoute("stars")),
+                    entry(str(R.string.perverzija_tags), R.drawable.baseline_grid_24, com.yenaly.han1meviewer.SitesHub.PerverZija.ui.navigation.PerverZijaBrowseRoute("tags")),
+                ),
+            ),
+            SiteDrawerSection(
+                library,
+                listOf(entry(str(R.string.watch_history), history, com.yenaly.han1meviewer.SitesHub.PerverZija.ui.navigation.PerverZijaHistoryRoute)),
+            ),
+        )
+
         SiteType.BUONDUA -> listOf(
             SiteDrawerSection(
                 browse,

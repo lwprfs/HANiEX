@@ -372,6 +372,19 @@ object PlaylistDownloader {
                 noVideo()
             }
 
+            SiteType.SUPJAV -> {                noVideo()
+            }
+
+            SiteType.PERVERZIJA -> {
+                val detail = com.yenaly.han1meviewer.SitesHub.PerverZija.data.remote.PerverZijaRepo
+                    .detail(code).getOrThrow()
+                val stream = com.yenaly.han1meviewer.SitesHub.PerverZija.data.remote.PerverZijaRepo
+                    .streams(detail).firstOrNull() ?: noVideo()
+                com.yenaly.han1meviewer.SitesHub.PerverZija.data.remote.PerverZijaNetwork
+                    .rememberStreamReferer(code, stream.referer)
+                video(stream.url, stream.label, detail.title, detail.coverUrl)
+            }
+
             SiteType.SUPJAV -> {
                 val settings = com.yenaly.han1meviewer.SitesHub.SupJav.common.SupJavSettings
                 val supported = com.yenaly.han1meviewer.SitesHub.SupJav.common.SupJavConstants

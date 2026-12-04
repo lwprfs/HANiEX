@@ -21,6 +21,7 @@ import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.navigation.RedGifsNavHost
 import com.yenaly.han1meviewer.SitesHub.XXXTube.ui.navigation.XXXTubeNavHost
 import com.yenaly.han1meviewer.SitesHub.Thotvid.ui.navigation.ThotvidNavHost
 import com.yenaly.han1meviewer.SitesHub.JavMost.ui.navigation.JavMostNavHost
+import com.yenaly.han1meviewer.SitesHub.PerverZija.ui.navigation.PerverZijaNavHost
 import com.yenaly.han1meviewer.SitesHub.XHamster.ui.navigation.XHamsterNavHost
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.navigation.HentaiMamaNavHost
 import com.yenaly.han1meviewer.SitesHub.MissAV.ui.navigation.MissAvNavHost
@@ -248,6 +249,14 @@ fun UnifiedMainNavHost(
             }
             SiteType.JAVMOST -> {
                 JavMostNavHost(
+                    activity = activity,
+                    navigator = navigator,
+                    navigationState = navigationState,
+                    onDestinationChanged = onDestinationChanged,
+                )
+            }
+            SiteType.PERVERZIJA -> {
+                PerverZijaNavHost(
                     activity = activity,
                     navigator = navigator,
                     navigationState = navigationState,

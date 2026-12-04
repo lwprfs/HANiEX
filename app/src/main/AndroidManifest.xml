@@ -67,6 +67,12 @@
             android:launchMode="singleTask"/>
 
         <activity
+            android:name=".SitesHub.PerverZija.cloudflare.PerverZijaCloudflareActivity"
+            android:theme="@style/Theme.Hanime"
+            android:exported="false"
+            android:launchMode="singleTask"/>
+
+        <activity
             android:name=".SitesHub.JavMost.cloudflare.JavMostCloudflareActivity"
             android:theme="@style/Theme.Hanime"
             android:exported="false"
@@ -467,6 +473,9 @@
                 <!-- JavMost -->
                 <data android:host="javmost.ws" />
                 <data android:host="*.javmost.ws" />
+                <!-- PerverZija -->
+                <data android:host="perverzija.com" />
+                <data android:host="*.perverzija.com" />
                 <!-- Coomer -->
                 <data android:host="coomerfans.com" />
                 <data android:host="*.coomerfans.com" />

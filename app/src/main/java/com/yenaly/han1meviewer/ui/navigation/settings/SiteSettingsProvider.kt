@@ -132,6 +132,7 @@ fun siteMainRows(site: SiteType): List<SiteSettingsRow> {
         SiteType.XXXTUBE -> playback(R.string.xxxtube_settings_playback_title, R.string.xxxtube_settings_playback_summary, XXXTubeSettingsRoute)
         SiteType.THOTVID -> playback(R.string.thotvid_settings_playback_title, R.string.thotvid_settings_playback_summary, ThotvidSettingsRoute)
         SiteType.JAVMOST -> playback(R.string.javmost_settings_playback_title, R.string.javmost_settings_playback_summary, JavMostSettingsRoute)
+        SiteType.PERVERZIJA -> playback(R.string.perverzija_settings_playback_title, R.string.perverzija_settings_playback_summary, com.yenaly.han1meviewer.SitesHub.PerverZija.ui.navigation.PerverZijaSettingsRoute)
         SiteType.COOMER -> playback(R.string.coomer_settings_title, R.string.coomer_settings_summary, CoomerSettingsRoute)
         SiteType.LEAKGALLERY -> playback(R.string.leakgallery_settings_title, R.string.leakgallery_settings_summary, LeakGallerySettingsRoute)
 
@@ -261,6 +262,9 @@ private fun siteResetAction(site: SiteType): (suspend () -> Unit)? = when (site)
     }
     SiteType.JAVMOST -> {
         { com.yenaly.han1meviewer.SitesHub.JavMost.common.JavMostSettings.resetToDefaults() }
+    }
+    SiteType.PERVERZIJA -> {
+        { com.yenaly.han1meviewer.SitesHub.PerverZija.common.PerverZijaSettings.resetToDefaults() }
     }
     else -> null
 }

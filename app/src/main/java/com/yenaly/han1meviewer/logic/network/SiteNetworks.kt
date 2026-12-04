@@ -284,6 +284,14 @@ object SiteNetworks {
             cloudflareFronted = true,
         ),
         SiteNetworkProfile(
+            siteType = SiteType.PERVERZIJA,
+            displayName = "PerverZija",
+            catalogKey = null,
+            defaultUrls = { listOf("https://tube.perverzija.com") },
+            trailingSlash = false,
+            cloudflareFronted = true,
+        ),
+        SiteNetworkProfile(
             siteType = SiteType.COOMER,
             displayName = "Coomer",
             catalogKey = null,

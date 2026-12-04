@@ -54,6 +54,7 @@ object SettingsKeys {
         "supjav_subtitlecat_translate",
         "javmost_auto_fallback", "javmost_pref_quality", "javmost_subtitle_source",
         "javmost_subtitlecat_language", "javmost_subtitlecat_translate",
+        "perverzija_pref_quality", "perverzija_section_order", "perverzija_sections_hidden",
         "thotvid_section_order", "thotvid_sections_hidden",
         "wumaobi_pref_quality", "wumaobi_section_order", "wumaobi_sections_hidden",
         "xxxtube_section_order", "xxxtube_sections_hidden",

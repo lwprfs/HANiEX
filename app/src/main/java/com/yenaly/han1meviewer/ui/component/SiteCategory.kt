@@ -60,7 +60,7 @@ enum class SiteCategory(
         R.string.site_category_video, R.drawable.badge_site_category_video,
         listOf(
             SiteType.ROUVIDEO, SiteType.XHAMSTER, SiteType.XXXTUBE, SiteType.FULLVIDEOS,
-            SiteType.FUCKINGSESSION, SiteType.HORNYSIMP, SiteType.THOTVID,
+            SiteType.FUCKINGSESSION, SiteType.HORNYSIMP, SiteType.THOTVID, SiteType.PERVERZIJA,
         ),
     );
 

@@ -260,6 +260,13 @@ val DefaultSiteSwitchOptions: List<SiteSwitchOption> = listOf(
         accentColor = Color(0xFFE53935),
     ),
     SiteSwitchOption(
+        name = "PerverZija",
+        description = applicationContext.getString(R.string.site_perverzija_description),
+        siteType = SiteType.PERVERZIJA,
+        logoRes = R.drawable.s_switch_perverzija,
+        accentColor = Color(0xFFD81B60),
+    ),
+    SiteSwitchOption(
         name = "Wumaobi",
         description = applicationContext.getString(R.string.site_wumaobi_description),
         siteType = SiteType.WUMAOBI,
