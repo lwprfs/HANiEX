@@ -22,6 +22,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.Scene
 import androidx.navigation3.ui.NavDisplay
+import com.yenaly.han1meviewer.AppearancePreferences
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.ui.component.social.LocalSocialStyle
 import com.yenaly.han1meviewer.ui.component.social.SiteSocialStyle
@@ -71,7 +72,9 @@ fun SiteNavDisplay(
 }
 
 private fun AnimatedContentTransitionScope<Scene<NavKey>>.siteForwardTransform(): ContentTransform =
-    slideIntoContainer(
+    if (!AppearancePreferences.state.value.animationsEnabled) {
+        EnterTransition.None togetherWith ExitTransition.None
+    } else slideIntoContainer(
         towards = AnimatedContentTransitionScope.SlideDirection.Start,
         animationSpec = tween(450, easing = FastOutSlowInEasing)
     ) + fadeIn(animationSpec = tween(450)) togetherWith
@@ -82,7 +85,9 @@ private fun AnimatedContentTransitionScope<Scene<NavKey>>.siteForwardTransform()
         ) + scaleOut(targetScale = 0.9f) + fadeOut(animationSpec = tween(300))
 
 private fun AnimatedContentTransitionScope<Scene<NavKey>>.siteBackTransform(): ContentTransform =
-    slideIntoContainer(
+    if (!AppearancePreferences.state.value.animationsEnabled) {
+        EnterTransition.None togetherWith ExitTransition.None
+    } else slideIntoContainer(
         towards = AnimatedContentTransitionScope.SlideDirection.End,
         initialOffset = { it / 3 },
         animationSpec = tween(450, easing = FastOutSlowInEasing)

@@ -7,7 +7,13 @@ import android.os.Build
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Shapes
+import androidx.compose.ui.unit.dp
+import com.yenaly.han1meviewer.UiDensity
+import com.yenaly.han1meviewer.UiStyle
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
@@ -124,10 +130,15 @@ fun HanimeTheme(
             } else {
                 systemMetrics.density
             }
-            val appDensity = remember(resolvedDensity, fontScale) {
-                Density(resolvedDensity, fontScale)
+            val appDensity = remember(resolvedDensity, fontScale, appearance.uiDensity) {
+                densityFor(resolvedDensity, fontScale, appearance.uiDensity)
             }
-            AppMaterialTheme(colorScheme = colorScheme, density = appDensity, content = content)
+            AppMaterialTheme(
+                colorScheme = colorScheme,
+                density = appDensity,
+                shapes = shapesFor(appearance.uiStyle),
+                content = content,
+            )
         }
     }
 }
@@ -136,20 +147,53 @@ fun HanimeTheme(
 private fun AppMaterialTheme(
     colorScheme: ColorScheme,
     density: Density,
+    shapes: Shapes,
     content: @Composable () -> Unit,
 ) {
     CompositionLocalProvider(LocalDensity provides density) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = AppTypography,
-            shapes = AppShapes,
+            shapes = shapes,
             content = content,
         )
     }
 }
 
+/**
+ * Builds the [Density] for an interface-density choice. dp values are multiplied by
+ * [UiDensity.scale] while the font scale is divided by it, so text keeps the exact on-screen size
+ * the font-size setting asks for and only spacing, icons and containers grow or shrink.
+ */
+fun densityFor(baseDensity: Float, fontScale: Float, uiDensity: UiDensity): Density {
+    val factor = uiDensity.scale
+    return Density(baseDensity * factor, fontScale / factor)
+}
+
+/** Shape set for a [UiStyle]; [UiStyle.DEFAULT] is the app's original [AppShapes]. */
+fun shapesFor(style: UiStyle): Shapes = when (style) {
+    UiStyle.DEFAULT -> AppShapes
+    UiStyle.MODERN -> Shapes(
+        extraSmall = RoundedCornerShape(10.dp),
+        small = RoundedCornerShape(16.dp),
+        medium = RoundedCornerShape(24.dp),
+        large = RoundedCornerShape(30.dp),
+        extraLarge = RoundedCornerShape(40.dp),
+    )
+
+    UiStyle.MINIMAL -> Shapes(
+        extraSmall = RoundedCornerShape(2.dp),
+        small = RoundedCornerShape(4.dp),
+        medium = RoundedCornerShape(6.dp),
+        large = RoundedCornerShape(8.dp),
+        extraLarge = RoundedCornerShape(12.dp),
+    )
+}
+
 private val ThemeColorAnimationSpec: AnimationSpec<Color> =
     tween(durationMillis = 320, easing = FastOutSlowInEasing)
+
+private val NoColorAnimationSpec: AnimationSpec<Color> = snap()
 
 @Composable
 private fun animateColorScheme(target: ColorScheme): ColorScheme = target.copy(
@@ -231,7 +275,12 @@ private fun animateColorScheme(target: ColorScheme): ColorScheme = target.copy(
 private fun animateSchemeColor(target: Color, label: String): Color =
     animateColorAsState(
         targetValue = target,
-        animationSpec = ThemeColorAnimationSpec,
+        // HanimeTheme already collects the appearance state, so a change recomposes through here.
+        animationSpec = if (AppearancePreferences.state.value.animationsEnabled) {
+            ThemeColorAnimationSpec
+        } else {
+            NoColorAnimationSpec
+        },
         label = label,
     ).value
 

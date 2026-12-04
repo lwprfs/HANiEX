@@ -75,6 +75,23 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.OutputStream
 
+/** Summary of a backup file produced by [BackupManager.inspect]. */
+data class BackupInfo(
+    val version: Int,
+    val appVersionName: String,
+    val appVersionCode: Int,
+    val exportedAt: Long,
+    val sections: Set<BackupManager.Section>,
+    val settingsKeys: Set<String>,
+)
+
+class BackupInvalidException(
+    val reason: Reason,
+    cause: Throwable? = null,
+) : Exception(reason.name, cause) {
+    enum class Reason { UNREADABLE, NOT_A_BACKUP, EMPTY, NEWER_VERSION }
+}
+
 object BackupManager {
     private const val BACKUP_VERSION = 1
 
@@ -217,14 +234,96 @@ object BackupManager {
         } ?: error("Unable to open backup file")
     }
 
+    /**
+     * Reads [uri] and reports what it contains without changing any app data.
+     *
+     * @throws BackupInvalidException if the file is unreadable, not a HANiEX backup, empty, or was
+     * written by a newer, incompatible backup format.
+     */
+    suspend fun inspect(context: Context, uri: Uri): BackupInfo {
+        val backup = decode(context, uri)
+        val sections = sectionsOf(backup)
+        if (sections.isEmpty()) throw BackupInvalidException(BackupInvalidException.Reason.EMPTY)
+        return BackupInfo(
+            version = backup.version,
+            appVersionName = backup.appVersionName,
+            appVersionCode = backup.appVersionCode,
+            exportedAt = backup.exportedAt,
+            sections = sections,
+            settingsKeys = backup.settings?.keys.orEmpty(),
+        )
+    }
+
+    private fun decode(context: Context, uri: Uri): BackupData {
+        val text = try {
+            context.contentResolver.openInputStream(uri)?.use { it.bufferedReader().readText() }
+        } catch (e: Exception) {
+            throw BackupInvalidException(BackupInvalidException.Reason.UNREADABLE, e)
+        } ?: throw BackupInvalidException(BackupInvalidException.Reason.UNREADABLE)
+        val backup = try {
+            json.decodeFromString<BackupData>(text)
+        } catch (e: Exception) {
+            throw BackupInvalidException(BackupInvalidException.Reason.NOT_A_BACKUP, e)
+        }
+        if (backup.version > BACKUP_VERSION) {
+            throw BackupInvalidException(BackupInvalidException.Reason.NEWER_VERSION)
+        }
+        return backup
+    }
+
+    private fun sectionsOf(backup: BackupData): Set<Section> = buildSet {
+        if (backup.settings != null) add(Section.SETTINGS)
+        if (backup.hKeyframes != null) add(Section.KEYFRAMES)
+        if (backup.checkInRecords != null || backup.sideDishes != null) add(Section.CHECK_IN)
+        if (backup.watchHistories != null) add(Section.HANIME_HISTORY)
+        if (backup.downloadGroups != null || backup.downloads != null ||
+            backup.downloadCategories != null || backup.downloadCategoryCrossRefs != null
+        ) add(Section.DOWNLOADS)
+        if (backup.missAvHistories != null) add(Section.MISSAV_HISTORY)
+        if (backup.hentaiMamaHistories != null) add(Section.HENTAIMAMA_HISTORY)
+        if (backup.onAirHistories != null) add(Section.ONAIR_HISTORY)
+        if (backup.strawberryHistories != null) add(Section.STRAWBERRY_HISTORY)
+        if (backup.fapFolderHistories != null) add(Section.FAPFOLDER_HISTORY)
+        if (backup.supJavHistories != null) add(Section.SUPJAV_HISTORY)
+        if (backup.rouVideoHistories != null) add(Section.ROUVIDEO_HISTORY)
+        if (backup.xHamsterHistories != null) add(Section.XHAMSTER_HISTORY)
+        if (backup.buonduaHistories != null) add(Section.BUONDUA_HISTORY)
+        if (backup.blinkgirlHistories != null) add(Section.BLINKGIRL_HISTORY)
+        if (backup.cosplayteleHistories != null) add(Section.COSPLAYTELE_HISTORY)
+        if (backup.cosplayboobsHistories != null) add(Section.COSPLAYBOOBS_HISTORY)
+        if (backup.strawberryFieldsHistories != null) add(Section.STRAWBERRYFIELDS_HISTORY)
+        if (backup.coserHistories != null) add(Section.COSER_HISTORY)
+        if (backup.fullVideosHistories != null) add(Section.FULLVIDEOS_HISTORY)
+        if (backup.fuckingSessionHistories != null) add(Section.FUCKINGSESSION_HISTORY)
+        if (backup.hornySimpHistories != null) add(Section.HORNYSIMP_HISTORY)
+        if (backup.wumaobiHistories != null) add(Section.WUMAOBI_HISTORY)
+        if (backup.xxxTubeHistories != null) add(Section.XXXTUBE_HISTORY)
+        if (backup.thotvidHistories != null) add(Section.THOTVID_HISTORY)
+        if (backup.javMostHistories != null) add(Section.JAVMOST_HISTORY)
+        if (backup.coomerHistories != null) add(Section.COOMER_HISTORY)
+        if (backup.leakgalleryHistories != null) add(Section.LEAKGALLERY_HISTORY)
+        if (backup.localPlaylists != null) add(Section.LOCAL_PLAYLISTS)
+        backup.cookies?.keys?.forEach { name ->
+            Section.entries.firstOrNull { it.name == name && it.group == Section.Group.COOKIES }
+                ?.let { add(it) }
+        }
+        if (!backup.fapFolderCookies.isNullOrBlank()) add(Section.COOKIES_FAPFOLDER)
+        if (!backup.strawberryCookies.isNullOrBlank()) add(Section.COOKIES_STRAWBERRY)
+    }
+
+    /**
+     * Restores the chosen [sections].
+     *
+     * @param settingsKeyFilter when set, only settings whose key passes the filter are applied,
+     * which allows restoring e.g. only appearance or only security preferences.
+     */
     suspend fun importFrom(
         context: Context,
         uri: Uri,
         sections: Set<Section> = Section.entries.toSet(),
+        settingsKeyFilter: ((String) -> Boolean)? = null,
     ) {
-        val backup = context.contentResolver.openInputStream(uri)?.use { inputStream ->
-            json.decodeFromString<BackupData>(inputStream.bufferedReader().readText())
-        } ?: error("Unable to open backup file")
+        val backup = decode(context, uri)
 
         backup.hKeyframes?.takeIf { Section.KEYFRAMES in sections }?.let { hKeyframes ->
             MiscellanyDatabase.instance.hKeyframeDao.apply {
@@ -411,7 +510,12 @@ object BackupManager {
             LocalPlaylistStore.replaceAll(it)
         }
 
-        backup.settings?.takeIf { Section.SETTINGS in sections }?.let { applyPrefs(it) }
+        backup.settings?.takeIf { Section.SETTINGS in sections }?.let { settings ->
+            applyPrefs(
+                if (settingsKeyFilter == null) settings
+                else settings.filterKeys(settingsKeyFilter)
+            )
+        }
 
         backup.cookies?.forEach { (sectionName, prefs) ->
             val section = Section.entries.firstOrNull { it.name == sectionName } ?: return@forEach

@@ -93,4 +93,16 @@ object SettingsPreferenceKeys {
     const val HIDE_APP_PREVIEW = "hide_app_preview"
     const val DOWNLOAD_WIFI_ONLY = "download_wifi_only"
     const val CARD_LONG_PRESS_PLAYLIST = "card_long_press_playlist"
+
+    /** Shape language of Material components: default / modern / minimal. */
+    const val UI_STYLE = "ui_style"
+
+    /** Interface density: compact / comfortable / spacious. */
+    const val UI_DENSITY = "ui_density"
+
+    /** Whether decorative interface animations (theme fades, screen transitions) run. */
+    const val UI_ANIMATIONS = "ui_animations"
+
+    /** Seconds in the background before the app lock asks again; -1 = only on app start. */
+    const val APP_LOCK_TIMEOUT = "app_lock_timeout_seconds"
 }

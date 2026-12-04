@@ -17,6 +17,7 @@ import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
+import android.os.SystemClock
 import android.os.Looper
 import android.util.Log
 import androidx.activity.compose.setContent
@@ -38,6 +39,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -126,6 +128,10 @@ import com.yenaly.han1meviewer.ui.navigation.main.VideoRoute
 import com.yenaly.han1meviewer.ui.navigation.settings.SettingsPreferenceKeys
 import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home.homepage.HomePageViewModel
 import com.yenaly.han1meviewer.ui.screen.main.MainActivityContent
+import com.yenaly.han1meviewer.logic.setup.SetupPreferences
+import com.yenaly.han1meviewer.ui.navigation.settings.SettingsPreferenceKeys as PrefKeys
+import com.yenaly.han1meviewer.ui.screen.setup.SetupFinishResult
+import com.yenaly.han1meviewer.ui.screen.setup.SetupWizardHost
 import com.yenaly.han1meviewer.videoUrlRegex
 import com.yenaly.han1meviewer.util.textFromClipboard
 import com.yenaly.han1meviewer.util.ClipboardVideoLinkGuard
@@ -156,6 +162,13 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
         get() = ::navigator.isInitialized
     val snackbarHostState = SnackbarHostState()
     private var showAuthGuard by mutableStateOf(true)
+
+    /** True until the first-time setup wizard was finished or skipped (see [SetupPreferences]). */
+    private var showSetup by mutableStateOf(false)
+
+    private var lastStopElapsed = 0L
+    private var relockInProgress = false
+    private var showLockCover by mutableStateOf(false)
 
     private val pendingNavigationRequests = Channel<Intent>(Channel.BUFFERED)
     private var currentVideoHost: VideoPageHost? = null
@@ -230,29 +243,47 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
                 }
             }
 
-            MainActivityContent(
-                activity = this,
-                viewModel = viewModel,
-                pendingNavigationRequests = remember { pendingNavigationRequests.receiveAsFlow() },
-                snackbarHostState = snackbarHostState,
-                showAuthGuard = showAuthGuard,
-                onLogoutClick = { requestLogout(false) },
-                onRequireLogin = { gotoLoginActivity() },
-                onSwitchSiteClick = { requestSiteSwitch() },
-                onNavigatorReady = {
-                    navigator = it
-                    Log.d(TAG, "Navigator ready for site: ${Preferences.siteType}")
-                },
-                siteChangeKey = _siteChanged.value,
-            )
+            if (showSetup) {
+                com.yenaly.han1meviewer.ui.theme.HanimeTheme {
+                    SetupWizardHost(
+                        activity = this@MainActivity,
+                        onFinished = { onSetupFinished(it) },
+                    )
+                }
+            } else {
+                MainActivityContent(
+                    activity = this,
+                    viewModel = viewModel,
+                    pendingNavigationRequests = remember { pendingNavigationRequests.receiveAsFlow() },
+                    snackbarHostState = snackbarHostState,
+                    showAuthGuard = showAuthGuard,
+                    onLogoutClick = { requestLogout(false) },
+                    onRequireLogin = { gotoLoginActivity() },
+                    onSwitchSiteClick = { requestSiteSwitch() },
+                    onNavigatorReady = {
+                        navigator = it
+                        Log.d(TAG, "Navigator ready for site: ${Preferences.siteType}")
+                    },
+                    siteChangeKey = _siteChanged.value,
+                )
 
-            if (showSiteSelectDialog) {
-                SiteSelectionDialog(
-                    onDismiss = { showSiteSelectDialog = false },
-                    onSiteSelected = { siteType ->
-                        switchToSite(siteType)
-                        showSiteSelectDialog = false
-                    }
+                if (showSiteSelectDialog) {
+                    SiteSelectionDialog(
+                        onDismiss = { showSiteSelectDialog = false },
+                        onSiteSelected = { siteType ->
+                            switchToSite(siteType)
+                            showSiteSelectDialog = false
+                        }
+                    )
+                }
+            }
+
+            if (showLockCover) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black)
+                        .clickable(enabled = true, onClick = {}),
                 )
             }
         }
@@ -272,6 +303,7 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
         super.onCreate(savedInstanceState)
 
         val prefs = SettingsStore.sharedPreferencesFor(this)
+        showSetup = !SetupPreferences.isCompleted(this)
         val useLock = prefs.getBoolean("use_lock_screen", false)
 
         if (useLock && isDeviceSecureCompat(this)) {
@@ -424,13 +456,8 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
         NavigationManager.navigateToHome()
     }
 
-    fun switchToSite(siteType: SiteType, thenOpen: PendingVideoOpen? = null) {
-        Log.d(TAG, "switchToSite called: $siteType")
-        pendingOpenAfterSwitch = thenOpen
-        Log.d(TAG, "Current baseUrl before: ${Preferences.baseUrl}")
-
-        Preferences.siteType = siteType
-
+    /** Rebuilds the network stack of [siteType]; shared by site switching and first-time setup. */
+    private fun rebuildNetworkFor(siteType: SiteType) {
         when (siteType) {
             SiteType.HANIME, SiteType.JAVCHU -> {
                 HanimeNetwork.rebuildNetwork()
@@ -526,6 +553,39 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
                 com.yenaly.han1meviewer.SitesHub.Wumaobi.data.remote.WumaobiNetwork.rebuildNetwork()
             }
         }
+    }
+
+    /**
+     * Called when the setup wizard ends. The preferences were already written by the wizard
+     * (nothing is written when it was skipped); this only brings the running app in line.
+     */
+    private fun onSetupFinished(result: SetupFinishResult?) {
+        if (result != null) {
+            if (result.siteChanged) {
+                rebuildNetworkFor(result.site)
+                _siteChanged.value = System.currentTimeMillis()
+                if (result.site == SiteType.HANIME || result.site == SiteType.JAVCHU) {
+                    viewModel.getHomePage(force = true)
+                }
+            }
+            if (result.launcherSwitchFailed) {
+                GlobalToasts.show(
+                    getString(R.string.setup_icon_failed),
+                    level = GlobalToasts.ToastLevel.WARNING,
+                )
+            }
+        }
+        showSetup = false
+    }
+
+    fun switchToSite(siteType: SiteType, thenOpen: PendingVideoOpen? = null) {
+        Log.d(TAG, "switchToSite called: $siteType")
+        pendingOpenAfterSwitch = thenOpen
+        Log.d(TAG, "Current baseUrl before: ${Preferences.baseUrl}")
+
+        Preferences.siteType = siteType
+
+        rebuildNetworkFor(siteType)
 
         Log.d(TAG, "New baseUrl after: ${Preferences.baseUrl}")
         Log.d(TAG, "New displayUrl: ${Preferences.displayUrl}")
@@ -715,6 +775,38 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
         super.onStart()
         registerPipReceiver()
         pendingClipboardCheck = true
+        maybeRelock()
+    }
+
+    /**
+     * Asks for authentication again after the app spent longer in the background than the
+     * "automatic lock" option allows. Only active when the app lock is on; the default
+     * (only on app start) never re-locks here.
+     */
+    private fun maybeRelock() {
+        if (!hasAuthenticated || relockInProgress || showSetup || lastStopElapsed == 0L) return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P || isInPictureInPictureMode) return
+        val prefs = SettingsStore.sharedPreferencesFor(this)
+        if (!prefs.getBoolean(PrefKeys.USE_LOCK_SCREEN, false)) return
+        val timeout = prefs.getInt(PrefKeys.APP_LOCK_TIMEOUT, -1)
+        if (timeout < 0) return
+        if (SystemClock.elapsedRealtime() - lastStopElapsed < timeout * 1000L) return
+        // No secure lock anymore: never lock the user out of the app (same rule as at startup).
+        if (!isDeviceSecureCompat(this)) return
+        relockInProgress = true
+        showLockCover = true
+        authenticate(
+            this,
+            onSuccess = {
+                relockInProgress = false
+                showLockCover = false
+                lastStopElapsed = 0L
+            },
+            onFailed = {
+                relockInProgress = false
+                finish()
+            },
+        )
     }
 
     override fun onResume() {
@@ -749,6 +841,7 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
 
     override fun onStop() {
         super.onStop()
+        if (!relockInProgress) lastStopElapsed = SystemClock.elapsedRealtime()
         PipSupport.updateInPip(isInPictureInPictureMode)
         runCatching { unregisterReceiver(pipActionReceiver) }
     }

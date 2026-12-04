@@ -18,6 +18,9 @@ data class AppearanceState(
     val language: String,
     val fontScale: AppFontScale,
     val ignoreSystemDisplaySize: Boolean,
+    val uiStyle: UiStyle = UiStyle.DEFAULT,
+    val uiDensity: UiDensity = UiDensity.COMFORTABLE,
+    val animationsEnabled: Boolean = true,
 ) {
     companion object {
         val Default = AppearanceState(
@@ -27,7 +30,38 @@ data class AppearanceState(
             language = "system",
             fontScale = AppFontScale.DEFAULT,
             ignoreSystemDisplaySize = AppDisplayDensity.DEFAULT_ENABLED,
+            uiStyle = UiStyle.DEFAULT,
+            uiDensity = UiDensity.COMFORTABLE,
+            animationsEnabled = true,
         )
+    }
+}
+
+/**
+ * Shape language applied to every Material component through [com.yenaly.han1meviewer.ui.theme.shapesFor].
+ */
+enum class UiStyle(val key: String) {
+    DEFAULT("default"),
+    MODERN("modern"),
+    MINIMAL("minimal");
+
+    companion object {
+        fun fromKey(key: String?): UiStyle = entries.firstOrNull { it.key == key } ?: DEFAULT
+    }
+}
+
+/**
+ * Interface density. [scale] multiplies dp-based sizes (spacing, icons, cards) while text keeps
+ * its on-screen size, see [com.yenaly.han1meviewer.ui.theme.HanimeTheme].
+ */
+enum class UiDensity(val key: String, val scale: Float) {
+    COMPACT("compact", 0.92f),
+    COMFORTABLE("comfortable", 1f),
+    SPACIOUS("spacious", 1.08f);
+
+    companion object {
+        fun fromKey(key: String?): UiDensity =
+            entries.firstOrNull { it.key == key } ?: COMFORTABLE
     }
 }
 
@@ -40,6 +74,9 @@ object AppearancePreferences {
         SettingsPreferenceKeys.APP_LANGUAGE,
         SettingsPreferenceKeys.APP_FONT_SCALE,
         SettingsPreferenceKeys.IGNORE_SYSTEM_DISPLAY_SIZE,
+        SettingsPreferenceKeys.UI_STYLE,
+        SettingsPreferenceKeys.UI_DENSITY,
+        SettingsPreferenceKeys.UI_ANIMATIONS,
     )
 
     private lateinit var prefs: SharedPreferences
@@ -76,5 +113,8 @@ object AppearancePreferences {
             SettingsPreferenceKeys.IGNORE_SYSTEM_DISPLAY_SIZE,
             AppDisplayDensity.DEFAULT_ENABLED
         ),
+        uiStyle = UiStyle.fromKey(prefs.getString(SettingsPreferenceKeys.UI_STYLE, null)),
+        uiDensity = UiDensity.fromKey(prefs.getString(SettingsPreferenceKeys.UI_DENSITY, null)),
+        animationsEnabled = prefs.getBoolean(SettingsPreferenceKeys.UI_ANIMATIONS, true),
     )
 }

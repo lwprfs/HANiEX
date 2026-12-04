@@ -25,6 +25,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.Scene
 import androidx.navigation3.ui.NavDisplay
 import androidx.window.core.layout.WindowSizeClass
+import com.yenaly.han1meviewer.AppearancePreferences
 import com.yenaly.han1meviewer.ui.activity.MainActivity
 import com.yenaly.han1meviewer.ui.navigation.Navigator
 import com.yenaly.han1meviewer.ui.navigation.NavigationState
@@ -333,6 +334,9 @@ fun MainNavHost(
 
                     suppressSettingsPaneTransition(isExpandedWidth) ->
                         EnterTransition.None togetherWith ExitTransition.None
+
+                    !AppearancePreferences.state.value.animationsEnabled ->
+                        EnterTransition.None togetherWith ExitTransition.None
                     else -> slideIntoContainer(
                         towards = AnimatedContentTransitionScope.SlideDirection.Start,
                         animationSpec = tween(450, easing = FastOutSlowInEasing)
@@ -345,9 +349,17 @@ fun MainNavHost(
                 }
             },
 
-            popTransitionSpec = { mainPopTransform(suppressSettingsPaneTransition(isExpandedWidth)) },
+            popTransitionSpec = {
+                mainPopTransform(
+                    suppressSettingsPaneTransition(isExpandedWidth) ||
+                        !AppearancePreferences.state.value.animationsEnabled
+                )
+            },
             predictivePopTransitionSpec = { _ ->
-                mainPopTransform(suppressSettingsPaneTransition(isExpandedWidth))
+                mainPopTransform(
+                    suppressSettingsPaneTransition(isExpandedWidth) ||
+                        !AppearancePreferences.state.value.animationsEnabled
+                )
             },
             entryProvider = entryProvider,
         )
