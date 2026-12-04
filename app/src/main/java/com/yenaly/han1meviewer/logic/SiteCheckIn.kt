@@ -43,6 +43,7 @@ object SiteCheckIn {
         SiteType.REDGIFS -> "redgifs"
         SiteType.XXXTUBE -> "xxxtube"
         SiteType.THOTVID -> "thotvid"
+        SiteType.JAVMOST -> "javmost"
         SiteType.COOMER -> "coomer"
         SiteType.LEAKGALLERY -> "leakgallery"
         SiteType.WUMAOBI -> "wumaobi"
@@ -77,6 +78,7 @@ object SiteCheckIn {
             "redgifs" -> SiteType.REDGIFS
             "xxxtube" -> SiteType.XXXTUBE
             "thotvid" -> SiteType.THOTVID
+            "javmost" -> SiteType.JAVMOST
             "coomer" -> SiteType.COOMER
             "leakgallery" -> SiteType.LEAKGALLERY
             "wumaobi" -> SiteType.WUMAOBI
@@ -381,6 +383,18 @@ object SiteCheckIn {
                         releaseDate = 0L,
                         watchDate = it.watchDate,
                         videoCode = dishCode(SiteType.THOTVID, it.videoCode),
+                    )
+                }
+        }
+        runCatching {
+            com.yenaly.han1meviewer.SitesHub.JavMost.data.local.JavMostDatabase.getInstance(context)
+                .javMostHistoryDao().getPage(limit, 0).forEach {
+                    result += WatchHistoryEntity(
+                        coverUrl = it.coverUrl,
+                        title = it.title,
+                        releaseDate = 0L,
+                        watchDate = it.watchDate,
+                        videoCode = dishCode(SiteType.JAVMOST, it.videoCode),
                     )
                 }
         }

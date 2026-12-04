@@ -83,6 +83,7 @@ object CrossSiteNavigator {
         SiteType.REDGIFS -> "RedGifs"
         SiteType.XXXTUBE -> "X-X-X.tube"
         SiteType.THOTVID -> "Thotvid"
+        SiteType.JAVMOST -> "JavMost"
         SiteType.COOMER -> "Coomer"
         SiteType.LEAKGALLERY -> "LeakGallery"
         SiteType.WUMAOBI -> "Wumaobi"

@@ -251,6 +251,13 @@ val DefaultSiteSwitchOptions: List<SiteSwitchOption> = listOf(
         accentColor = Color(0xFFE54B92),
     ),
     SiteSwitchOption(
+        name = "JavMost",
+        description = applicationContext.getString(R.string.site_javmost_description),
+        siteType = SiteType.JAVMOST,
+        logoRes = R.drawable.s_switch_javmost,
+        accentColor = Color(0xFFE53935),
+    ),
+    SiteSwitchOption(
         name = "Wumaobi",
         description = applicationContext.getString(R.string.site_wumaobi_description),
         siteType = SiteType.WUMAOBI,

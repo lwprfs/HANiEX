@@ -103,6 +103,7 @@ private fun rebuildAllNetworks() {
     runCatching { com.yenaly.han1meviewer.SitesHub.Wumaobi.data.remote.WumaobiNetwork.rebuildNetwork() }
     runCatching { com.yenaly.han1meviewer.SitesHub.XXXTube.data.remote.XXXTubeNetwork.rebuildNetwork() }
     runCatching { com.yenaly.han1meviewer.SitesHub.Thotvid.data.remote.ThotvidNetwork.rebuildNetwork() }
+    runCatching { com.yenaly.han1meviewer.SitesHub.JavMost.data.remote.JavMostNetwork.rebuildNetwork() }
 }
 
 @SuppressLint("LocalContextGetResourceValueCall")

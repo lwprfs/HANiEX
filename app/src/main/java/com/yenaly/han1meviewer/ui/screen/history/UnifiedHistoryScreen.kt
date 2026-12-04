@@ -70,6 +70,7 @@ import com.yenaly.han1meviewer.SitesHub.FuckingSession.data.repository.FuckingSe
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.repository.HornySimpHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.XXXTube.data.repository.XXXTubeHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.Thotvid.data.repository.ThotvidHistoryRepo
+import com.yenaly.han1meviewer.SitesHub.JavMost.data.repository.JavMostHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.XHamster.data.repository.XHamsterHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.local.HentaiMamaHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.repository.MissAvHistoryRepo
@@ -158,6 +159,7 @@ class UnifiedHistoryViewModel(application: Application) : AndroidViewModel(appli
         WumaobiHistoryRepo.init(application)
         XXXTubeHistoryRepo.init(application)
         ThotvidHistoryRepo.init(application)
+        JavMostHistoryRepo.init(application)
         CoomerHistoryRepo.init(application)
         LeakGalleryHistoryRepo.init(application)
     }
@@ -501,6 +503,22 @@ class UnifiedHistoryViewModel(application: Application) : AndroidViewModel(appli
                         it.lastPosition >= it.totalDuration - 3_000L,
             )
         }).sortedByDescending { it.watchDate }
+    }.combine(safe(JavMostHistoryRepo.loadAll())) { base, javmost ->
+        (base + javmost.map {
+            UnifiedHistoryItem(
+                site = SiteType.JAVMOST,
+                code = it.videoCode,
+                title = it.title,
+                coverUrl = it.coverUrl,
+                watchDate = it.watchDate,
+                positionMs = it.lastPosition,
+                durationMs = it.totalDuration,
+                path = null,
+                subtitle = null,
+                completed = it.totalDuration > 0 &&
+                        it.lastPosition >= it.totalDuration - 3_000L,
+            )
+        }).sortedByDescending { it.watchDate }
     }.combine(safe(LeakGalleryHistoryRepo.loadAll())) { base, leakgallery ->
         (base + leakgallery.map {
             UnifiedHistoryItem(
@@ -583,6 +601,7 @@ class UnifiedHistoryViewModel(application: Application) : AndroidViewModel(appli
                     SiteType.REDGIFS -> Unit
                     SiteType.XXXTUBE -> XXXTubeHistoryRepo.deleteByVideoCode(item.code)
                     SiteType.THOTVID -> ThotvidHistoryRepo.deleteByVideoCode(item.code)
+                    SiteType.JAVMOST -> JavMostHistoryRepo.deleteByVideoCode(item.code)
                     SiteType.COOMER -> CoomerHistoryRepo.deleteByVideoCode(item.code)
                     SiteType.LEAKGALLERY -> LeakGalleryHistoryRepo.deleteByVideoCode(item.code)
                 }
@@ -615,6 +634,7 @@ class UnifiedHistoryViewModel(application: Application) : AndroidViewModel(appli
                 if (site == null || site == SiteType.WUMAOBI) WumaobiHistoryRepo.deleteAll()
                 if (site == null || site == SiteType.XXXTUBE) XXXTubeHistoryRepo.deleteAll()
                 if (site == null || site == SiteType.THOTVID) ThotvidHistoryRepo.deleteAll()
+                if (site == null || site == SiteType.JAVMOST) JavMostHistoryRepo.deleteAll()
                 if (site == null || site == SiteType.COOMER) CoomerHistoryRepo.deleteAll()
                 if (site == null || site == SiteType.LEAKGALLERY) LeakGalleryHistoryRepo.deleteAll()
             }
@@ -683,6 +703,7 @@ private val filterSites = listOf(
     SiteType.WUMAOBI,
     SiteType.XXXTUBE,
     SiteType.THOTVID,
+    SiteType.JAVMOST,
     SiteType.COOMER,
     SiteType.LEAKGALLERY,
 )

@@ -276,6 +276,14 @@ object SiteNetworks {
             cloudflareFronted = true,
         ),
         SiteNetworkProfile(
+            siteType = SiteType.JAVMOST,
+            displayName = "JavMost",
+            catalogKey = null,
+            defaultUrls = { listOf("https://www.javmost.ws") },
+            trailingSlash = false,
+            cloudflareFronted = true,
+        ),
+        SiteNetworkProfile(
             siteType = SiteType.COOMER,
             displayName = "Coomer",
             catalogKey = null,

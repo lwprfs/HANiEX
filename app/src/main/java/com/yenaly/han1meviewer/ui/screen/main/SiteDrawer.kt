@@ -56,6 +56,10 @@ import com.yenaly.han1meviewer.SitesHub.Thotvid.ui.navigation.ThotvidEntityRoute
 import com.yenaly.han1meviewer.SitesHub.Thotvid.ui.navigation.ThotvidHistoryRoute
 import com.yenaly.han1meviewer.SitesHub.Thotvid.ui.navigation.ThotvidListRoute
 import com.yenaly.han1meviewer.SitesHub.Thotvid.ui.navigation.ThotvidSearchRoute
+import com.yenaly.han1meviewer.SitesHub.JavMost.common.JavMostConstants
+import com.yenaly.han1meviewer.SitesHub.JavMost.ui.navigation.JavMostHistoryRoute
+import com.yenaly.han1meviewer.SitesHub.JavMost.ui.navigation.JavMostListRoute
+import com.yenaly.han1meviewer.SitesHub.JavMost.ui.navigation.JavMostSearchRoute
 import com.yenaly.han1meviewer.SitesHub.SupJav.ui.navigation.SupJavHistoryRoute
 import com.yenaly.han1meviewer.SitesHub.SupJav.ui.navigation.SupJavSearchRoute
 import com.yenaly.han1meviewer.SitesHub.RouVideo.ui.navigation.RouVideoCategoriesRoute
@@ -501,6 +505,23 @@ fun siteDrawerSections(context: Context, site: SiteType, loggedIn: Boolean): Lis
             SiteDrawerSection(
                 library,
                 listOf(entry(str(R.string.watch_history), history, ThotvidHistoryRoute)),
+            ),
+        )
+
+        SiteType.JAVMOST -> listOf(
+            SiteDrawerSection(
+                browse,
+                listOf(
+                    home,
+                    checkIn,
+                    entry(str(R.string.search), R.drawable.ic_baseline_search_24, JavMostSearchRoute()),
+                ) + JavMostConstants.SECTIONS.drop(1).map {
+                    entry(it.title, R.drawable.baseline_grid_24, JavMostListRoute(it.title, it.type, it.group))
+                },
+            ),
+            SiteDrawerSection(
+                library,
+                listOf(entry(str(R.string.watch_history), history, JavMostHistoryRoute)),
             ),
         )
 

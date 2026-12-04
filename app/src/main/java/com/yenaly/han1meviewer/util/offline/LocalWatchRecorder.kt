@@ -17,6 +17,7 @@ import com.yenaly.han1meviewer.SitesHub.MissAV.data.repository.MissAvHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.OnAir.data.local.OnAirHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.RouVideo.data.repository.RouVideoHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.SupJav.data.repository.SupJavHistoryRepo
+import com.yenaly.han1meviewer.SitesHub.JavMost.data.repository.JavMostHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.data.repository.WumaobiHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.XHamster.data.repository.XHamsterHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.XXXTube.data.repository.XXXTubeHistoryRepo
@@ -182,6 +183,11 @@ object LocalWatchRecorder {
             SiteType.THOTVID -> {
                 ThotvidHistoryRepo.init(application)
                 ThotvidHistoryRepo.upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
+            }
+
+            SiteType.JAVMOST -> {
+                JavMostHistoryRepo.init(application)
+                JavMostHistoryRepo.upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
             }
 
             SiteType.COOMER -> {

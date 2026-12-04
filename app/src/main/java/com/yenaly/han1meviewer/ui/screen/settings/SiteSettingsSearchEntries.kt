@@ -162,6 +162,12 @@ private fun siteScreenContents(site: SiteType, rowKey: String): IntArray = when 
             R.string.rouvideo_reset_defaults,
         )
     }
+    SiteType.JAVMOST -> intArrayOf(
+        R.string.javmost_pref_quality, R.string.javmost_auto_fallback,
+        R.string.javmost_subtitles, R.string.javmost_subtitle_language,
+        R.string.javmost_subtitle_translate, R.string.javmost_troubleshooting,
+        R.string.javmost_reset_defaults,
+    )
     SiteType.SUPJAV -> intArrayOf(
         R.string.supjav_pref_quality, R.string.supjav_auto_fallback, R.string.supjav_servers,
         R.string.supjav_site_language, R.string.supjav_subtitles,

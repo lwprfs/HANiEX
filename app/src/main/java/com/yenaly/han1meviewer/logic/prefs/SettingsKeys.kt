@@ -52,6 +52,8 @@ object SettingsKeys {
         "supjav_auto_fallback", "supjav_language", "supjav_pref_quality", "supjav_server_order",
         "supjav_servers_disabled", "supjav_subtitle_source", "supjav_subtitlecat_language",
         "supjav_subtitlecat_translate",
+        "javmost_auto_fallback", "javmost_pref_quality", "javmost_subtitle_source",
+        "javmost_subtitlecat_language", "javmost_subtitlecat_translate",
         "thotvid_section_order", "thotvid_sections_hidden",
         "wumaobi_pref_quality", "wumaobi_section_order", "wumaobi_sections_hidden",
         "xxxtube_section_order", "xxxtube_sections_hidden",
