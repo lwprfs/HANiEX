@@ -52,6 +52,19 @@ object NavigationManager {
         }
     }
 
+    fun navigateToRoute(key: NavKey) {
+        val navigator = currentNavigator ?: return
+        try {
+            if (key == siteHomeKey(getCurrentSiteType())) {
+                navigateToHome()
+            } else {
+                navigator.navigateSafely(key)
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "navigateToRoute failed: ${e.message}")
+        }
+    }
+
     fun navigateToSearch(query: String? = null) {
         val navigator = currentNavigator ?: return
         try {
@@ -114,12 +127,17 @@ object NavigationManager {
 
     private fun schedulePendingOpen(request: PendingVideoOpen) {
         scheduleWhenHome(request.site, request.videoCode.logId()) {
-            navigateToVideo(
-                request.videoCode,
-                request.path,
-                request.resumePosition,
-                request.autoPlay,
-            )
+            val route = request.route
+            if (route != null) {
+                navigateToRoute(route)
+            } else {
+                navigateToVideo(
+                    request.videoCode,
+                    request.path,
+                    request.resumePosition,
+                    request.autoPlay,
+                )
+            }
         }
     }
 

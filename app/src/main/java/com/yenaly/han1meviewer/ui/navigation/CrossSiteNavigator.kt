@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.ui.navigation
 
+import androidx.navigation3.runtime.NavKey
 import com.yenaly.han1meviewer.SitesHub.FapFolder.common.FapFolderConstants
 import com.yenaly.han1meviewer.HanimeConstants
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.common.HentaiMamaConstants
@@ -30,6 +31,8 @@ data class PendingVideoOpen(
     val resumePosition: Long = 0L,
     val title: String = "",
     val autoPlay: Boolean = false,
+    /** When set, this page (search / home ...) is opened instead of a video. */
+    val route: NavKey? = null,
 )
 
 object CrossSiteNavigator {

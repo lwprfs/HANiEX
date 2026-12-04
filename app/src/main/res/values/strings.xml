@@ -2346,6 +2346,9 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="onair_quality_unavailable">%1$s 畫質不可用</string>
     <string name="site_switch_to">切換到 %1$s？</string>
     <string name="site_this_video_belongs_to">此影片屬於 %1$s。</string>
+    <string name="deep_link_unavailable">此連結不可用或尚未新增，無法開啟。</string>
+    <string name="deep_link_unavailable_for_site">此 %1$s 連結不可用或尚未新增，無法開啟。</string>
+    <string name="deep_link_page_belongs_to">此頁面屬於 %1$s。</string>
     <string name="site_the_app_will_check_your_tor">App 會檢查你的 Tor 連線、切換站點並開啟影片頁面。</string>
     <string name="site_the_app_will_check_the_connection">App 會檢查連線、切換站點並開啟影片頁面。</string>
     <string name="site_switch_open">切換並開啟</string>

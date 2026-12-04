@@ -115,6 +115,7 @@ import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.network.HanimeNetwork
 import com.yenaly.han1meviewer.ui.component.SiteSwitchDialog
 import com.yenaly.han1meviewer.ui.bridge.VideoPageHost
 import com.yenaly.han1meviewer.ui.navigation.CrossSiteNavigator
+import com.yenaly.han1meviewer.ui.navigation.SiteDeepLink
 import com.yenaly.han1meviewer.ui.navigation.NavigationManager
 import com.yenaly.han1meviewer.ui.navigation.PendingVideoOpen
 import com.yenaly.han1meviewer.ui.navigation.main.AccountRoute
@@ -336,6 +337,8 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
     fun requestCrossSiteOpen(request: PendingVideoOpen) {
         if (CrossSiteNavigator.needsSwitch(request.site)) {
             crossSiteRequest = request
+        } else if (request.route != null) {
+            NavigationManager.navigateToRoute(request.route)
         } else {
             NavigationManager.navigateToVideo(
                 request.videoCode,
@@ -344,6 +347,37 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
                 request.autoPlay,
             )
         }
+    }
+
+    /**
+     * Handles web links (http/https) that were opened with this app.
+     *
+     * Only video pages, search pages and site home pages are opened. If the link points to
+     * another site the user is asked to confirm the switch first (same dialog as cross-site
+     * video opening). Anything unclear is NOT opened and the user is told so.
+     *
+     * @return true if [intent] was a web link and has been consumed.
+     */
+    fun handleDeepLinkIntent(intent: Intent): Boolean {
+        if (intent.action != Intent.ACTION_VIEW) return false
+        val uri = intent.data ?: return false
+        if (uri.scheme != "http" && uri.scheme != "https") return false
+
+        intent.action = null
+
+        when (val result = SiteDeepLink.resolve(uri.toString())) {
+            is SiteDeepLink.Result.Open -> requestCrossSiteOpen(result.request)
+            is SiteDeepLink.Result.Unavailable -> {
+                val message = result.site?.let {
+                    getString(
+                        R.string.deep_link_unavailable_for_site,
+                        CrossSiteNavigator.siteLabel(it),
+                    )
+                } ?: getString(R.string.deep_link_unavailable)
+                GlobalToasts.show(message, level = GlobalToasts.ToastLevel.WARNING)
+            }
+        }
+        return true
     }
 
     fun dismissCrossSiteRequest() {

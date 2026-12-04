@@ -114,7 +114,11 @@ fun CrossSiteOpenDialog(
                         )
                     }
                     Text(
-                        text = stringResource(R.string.site_this_video_belongs_to, siteName) + " " +
+                        text = stringResource(
+                            if (request.route != null) R.string.deep_link_page_belongs_to
+                            else R.string.site_this_video_belongs_to,
+                            siteName,
+                        ) + " " +
                                 if (isTor) {
                                     stringResource(R.string.site_the_app_will_check_your_tor)
                                 } else {

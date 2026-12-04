@@ -177,7 +177,9 @@ fun MainActivityContent(
 
         LaunchedEffect(appNavigator) {
             pendingNavigationRequests.collect { intent ->
-                appNavigator.handleMainIntent(intent)
+                if (!activity.handleDeepLinkIntent(intent)) {
+                    appNavigator.handleMainIntent(intent)
+                }
             }
         }
 

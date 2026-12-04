@@ -2305,6 +2305,9 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="onair_quality_unavailable">Quality %1$s unavailable</string>
     <string name="site_switch_to">Switch to %1$s?</string>
     <string name="site_this_video_belongs_to">This video belongs to %1$s.</string>
+    <string name="deep_link_unavailable">This link is unavailable or not added yet, so it was not opened.</string>
+    <string name="deep_link_unavailable_for_site">This %1$s link is unavailable or not added yet, so it was not opened.</string>
+    <string name="deep_link_page_belongs_to">This page belongs to %1$s.</string>
     <string name="site_the_app_will_check_your_tor">The app will check your Tor connection, switch site and open the video page.</string>
     <string name="site_the_app_will_check_the_connection">The app will check the connection, switch site and open the video page.</string>
     <string name="site_switch_open">Switch &amp; open</string>
