@@ -30,7 +30,6 @@ import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.util.SafFileManager
 
-/** Step 4: default app storage or a custom folder through the system folder picker (SAF). */
 @Composable
 fun StorageStep(vm: SetupViewModel, showMessage: (String) -> Unit) {
     val context = LocalContext.current

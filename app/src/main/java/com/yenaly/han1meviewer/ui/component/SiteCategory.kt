@@ -24,10 +24,6 @@ import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
 
-/**
- * Groups of websites shown in the setup wizard and in the "Available sites" setting.
- * The order of [sites] is the order they are displayed in.
- */
 enum class SiteCategory(
     @StringRes val titleRes: Int,
     @DrawableRes val badgeRes: Int,
@@ -69,7 +65,6 @@ enum class SiteCategory(
     );
 
     companion object {
-        /** Category of [site]; sites missing from every list fall back to [VIDEO_PLATFORM]. */
         fun of(site: SiteType): SiteCategory =
             entries.firstOrNull { site in it.sites } ?: VIDEO_PLATFORM
     }
@@ -82,7 +77,6 @@ data class SiteCategoryGroup(
     val options: List<SiteSwitchOption>,
 )
 
-/** Splits [options] into non-empty category groups, keeping the category's own site order. */
 fun groupSitesByCategory(
     options: List<SiteSwitchOption> = DefaultSiteSwitchOptions,
 ): List<SiteCategoryGroup> {
@@ -97,7 +91,6 @@ fun groupSitesByCategory(
     }
 }
 
-/** Small coloured rounded badge for a category. */
 @Composable
 fun SiteCategoryBadge(category: SiteCategory, modifier: Modifier = Modifier, size: Dp = 32.dp) {
     Image(
@@ -109,7 +102,6 @@ fun SiteCategoryBadge(category: SiteCategory, modifier: Modifier = Modifier, siz
     )
 }
 
-/** Section header: badge, category name and a "x of y" / "n sites" pill. */
 @Composable
 fun SiteCategoryHeader(
     category: SiteCategory,

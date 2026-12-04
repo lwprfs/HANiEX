@@ -37,9 +37,6 @@ data class AppearanceState(
     }
 }
 
-/**
- * Shape language applied to every Material component through [com.yenaly.han1meviewer.ui.theme.shapesFor].
- */
 enum class UiStyle(val key: String) {
     DEFAULT("default"),
     MODERN("modern"),
@@ -50,10 +47,6 @@ enum class UiStyle(val key: String) {
     }
 }
 
-/**
- * Interface density. [scale] multiplies dp-based sizes (spacing, icons, cards) while text keeps
- * its on-screen size, see [com.yenaly.han1meviewer.ui.theme.HanimeTheme].
- */
 enum class UiDensity(val key: String, val scale: Float) {
     COMPACT("compact", 0.92f),
     COMFORTABLE("comfortable", 1f),

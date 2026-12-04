@@ -160,17 +160,11 @@ private fun AppMaterialTheme(
     }
 }
 
-/**
- * Builds the [Density] for an interface-density choice. dp values are multiplied by
- * [UiDensity.scale] while the font scale is divided by it, so text keeps the exact on-screen size
- * the font-size setting asks for and only spacing, icons and containers grow or shrink.
- */
 fun densityFor(baseDensity: Float, fontScale: Float, uiDensity: UiDensity): Density {
     val factor = uiDensity.scale
     return Density(baseDensity * factor, fontScale / factor)
 }
 
-/** Shape set for a [UiStyle]; [UiStyle.DEFAULT] is the app's original [AppShapes]. */
 fun shapesFor(style: UiStyle): Shapes = when (style) {
     UiStyle.DEFAULT -> AppShapes
     UiStyle.MODERN -> Shapes(
@@ -275,7 +269,6 @@ private fun animateColorScheme(target: ColorScheme): ColorScheme = target.copy(
 private fun animateSchemeColor(target: Color, label: String): Color =
     animateColorAsState(
         targetValue = target,
-        // HanimeTheme already collects the appearance state, so a change recomposes through here.
         animationSpec = if (AppearancePreferences.state.value.animationsEnabled) {
             ThemeColorAnimationSpec
         } else {

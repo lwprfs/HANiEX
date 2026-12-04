@@ -35,7 +35,6 @@ import com.yenaly.han1meviewer.ui.theme.ThemeColorPreset
 import com.yenaly.han1meviewer.ui.theme.colorScheme
 import com.yenaly.han1meviewer.ui.theme.dynamicColorScheme
 
-/** Colour scheme of a theme-colour preset; the "system" preset uses Material You on Android 12+. */
 @Composable
 fun presetColorScheme(preset: ThemeColorPreset, dark: Boolean): ColorScheme = when {
     preset == ThemeColorPreset.SYSTEM && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
@@ -45,7 +44,6 @@ fun presetColorScheme(preset: ThemeColorPreset, dark: Boolean): ColorScheme = wh
     else -> preset.colorScheme(dark)
 }
 
-/** The wizard's own dark, cinematic surfaces, tinted by the accent of the chosen preset. */
 fun cinematicColorScheme(accent: ColorScheme): ColorScheme = accent.copy(
     background = Color(0xFF08080D),
     surface = Color(0xFF0E0E15),
@@ -92,7 +90,6 @@ fun SetupLabel(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** A quiet, single-line-of-thought hint. Not a card: just a tinted rounded strip. */
 @Composable
 fun SetupNote(
     text: String,
@@ -160,7 +157,6 @@ fun SetupSwitchRow(
     }
 }
 
-/** Compact, wrapping single-choice chips. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun <T> SetupChoiceChips(

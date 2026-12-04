@@ -22,27 +22,11 @@ import com.yenaly.han1meviewer.logic.network.SiteNetworks
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
-/**
- * Turns an incoming web link (from a browser, another app, a QR code ...) into something the
- * app can open.
- *
- * Only three kinds of pages are ever opened:
- *  - a video / post / album / gif detail page,
- *  - a search page that carries a clear search keyword,
- *  - the home page of a site.
- *
- * Anything else (category pages, login pages, profiles, unknown hosts, links that cannot be
- * parsed with certainty ...) is reported as [Result.Unavailable] and is never opened.
- *
- * Switching to another site is NOT done here: the result is a [PendingVideoOpen] that the caller
- * passes through the normal cross-site confirmation flow.
- */
 object SiteDeepLink {
 
     sealed interface Result {
         data class Open(val request: PendingVideoOpen) : Result
 
-        /** [site] is the site the host belongs to, or null if the host is not a known site. */
         data class Unavailable(val site: SiteType? = null) : Result
     }
 
@@ -82,8 +66,6 @@ object SiteDeepLink {
         }
         return Result.Open(request)
     }
-
-    // ------------------------------------------------------------------------------------------
 
     private fun parse(site: SiteType, url: HttpUrl): Target? {
         val segs = url.pathSegments.filter { it.isNotEmpty() }
@@ -238,9 +220,6 @@ object SiteDeepLink {
             ?.takeIf { it !is Target.Video || it.code.isNotBlank() }
     }
 
-    // ------------------------------------------------------------------------------------------
-    // Per-site parsers that need more than one line
-
     private fun parseHanime(url: HttpUrl, segs: List<String>): Target? {
         if (segs.lastOrNull() == "watch") {
             val v = url.queryParameter("v")?.trim().orEmpty()
@@ -253,16 +232,13 @@ object SiteDeepLink {
     }
 
     private fun parseMissAv(allSegs: List<String>): Target? {
-        // Mirrors sometimes put a "dmNN" segment in front: /dm12/en/abc-123
         val segs = if (allSegs.firstOrNull()?.let { MISSAV_DM.matches(it) } == true) {
             allSegs.drop(1)
         } else allSegs
 
-        // /en/search/<keyword>
         if (segs.size == 3 && segs[0].isLangLike() && segs[1] == "search") {
             return Target.Search(segs[2].trim())
         }
-        // /en/<code>  or  /<code>
         val code = when {
             segs.size == 2 && segs[0].isLangLike() -> segs[1]
             segs.size == 1 -> segs[0]
@@ -288,9 +264,6 @@ object SiteDeepLink {
         return if (ok) url.keyword("s")?.let { Target.Search(it) } else null
     }
 
-    // ------------------------------------------------------------------------------------------
-    // helpers
-
     private val STRAWBERRY_FILE = Regex("""^file(\d+)$""")
     private val SUPJAV_PAGE = Regex("""^(\d{3,})\.html$""")
     private val ROU_ID = Regex("""^[A-Za-z0-9]{10,40}$""")
@@ -309,10 +282,6 @@ object SiteDeepLink {
     private fun HttpUrl.keyword(name: String): String? =
         queryParameter(name)?.trim()?.takeIf { it.isNotEmpty() }
 
-    /**
-     * Some site helpers only accept links whose host is one of the site's known hosts. The host
-     * was already matched to the site via [SiteNetworks.siteForHost], so swap it for a known one.
-     */
     private fun HttpUrl.rehost(knownHosts: Array<String>): String {
         val known = knownHosts.firstOrNull() ?: return toString()
         return newBuilder().scheme("https").host(known).build().toString()

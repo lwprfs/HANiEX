@@ -50,26 +50,15 @@ sealed interface BackupUiState {
     data object Restoring : BackupUiState
     data class Restored(val categoryCount: Int, val storageReset: Boolean) : BackupUiState
 
-    /** [reason] is null for a failure that is not a problem with the file itself. */
     data class Error(val reason: BackupInvalidException.Reason?) : BackupUiState
 }
 
-/** Result of [SetupViewModel.finish]. */
 data class SetupFinishResult(
     val site: SiteType,
     val siteChanged: Boolean,
     val launcherSwitchFailed: Boolean,
 )
 
-/**
- * Holds every temporary selection of the first-time setup wizard.
- *
- * Nothing the user picks is written to the real preferences while navigating: the drafts live here,
- * so Back / Continue never loses a selection and an abandoned wizard changes nothing. Everything
- * is written once, in [finish]. The only exception is a backup restore, which is an explicit,
- * separately confirmed action and is followed by [reloadDrafts] so the wizard shows what was
- * restored.
- */
 class SetupViewModel(
     application: Application,
     private val savedState: SavedStateHandle,
@@ -77,10 +66,7 @@ class SetupViewModel(
 
     private val app: Application get() = getApplication()
 
-    /** The website registry the wizard shows; the same list the in-app site switcher uses. */
     val allSites: List<SiteType> = DefaultSiteSwitchOptions.map { it.siteType }
-
-    // ---- navigation --------------------------------------------------------------------------
 
     var stepIndex by mutableIntStateOf(
         (savedState.get<Int>(KEY_STEP) ?: 0).coerceIn(0, SetupStep.entries.lastIndex)
@@ -98,8 +84,6 @@ class SetupViewModel(
     fun back() = goTo(stepIndex - 1)
     fun goTo(step: SetupStep) = goTo(step.ordinal)
 
-    // ---- drafts ------------------------------------------------------------------------------
-
     private var initialWebsite = loadWebsites()
     private var initialStorage = loadStorage()
     private var initialAppearance = loadAppearance()
@@ -114,7 +98,6 @@ class SetupViewModel(
     var security by mutableStateOf(initialSecurity)
         private set
 
-    /** The folder URI for which this wizard took a persistable permission. */
     private var takenTreeUri: String? = null
 
     private fun loadWebsites(): WebsiteDraft {
@@ -138,8 +121,6 @@ class SetupViewModel(
     private fun loadAppearance(): AppearanceDraft {
         val state = AppearancePreferences.state.value
         val prefs = Preferences.preferenceSp
-        // Respect accessibility: if the user never chose a font size and the device is set to a
-        // larger font, start from "follow system" instead of silently overriding it.
         val systemScale = Resources.getSystem().configuration.fontScale
         val fontScale =
             if (!prefs.contains(SettingsPreferenceKeys.APP_FONT_SCALE) && systemScale > 1.05f) {
@@ -170,7 +151,6 @@ class SetupViewModel(
         )
     }
 
-    /** Re-reads the real preferences, e.g. after a backup restore changed them. */
     private fun reloadDrafts() {
         initialWebsite = loadWebsites()
         initialStorage = loadStorage()
@@ -182,7 +162,6 @@ class SetupViewModel(
         security = initialSecurity
     }
 
-    /** Skipping a step means "keep defaults": that step's temporary choices are dropped. */
     fun resetStep(step: SetupStep) {
         when (step) {
             SetupStep.BACKUP -> if (backupState !is BackupUiState.Restored) backupState =
@@ -200,11 +179,8 @@ class SetupViewModel(
         }
     }
 
-    // ---- websites ----------------------------------------------------------------------------
-
     val enabledSiteCount: Int get() = allSites.count { it !in website.disabled }
 
-    /** @return false when the change was refused because at least one website must stay enabled. */
     fun setSiteEnabled(site: SiteType, enabled: Boolean): Boolean {
         val current = website
         if (enabled) {
@@ -224,7 +200,6 @@ class SetupViewModel(
         website = website.copy(disabled = emptySet())
     }
 
-    /** Disables everything except the default website, so one website always stays enabled. */
     fun deselectAllSites() {
         website = website.copy(disabled = allSites.toSet() - website.defaultSite)
     }
@@ -236,14 +211,6 @@ class SetupViewModel(
         )
     }
 
-    // ---- storage -----------------------------------------------------------------------------
-
-    /**
-     * Takes the persistable permission for a folder returned by the system folder picker and
-     * remembers it as the custom location. Nothing is written to the preferences yet.
-     *
-     * @return false if the folder cannot be written to.
-     */
     fun chooseCustomFolder(data: Intent?): Boolean {
         val uri = data?.data ?: return false
         val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
@@ -269,7 +236,6 @@ class SetupViewModel(
         storage = StorageDraft(useCustom = false, treeUri = null)
     }
 
-    /** Switches back to a custom folder that was already chosen earlier in the wizard. */
     fun useChosenCustomStorage() {
         val uri = storage.treeUri ?: takenTreeUri ?: initialStorage.treeUri ?: return
         storage = StorageDraft(useCustom = true, treeUri = uri)
@@ -283,28 +249,20 @@ class SetupViewModel(
         runCatching { app.contentResolver.releasePersistableUriPermission(uri.toUri(), flags) }
     }
 
-    // ---- appearance --------------------------------------------------------------------------
-
     fun updateAppearance(transform: (AppearanceDraft) -> AppearanceDraft) {
         appearance = transform(appearance)
     }
-
-    // ---- security ----------------------------------------------------------------------------
 
     fun updateSecurity(transform: (SecurityDraft) -> SecurityDraft) {
         security = transform(security)
     }
 
-    // ---- backup ------------------------------------------------------------------------------
-
     var backupState by mutableStateOf<BackupUiState>(BackupUiState.Idle)
         private set
 
-    /** Categories (everything except settings) that will be restored. */
     var restoreSections by mutableStateOf<Set<BackupManager.Section>>(emptySet())
         private set
 
-    /** Settings groups that will be restored; empty means settings are left alone. */
     var restoreSettingsGroups by mutableStateOf<Set<SettingsGroup>>(emptySet())
         private set
 
@@ -319,7 +277,6 @@ class SetupViewModel(
             } else emptySet()
         }.orEmpty()
 
-    /** Reads and validates the chosen file. Nothing is imported until [restore] is confirmed. */
     fun inspectBackup(uri: Uri) {
         backupState = BackupUiState.Reading
         viewModelScope.launch {
@@ -365,7 +322,6 @@ class SetupViewModel(
         restoreSettingsGroups = if (selected) settingsGroupsInBackup() else emptySet()
     }
 
-    /** Restores the selected categories. Must only be called after the user confirmed. */
     fun restore() {
         val ready = backupState as? BackupUiState.Ready ?: return
         val groups = restoreSettingsGroups
@@ -399,12 +355,6 @@ class SetupViewModel(
         }
     }
 
-    /**
-     * A backup can carry a custom download folder whose access permission does not exist on this
-     * installation. Using it would make downloads fail, so fall back to the default storage.
-     *
-     * @return true if the stored folder had to be reset.
-     */
     private fun sanitizeRestoredStorage(): Boolean {
         val uriString = Preferences.safDownloadPath
         if (Preferences.isUsePrivateStorage && uriString.isNullOrBlank()) return false
@@ -422,21 +372,11 @@ class SetupViewModel(
         return true
     }
 
-    // ---- completion --------------------------------------------------------------------------
-
-    /** Marks the wizard as skipped; no draft is applied, everything stays on its defaults. */
     fun skipSetup() {
         releaseTakenUri()
         SetupPreferences.markCompleted(app, SetupPreferences.Outcome.SKIPPED)
     }
 
-    /**
-     * Writes all drafts to the real preferences and records that setup is complete.
-     *
-     * The completion flag is only written after every preference was saved, so a failure leaves
-     * the wizard available on the next launch. The launcher-icon switch happens last: it is the one
-     * change a launcher may react to by restarting the app, and by then everything is saved.
-     */
     fun finish(): Result<SetupFinishResult> = runCatching {
         val prefs = Preferences.preferenceSp
         val previousSite = Preferences.siteType
@@ -502,10 +442,6 @@ class SetupViewModel(
         )
     }
 
-    /**
-     * Switches the launcher activity alias and checks that Android really applied it. If it did
-     * not, the previous alias is restored so the app never ends up without a launcher entry.
-     */
     private fun switchLauncherVerified(alias: String, previous: String): Boolean {
         val application = app as? HanimeApplication ?: return false
         return runCatching {
@@ -523,7 +459,6 @@ class SetupViewModel(
         }
     }
 
-    /** Human readable name of the folder behind [uri], for display only. */
     fun folderDisplayName(context: Context, uri: String): String = runCatching {
         DocumentFile.fromTreeUri(context, uri.toUri())?.name
     }.getOrNull() ?: uri.toUri().lastPathSegment ?: uri

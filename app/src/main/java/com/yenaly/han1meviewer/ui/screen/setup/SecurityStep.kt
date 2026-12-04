@@ -54,7 +54,6 @@ private val aliasOptions = listOf(
 private enum class LockSupport { SUPPORTED, NO_SCREEN_LOCK, UNSUPPORTED_OS }
 
 private fun lockSupport(context: Context): LockSupport {
-    // Same authenticators and minimum Android version as the existing app lock in MainActivity.
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return LockSupport.UNSUPPORTED_OS
     val result = BiometricManager.from(context).canAuthenticate(
         BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL
@@ -63,7 +62,6 @@ private fun lockSupport(context: Context): LockSupport {
     else LockSupport.NO_SCREEN_LOCK
 }
 
-/** Asks the system to authenticate once, so the lock is only enabled if it demonstrably works. */
 private fun verifyDeviceAuth(activity: FragmentActivity, onResult: (Boolean) -> Unit) {
     val prompt = BiometricPrompt(
         activity,
@@ -86,7 +84,6 @@ private fun verifyDeviceAuth(activity: FragmentActivity, onResult: (Boolean) -> 
     prompt.authenticate(info)
 }
 
-/** Step 6: optional app lock, screenshot protection and launcher icon. */
 @Composable
 fun SecurityStep(vm: SetupViewModel, activity: FragmentActivity, showMessage: (String) -> Unit) {
     val context = LocalContext.current
@@ -122,7 +119,6 @@ fun SecurityStep(vm: SetupViewModel, activity: FragmentActivity, showMessage: (S
                 if (!on) {
                     vm.updateSecurity { it.copy(appLock = false) }
                 } else {
-                    // Only switch on after the user really authenticated.
                     verifyDeviceAuth(activity) { ok ->
                         if (ok) vm.updateSecurity { it.copy(appLock = true) } else showMessage(lockFailed)
                     }
@@ -161,7 +157,6 @@ fun SecurityStep(vm: SetupViewModel, activity: FragmentActivity, showMessage: (S
             summary = stringResource(R.string.setup_shot_sum),
             checked = s.screenshotProtection,
             onCheckedChange = { on ->
-                // FLAG_SECURE is applied to this window right away and checked, not just stored.
                 val flags = activity.window.apply {
                     if (on) addFlags(WindowManager.LayoutParams.FLAG_SECURE)
                     else clearFlags(WindowManager.LayoutParams.FLAG_SECURE)

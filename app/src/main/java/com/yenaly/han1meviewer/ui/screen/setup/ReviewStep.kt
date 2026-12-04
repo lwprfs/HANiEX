@@ -32,7 +32,6 @@ import com.yenaly.han1meviewer.logic.setup.SetupStep
 import com.yenaly.han1meviewer.ui.component.DefaultSiteSwitchOptions
 import com.yenaly.han1meviewer.ui.theme.ThemeColorPreset
 
-/** Step 7: everything in one list; each row jumps back to its step. Nothing is saved yet. */
 @Composable
 fun ReviewStep(vm: SetupViewModel) {
     val context = LocalContext.current

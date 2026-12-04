@@ -31,7 +31,6 @@ data class PendingVideoOpen(
     val resumePosition: Long = 0L,
     val title: String = "",
     val autoPlay: Boolean = false,
-    /** When set, this page (search / home ...) is opened instead of a video. */
     val route: NavKey? = null,
 )
 

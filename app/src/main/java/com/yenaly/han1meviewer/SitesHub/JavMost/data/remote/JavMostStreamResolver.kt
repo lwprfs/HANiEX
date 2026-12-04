@@ -62,7 +62,6 @@ object JavMostStreamResolver {
     }
 
     private fun resolveEmbed(embed: String, label: String, page: String): JavMostStream? {
-        // The AJAX row may hand back the HLS stream itself rather than an embed page.
         if (isDirectHls(embed)) {
             return JavMostStream(embed, label, JavMostConstants.BASE_URL + "/")
         }
@@ -89,11 +88,9 @@ object JavMostStreamResolver {
         }
     }
 
-    /** Path-only check so a query token is not a false hit. */
     private fun isDirectHls(url: String): Boolean =
         url.substringBefore('?').substringBefore('#').lowercase().endsWith(".m3u8")
 
-    /** {"status":"success","data":["<embed-or-stream>", ...]} -> every http url, slashes unescaped. */
     private fun requestEmbedUrls(detail: JavMostDetail, server: JavMostServer): List<String> {
         if (detail.playerValue.isBlank()) return emptyList()
         val endpoint = detail.playerEndpoint.ifBlank { JavMostConstants.DEFAULT_PLAYER_ENDPOINT }
@@ -161,7 +158,6 @@ object JavMostStreamResolver {
     private val X_EMBED_REGEX = Regex("""content="?([^">\s]+)"?\s*name=x-embed-(\w+)""")
     private val JSON_URL_REGEX = Regex(""""url"\s*:\s*"([^"]+)"""")
 
-    /** emturbovid.com/t/<id> -> turbovidhls.com/t/<id>; m3u8 sits in urlPlay / data-hash. */
     private fun emturbovid(embedUrl: String, label: String, page: String): JavMostStream? = runCatching {
         val html = fetch(embedUrl.substringBefore('#'), page)
         val m3u8 = (URL_PLAY_REGEX.find(html)?.groupValues?.get(1)
@@ -170,12 +166,6 @@ object JavMostStreamResolver {
         JavMostStream(m3u8, label, JavMostConstants.BASE_URL + "/")
     }.onFailure { Log.e(TAG, "emturbovid failed", it) }.getOrNull()
 
-    /**
-     * dooplayer/mostplayer "x-embed" contract, host-agnostic (detected by its metas).
-     * The embed page returns 204 without Sec-Fetch-Dest: iframe + Referer. Metas
-     * token/api/et/sig -> POST <api><urlencoded token> with X-Embed-* headers and
-     * {"ref": <embed>} -> {"ok":true,"url":"<stream>"}.
-     */
     private fun xEmbed(embedUrl: String, label: String, page: String): JavMostStream? = runCatching {
         val clean = embedUrl.substringBefore('#')
         val html = fetch(clean, page, extraHeaders = mapOf("Sec-Fetch-Dest" to "iframe"))

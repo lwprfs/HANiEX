@@ -8,7 +8,6 @@ import com.yenaly.han1meviewer.UiStyle
 import com.yenaly.han1meviewer.base.AppFontScale
 import com.yenaly.han1meviewer.ui.navigation.settings.SettingsPreferenceKeys
 
-/** Steps of the first-time setup wizard, in display order. */
 enum class SetupStep(@StringRes val titleRes: Int) {
     WELCOME(R.string.setup_step_welcome),
     BACKUP(R.string.setup_step_backup),
@@ -18,24 +17,20 @@ enum class SetupStep(@StringRes val titleRes: Int) {
     SECURITY(R.string.setup_step_security),
     REVIEW(R.string.setup_step_review);
 
-    /** Every step except the welcome and review screens can be skipped. */
     val isOptional: Boolean get() = this != WELCOME && this != REVIEW
 }
 
-/** Websites the user wants available, plus the one HANiEX opens first. */
 data class WebsiteDraft(
     val disabled: Set<SiteType>,
     val defaultSite: SiteType,
 )
 
-/** Download location choice. [treeUri] is only meaningful when [useCustom] is true. */
 data class StorageDraft(
     val useCustom: Boolean,
     val treeUri: String?,
 )
 
 data class AppearanceDraft(
-    /** One of `follow_system`, `always_off`, `always_on` (same values the settings screen uses). */
     val darkMode: String,
     val themeColor: String,
     val uiStyle: UiStyle,
@@ -44,10 +39,6 @@ data class AppearanceDraft(
     val animationsEnabled: Boolean,
 )
 
-/**
- * @property appLock only ever true after the device authentication was verified in the wizard,
- * or when it was already enabled before the wizard ran.
- */
 data class SecurityDraft(
     val appLock: Boolean,
     val lockTimeoutSeconds: Int,
@@ -56,16 +47,11 @@ data class SecurityDraft(
 )
 
 object AppLockTimeout {
-    /** Ask only when the app starts (the behaviour before the wizard existed). */
     const val ON_START_ONLY = -1
 
     val options = listOf(ON_START_ONLY, 60, 300, 900)
 }
 
-/**
- * Groups of settings inside a backup, so that e.g. only the appearance or only the website
- * preferences can be restored instead of the whole settings section.
- */
 enum class SettingsGroup(@StringRes val labelRes: Int) {
     APPEARANCE(R.string.setup_group_appearance),
     WEBSITES(R.string.setup_group_websites),
@@ -85,7 +71,6 @@ enum class SettingsGroup(@StringRes val labelRes: Int) {
             SettingsPreferenceKeys.UI_ANIMATIONS,
         )
 
-        // Same literals Preferences.kt uses for the site registry and its visibility.
         private val websiteKeys = setOf(
             "site_type",
             "disabled_sites",
@@ -107,7 +92,6 @@ enum class SettingsGroup(@StringRes val labelRes: Int) {
             else -> OTHER
         }
 
-        /** The groups that actually have at least one setting in a backup. */
         fun presentIn(settingsKeys: Set<String>): Set<SettingsGroup> =
             settingsKeys.mapTo(linkedSetOf()) { of(it) }
                 .let { found -> entries.filterTo(linkedSetOf()) { it in found } }

@@ -53,8 +53,6 @@ fun Navigator.handleMainIntent(intent: Intent) {
     if (intent.action == Intent.ACTION_VIEW) {
         val uri = intent.data ?: return
         when (uri.scheme) {
-            // http/https links are resolved by SiteDeepLink (MainActivity.handleDeepLinkIntent);
-            // they are never opened blindly from here.
             "file", "content" -> {
                 navigate(VideoRoute("-1", uri.toString()))
             }

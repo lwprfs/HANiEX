@@ -75,7 +75,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.OutputStream
 
-/** Summary of a backup file produced by [BackupManager.inspect]. */
 data class BackupInfo(
     val version: Int,
     val appVersionName: String,
@@ -234,12 +233,6 @@ object BackupManager {
         } ?: error("Unable to open backup file")
     }
 
-    /**
-     * Reads [uri] and reports what it contains without changing any app data.
-     *
-     * @throws BackupInvalidException if the file is unreadable, not a HANiEX backup, empty, or was
-     * written by a newer, incompatible backup format.
-     */
     suspend fun inspect(context: Context, uri: Uri): BackupInfo {
         val backup = decode(context, uri)
         val sections = sectionsOf(backup)
@@ -311,12 +304,6 @@ object BackupManager {
         if (!backup.strawberryCookies.isNullOrBlank()) add(Section.COOKIES_STRAWBERRY)
     }
 
-    /**
-     * Restores the chosen [sections].
-     *
-     * @param settingsKeyFilter when set, only settings whose key passes the filter are applied,
-     * which allows restoring e.g. only appearance or only security preferences.
-     */
     suspend fun importFrom(
         context: Context,
         uri: Uri,

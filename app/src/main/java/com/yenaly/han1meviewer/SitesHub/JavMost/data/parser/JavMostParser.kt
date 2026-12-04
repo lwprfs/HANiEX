@@ -154,11 +154,6 @@ object JavMostParser {
         )
     }
 
-    /**
-     * Every parent AND child select_part button. The two take different payloads and child rows
-     * carry embeds the parent rows never expose, so none may be dropped; duplicate embeds are
-     * harmless because the first server that yields a stream wins.
-     */
     private fun parseServers(html: String): List<JavMostServer> {
         val groupOrder = LinkedHashMap<String, Int>()
         val partCount = HashMap<String, Int>()

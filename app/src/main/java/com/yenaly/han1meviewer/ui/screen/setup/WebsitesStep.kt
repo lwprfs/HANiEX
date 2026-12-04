@@ -29,6 +29,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,7 +49,6 @@ import com.yenaly.han1meviewer.ui.component.SiteCategoryHeader
 import com.yenaly.han1meviewer.ui.component.SiteSwitchOption
 import com.yenaly.han1meviewer.ui.component.groupSitesByCategory
 
-/** Step 3: choose which websites stay available and which one opens first. */
 @Composable
 fun WebsitesStep(vm: SetupViewModel, showMessage: (String) -> Unit) {
     val atLeastOne = stringResource(R.string.setup_sites_min_one)

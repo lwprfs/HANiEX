@@ -47,7 +47,6 @@ import com.yenaly.han1meviewer.ui.theme.ThemeColorPreset
 import com.yenaly.han1meviewer.ui.theme.densityFor
 import com.yenaly.han1meviewer.ui.theme.shapesFor
 
-/** Step 5: theme, accent, shape style, font size, density and animations with a live preview. */
 @Composable
 fun AppearanceStep(vm: SetupViewModel) {
     val d = vm.appearance
@@ -162,7 +161,6 @@ fun AppearanceStep(vm: SetupViewModel) {
     }
 }
 
-/** A miniature screen rendered with the draft's colours, shapes, density and font size. */
 @Composable
 private fun AppearancePreview(d: AppearanceDraft, dark: Boolean) {
     val scheme = presetColorScheme(ThemeColorPreset.fromKey(d.themeColor), dark)

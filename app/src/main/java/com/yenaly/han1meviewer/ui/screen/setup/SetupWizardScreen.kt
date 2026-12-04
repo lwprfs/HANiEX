@@ -80,16 +80,6 @@ import com.yenaly.han1meviewer.ui.navigation.settings.SettingsPreferenceKeys
 import com.yenaly.han1meviewer.ui.theme.ThemeColorPreset
 import kotlinx.coroutines.launch
 
-/**
- * The first-time setup wizard. Shown once, before the normal application UI.
- *
- * It is one continuous experience: a single progress header, one shared background, and steps
- * that slide into each other. All choices are drafts inside [SetupViewModel] until the user
- * finishes on the review screen.
- *
- * @param onFinished called once setup is complete. The result is null when the user chose to set
- * everything up later (nothing was applied).
- */
 @Composable
 fun SetupWizardHost(
     activity: FragmentActivity,
@@ -110,10 +100,6 @@ fun SetupWizardHost(
     }
 }
 
-/**
- * The wizard follows the system font size (capped like the "follow system" option, to keep
- * layouts intact) until the user explicitly picked an in-app size.
- */
 @Composable
 private fun accessibleDensity(): Density {
     val base = LocalDensity.current
@@ -123,7 +109,6 @@ private fun accessibleDensity(): Density {
         Resources.getSystem().configuration.fontScale,
         if (explicit) appearance.fontScale else AppFontScale.System,
     )
-    // base already carries the interface-density factor; keep text at its absolute size.
     return Density(base.density, scale / appearance.uiDensity.scale)
 }
 
@@ -151,7 +136,6 @@ private fun WizardScaffold(
     val background = MaterialTheme.colorScheme.background
     val view = LocalView.current
     LaunchedEffect(background) {
-        // The wizard is always dark: keep window background and system bar icons consistent.
         activity.window.setBackgroundDrawable(ColorDrawable(background.toArgb()))
         WindowCompat.getInsetsController(activity.window, view).apply {
             isAppearanceLightStatusBars = false
@@ -159,7 +143,6 @@ private fun WizardScaffold(
         }
     }
 
-    // Keep the live FLAG_SECURE in sync with the draft (also when a skipped step resets it).
     LaunchedEffect(vm.security.screenshotProtection) {
         if (vm.security.screenshotProtection) {
             activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
@@ -293,7 +276,6 @@ private fun WizardTopBar(
     busy: Boolean,
     onSkip: () -> Unit,
 ) {
-    // The welcome screen is not counted: steps 1..N are the ones with a progress segment.
     val total = SetupStep.entries.size - 1
     Column(
         modifier = Modifier
@@ -384,7 +366,6 @@ private fun WizardBottomBar(
     }
 }
 
-/** Slow drifting glow behind everything; static when animations are turned off. */
 @Composable
 private fun AmbientGlow(accent: Color, animated: Boolean) {
     val phase = if (animated) {

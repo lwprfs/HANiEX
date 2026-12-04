@@ -42,7 +42,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.R
 
-/** Step 1: branding, a short welcome and the only primary action. */
 @Composable
 fun WelcomeStep(
     animated: Boolean,

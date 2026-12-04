@@ -163,7 +163,6 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
     val snackbarHostState = SnackbarHostState()
     private var showAuthGuard by mutableStateOf(true)
 
-    /** True until the first-time setup wizard was finished or skipped (see [SetupPreferences]). */
     private var showSetup by mutableStateOf(false)
 
     private var lastStopElapsed = 0L
@@ -381,15 +380,6 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
         }
     }
 
-    /**
-     * Handles web links (http/https) that were opened with this app.
-     *
-     * Only video pages, search pages and site home pages are opened. If the link points to
-     * another site the user is asked to confirm the switch first (same dialog as cross-site
-     * video opening). Anything unclear is NOT opened and the user is told so.
-     *
-     * @return true if [intent] was a web link and has been consumed.
-     */
     fun handleDeepLinkIntent(intent: Intent): Boolean {
         if (intent.action != Intent.ACTION_VIEW) return false
         val uri = intent.data ?: return false
@@ -456,7 +446,6 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
         NavigationManager.navigateToHome()
     }
 
-    /** Rebuilds the network stack of [siteType]; shared by site switching and first-time setup. */
     private fun rebuildNetworkFor(siteType: SiteType) {
         when (siteType) {
             SiteType.HANIME, SiteType.JAVCHU -> {
@@ -555,10 +544,6 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
         }
     }
 
-    /**
-     * Called when the setup wizard ends. The preferences were already written by the wizard
-     * (nothing is written when it was skipped); this only brings the running app in line.
-     */
     private fun onSetupFinished(result: SetupFinishResult?) {
         if (result != null) {
             if (result.siteChanged) {
@@ -778,11 +763,6 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
         maybeRelock()
     }
 
-    /**
-     * Asks for authentication again after the app spent longer in the background than the
-     * "automatic lock" option allows. Only active when the app lock is on; the default
-     * (only on app start) never re-locks here.
-     */
     private fun maybeRelock() {
         if (!hasAuthenticated || relockInProgress || showSetup || lastStopElapsed == 0L) return
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P || isInPictureInPictureMode) return
@@ -791,7 +771,6 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
         val timeout = prefs.getInt(PrefKeys.APP_LOCK_TIMEOUT, -1)
         if (timeout < 0) return
         if (SystemClock.elapsedRealtime() - lastStopElapsed < timeout * 1000L) return
-        // No secure lock anymore: never lock the user out of the app (same rule as at startup).
         if (!isDeviceSecureCompat(this)) return
         relockInProgress = true
         showLockCover = true

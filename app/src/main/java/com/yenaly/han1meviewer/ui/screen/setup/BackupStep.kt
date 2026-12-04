@@ -49,12 +49,6 @@ import com.yenaly.han1meviewer.logic.BackupManager
 import java.text.DateFormat
 import java.util.Date
 
-/**
- * Step 2 ("Welcome back"): restore a previous installation from a backup JSON.
- *
- * The file is only inspected first. Nothing is imported until the user picks the categories and
- * confirms the dialog, because a restore replaces the data of those categories.
- */
 @Composable
 fun BackupStep(vm: SetupViewModel, showMessage: (String) -> Unit) {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
