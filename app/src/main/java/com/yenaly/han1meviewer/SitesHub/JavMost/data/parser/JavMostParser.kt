@@ -154,27 +154,26 @@ object JavMostParser {
         )
     }
 
+    /**
+     * Every parent AND child select_part button. The two take different payloads and child rows
+     * carry embeds the parent rows never expose, so none may be dropped; duplicate embeds are
+     * harmless because the first server that yields a stream wins.
+     */
     private fun parseServers(html: String): List<JavMostServer> {
-        val all = SELECT_PART_REGEX.findAll(html).map {
-            val (part, group, kind, c1, c2, c3) = it.destructured
-            Triple(kind, group, JavMostServer("", group, part, c1, c2, c3))
-        }.toList()
-        val parents = all.filter { it.first == "parent" }
-            .distinctBy { it.second }
-        val children = all.filter { it.first == "child" }
-            .groupBy { it.second }
+        val groupOrder = LinkedHashMap<String, Int>()
+        val partCount = HashMap<String, Int>()
+        val seen = HashSet<String>()
         val result = mutableListOf<JavMostServer>()
-        parents.forEachIndexed { index, (_, group, server) ->
-            val label = "SERVER ${index + 1}"
-            result += server.copy(name = label)
-            val parts = children[group].orEmpty().distinctBy { it.third.code }
-            if (parts.size > 1) {
-                parts.forEachIndexed { partIndex, (_, _, child) ->
-                    if (partIndex == 0) return@forEachIndexed
-                    result += child.copy(name = "$label · part ${partIndex + 1}")
-                }
-            }
+        SELECT_PART_REGEX.findAll(html).forEach {
+            val (part, group, _, c1, c2, c3) = it.destructured
+            if (c1.isBlank()) return@forEach
+            if (!seen.add("$group|$c1|$c2|$c3")) return@forEach
+            val index = groupOrder.getOrPut(group) { groupOrder.size + 1 }
+            val n = (partCount[group] ?: 0) + 1
+            partCount[group] = n
+            val label = if (n == 1) "SERVER $index" else "SERVER $index · part $n"
+            result += JavMostServer(label, group, part, c1, c2, c3)
         }
-        return result.filter { it.code.isNotBlank() }
+        return result
     }
 }

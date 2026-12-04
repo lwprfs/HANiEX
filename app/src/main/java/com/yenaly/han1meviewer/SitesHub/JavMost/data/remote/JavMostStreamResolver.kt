@@ -11,6 +11,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.FormBody
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Request
 import org.json.JSONObject
 import java.net.URI
@@ -42,16 +44,37 @@ object JavMostStreamResolver {
         detail: JavMostDetail,
         server: JavMostServer,
     ): List<JavMostStream> = withContext(Dispatchers.IO) {
-        val embed = requestEmbedUrl(detail, server)
-        if (embed == null) {
+        val embeds = requestEmbedUrls(detail, server)
+        if (embeds.isEmpty()) {
             Log.w(TAG, "No embed URL for ${server.name}")
             return@withContext emptyList()
         }
-        val host = embed.toHttpUrlOrNull()?.host.orEmpty().lowercase()
-        Log.d(TAG, "server=${server.name} host=$host")
         val page = detail.pageUrl
         val label = server.name
-        val single: JavMostStream? = when {
+        for (embed in embeds) {
+            val single = runCatching { resolveEmbed(embed, label, page) }
+                .onFailure { Log.e(TAG, "embed failed: $embed", it) }
+                .getOrNull() ?: continue
+            val streams = orderByPreference(expandHls(single))
+            if (streams.isNotEmpty()) return@withContext streams
+        }
+        emptyList()
+    }
+
+    private fun resolveEmbed(embed: String, label: String, page: String): JavMostStream? {
+        // The AJAX row may hand back the HLS stream itself rather than an embed page.
+        if (isDirectHls(embed)) {
+            return JavMostStream(embed, label, JavMostConstants.BASE_URL + "/")
+        }
+        val host = embed.toHttpUrlOrNull()?.host.orEmpty().lowercase()
+        Log.d(TAG, "server=$label host=$host")
+        return when {
+            host.contains("emturbovid") || host.contains("turbovid") ->
+                emturbovid(embed, label, page)
+
+            host.contains("dooplayer") || host.contains("mostplayer") ->
+                xEmbed(embed, label, page)
+
             host.contains("streamtape") || host.contains("tape") || host.contains("strtpe") ->
                 streamtape(embed, label, page)
 
@@ -62,14 +85,17 @@ object JavMostStreamResolver {
             host.contains("fembed") || host.contains("femax") || host.contains("fcdn") ->
                 fembed(embed, label, page)
 
-            else -> generic(embed, label, page)
+            else -> generic(embed, label, page) ?: xEmbed(embed, label, page)
         }
-        val stream = single ?: return@withContext emptyList()
-        orderByPreference(expandHls(stream))
     }
 
-    private fun requestEmbedUrl(detail: JavMostDetail, server: JavMostServer): String? {
-        if (detail.playerValue.isBlank()) return null
+    /** Path-only check so a query token is not a false hit. */
+    private fun isDirectHls(url: String): Boolean =
+        url.substringBefore('?').substringBefore('#').lowercase().endsWith(".m3u8")
+
+    /** {"status":"success","data":["<embed-or-stream>", ...]} -> every http url, slashes unescaped. */
+    private fun requestEmbedUrls(detail: JavMostDetail, server: JavMostServer): List<String> {
+        if (detail.playerValue.isBlank()) return emptyList()
         val endpoint = detail.playerEndpoint.ifBlank { JavMostConstants.DEFAULT_PLAYER_ENDPOINT }
         val body = FormBody.Builder()
             .add("group", server.group)
@@ -90,33 +116,94 @@ object JavMostStreamResolver {
         return runCatching {
             JavMostNetwork.sharedOkHttpClient.newCall(request).execute().use { resp ->
                 if (!resp.isSuccessful) error("HTTP ${resp.code}")
-                val json = JSONObject(resp.body.string())
-                if (json.optString("status") != "success") return@use null
-                val data = json.optJSONArray("data") ?: return@use null
-                (0 until data.length()).map { data.optString(it) }
-                    .firstOrNull { it.startsWith("http") }
+                val text = resp.body.string()
+                val json = JSONObject(text)
+                if (json.optString("status") != "success") return@use emptyList<String>()
+                val data = json.optJSONArray("data") ?: return@use emptyList<String>()
+                (0 until data.length()).map { data.optString(it).replace("\\/", "/") }
+                    .filter { it.startsWith("http") }
+                    .distinct()
             }
-        }.onFailure { Log.e(TAG, "player endpoint failed", it) }.getOrNull()
+        }.onFailure { Log.e(TAG, "player endpoint failed", it) }.getOrDefault(emptyList())
     }
 
     private data class Fetched(val body: String, val finalUrl: String)
 
-    private fun fetchFull(url: String, referer: String, origin: String? = null): Fetched {
+    private fun fetchFull(
+        url: String,
+        referer: String,
+        origin: String? = null,
+        extraHeaders: Map<String, String> = emptyMap(),
+    ): Fetched {
         val builder = Request.Builder().url(url).header("Referer", referer)
         if (origin != null) builder.header("Origin", origin)
+        extraHeaders.forEach { (k, v) -> builder.header(k, v) }
         return JavMostNetwork.sharedOkHttpClient.newCall(builder.build()).execute().use { resp ->
             if (!resp.isSuccessful) error("HTTP ${resp.code} for $url")
             Fetched(resp.body.string(), resp.request.url.toString())
         }
     }
 
-    private fun fetch(url: String, referer: String, origin: String? = null): String =
-        fetchFull(url, referer, origin).body
+    private fun fetch(
+        url: String,
+        referer: String,
+        origin: String? = null,
+        extraHeaders: Map<String, String> = emptyMap(),
+    ): String = fetchFull(url, referer, origin, extraHeaders).body
 
     private fun originOf(url: String): String? =
         url.toHttpUrlOrNull()?.let { "${it.scheme}://${it.host}" }
 
     private fun unescape(url: String): String = url.replace("\\/", "/").replace("\\u0026", "&")
+
+    private val URL_PLAY_REGEX = Regex("""urlPlay\s*=\s*['"]([^'"]+m3u8[^'"]*)['"]""")
+    private val DATA_HASH_REGEX = Regex("""data-hash="([^"]+m3u8[^"]*)"""")
+    private val X_EMBED_REGEX = Regex("""content="?([^">\s]+)"?\s*name=x-embed-(\w+)""")
+    private val JSON_URL_REGEX = Regex(""""url"\s*:\s*"([^"]+)"""")
+
+    /** emturbovid.com/t/<id> -> turbovidhls.com/t/<id>; m3u8 sits in urlPlay / data-hash. */
+    private fun emturbovid(embedUrl: String, label: String, page: String): JavMostStream? = runCatching {
+        val html = fetch(embedUrl.substringBefore('#'), page)
+        val m3u8 = (URL_PLAY_REGEX.find(html)?.groupValues?.get(1)
+            ?: DATA_HASH_REGEX.find(html)?.groupValues?.get(1))
+            ?.let(::unescape) ?: return null
+        JavMostStream(m3u8, label, JavMostConstants.BASE_URL + "/")
+    }.onFailure { Log.e(TAG, "emturbovid failed", it) }.getOrNull()
+
+    /**
+     * dooplayer/mostplayer "x-embed" contract, host-agnostic (detected by its metas).
+     * The embed page returns 204 without Sec-Fetch-Dest: iframe + Referer. Metas
+     * token/api/et/sig -> POST <api><urlencoded token> with X-Embed-* headers and
+     * {"ref": <embed>} -> {"ok":true,"url":"<stream>"}.
+     */
+    private fun xEmbed(embedUrl: String, label: String, page: String): JavMostStream? = runCatching {
+        val clean = embedUrl.substringBefore('#')
+        val html = fetch(clean, page, extraHeaders = mapOf("Sec-Fetch-Dest" to "iframe"))
+        val metas = X_EMBED_REGEX.findAll(html).associate { it.groupValues[2] to it.groupValues[1] }
+        val token = metas["token"]?.takeIf { it.isNotBlank() } ?: return null
+        val api = metas["api"]?.takeIf { it.startsWith("http") } ?: return null
+        val et = metas["et"]?.takeIf { it.isNotBlank() } ?: return null
+        val sig = metas["sig"]?.takeIf { it.isNotBlank() } ?: return null
+        val request = Request.Builder()
+            .url(api + java.net.URLEncoder.encode(token, "utf-8"))
+            .header("Referer", clean)
+            .header("X-Embed-Auth", "1")
+            .header("X-Embed-ET", et)
+            .header("X-Embed-SIG", sig)
+            .post(
+                JSONObject().put("ref", clean).toString()
+                    .toRequestBody("application/json".toMediaType())
+            )
+            .build()
+        val body = JavMostNetwork.sharedOkHttpClient.newCall(request).execute().use { resp ->
+            if (!resp.isSuccessful) error("HTTP ${resp.code}")
+            resp.body.string()
+        }
+        if (!body.trimStart().startsWith("{") || !body.contains("\"ok\":true")) return null
+        val stream = JSON_URL_REGEX.find(body)?.groupValues?.get(1)?.let(::unescape)
+            ?.takeIf { it.startsWith("http") } ?: return null
+        JavMostStream(stream, label, clean)
+    }.onFailure { Log.e(TAG, "x-embed failed", it) }.getOrNull()
 
     private fun streamtape(embedUrl: String, label: String, page: String): JavMostStream? = runCatching {
         val clean = embedUrl.substringBefore('#')
