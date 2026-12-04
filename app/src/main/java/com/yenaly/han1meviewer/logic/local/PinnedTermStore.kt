@@ -9,12 +9,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
-/**
- * Remembers which tag / genre / category / model entries the user pinned on an index page.
- *
- * Pins are grouped by a scope string (normally "<site>:<index page>") so the same name on two
- * different pages never collides. Within a scope the most recently pinned entry comes first.
- */
 object PinnedTermStore {
 
     private const val PREFS = "pinned_terms"
@@ -38,7 +32,6 @@ object PinnedTermStore {
 
     fun isPinned(scope: String, key: String): Boolean = _pins.value[scope]?.contains(key) == true
 
-    /** Pins [key] if it is not pinned yet, otherwise unpins it. Returns true when now pinned. */
     fun toggle(scope: String, key: String): Boolean {
         var nowPinned = false
         update { all ->
@@ -54,6 +47,5 @@ object PinnedTermStore {
         return nowPinned
     }
 
-    /** Replaces every pin, used by backup restore. */
     fun replaceAll(pins: Map<String, List<String>>) = update { pins }
 }

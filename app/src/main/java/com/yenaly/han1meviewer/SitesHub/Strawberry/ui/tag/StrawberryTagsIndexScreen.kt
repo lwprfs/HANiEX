@@ -83,7 +83,6 @@ fun StrawberryTagsIndexScreen(
     val shownTags = remember(pins, tags, query) {
         val ordered = pins.order(tags) { it.name }
         if (query.isBlank()) {
-            // Pinned tags may live on pages that are not loaded yet, so always show them.
             val loaded = tags.mapTo(HashSet()) { it.name }
             pins.pinnedKeys.filter { it !in loaded }.map { StrawberryTag(name = it, url = "", count = null) } + ordered
         } else {

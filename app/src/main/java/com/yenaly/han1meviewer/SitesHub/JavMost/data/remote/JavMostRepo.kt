@@ -22,7 +22,6 @@ object JavMostRepo {
         response.body()?.string().orEmpty()
     }
 
-    /** Page 1 is HTML, pages 2+ come from the site's JSON infinite-scroll pager. */
     suspend fun listing(type: String, group: String, page: Int): Result<JavMostListPage> =
         runCatching {
             withContext(Dispatchers.Default) {

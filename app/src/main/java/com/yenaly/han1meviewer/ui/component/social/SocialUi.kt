@@ -412,7 +412,6 @@ fun SocialTabRow(
 
 internal val LocalEntityLongClick = compositionLocalOf<(() -> Unit)?> { null }
 
-/** Tap + optional long-press for social entity cards (used by pin-to-top on index pages). */
 @Composable
 internal fun Modifier.entityClickable(onClick: () -> Unit): Modifier =
     combinedClickable(onClick = onClick, onLongClick = LocalEntityLongClick.current)

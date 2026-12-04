@@ -15,11 +15,6 @@ import okhttp3.Request
 import org.json.JSONObject
 import java.net.URI
 
-/**
- * javmost does not host video itself. Each "server" button posts five opaque codes to the site's
- * player endpoint, which answers with the embed URL of a third-party hoster; that embed page is
- * then turned into a direct stream here.
- */
 object JavMostStreamResolver {
 
     private const val TAG = "JavMostResolver"
@@ -73,7 +68,6 @@ object JavMostStreamResolver {
         orderByPreference(expandHls(stream))
     }
 
-    /** Mirrors the page's own `select_part` ajax call. */
     private fun requestEmbedUrl(detail: JavMostDetail, server: JavMostServer): String? {
         if (detail.playerValue.isBlank()) return null
         val endpoint = detail.playerEndpoint.ifBlank { JavMostConstants.DEFAULT_PLAYER_ENDPOINT }
@@ -238,10 +232,6 @@ object JavMostStreamResolver {
         best
     }.onFailure { Log.e(TAG, "fembed failed", it) }.getOrNull()
 
-    /**
-     * Best effort for hosters without a dedicated extractor (mostplayer, dooplayer, playersb, ...):
-     * unpack p.a.c.k.e.d scripts and look for a file / hls / m3u8 / mp4 URL, following one iframe.
-     */
     private fun generic(embedUrl: String, label: String, page: String, depth: Int = 0): JavMostStream? =
         runCatching {
             val clean = embedUrl.substringBefore('#')

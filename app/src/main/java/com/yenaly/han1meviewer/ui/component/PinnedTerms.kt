@@ -31,26 +31,16 @@ import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.logic.local.PinnedTermStore
 
-/**
- * Pin state for one index page (tags, genres, categories, models...).
- *
- * Long-press a term card/row to pin it; pinned terms are always shown first.
- * Only use this on pages that list terms which open a video/photo list, never on the
- * video/photo cards themselves (those already use long-press for playlists).
- */
 @Immutable
 class TermPins internal constructor(
     private val scope: String,
-    /** Pinned keys, most recently pinned first. */
     val pinnedKeys: List<String>,
     private val onToggle: (String) -> Unit,
 ) {
     fun isPinned(key: String): Boolean = key in pinnedKeys
 
-    /** Toggles the pin for [key] with haptic + toast feedback. */
     fun toggle(key: String) = onToggle(key)
 
-    /** Returns [items] with pinned entries first (most recently pinned first), the rest keep order. */
     fun <T> order(items: List<T>, key: (T) -> String): List<T> {
         if (pinnedKeys.isEmpty() || items.isEmpty()) return items
         val rank = HashMap<String, Int>(pinnedKeys.size * 2)
@@ -66,7 +56,6 @@ class TermPins internal constructor(
     }
 }
 
-/** [scope] should be unique per index page, e.g. "RouVideo:categories". */
 @Composable
 fun rememberTermPins(scope: String): TermPins {
     val all by PinnedTermStore.pins.collectAsState()
@@ -86,7 +75,6 @@ fun rememberTermPins(scope: String): TermPins {
     }
 }
 
-/** Small round pin marker for the corner of a pinned card. */
 @Composable
 fun PinnedBadge(modifier: Modifier = Modifier) {
     Icon(
@@ -101,10 +89,6 @@ fun PinnedBadge(modifier: Modifier = Modifier) {
     )
 }
 
-/**
- * Chip that supports tap + long-press (Material chips cannot long-press). Pinned chips get a
- * tinted background and a pin icon.
- */
 @Composable
 fun PinnableChip(
     label: String,

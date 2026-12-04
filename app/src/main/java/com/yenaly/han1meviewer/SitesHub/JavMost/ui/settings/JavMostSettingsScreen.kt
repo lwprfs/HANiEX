@@ -225,4 +225,3 @@ private fun SwitchRow(
         onCheckedChange = onChange,
     )
 }
-

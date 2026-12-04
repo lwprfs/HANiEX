@@ -629,7 +629,6 @@ private fun JavMostVideoContent(
         ).filter { it.second.isNotEmpty() }
         linkGroups.forEach { (labelRes, links) ->
             item(key = "links_$labelRes") {
-                // Long-press a chip to pin it; pinned genres / stars / makers are listed first.
                 val pins = rememberTermPins("JavMost:${links.first().type}")
                 val ordered = remember(pins, links) { pins.order(links) { it.group } }
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

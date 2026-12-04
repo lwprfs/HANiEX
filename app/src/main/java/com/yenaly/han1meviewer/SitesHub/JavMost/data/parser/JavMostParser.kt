@@ -28,7 +28,6 @@ object JavMostParser {
         return "${m.groupValues[1].uppercase()}-${m.groupValues[2]}"
     }
 
-    /** `https://www.javmost.ws/PBD-428/` -> `PBD-428`. */
     fun extractCode(url: String): String? {
         val path = runCatching { java.net.URI(url.replace(" ", "%20")).path }.getOrNull()
             ?: return null
@@ -43,7 +42,6 @@ object JavMostParser {
         return path.trim('/') == code || path.trim('/') == java.net.URLEncoder.encode(code, "UTF-8")
     }
 
-    /** Page 1 of any listing / search (HTML). */
     fun parseListPage(html: String, page: Int = 1): JavMostListPage {
         val doc = Jsoup.parse(html, JavMostConstants.BASE_URL)
         val scope = doc.selectFirst("#content-update") ?: doc
@@ -79,7 +77,6 @@ object JavMostParser {
         )
     }
 
-    /** Pages 2+ (JSON from the `showlist2` pager). */
     fun parseJsonPage(body: String, page: Int): JavMostListPage {
         val json = JSONObject(body)
         val result = json.optJSONArray("result")
@@ -157,11 +154,6 @@ object JavMostParser {
         )
     }
 
-    /**
-     * The page renders one tab per server (`select_part('1','<group>',this,'parent',code,code2,code3)`)
-     * and, for multi-part videos, one button per part (`'child'`). Parents are the playable servers;
-     * parts beyond the first are added as extra entries.
-     */
     private fun parseServers(html: String): List<JavMostServer> {
         val all = SELECT_PART_REGEX.findAll(html).map {
             val (part, group, kind, c1, c2, c3) = it.destructured
