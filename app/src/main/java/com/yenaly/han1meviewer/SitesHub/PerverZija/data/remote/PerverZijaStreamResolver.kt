@@ -39,22 +39,43 @@ object PerverZijaStreamResolver {
         val id = clean.toHttpUrlOrNull()?.queryParameter("data")
         val playerReferer = "$origin/"
 
-        val streams: List<PerverZijaStream> = if (PerverZijaXsftk.isGated(html)) {
+        val gatedPlayer = PerverZijaXsftk.isGated(html)
+        Log.i(TAG, "player page: host=${origin.substringAfter("://")} len=${html.length} gated=$gatedPlayer")
+        val streams: List<PerverZijaStream> = if (gatedPlayer) {
             val boot = PerverZijaXsftk.boot(html, id)
             val gated = if (boot == null) {
-                Log.w(TAG, "gated player without a boot call")
+                val at = html.indexOf("XSFTK", ignoreCase = true).coerceAtLeast(0)
+                Log.w(TAG, "gated player without a boot call; around XSFTK: " +
+                    html.substring(at, minOf(html.length, at + 300)).replace(Regex("\\s+"), " "))
                 emptyList()
             } else {
-                val manifest = PerverZijaXsftk.fetchManifest(
-                    PerverZijaNetwork.sharedOkHttpClient, clean, origin, boot,
-                )
-                manifest?.let { PerverZijaXsftk.streamsFromManifest(it, playerReferer) }.orEmpty()
+                val client = PerverZijaNetwork.sharedOkHttpClient
+                // Same order as the site's player: key first, then manifest.
+                val key = PerverZijaXsftk.fetchKey(client, clean, origin, boot)
+                val manifest = PerverZijaXsftk.fetchManifest(client, clean, origin, boot)
+                when {
+                    manifest == null -> emptyList()
+                    key != null -> PerverZijaXsftk.streamsFromCdnManifest(manifest, boot, key, playerReferer)
+                        .ifEmpty { PerverZijaXsftk.streamsFromManifest(manifest, playerReferer) }
+                    else -> {
+                        Log.w(TAG, "no AES key; segments cannot be decrypted, trying plain manifest entries")
+                        PerverZijaXsftk.streamsFromManifest(manifest, playerReferer)
+                    }
+                }
             }
+            if (gated.isEmpty()) Log.w(TAG, "gated player produced no streams; trying direct scan")
             gated.ifEmpty { direct(html, playerReferer) }
         } else {
             legacy(html, origin, id, playerReferer)
         }
-        orderByPreference(finalizeStreams(streams.flatMap(::expandHls).distinctBy { it.url }))
+        val result = orderByPreference(finalizeStreams(streams.flatMap(::expandHls).distinctBy { it.url }))
+        if (result.isEmpty()) {
+            Log.w(TAG, "no streams resolved; page head: " +
+                html.take(400).replace(Regex("\\s+"), " "))
+        } else {
+            Log.i(TAG, "resolved ${result.size} streams: " + result.joinToString { "${it.label}(${it.url.take(24)}…)" })
+        }
+        result
     }
 
     private val BANDWIDTH_BY_HEIGHT = mapOf(240 to 400_000L, 360 to 600_000L, 480 to 820_000L,
@@ -129,7 +150,11 @@ object PerverZijaStreamResolver {
         if (stream.url.substringBefore('?').endsWith(".mp4", ignoreCase = true)) return single
         return runCatching {
             val text = fetch(stream.url, stream.referer, stream.referer.trimEnd('/'))
-            if (!text.trimStart().startsWith("#EXTM3U")) return emptyList()
+            if (!text.trimStart().startsWith("#EXTM3U")) {
+                Log.w(TAG, "not an HLS playlist (${stream.label}): " +
+                    text.take(160).replace(Regex("\\s+"), " "))
+                return emptyList()
+            }
             if (!text.contains("#EXT-X-STREAM-INF")) {
                 if (stream.height > 0) return single
                 val h = PerverZijaXsftk.heightFromPlayable(stream.url)

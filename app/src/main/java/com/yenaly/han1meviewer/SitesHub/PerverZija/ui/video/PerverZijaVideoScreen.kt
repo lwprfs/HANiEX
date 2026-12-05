@@ -158,6 +158,7 @@ private fun buildPerverZijaMediaSource(context: Context, url: String, referer: S
     val isHls = lower.startsWith("data:application/vnd.apple.mpegurl") ||
         lower.startsWith("data:application/x-mpegurl") ||
         lower.substringBefore('?').contains(".m3u8")
+    Log.i(PLAYER_TAG, "media source: hls=$isHls referer=$base url=${url.take(48)}")
     val mediaItem = MediaItem.Builder()
         .setUri(url)
         .apply { if (isHls) setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8) }

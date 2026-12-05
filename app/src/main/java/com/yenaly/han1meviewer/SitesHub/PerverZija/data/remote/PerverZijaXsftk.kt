@@ -2,12 +2,16 @@ package com.yenaly.han1meviewer.SitesHub.PerverZija.data.remote
 
 import android.util.Log
 import com.yenaly.han1meviewer.SitesHub.PerverZija.data.model.PerverZijaStream
+import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
+import java.math.BigDecimal
+import java.net.URLEncoder
 import java.security.MessageDigest
 import java.util.Base64
+import kotlin.math.ceil
 
 internal object PerverZijaXsftk {
 
@@ -27,7 +31,9 @@ internal object PerverZijaXsftk {
     private const val HLS_DATA_PREFIX = "data:application/vnd.apple.mpegurl;base64,"
 
     fun isGated(playerHtml: String): Boolean =
-        playerHtml.contains("XSFTK", ignoreCase = true) || playerHtml.contains("xs1.php")
+        playerHtml.contains("XSFTK", ignoreCase = true) ||
+            playerHtml.contains("proto_api.php") ||
+            playerHtml.contains("xs1.php")
 
     fun boot(playerHtml: String, expectedId: String?): Boot? {
         val args = BOOT_CALL.findAll(playerHtml).flatMap { call ->
@@ -43,38 +49,125 @@ internal object PerverZijaXsftk {
         return Boot(id, token)
     }
 
+    /**
+     * The player's API moved from `xs1.php?data=..&t=..&op=..` to
+     * `proto_api.php?data=..&op=..&vt=..` (see `XSFTK` in `ftk_engine.js`); the old endpoint is gone.
+     */
     fun apiUrl(origin: String, boot: Boot, op: String): String =
-        "$origin/player/xs1.php?data=${boot.id}&t=${boot.token}&op=$op"
+        "$origin/player/proto_api.php?data=${boot.id}&op=$op" +
+            "&vt=${URLEncoder.encode(boot.token, "UTF-8")}"
 
     private fun looksLikeJson(s: String): Boolean =
         (s.startsWith("{") && s.endsWith("}")) || (s.startsWith("[") && s.endsWith("]"))
 
-    fun decodeManifest(raw: ByteArray, boot: Boot): String? {
-        if (raw.isEmpty()) return null
-        val plain = String(raw, Charsets.UTF_8).removePrefix("\uFEFF").trim()
-        if (looksLikeJson(plain)) return plain
-        val key = MessageDigest.getInstance("SHA-256")
-            .digest("M|${boot.id}|${boot.token}".toByteArray(Charsets.UTF_8))
-        val out = ByteArray(raw.size) { i -> (raw[i].toInt() xor key[i % key.size].toInt()).toByte() }
-        val text = String(out, Charsets.UTF_8).removePrefix("\uFEFF").trim()
-        return text.takeIf(::looksLikeJson)
+    private fun sha256(seed: String): ByteArray =
+        MessageDigest.getInstance("SHA-256").digest(seed.toByteArray(Charsets.UTF_8))
+
+    private fun xor(raw: ByteArray, key: ByteArray): ByteArray =
+        ByteArray(raw.size) { i -> (raw[i].toInt() xor key[i % key.size].toInt()).toByte() }
+
+    private fun gunzipOrNull(b: ByteArray): ByteArray? {
+        if (b.size < 2 || b[0] != 0x1f.toByte() || b[1] != 0x8b.toByte()) return null
+        return runCatching { java.util.zip.GZIPInputStream(b.inputStream()).use { it.readBytes() } }.getOrNull()
     }
 
+    private fun asJson(b: ByteArray): String? {
+        val text = String(b, Charsets.UTF_8).removePrefix("\uFEFF").trim()
+        if (looksLikeJson(text)) return text
+        val unzipped = gunzipOrNull(b) ?: return null
+        return String(unzipped, Charsets.UTF_8).removePrefix("\uFEFF").trim().takeIf(::looksLikeJson)
+    }
+
+    private fun base64OrNull(b: ByteArray): ByteArray? {
+        val t = String(b, Charsets.ISO_8859_1).trim()
+        if (t.length < 16 || !t.all { it.isLetterOrDigit() || it == '+' || it == '/' || it == '=' || it == '-' || it == '_' || it == '\n' || it == '\r' }) return null
+        return runCatching { Base64.getMimeDecoder().decode(t.replace('-', '+').replace('_', '/')) }.getOrNull()
+    }
+
+    /** Key seeds tried in order; the first is the known scheme, the rest are fallbacks in case the site reshuffled it. */
+    private fun keySeeds(boot: Boot) = listOf(
+        "M|${boot.id}|${boot.token}",
+        "M|${boot.token}|${boot.id}",
+        "${boot.id}|${boot.token}",
+        "${boot.token}|${boot.id}",
+        "M|${boot.id}",
+        "M|${boot.token}",
+    )
+
+    fun decodeManifest(raw: ByteArray, boot: Boot): String? {
+        if (raw.isEmpty()) return null
+        val layers = listOfNotNull(raw, base64OrNull(raw))
+        for (layer in layers) {
+            asJson(layer)?.let { return it }
+            for ((n, seed) in keySeeds(boot).withIndex()) {
+                val out = asJson(xor(layer, sha256(seed))) ?: continue
+                if (n > 0) Log.w(TAG, "manifest decoded with fallback key #$n")
+                return out
+            }
+        }
+        return null
+    }
+
+    private fun hex(b: ByteArray, n: Int = 24) =
+        b.take(n).joinToString("") { "%02x".format(it) }
+
+    private fun printable(b: ByteArray, n: Int = 100) =
+        String(b.take(n).toByteArray(), Charsets.ISO_8859_1).map { if (it in ' '..'~') it else '.' }.joinToString("")
+
+    /**
+     * AES-128 key for the `_enc` segments (16 raw bytes). The player requests it before the manifest
+     * and sends `X-XS-P: 1` with it.
+     */
+    fun fetchKey(
+        client: OkHttpClient,
+        playerUrl: String,
+        origin: String,
+        boot: Boot,
+    ): ByteArray? = runCatching {
+        val request = Request.Builder()
+            .url(apiUrl(origin, boot, "key"))
+            .header("X-XS-P", "1")
+            .header("Referer", playerUrl)
+            .build()
+        client.newCall(request).execute().use { resp ->
+            if (!resp.isSuccessful) error("HTTP ${resp.code}")
+            val bytes = resp.body.bytes()
+            if (bytes.size != 16) {
+                Log.w(TAG, "unexpected key: http=${resp.code} len=${bytes.size} hex=${hex(bytes)}")
+                null
+            } else {
+                Log.i(TAG, "key ok")
+                bytes
+            }
+        }
+    }.onFailure { Log.w(TAG, "key failed", it) }.getOrNull()
+
     fun fetchManifest(
-        client: okhttp3.OkHttpClient,
+        client: OkHttpClient,
         playerUrl: String,
         origin: String,
         boot: Boot,
     ): String? = runCatching {
+        // The page's own script fetches the manifest with just a Referer (no X-XS-P, no Origin).
         val request = Request.Builder()
             .url(apiUrl(origin, boot, "manifest"))
-            .header("X-XS-P", "1")
             .header("Referer", playerUrl)
-            .header("Origin", origin)
             .build()
         client.newCall(request).execute().use { resp ->
             if (!resp.isSuccessful) error("HTTP ${resp.code}")
-            decodeManifest(resp.body.bytes(), boot)
+            val bytes = resp.body.bytes()
+            val out = decodeManifest(bytes, boot)
+            if (out == null) {
+                Log.w(
+                    TAG,
+                    "manifest undecodable: http=${resp.code} type=${resp.header("Content-Type")} " +
+                        "len=${bytes.size} idLen=${boot.id.length} tokenLen=${boot.token.length} " +
+                        "hex=${hex(bytes)} ascii=${printable(bytes)}",
+                )
+            } else {
+                Log.i(TAG, "manifest ok: len=${bytes.size} json=${out.length}")
+            }
+            out
         }
     }.onFailure { Log.w(TAG, "manifest failed", it) }.getOrNull()
 
@@ -177,6 +270,73 @@ internal object PerverZijaXsftk {
         }
         sb.append("#EXT-X-ENDLIST\n")
         return sb.toString()
+    }
+
+    private val QUALITY_KEY = Regex("""^\d{3,4}p?$""")
+    private const val KEY_DATA_PREFIX = "data:application/octet-stream;base64,"
+
+    private fun cleanHost(raw: String): String? =
+        raw.trim().removePrefix("https://").removePrefix("http://").removePrefix("//")
+            .trimEnd('/')
+            .takeIf { it.isNotEmpty() && '/' !in it && ' ' !in it }
+
+    private fun plainNumber(d: Double): String =
+        BigDecimal.valueOf(d).stripTrailingZeros().toPlainString()
+
+    /**
+     * Current manifest shape, as consumed by the site's own player:
+     *
+     *     { "cdn": ["host1", "host2", ...],
+     *       "480":  { "durs": [1.24, 10, ...], "td": 10, "bw": .., "res": "854x480" },
+     *       "720":  { ... }, "1080": { ... } }
+     *
+     * Segment `i` of quality `q` lives at `https://<cdn[i % n]>/cdn/down/<id>/<q>_enc/<q><i>.html` and is
+     * AES-128-CBC encrypted with [key], IV = segment index (big endian). That is exactly HLS AES-128 with the
+     * implicit sequence-number IV, so each quality becomes an inline media playlist with an `#EXT-X-KEY`
+     * (key embedded as a `data:` URI) and ExoPlayer / HlsDownloader decrypt it natively.
+     */
+    fun streamsFromCdnManifest(
+        json: String,
+        boot: Boot,
+        key: ByteArray,
+        referer: String,
+    ): List<PerverZijaStream> {
+        val root = runCatching { JSONTokener(json).nextValue() }.getOrNull() as? JSONObject
+            ?: return emptyList()
+        val cdn = root.optJSONArray("cdn") ?: return emptyList()
+        val hosts = (0 until cdn.length()).mapNotNull { cleanHost(cdn.optString(it, "")) }
+        if (hosts.isEmpty() || key.size != 16) return emptyList()
+        val keyLine = "#EXT-X-KEY:METHOD=AES-128,URI=\"" + KEY_DATA_PREFIX +
+            Base64.getEncoder().encodeToString(key) + "\"\n"
+
+        return root.keys().asSequence().filter { QUALITY_KEY.matches(it) }.toList().mapNotNull { q ->
+            val entry = root.optJSONObject(q) ?: return@mapNotNull null
+            val durs = entry.optJSONArray("durs") ?: return@mapNotNull null
+            val count = durs.length()
+            if (count == 0) return@mapNotNull null
+            val lengths = DoubleArray(count) { i ->
+                durs.optDouble(i, Double.NaN).takeIf { !it.isNaN() && it > 0 } ?: 10.0
+            }
+            val target = maxOf(ceil(lengths.maxOrNull() ?: 10.0).toInt(), entry.optInt("td", 0))
+            val sb = StringBuilder("#EXTM3U\n#EXT-X-VERSION:3\n")
+            sb.append("#EXT-X-TARGETDURATION:").append(target).append('\n')
+            sb.append("#EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-PLAYLIST-TYPE:VOD\n")
+            sb.append(keyLine)
+            for (i in 0 until count) {
+                sb.append("#EXTINF:").append(plainNumber(lengths[i])).append(",\n")
+                    .append("https://").append(hosts[i % hosts.size])
+                    .append("/cdn/down/").append(boot.id).append('/')
+                    .append(q).append("_enc/").append(q).append(i).append(".html\n")
+            }
+            sb.append("#EXT-X-ENDLIST\n")
+            val height = q.trimEnd('p', 'P').toIntOrNull()?.takeIf { it in 144..4320 } ?: 0
+            PerverZijaStream(
+                label = if (height > 0) "${height}p" else q,
+                url = HLS_DATA_PREFIX + Base64.getEncoder().encodeToString(sb.toString().toByteArray(Charsets.UTF_8)),
+                referer = referer,
+                height = height,
+            )
+        }.sortedByDescending { it.height }
     }
 
     fun streamsFromManifest(json: String, referer: String): List<PerverZijaStream> {
