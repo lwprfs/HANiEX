@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Buondua.ui.album
 
+import com.yenaly.han1meviewer.ui.component.ColorfulTagChip
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -374,9 +375,9 @@ private fun AlbumContent(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     state.tags.forEach { tag ->
-                        AssistChip(
+                        ColorfulTagChip(
+                            text = tag.title,
                             onClick = { onNavigateToTag(tag.url, tag.title) },
-                            label = { Text(tag.title) },
                         )
                     }
                 }

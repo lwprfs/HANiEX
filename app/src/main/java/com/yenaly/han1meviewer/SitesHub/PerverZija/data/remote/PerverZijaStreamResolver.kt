@@ -9,6 +9,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
 import java.net.URI
+import java.util.Base64
 
 object PerverZijaStreamResolver {
 
@@ -40,8 +41,8 @@ object PerverZijaStreamResolver {
 
         val streams: List<PerverZijaStream> = if (PerverZijaXsftk.isGated(html)) {
             val boot = PerverZijaXsftk.boot(html, id)
-            if (boot == null) {
-                Log.w(TAG, "gated player without a boot call; failing closed")
+            val gated = if (boot == null) {
+                Log.w(TAG, "gated player without a boot call")
                 emptyList()
             } else {
                 val manifest = PerverZijaXsftk.fetchManifest(
@@ -49,22 +50,43 @@ object PerverZijaStreamResolver {
                 )
                 manifest?.let { PerverZijaXsftk.streamsFromManifest(it, playerReferer) }.orEmpty()
             }
+            // The gate can change shape; fall back to whatever the page itself exposes.
+            gated.ifEmpty { direct(html, playerReferer) }
         } else {
             legacy(html, origin, id, playerReferer)
         }
         orderByPreference(streams.flatMap(::expandHls).distinctBy { it.url })
     }
 
-    private fun legacy(html: String, origin: String, id: String?, referer: String): List<PerverZijaStream> {
-        val script = unpack(html) ?: html
-        val direct = FILE_REGEX.find(script)?.groupValues?.get(1)
+    private fun direct(html: String, referer: String): List<PerverZijaStream> {
+        val script = (unpack(html) ?: html).replace("\\/", "/")
+        val url = FILE_REGEX.find(script)?.groupValues?.get(1)
             ?: ANY_PLAYLIST_REGEX.find(script)?.value
-        if (direct != null) return listOf(PerverZijaStream("Auto", direct, referer))
+        return if (url != null) listOf(PerverZijaStream("Auto", url, referer)) else emptyList()
+    }
+
+    private fun legacy(html: String, origin: String, id: String?, referer: String): List<PerverZijaStream> {
+        direct(html, referer).let { if (it.isNotEmpty()) return it }
         if (id.isNullOrBlank()) return emptyList()
         return listOf(PerverZijaStream("Auto", "$origin/player/xs1.php?data=$id", referer))
     }
 
+    private fun isDataUri(url: String) = url.startsWith("data:", ignoreCase = true)
+
+    private fun decodeDataUri(url: String): String {
+        val comma = url.indexOf(',')
+        require(comma > 0) { "bad data uri" }
+        val meta = url.substring(0, comma)
+        val body = url.substring(comma + 1)
+        return if (meta.endsWith(";base64", ignoreCase = true)) {
+            String(Base64.getMimeDecoder().decode(body), Charsets.UTF_8)
+        } else {
+            java.net.URLDecoder.decode(body, "UTF-8")
+        }
+    }
+
     private fun fetch(url: String, referer: String, origin: String? = null): String {
+        if (isDataUri(url)) return decodeDataUri(url)
         val builder = Request.Builder().url(url).header("Referer", referer)
         if (origin != null) builder.header("Origin", origin)
         return PerverZijaNetwork.sharedOkHttpClient.newCall(builder.build()).execute().use { resp ->
@@ -83,7 +105,7 @@ object PerverZijaStreamResolver {
             val text = fetch(stream.url, stream.referer, stream.referer.trimEnd('/'))
             if (!text.trimStart().startsWith("#EXTM3U")) return emptyList()
             if (!text.contains("#EXT-X-STREAM-INF")) return single
-            val base = URI(stream.url)
+            val base = if (isDataUri(stream.url)) null else URI(stream.url)
             val lines = text.lines()
             val variants = mutableListOf<PerverZijaStream>()
             lines.forEachIndexed { i, line ->
@@ -95,7 +117,7 @@ object PerverZijaStreamResolver {
                 val tag = if (height > 0) "${height}p" else if (kbps > 0) "${kbps}k" else "auto"
                 variants += PerverZijaStream(
                     label = tag,
-                    url = base.resolve(uri).toString(),
+                    url = resolveVariant(base, uri),
                     referer = stream.referer,
                     height = height,
                 )
@@ -104,6 +126,12 @@ object PerverZijaStreamResolver {
             variants.distinctBy { it.label }.sortedByDescending { it.height } +
                 stream.copy(label = "Auto")
         }.onFailure { Log.w(TAG, "expandHls failed, using master", it) }.getOrDefault(single)
+    }
+
+    private fun resolveVariant(base: URI?, uri: String): String {
+        if (isDataUri(uri) || uri.startsWith("http://", true) || uri.startsWith("https://", true)) return uri
+        if (uri.startsWith("//")) return "https:$uri"
+        return base?.resolve(uri)?.toString() ?: uri
     }
 
     private fun orderByPreference(streams: List<PerverZijaStream>): List<PerverZijaStream> {

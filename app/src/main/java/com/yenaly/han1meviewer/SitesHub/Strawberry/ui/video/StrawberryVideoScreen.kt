@@ -1,5 +1,15 @@
 package com.yenaly.han1meviewer.SitesHub.Strawberry.ui.video
 
+import com.yenaly.han1meviewer.ui.component.tagColorsFor
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material.icons.rounded.Storage
+import com.yenaly.han1meviewer.ui.component.SiteInfoRow
+import com.yenaly.han1meviewer.ui.component.SiteInfoValue
+import com.yenaly.han1meviewer.ui.component.SiteVideoInfoBox
+import com.yenaly.han1meviewer.ui.component.SiteVideoMetaRow
+import com.yenaly.han1meviewer.ui.component.SiteVideoTags
+import com.yenaly.han1meviewer.ui.component.SiteVideoTitle
 import com.yenaly.han1meviewer.ui.component.SiteHomeButton
 import com.yenaly.han1meviewer.util.PlayerOrientation
 import androidx.compose.ui.res.stringResource
@@ -411,6 +421,8 @@ fun StrawberryVideoScreen(
                         }
                     }
 
+                        },
+                        actions = {
                     SiteVideoActionBar(
                         site = SiteType.STRAWBERRY,
                         videoCode = videoId,
@@ -442,6 +454,7 @@ private fun VideoDetailContent(
     onOpenTag: (String) -> Unit,
     onOpenVideo: (String) -> Unit,
     header: @Composable () -> Unit = {},
+    actions: @Composable () -> Unit = {},
 ) {
     androidx.compose.foundation.lazy.LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -450,153 +463,72 @@ private fun VideoDetailContent(
         item(key = "header") { Column { header() } }
 
         item(key = "title") {
-            Text(
-                text = detail.title,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp),
-            )
-        }
-
-        item(key = "uploader") {
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
+            Column(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(enabled = detail.uploaderName != null) {
-                            val path = com.yenaly.han1meviewer.SitesHub.Strawberry.common
-                                .StrawberryUrlUtils.extractUsername(detail.uploaderUrl)
-                            if (!path.isNullOrBlank()) onOpenUser(path)
-                        }
-                        .padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = detail.uploaderName?.firstOrNull()?.uppercase() ?: "?",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        )
-                    }
-                    Column(modifier = Modifier.weight(1f)) {
-                        detail.uploaderName?.let { name ->
-                            Text(
-                                text = name,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                        val meta = buildList {
-                            detail.viewsRaw?.let { add(it) }
-                            detail.duration?.let { add(it) }
-                            detail.fileSize?.let { add(it) }
-                            detail.uploadedAt?.let { add(it) }
-                            detail.downloadCount?.let { add("↓ $it") }
-                        }.joinToString(" · ")
-                        if (meta.isNotBlank()) {
-                            Text(
-                                text = meta,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                    detail.favoriteCount?.let {
-                        FilledTonalButton(
-                            onClick = {},
-                            shape = RoundedCornerShape(50),
-                            contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                                horizontal = 14.dp,
-                                vertical = 6.dp,
-                            ),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.StarBorder,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp),
-                            )
-                            Spacer(Modifier.width(6.dp))
-                            Text("$it", fontWeight = FontWeight.SemiBold)
-                        }
-                    }
-                }
+                SiteVideoTitle(title = detail.title)
+                SiteVideoMetaRow(
+                    views = detail.viewsRaw?.takeIf { it.isNotBlank() },
+                    date = detail.uploadedAt?.takeIf { it.isNotBlank() },
+                    duration = detail.duration?.takeIf { it.isNotBlank() },
+                    extras = listOfNotNull(
+                        detail.fileSize?.takeIf { it.isNotBlank() }?.let { Icons.Rounded.Storage to it },
+                        detail.downloadCount?.let { Icons.Rounded.Download to "$it" },
+                        detail.favoriteCount?.let { Icons.Rounded.StarBorder to "$it" },
+                    ),
+                )
             }
         }
 
         item(key = "actions") {
+            Column(
+                modifier = Modifier.padding(horizontal = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                actions()
+            }
+        }
+
+        item(key = "file_actions") {
             StrawberryFileActions(detail = detail)
         }
 
-        item(key = "comments") {
-            StrawberryComments(detail = detail, onOpenUser = onOpenUser)
+        detail.uploaderName?.takeIf { it.isNotBlank() }?.let { uploaderName ->
+            item(key = "uploader") {
+                SiteVideoInfoBox(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    rows = listOf(
+                        SiteInfoRow(
+                            label = stringResource(R.string.site_uploader),
+                            values = listOf(
+                                SiteInfoValue(
+                                    text = uploaderName,
+                                    onClick = {
+                                        val path = com.yenaly.han1meviewer.SitesHub.Strawberry.common
+                                .StrawberryUrlUtils.extractUsername(detail.uploaderUrl)
+                                        if (!path.isNullOrBlank()) onOpenUser(path)
+                                    },
+                                ),
+                            ),
+                        ),
+                    ),
+                )
+            }
         }
 
         if (detail.tags.isNotEmpty()) {
             item(key = "tags") {
-                FlowRow(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    detail.tags.forEach { tag: StrawberryVideoTag ->
-                        Surface(
-                            shape = RoundedCornerShape(50),
-                            color = MaterialTheme.colorScheme.secondaryContainer,
-                            onClick = { onOpenTag(tag.name) },
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(
-                                    start = 12.dp,
-                                    end = 6.dp,
-                                    top = 5.dp,
-                                    bottom = 5.dp,
-                                ),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            ) {
-                                Text(
-                                    text = tag.name,
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                )
-                                Surface(
-                                    shape = RoundedCornerShape(50),
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer
-                                        .copy(alpha = 0.12f),
-                                ) {
-                                    Text(
-                                        text = "${tag.score}",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                        modifier = Modifier.padding(
-                                            horizontal = 7.dp,
-                                            vertical = 1.dp,
-                                        ),
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
+                SiteVideoTags(
+                    tags = detail.tags.map { it.name },
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                    onTagClick = { name -> onOpenTag(name) },
+                )
             }
+        }
+
+        item(key = "comments") {
+            StrawberryComments(detail = detail, onOpenUser = onOpenUser)
         }
 
         if (detail.recommendedVideos.isNotEmpty()) {

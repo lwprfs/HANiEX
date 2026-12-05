@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.FapFolder.ui.components
 
+import com.yenaly.han1meviewer.ui.component.ColorfulTagChip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -349,18 +350,11 @@ internal fun HashtagRow(
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         hashtags.take(12).forEach { tag ->
-            AssistChip(
+            ColorfulTagChip(
+                text = "#$tag",
+                colorKey = tag,
                 onClick = { onClickHashtag(tag) },
-                label = {
-                    Text(
-                        text = "#$tag",
-                        style = MaterialTheme.typography.labelSmall,
-                    )
-                },
-                colors = AssistChipDefaults.assistChipColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    labelColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                ),
+                textStyle = MaterialTheme.typography.labelMedium,
             )
         }
     }

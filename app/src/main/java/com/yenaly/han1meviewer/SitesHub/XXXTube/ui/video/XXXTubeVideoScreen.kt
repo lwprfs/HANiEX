@@ -1,5 +1,12 @@
 package com.yenaly.han1meviewer.SitesHub.XXXTube.ui.video
+import com.yenaly.han1meviewer.ui.component.SiteVideoTags
+import com.yenaly.han1meviewer.ui.component.SiteInfoValue
+import com.yenaly.han1meviewer.ui.component.SiteInfoRow
+import com.yenaly.han1meviewer.ui.component.SiteVideoInfoBox
+import com.yenaly.han1meviewer.ui.component.SiteVideoMetaRow
+import com.yenaly.han1meviewer.ui.component.SiteVideoTitle
 
+import com.yenaly.han1meviewer.ui.component.ColorfulTagChip
 import com.yenaly.han1meviewer.ui.screen.rememberVideoGridColumns
 import com.yenaly.han1meviewer.ui.component.SiteBackWithHomeButton
 import com.yenaly.han1meviewer.util.PlayerOrientation
@@ -523,6 +530,41 @@ private fun XXXTubeVideoContent(
         ),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        item(key = "header") {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SiteVideoTitle(title = info.title)
+                SiteVideoMetaRow(
+                    views = info.views.takeIf { it.isNotBlank() }
+                        ?.let { stringResource(R.string.xxxtube_views, it) },
+                    date = info.date.takeIf { it.isNotBlank() },
+                    duration = info.durationSeconds.takeIf { it > 0 }?.let { secs ->
+                        val h = secs / 3600
+                        val m = (secs % 3600) / 60
+                        val sec = secs % 60
+                        if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%d:%02d".format(m, sec)
+                    },
+                )
+            }
+        }
+
+        item(key = "actions") {
+            SiteVideoActionBar(
+                site = SiteType.XXXTUBE,
+                videoCode = videoCode,
+                title = info.title,
+                coverUrl = info.coverUrl,
+                webUrl = info.pageUrl,
+                downloadUrl = playerState.url.takeIf { it.isNotBlank() },
+                downloadQuality = playerState.quality,
+                resolveDownloadUrl = {
+                    viewModel.playerState.value.url.takeIf { it.isNotBlank() }
+                        ?: kotlinx.coroutines.withTimeoutOrNull(20_000L) {
+                            viewModel.playerState.first { it.url.isNotBlank() }.url
+                        }
+                },
+            )
+        }
+
         item(key = "quality") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (playerState.qualityOptions.isNotEmpty()) {
@@ -561,106 +603,6 @@ private fun XXXTubeVideoContent(
             }
         }
 
-        item(key = "actions") {
-            SiteVideoActionBar(
-                site = SiteType.XXXTUBE,
-                videoCode = videoCode,
-                title = info.title,
-                coverUrl = info.coverUrl,
-                webUrl = info.pageUrl,
-                downloadUrl = playerState.url.takeIf { it.isNotBlank() },
-                downloadQuality = playerState.quality,
-                resolveDownloadUrl = {
-                    viewModel.playerState.value.url.takeIf { it.isNotBlank() }
-                        ?: kotlinx.coroutines.withTimeoutOrNull(20_000L) {
-                            viewModel.playerState.first { it.url.isNotBlank() }.url
-                        }
-                },
-            )
-        }
-
-        item(key = "header") {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    text = info.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                )
-                val meta = listOfNotNull(
-                    info.date.takeIf { it.isNotBlank() },
-                    info.views.takeIf { it.isNotBlank() }
-                        ?.let { stringResource(R.string.xxxtube_views, it) },
-                    info.durationSeconds.takeIf { it > 0 }?.let { secs ->
-                        val h = secs / 3600
-                        val m = (secs % 3600) / 60
-                        val sec = secs % 60
-                        if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%d:%02d".format(m, sec)
-                    },
-                ).joinToString(" · ")
-                if (meta.isNotBlank()) {
-                    Text(
-                        text = meta,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        }
-
-        if (info.categories.isNotEmpty()) {
-            item(key = "categories") {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    info.categories.forEach { category ->
-                        AssistChip(
-                            onClick = { onNavigateToList(category.title, category.listingPath) },
-                            label = { Text(category.title) },
-                        )
-                    }
-                }
-            }
-        }
-
-        if (info.tags.isNotEmpty()) {
-            item(key = "tags") {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SiteVideoSectionHeader(title = stringResource(R.string.xxxtube_tags))
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        info.tags.forEach { tag ->
-                            AssistChip(
-                                onClick = { onNavigateToList(tag.title, tag.listingPath) },
-                                label = { Text(tag.title) },
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        if (info.models.isNotEmpty()) {
-            item(key = "models") {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SiteVideoSectionHeader(title = stringResource(R.string.xxxtube_models))
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        info.models.forEach { model ->
-                            AssistChip(
-                                onClick = { onNavigateToList(model.title, model.listingPath) },
-                                label = { Text(model.title) },
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
         item(key = "subtitles") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SiteVideoSectionHeader(title = stringResource(R.string.xxxtube_subtitles))
@@ -679,6 +621,45 @@ private fun XXXTubeVideoContent(
                         AssistChip(onClick = onRemoveSubtitle, label = { Text(stringResource(R.string.remove)) })
                     }
                 }
+            }
+        }
+
+        if (info.models.isNotEmpty() || info.categories.isNotEmpty()) {
+            item(key = "info") {
+                SiteVideoInfoBox(
+                    rows = listOf(
+                        SiteInfoRow(
+                            label = stringResource(R.string.xxxtube_models),
+                            values = info.models.map { model ->
+                                SiteInfoValue(
+                                    text = model.title,
+                                    onClick = { onNavigateToList(model.title, model.listingPath) },
+                                )
+                            },
+                        ),
+                        SiteInfoRow(
+                            label = stringResource(R.string.xxxtube_categories),
+                            values = info.categories.map { category ->
+                                SiteInfoValue(
+                                    text = category.title,
+                                    onClick = { onNavigateToList(category.title, category.listingPath) },
+                                )
+                            },
+                        ),
+                    ),
+                )
+            }
+        }
+
+        if (info.tags.isNotEmpty()) {
+            item(key = "tags") {
+                SiteVideoTags(
+                    tags = info.tags.map { it.title },
+                    onTagClick = { title ->
+                        info.tags.firstOrNull { it.title == title }
+                            ?.let { onNavigateToList(it.title, it.listingPath) }
+                    },
+                )
             }
         }
 

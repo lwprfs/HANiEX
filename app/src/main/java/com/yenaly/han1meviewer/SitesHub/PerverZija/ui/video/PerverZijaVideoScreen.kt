@@ -1,5 +1,13 @@
 package com.yenaly.han1meviewer.SitesHub.PerverZija.ui.video
+import com.yenaly.han1meviewer.ui.component.ExpandableRichText
+import com.yenaly.han1meviewer.ui.component.SiteVideoTags
+import com.yenaly.han1meviewer.ui.component.SiteInfoValue
+import com.yenaly.han1meviewer.ui.component.SiteInfoRow
+import com.yenaly.han1meviewer.ui.component.SiteVideoInfoBox
+import com.yenaly.han1meviewer.ui.component.SiteVideoMetaRow
+import com.yenaly.han1meviewer.ui.component.SiteVideoTitle
 
+import com.yenaly.han1meviewer.ui.component.ColorfulTagChip
 import com.yenaly.han1meviewer.ui.screen.rememberVideoGridColumns
 import com.yenaly.han1meviewer.ui.component.SiteBackWithHomeButton
 import com.yenaly.han1meviewer.util.PlayerOrientation
@@ -544,6 +552,45 @@ private fun PerverZijaVideoContent(
         ),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        item(key = "header") {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SiteVideoTitle(title = info.title)
+                SiteVideoMetaRow(
+                    date = info.date.takeIf { it.isNotBlank() },
+                    duration = info.durationSeconds.takeIf { it > 0 }?.let { secs ->
+                        val h = secs / 3600
+                        val m = (secs % 3600) / 60
+                        val sec = secs % 60
+                        if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%d:%02d".format(m, sec)
+                    },
+                )
+            }
+        }
+
+        if (info.description.isNotBlank()) {
+            item(key = "description") {
+                ExpandableRichText(text = info.description)
+            }
+        }
+
+        item(key = "actions") {
+            SiteVideoActionBar(
+                site = SiteType.PERVERZIJA,
+                videoCode = videoCode,
+                title = info.title,
+                coverUrl = info.coverUrl,
+                webUrl = info.pageUrl,
+                downloadUrl = playerState.url.takeIf { it.isNotBlank() },
+                downloadQuality = playerState.quality,
+                resolveDownloadUrl = {
+                    viewModel.playerState.value.url.takeIf { it.isNotBlank() }
+                        ?: kotlinx.coroutines.withTimeoutOrNull(20_000L) {
+                            viewModel.playerState.first { it.url.isNotBlank() }.url
+                        }
+                },
+            )
+        }
+
         item(key = "quality") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (playerState.qualityOptions.isNotEmpty()) {
@@ -582,116 +629,6 @@ private fun PerverZijaVideoContent(
             }
         }
 
-        item(key = "actions") {
-            SiteVideoActionBar(
-                site = SiteType.PERVERZIJA,
-                videoCode = videoCode,
-                title = info.title,
-                coverUrl = info.coverUrl,
-                webUrl = info.pageUrl,
-                downloadUrl = playerState.url.takeIf { it.isNotBlank() },
-                downloadQuality = playerState.quality,
-                resolveDownloadUrl = {
-                    viewModel.playerState.value.url.takeIf { it.isNotBlank() }
-                        ?: kotlinx.coroutines.withTimeoutOrNull(20_000L) {
-                            viewModel.playerState.first { it.url.isNotBlank() }.url
-                        }
-                },
-            )
-        }
-
-        item(key = "header") {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    text = info.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                )
-                val meta = listOfNotNull(
-                    info.date.takeIf { it.isNotBlank() },
-                    info.durationSeconds.takeIf { it > 0 }?.let { secs ->
-                        val h = secs / 3600
-                        val m = (secs % 3600) / 60
-                        val sec = secs % 60
-                        if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%d:%02d".format(m, sec)
-                    },
-                ).joinToString(" · ")
-                if (meta.isNotBlank()) {
-                    Text(
-                        text = meta,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                if (info.description.isNotBlank()) {
-                    Text(
-                        text = info.description,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 4,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-        }
-
-        if (info.studios.isNotEmpty()) {
-            item(key = "studios") {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SiteVideoSectionHeader(title = stringResource(R.string.perverzija_studios))
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        info.studios.forEach { studio ->
-                            AssistChip(
-                                onClick = { onNavigateToList(studio.title, studio.path) },
-                                label = { Text(studio.title) },
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        if (info.stars.isNotEmpty()) {
-            item(key = "stars") {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SiteVideoSectionHeader(title = stringResource(R.string.perverzija_stars))
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        info.stars.forEach { star ->
-                            AssistChip(
-                                onClick = { onNavigateToList(star.title, star.path) },
-                                label = { Text(star.title) },
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        if (info.tags.isNotEmpty()) {
-            item(key = "tags") {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SiteVideoSectionHeader(title = stringResource(R.string.perverzija_tags))
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        info.tags.forEach { tag ->
-                            AssistChip(
-                                onClick = { onNavigateToList(tag.title, tag.path) },
-                                label = { Text(tag.title) },
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
         item(key = "subtitles") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SiteVideoSectionHeader(title = stringResource(R.string.perverzija_subtitles))
@@ -710,6 +647,45 @@ private fun PerverZijaVideoContent(
                         AssistChip(onClick = onRemoveSubtitle, label = { Text(stringResource(R.string.remove)) })
                     }
                 }
+            }
+        }
+
+        if (info.studios.isNotEmpty() || info.stars.isNotEmpty()) {
+            item(key = "info") {
+                SiteVideoInfoBox(
+                    rows = listOf(
+                        SiteInfoRow(
+                            label = stringResource(R.string.perverzija_studios),
+                            values = info.studios.map { studio ->
+                                SiteInfoValue(
+                                    text = studio.title,
+                                    onClick = { onNavigateToList(studio.title, studio.path) },
+                                )
+                            },
+                        ),
+                        SiteInfoRow(
+                            label = stringResource(R.string.perverzija_stars),
+                            values = info.stars.map { star ->
+                                SiteInfoValue(
+                                    text = star.title,
+                                    onClick = { onNavigateToList(star.title, star.path) },
+                                )
+                            },
+                        ),
+                    ),
+                )
+            }
+        }
+
+        if (info.tags.isNotEmpty()) {
+            item(key = "tags") {
+                SiteVideoTags(
+                    tags = info.tags.map { it.title },
+                    onTagClick = { title ->
+                        info.tags.firstOrNull { it.title == title }
+                            ?.let { onNavigateToList(it.title, it.path) }
+                    },
+                )
             }
         }
 

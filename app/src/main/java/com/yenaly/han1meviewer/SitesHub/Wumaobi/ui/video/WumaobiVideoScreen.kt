@@ -1,5 +1,13 @@
 package com.yenaly.han1meviewer.SitesHub.Wumaobi.ui.video
+import com.yenaly.han1meviewer.ui.component.ExpandableRichText
+import com.yenaly.han1meviewer.ui.component.SiteVideoTags
+import com.yenaly.han1meviewer.ui.component.SiteInfoValue
+import com.yenaly.han1meviewer.ui.component.SiteInfoRow
+import com.yenaly.han1meviewer.ui.component.SiteVideoInfoBox
+import com.yenaly.han1meviewer.ui.component.SiteVideoMetaRow
+import com.yenaly.han1meviewer.ui.component.SiteVideoTitle
 
+import com.yenaly.han1meviewer.ui.component.ColorfulTagChip
 import com.yenaly.han1meviewer.ui.screen.rememberVideoGridColumns
 import com.yenaly.han1meviewer.ui.component.SiteBackWithHomeButton
 import com.yenaly.han1meviewer.util.PlayerOrientation
@@ -532,6 +540,47 @@ private fun WumaobiVideoContent(
         ),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        item(key = "header") {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SiteVideoTitle(title = WumaobiTranslation.title(info.title))
+                SiteVideoMetaRow(
+                    date = info.date.takeIf { it.isNotBlank() },
+                    duration = info.durationSeconds.takeIf { it > 0 }?.let { secs ->
+                        val h = secs / 3600
+                        val m = (secs % 3600) / 60
+                        val sec = secs % 60
+                        if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%d:%02d".format(m, sec)
+                    },
+                )
+            }
+        }
+
+        item(key = "actions") {
+            SiteVideoActionBar(
+                site = SiteType.WUMAOBI,
+                videoCode = videoCode,
+                title = info.title,
+                coverUrl = info.coverUrl,
+                webUrl = info.pageUrl,
+                downloadUrl = playerState.url.takeIf { it.isNotBlank() },
+                downloadQuality = playerState.quality,
+                resolveDownloadUrl = {
+                    viewModel.playerState.value.url.takeIf { it.isNotBlank() }
+                        ?: kotlinx.coroutines.withTimeoutOrNull(20_000L) {
+                            viewModel.playerState.first { it.url.isNotBlank() }.url
+                        }
+                },
+            )
+        }
+
+        item(key = "favorite") {
+            WumaobiFavoriteControl(
+                info = info,
+                viewModel = viewModel,
+                onNavigateToAccount = onNavigateToAccount,
+            )
+        }
+
         item(key = "quality") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (playerState.qualityOptions.isNotEmpty()) {
@@ -570,110 +619,6 @@ private fun WumaobiVideoContent(
             }
         }
 
-        item(key = "actions") {
-            SiteVideoActionBar(
-                site = SiteType.WUMAOBI,
-                videoCode = videoCode,
-                title = info.title,
-                coverUrl = info.coverUrl,
-                webUrl = info.pageUrl,
-                downloadUrl = playerState.url.takeIf { it.isNotBlank() },
-                downloadQuality = playerState.quality,
-                resolveDownloadUrl = {
-                    viewModel.playerState.value.url.takeIf { it.isNotBlank() }
-                        ?: kotlinx.coroutines.withTimeoutOrNull(20_000L) {
-                            viewModel.playerState.first { it.url.isNotBlank() }.url
-                        }
-                },
-            )
-        }
-
-        item(key = "favorite") {
-            WumaobiFavoriteControl(
-                info = info,
-                viewModel = viewModel,
-                onNavigateToAccount = onNavigateToAccount,
-            )
-        }
-
-        item(key = "header") {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    text = WumaobiTranslation.title(info.title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                )
-                val meta = listOfNotNull(
-                    info.date.takeIf { it.isNotBlank() },
-                    info.durationSeconds.takeIf { it > 0 }?.let { secs ->
-                        val h = secs / 3600
-                        val m = (secs % 3600) / 60
-                        val sec = secs % 60
-                        if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%d:%02d".format(m, sec)
-                    },
-                ).joinToString(" · ")
-                if (meta.isNotBlank()) {
-                    Text(
-                        text = meta,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        }
-
-        val sourceLinks = listOfNotNull(info.channel, info.network)
-        if (sourceLinks.isNotEmpty()) {
-            item(key = "sources") {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    sourceLinks.forEach { link ->
-                        AssistChip(
-                            onClick = { onNavigateToList(link.title, link.path) },
-                            label = { Text(WumaobiTranslation.tag(link.title)) },
-                        )
-                    }
-                }
-            }
-        }
-
-        if (info.models.isNotEmpty()) {
-            item(key = "models") {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SiteVideoSectionHeader(title = stringResource(R.string.wumaobi_models))
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        info.models.forEach { model ->
-                            AssistChip(
-                                onClick = { onNavigateToList(model.title, model.path) },
-                                label = { Text(WumaobiTranslation.tag(model.title)) },
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        if (info.categories.isNotEmpty()) {
-            item(key = "tags") {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    info.categories.forEach { tag ->
-                        AssistChip(
-                            onClick = { onNavigateToList(tag.title, tag.path) },
-                            label = { Text(WumaobiTranslation.tag(tag.title)) },
-                        )
-                    }
-                }
-            }
-        }
-
         item(key = "subtitles") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SiteVideoSectionHeader(title = stringResource(R.string.wumaobi_subtitles))
@@ -692,6 +637,48 @@ private fun WumaobiVideoContent(
                         AssistChip(onClick = onRemoveSubtitle, label = { Text(stringResource(R.string.remove)) })
                     }
                 }
+            }
+        }
+
+        if (info.channel != null || info.network != null || info.models.isNotEmpty()) {
+            item(key = "info") {
+                SiteVideoInfoBox(
+                    rows = listOf(
+                        SiteInfoRow(
+                            label = stringResource(R.string.site_info_channel),
+                            values = listOfNotNull(info.channel).map { link ->
+                                SiteInfoValue(text = WumaobiTranslation.tag(link.title), onClick = { onNavigateToList(link.title, link.path) })
+                            },
+                        ),
+                        SiteInfoRow(
+                            label = stringResource(R.string.site_info_network),
+                            values = listOfNotNull(info.network).map { link ->
+                                SiteInfoValue(text = WumaobiTranslation.tag(link.title), onClick = { onNavigateToList(link.title, link.path) })
+                            },
+                        ),
+                        SiteInfoRow(
+                            label = stringResource(R.string.wumaobi_models),
+                            values = info.models.map { model ->
+                                SiteInfoValue(
+                                    text = WumaobiTranslation.tag(model.title),
+                                    onClick = { onNavigateToList(model.title, model.path) },
+                                )
+                            },
+                        ),
+                    ),
+                )
+            }
+        }
+
+        if (info.categories.isNotEmpty()) {
+            item(key = "tags") {
+                SiteVideoTags(
+                    tags = info.categories.map { WumaobiTranslation.tag(it.title) },
+                    onTagClick = { title ->
+                        info.categories.firstOrNull { WumaobiTranslation.tag(it.title) == title }
+                            ?.let { onNavigateToList(it.title, it.path) }
+                    },
+                )
             }
         }
 

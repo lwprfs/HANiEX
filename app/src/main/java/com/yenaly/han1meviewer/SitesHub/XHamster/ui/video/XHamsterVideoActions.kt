@@ -67,6 +67,7 @@ internal fun XHamsterEngagementBar(
     onWatchLater: () -> Unit,
     onPlaylists: () -> Unit,
     onReport: () -> Unit,
+    showRating: Boolean = true,
 ) {
     val eng = state.engagement
     fun guarded(action: () -> Unit): () -> Unit = { if (loggedIn) action() else onLoginRequired() }
@@ -78,14 +79,14 @@ internal fun XHamsterEngagementBar(
             .horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        EngagementPill(
+        if (showRating) EngagementPill(
             iconRes = if (liked) R.drawable.ic_baseline_thumb_up_alt_24 else R.drawable.ic_baseline_thumb_up_off_alt_24,
             label = XHamsterFormat.count(eng?.likes) ?: stringResource(R.string.xhamster_like),
             active = liked,
             enabled = !state.busy && eng != null,
             onClick = guarded(onLike),
         )
-        EngagementPill(
+        if (showRating) EngagementPill(
             iconRes = if (disliked) R.drawable.ic_baseline_thumb_down_alt_24 else R.drawable.ic_baseline_thumb_down_off_alt_24,
             label = XHamsterFormat.count(eng?.dislikes) ?: stringResource(R.string.xhamster_dislike),
             active = disliked,

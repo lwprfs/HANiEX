@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.RouVideo.ui.search
 
+import com.yenaly.han1meviewer.ui.component.ColorfulTagChip
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.ui.screen.SiteSearchSettings
 import androidx.compose.foundation.layout.Arrangement
@@ -208,7 +209,7 @@ private fun SearchLanding(
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         data.hotSearches.forEach { word ->
-                            AssistChip(onClick = { onKeyword(word) }, label = { Text(word) })
+                            ColorfulTagChip(text = word, onClick = { onKeyword(word) })
                         }
                     }
                 }
@@ -223,7 +224,7 @@ private fun SearchLanding(
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         data.cats.forEach { cat ->
-                            AssistChip(onClick = { onTag(cat.id) }, label = { Text(RouVideoTagLabels.label(cat.id)) })
+                            ColorfulTagChip(text = RouVideoTagLabels.label(cat.id), onClick = { onTag(cat.id) })
                         }
                     }
                 }

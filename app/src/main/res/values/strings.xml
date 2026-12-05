@@ -4342,4 +4342,10 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="perverzija_err_no_link">無法取得此影片的可播放連結</string>
     <string name="perverzija_home_sections">首頁分頁</string>
     <string name="perverzija_home_sections_hint">調整首頁分頁順序，或隱藏不需要的分頁。</string>
+    <string name="site_info_categories">分類</string>
+    <string name="site_info_channel">頻道</string>
+    <string name="site_info_network">聯播網</string>
+    <string name="site_info_studio">工作室</string>
+    <string name="site_info_models">模特</string>
+    <string name="site_info_creator">創作者</string>
 </resources>

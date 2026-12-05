@@ -1,5 +1,14 @@
 package com.yenaly.han1meviewer.SitesHub.Coomer.ui.post
 
+import androidx.compose.material.icons.rounded.Language
+import com.yenaly.han1meviewer.ui.component.ExpandableRichText
+import com.yenaly.han1meviewer.ui.component.SiteInfoRow
+import com.yenaly.han1meviewer.ui.component.SiteInfoValue
+import com.yenaly.han1meviewer.ui.component.SiteVideoInfoBox
+import com.yenaly.han1meviewer.ui.component.SiteVideoMetaRow
+import com.yenaly.han1meviewer.ui.component.SiteVideoTags
+import com.yenaly.han1meviewer.ui.component.SiteVideoTitle
+import com.yenaly.han1meviewer.ui.component.ColorfulTagChip
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -510,31 +519,18 @@ private fun CoomerPostContent(
 
         item(key = "header", span = { GridItemSpan(maxLineSpan) }) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 4.dp)) {
-                Text(info.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                val statLine = listOf(
-                    info.creator?.service?.takeIf { it.isNotBlank() },
-                    info.postedAt.takeIf { it.isNotBlank() },
-                ).filterNotNull().joinToString("  ·  ")
-                if (statLine.isNotBlank()) {
-                    Text(
-                        statLine,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                info.creator?.let { creator ->
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(
-                            selected = true,
-                            onClick = { onNavigateToTerm(creator) },
-                            label = { Text(creator.name) },
-                        )
-                    }
-                }
-                if (info.caption.isNotBlank() && info.caption != info.title) {
-                    Text(info.caption, style = MaterialTheme.typography.bodyMedium)
-                }
+                SiteVideoTitle(title = info.title)
+                SiteVideoMetaRow(
+                    date = info.postedAt.takeIf { it.isNotBlank() },
+                    extras = listOfNotNull(
+                        info.creator?.service?.takeIf { it.isNotBlank() }?.let { Icons.Rounded.Language to it },
+                    ),
+                )
             }
+        }
+
+        item(key = "description", span = { GridItemSpan(maxLineSpan) }) {
+            ExpandableRichText(text = info.caption.takeIf { it != info.title }.orEmpty())
         }
 
         item(key = "actions", span = { GridItemSpan(maxLineSpan) }) {
@@ -555,6 +551,19 @@ private fun CoomerPostContent(
                     }
                 } else null,
                 onDownloadClick = if (!info.hasVideo) ({ saveAll() }) else null,
+            )
+        }
+
+        item(key = "info", span = { GridItemSpan(maxLineSpan) }) {
+            SiteVideoInfoBox(
+                rows = listOf(
+                    SiteInfoRow(
+                        label = stringResource(R.string.site_info_creator),
+                        values = listOfNotNull(info.creator).let { terms -> terms.map { term ->
+                            SiteInfoValue(text = term.name, onClick = { onNavigateToTerm(term) })
+                        } },
+                    ),
+                ),
             )
         }
 

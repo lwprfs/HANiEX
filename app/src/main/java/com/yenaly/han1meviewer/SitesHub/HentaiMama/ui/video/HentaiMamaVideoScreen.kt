@@ -504,6 +504,39 @@ fun HentaiMamaVideoScreen(
                             ),
                             verticalArrangement = Arrangement.spacedBy(16.dp),
                         ) {
+                            item(key = "handler") {
+                                HentaiMamaEpisodeHandler(info = info)
+                            }
+
+                            item(key = "description") {
+                                HentaiMamaEpisodeDescription(info = info)
+                            }
+
+                            item(key = "site_actions") {
+                                val activeLink = mirrorLinks.firstOrNull { it.quality == playerState.quality }
+                                    ?: mirrorLinks.firstOrNull()
+                                SiteVideoActionBar(
+                                    site = SiteType.HENTAIMAMA,
+                                    videoCode = videoCode,
+                                    title = page.info.title,
+                                    coverUrl = page.info.seriesPoster,
+                                    webUrl = normalizedUrl,
+                                    downloadUrl = activeLink?.url
+                                        ?: playerState.url.takeIf { it.isNotBlank() },
+                                    downloadQuality = activeLink?.quality.orEmpty(),
+                                    resolveDownloadUrl = {
+
+                                        viewModel.playerState.value.url.takeIf { it.isNotBlank() }
+                                            ?: kotlinx.coroutines.withTimeoutOrNull(20_000L) {
+                                                viewModel.mirrorLinks.first { it.isNotEmpty() }
+                                            }?.let { links ->
+                                                (links.firstOrNull { it.quality == playerState.quality }
+                                                    ?: links.firstOrNull())?.url
+                                            }
+                                    },
+                                )
+                            }
+
                             item(key = "nav") {
                                 HentaiMamaEpisodeNav(
                                     nav = page.nav,
@@ -636,44 +669,23 @@ fun HentaiMamaVideoScreen(
                                 }
                             }
 
-                            item(key = "site_actions") {
-                                val activeLink = mirrorLinks.firstOrNull { it.quality == playerState.quality }
-                                    ?: mirrorLinks.firstOrNull()
-                                SiteVideoActionBar(
-                                    site = SiteType.HENTAIMAMA,
-                                    videoCode = videoCode,
-                                    title = page.info.title,
-                                    coverUrl = page.info.seriesPoster,
-                                    webUrl = normalizedUrl,
-                                    downloadUrl = activeLink?.url
-                                        ?: playerState.url.takeIf { it.isNotBlank() },
-                                    downloadQuality = activeLink?.quality.orEmpty(),
-                                    resolveDownloadUrl = {
-
-                                        viewModel.playerState.value.url.takeIf { it.isNotBlank() }
-                                            ?: kotlinx.coroutines.withTimeoutOrNull(20_000L) {
-                                                viewModel.mirrorLinks.first { it.isNotEmpty() }
-                                            }?.let { links ->
-                                                (links.firstOrNull { it.quality == playerState.quality }
-                                                    ?: links.firstOrNull())?.url
-                                            }
-                                    },
-                                )
-                            }
-
-                            item(key = "handler") {
-                                HentaiMamaEpisodeHandler(info = info)
-                            }
-
-                            item(key = "header") {
-                                HentaiMamaEpisodeHeader(
+                            item(key = "info") {
+                                HentaiMamaEpisodeInfoBox(
                                     info = info,
                                     onSeriesClick = {
                                         val slug = deriveSeriesSlug(info.slug, page.nav.seriesUrl)
                                         slug?.let(onNavigateToSeries)
                                     },
-                                    onGenreClick = { genre -> onNavigateToSearch(genre) },
                                 )
+                            }
+
+                            if (info.genres.isNotEmpty()) {
+                                item(key = "genres") {
+                                    HentaiMamaEpisodeGenres(
+                                        info = info,
+                                        onGenreClick = { genre -> onNavigateToSearch(genre) },
+                                    )
+                                }
                             }
 
                             item(key = "gallery") {

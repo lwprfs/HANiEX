@@ -4301,4 +4301,10 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="perverzija_err_no_link">Could not get a playable link for this video</string>
     <string name="perverzija_home_sections">Home sections</string>
     <string name="perverzija_home_sections_hint">Reorder the home sections or hide the ones you do not want.</string>
+    <string name="site_info_categories">Categories</string>
+    <string name="site_info_channel">Channel</string>
+    <string name="site_info_network">Network</string>
+    <string name="site_info_studio">Studio</string>
+    <string name="site_info_models">Models</string>
+    <string name="site_info_creator">Creator</string>
 </resources>

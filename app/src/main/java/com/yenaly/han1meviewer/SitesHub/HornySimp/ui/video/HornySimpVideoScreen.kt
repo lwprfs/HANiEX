@@ -1,5 +1,14 @@
 package com.yenaly.han1meviewer.SitesHub.HornySimp.ui.video
+import com.yenaly.han1meviewer.ui.component.SiteVideoRatingButtons
+import com.yenaly.han1meviewer.ui.component.ExpandableRichText
+import com.yenaly.han1meviewer.ui.component.SiteVideoTags
+import com.yenaly.han1meviewer.ui.component.SiteInfoValue
+import com.yenaly.han1meviewer.ui.component.SiteInfoRow
+import com.yenaly.han1meviewer.ui.component.SiteVideoInfoBox
+import com.yenaly.han1meviewer.ui.component.SiteVideoMetaRow
+import com.yenaly.han1meviewer.ui.component.SiteVideoTitle
 
+import com.yenaly.han1meviewer.ui.component.ColorfulTagChip
 import com.yenaly.han1meviewer.ui.screen.rememberVideoGridColumns
 import com.yenaly.han1meviewer.ui.component.SiteBackWithHomeButton
 import com.yenaly.han1meviewer.util.PlayerOrientation
@@ -562,25 +571,63 @@ private fun HornySimpVideoContent(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item(key = "header") {
-            HornySimpTitleBlock(
-                info = info,
-                views = engagement.views.ifBlank { info.views },
-                onCopyLink = {
-                    copyTextToClipboard(info.pageUrl, info.title)
-                    GlobalToasts.show(
-                        context.getString(R.string.hornysimp_link_copied),
-                        level = GlobalToasts.ToastLevel.SUCCESS,
-                    )
-                },
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SiteVideoTitle(
+                    title = info.title,
+                    trailing = {
+                        IconButton(
+                            onClick = {
+                                copyTextToClipboard(info.pageUrl, info.title)
+                                GlobalToasts.show(
+                                    context.getString(R.string.hornysimp_link_copied),
+                                    level = GlobalToasts.ToastLevel.SUCCESS,
+                                )
+                            },
+                            modifier = Modifier.size(40.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.ContentCopy,
+                                contentDescription = stringResource(R.string.hornysimp_copy_link),
+                                modifier = Modifier.size(20.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    },
+                )
+                val canVote = info.postId > 0L && info.nonce.isNotBlank()
+                val views = engagement.views.ifBlank { info.views }
+                SiteVideoMetaRow(
+                    leading = if (engagement.ratingPercent != null || engagement.likes > 0 || engagement.dislikes > 0) {
+                        {
+                            SiteVideoRatingButtons(
+                                text = "${engagement.ratingPercent ?: 0}% (${engagement.likes})",
+                                liked = engagement.userVote == HornySimpVote.LIKE,
+                                disliked = engagement.userVote == HornySimpVote.DISLIKE,
+                                enabled = canVote && !engagement.submitting,
+                                onLike = { viewModel.vote(HornySimpVote.LIKE) },
+                                onDislike = { viewModel.vote(HornySimpVote.DISLIKE) },
+                            )
+                        }
+                    } else {
+                        null
+                    },
+                    views = views.takeIf { it.isNotBlank() }
+                        ?.let { stringResource(R.string.hornysimp_views_fmt, it) },
+                    date = info.date.takeIf { it.isNotBlank() },
+                    duration = info.durationSeconds.takeIf { it > 0 }?.let { secs ->
+                        val h = secs / 3600
+                        val m = (secs % 3600) / 60
+                        val sec = secs % 60
+                        if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%d:%02d".format(m, sec)
+                    },
+                )
+            }
         }
 
-        item(key = "engagement") {
-            HornySimpEngagementCard(
-                state = engagement,
-                canVote = info.postId > 0L && info.nonce.isNotBlank(),
-                onVote = viewModel::vote,
-            )
+        if (info.description.isNotBlank()) {
+            item(key = "description") {
+                ExpandableRichText(text = info.description)
+            }
         }
 
         item(key = "actions") {
@@ -641,109 +688,6 @@ private fun HornySimpVideoContent(
             }
         }
 
-        if (info.models.isNotEmpty()) {
-            item(key = "models") {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SiteVideoSectionHeader(title = stringResource(R.string.hornysimp_models))
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState())
-                            .padding(horizontal = 4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        info.models.forEach { model ->
-                            HornySimpModelChip(
-                                name = model.title,
-                                avatarUrl = model.imageUrl,
-                                onClick = { onNavigateToList(model.title, model.path) },
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        if (info.categories.isNotEmpty() || info.tags.isNotEmpty()) {
-            item(key = "tags") {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (info.categories.isNotEmpty()) {
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            info.categories.forEach { category ->
-                                AssistChip(
-                                    onClick = { onNavigateToList(category.title, category.path) },
-                                    label = { Text(category.title) },
-                                )
-                            }
-                        }
-                    }
-                    if (info.tags.isNotEmpty()) {
-                        SiteVideoSectionHeader(title = stringResource(R.string.hornysimp_tags))
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            info.tags.forEach { tag ->
-                                AssistChip(
-                                    onClick = { onNavigateToList(tag.title, tag.path) },
-                                    label = { Text("#" + tag.title) },
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        if (info.description.isNotBlank()) {
-            item(key = "description") {
-                var expanded by remember { mutableStateOf(false) }
-                val long = info.description.length > 160
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .animateContentSize(),
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .then(
-                                if (long) Modifier.clickable { expanded = !expanded } else Modifier
-                            )
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.hornysimp_about),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                        Text(
-                            text = info.description,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = if (expanded) Int.MAX_VALUE else 4,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        if (long) {
-                            Text(
-                                text = stringResource(
-                                    if (expanded) R.string.hornysimp_show_less else R.string.hornysimp_show_more
-                                ),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
         item(key = "subtitles") {
             Surface(
                 shape = RoundedCornerShape(16.dp),
@@ -790,6 +734,51 @@ private fun HornySimpVideoContent(
             }
         }
 
+        if (info.models.isNotEmpty() || info.categories.isNotEmpty()) {
+            item(key = "info") {
+                SiteVideoInfoBox(
+                    rows = listOf(
+                        SiteInfoRow(
+                            label = stringResource(R.string.hornysimp_models),
+                            values = info.models.map { model ->
+                                SiteInfoValue(
+                                    text = model.title,
+                                    customChip = {
+                                        HornySimpModelChip(
+                                            name = model.title,
+                                            avatarUrl = model.imageUrl,
+                                            onClick = { onNavigateToList(model.title, model.path) },
+                                        )
+                                    },
+                                )
+                            },
+                        ),
+                        SiteInfoRow(
+                            label = stringResource(R.string.site_info_categories),
+                            values = info.categories.map { category ->
+                                SiteInfoValue(
+                                    text = category.title,
+                                    onClick = { onNavigateToList(category.title, category.path) },
+                                )
+                            },
+                        ),
+                    ),
+                )
+            }
+        }
+
+        if (info.tags.isNotEmpty()) {
+            item(key = "tags") {
+                SiteVideoTags(
+                    tags = info.tags.map { "#" + it.title },
+                    onTagClick = { text ->
+                        info.tags.firstOrNull { "#" + it.title == text }
+                            ?.let { onNavigateToList(it.title, it.path) }
+                    },
+                )
+            }
+        }
+
         if (info.related.isNotEmpty()) {
             item(key = "related_header") {
                 SiteVideoSectionHeader(title = stringResource(R.string.hornysimp_related))
@@ -827,217 +816,6 @@ private fun HornySimpVideoContent(
             }
         }
     }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun HornySimpTitleBlock(
-    info: HornySimpDetail,
-    views: String,
-    onCopyLink: () -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.Top) {
-            Text(
-                text = info.title,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(top = 4.dp),
-            )
-            IconButton(onClick = onCopyLink, modifier = Modifier.size(40.dp)) {
-                Icon(
-                    imageVector = Icons.Outlined.ContentCopy,
-                    contentDescription = stringResource(R.string.hornysimp_copy_link),
-                    modifier = Modifier.size(20.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            if (views.isNotBlank()) {
-                HornySimpStatPill(
-                    icon = Icons.Outlined.Visibility,
-                    text = stringResource(R.string.hornysimp_views_fmt, views),
-                )
-            }
-            if (info.date.isNotBlank()) {
-                HornySimpStatPill(icon = Icons.Outlined.CalendarToday, text = info.date)
-            }
-            if (info.durationSeconds > 0) {
-                val secs = info.durationSeconds
-                val h = secs / 3600
-                val m = (secs % 3600) / 60
-                val sec = secs % 60
-                HornySimpStatPill(
-                    icon = Icons.Outlined.Schedule,
-                    text = if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%d:%02d".format(m, sec),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun HornySimpStatPill(icon: ImageVector, text: String) {
-    Surface(
-        shape = RoundedCornerShape(50),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(16.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = text,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@Composable
-private fun HornySimpEngagementCard(
-    state: HornySimpEngagementState,
-    canVote: Boolean,
-    onVote: (HornySimpVote) -> Unit,
-) {
-    val percent = state.ratingPercent
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(
-            modifier = Modifier.padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Text(
-                    text = percent?.let { "$it%" } ?: "–",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                LinearProgressIndicator(
-                    progress = { ((percent ?: 0) / 100f).coerceIn(0f, 1f) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(6.dp)
-                        .clip(RoundedCornerShape(3.dp)),
-                    color = MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                )
-                Text(
-                    text = stringResource(R.string.hornysimp_rating),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                HornySimpVoteButton(
-                    selected = state.userVote == HornySimpVote.LIKE,
-                    enabled = canVote && !state.submitting,
-                    iconSelected = Icons.Filled.ThumbUp,
-                    iconIdle = Icons.Outlined.ThumbUp,
-                    count = state.likes,
-                    label = stringResource(R.string.hornysimp_like),
-                    selectedContainer = MaterialTheme.colorScheme.primaryContainer,
-                    selectedContent = MaterialTheme.colorScheme.onPrimaryContainer,
-                    onClick = { onVote(HornySimpVote.LIKE) },
-                )
-                HornySimpVoteButton(
-                    selected = state.userVote == HornySimpVote.DISLIKE,
-                    enabled = canVote && !state.submitting,
-                    iconSelected = Icons.Filled.ThumbDown,
-                    iconIdle = Icons.Outlined.ThumbDown,
-                    count = state.dislikes,
-                    label = stringResource(R.string.hornysimp_dislike),
-                    selectedContainer = MaterialTheme.colorScheme.errorContainer,
-                    selectedContent = MaterialTheme.colorScheme.onErrorContainer,
-                    onClick = { onVote(HornySimpVote.DISLIKE) },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun HornySimpVoteButton(
-    selected: Boolean,
-    enabled: Boolean,
-    iconSelected: ImageVector,
-    iconIdle: ImageVector,
-    count: Int,
-    label: String,
-    selectedContainer: Color,
-    selectedContent: Color,
-    onClick: () -> Unit,
-) {
-    val container by animateColorAsState(
-        targetValue = if (selected) selectedContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
-        label = "voteContainer",
-    )
-    val content by animateColorAsState(
-        targetValue = if (selected) selectedContent else MaterialTheme.colorScheme.onSurfaceVariant,
-        label = "voteContent",
-    )
-    val iconScale by animateFloatAsState(
-        targetValue = if (selected) 1.15f else 1f,
-        label = "voteScale",
-    )
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = container,
-        contentColor = content,
-    ) {
-        Column(
-            modifier = Modifier
-                .clickable(enabled = enabled, onClick = onClick)
-                .widthIn(min = 64.dp)
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Icon(
-                imageVector = if (selected) iconSelected else iconIdle,
-                contentDescription = label,
-                modifier = Modifier
-                    .size(24.dp)
-                    .scale(iconScale),
-            )
-            Text(
-                text = compactVoteCount(count),
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
-        }
-    }
-}
-
-private fun compactVoteCount(n: Int): String = when {
-    n >= 1_000_000 -> "%.1fM".format(n / 1_000_000f)
-    n >= 10_000 -> "${n / 1000}K"
-    n >= 1_000 -> "%.1fK".format(n / 1000f)
-    else -> n.toString()
 }
 
 @Composable

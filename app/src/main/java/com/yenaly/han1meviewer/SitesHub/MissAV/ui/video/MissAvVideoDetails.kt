@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.MissAV.ui.video
 
+import com.yenaly.han1meviewer.ui.component.tagColorsFor
 import android.content.Context
 import android.net.Uri
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -43,19 +44,25 @@ import com.yenaly.han1meviewer.SitesHub.MissAV.data.remote.MissAvVideoUtils
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.logic.model.HanimeInfo
 import com.yenaly.han1meviewer.ui.component.ExpandableRichText
+import com.yenaly.han1meviewer.ui.component.SiteInfoRow
+import com.yenaly.han1meviewer.ui.component.SiteInfoValue
+import com.yenaly.han1meviewer.ui.component.SiteVideoInfoBox
+import com.yenaly.han1meviewer.ui.component.SiteVideoMetaRow
 import com.yenaly.han1meviewer.ui.component.SiteVideoSectionHeader
+import com.yenaly.han1meviewer.ui.component.SiteVideoTags
+import com.yenaly.han1meviewer.ui.component.SiteVideoTitle
 import com.yenaly.han1meviewer.ui.component.VideoCardItem
 import com.yenaly.han1meviewer.ui.theme.SpacingNormal
 import com.yenaly.han1meviewer.ui.theme.VideoNormalCardMinWidth
 import com.yenaly.han1meviewer.util.applicationContext
 import java.util.regex.Pattern
 
+/** Title, code / release date meta row and the description box (top of the video page). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun MissAvVideoDetails(
+fun MissAvVideoHeader(
     info: MissAvVideoInfo,
     onNavigateToSearch: (String?) -> Unit,
-    onSubtitleDownloaded: (Uri) -> Unit,
     context: Context,
     modifier: Modifier = Modifier,
 ) {
@@ -65,42 +72,17 @@ fun MissAvVideoDetails(
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        SiteVideoTitle(
+            title = info.title.orEmpty(),
+            secondaryTitle = info.jpTitle,
+        )
 
-        if (!info.title.isNullOrBlank() || !info.jpTitle.isNullOrBlank()) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (!info.title.isNullOrBlank()) {
-                    SelectionContainer {
-                        Text(
-                            text = info.title,
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
-                }
-                if (!info.jpTitle.isNullOrBlank()) {
-                    SelectionContainer {
-                        Text(
-                            text = info.jpTitle.orEmpty(),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
-        }
-
-        if (code.isNotBlank() || releaseDate != null) {
-            FlowRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                if (code.isNotBlank()) {
+        SiteVideoMetaRow(
+            date = releaseDate,
+            leading = if (code.isNotBlank()) {
+                {
                     MissAvTagChip(
                         text = lowercaseCode.uppercase(),
                         containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -128,11 +110,10 @@ fun MissAvVideoDetails(
                         )
                     }
                 }
-                if (releaseDate != null) {
-                    MissAvMetaInfoItem(text = releaseDate)
-                }
-            }
-        }
+            } else {
+                null
+            },
+        )
 
         if (!info.description.isNullOrBlank()) {
             var cleanDescription = info.description
@@ -149,92 +130,68 @@ fun MissAvVideoDetails(
                 )
             }
         }
+    }
+}
 
+/** Makers / series box, expandable genre tags and the subtitle section (below the actions). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun MissAvVideoDetails(
+    info: MissAvVideoInfo,
+    onNavigateToSearch: (String?) -> Unit,
+    onSubtitleDownloaded: (Uri) -> Unit,
+    context: Context,
+    modifier: Modifier = Modifier,
+) {
+    val (code, _) = MissAvVideoUtils.parseCodeAndExtra(info.videoCode)
+    val lowercaseCode = code.lowercase()
+    val seriesLabel = stringResource(R.string.hm_series)
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
         val infoItems = listOf(
             "Directors" to info.directors,
             "Label" to info.label,
-            stringResource(R.string.hm_series) to info.series,
-            "Makers" to info.makers
+            seriesLabel to info.series,
+            "Makers" to info.makers,
         ).filter { it.second.isNullOrBlank().not() }
 
-        if (infoItems.isNotEmpty()) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                ),
-            ) {
-                Column(
-                    modifier = Modifier.padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(SpacingNormal),
-                ) {
-                    infoItems.forEach { (label, value) ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = label,
-                                modifier = Modifier.widthIn(min = 72.dp),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            val isSeries = label == "Series"
-                            MissAvTagChip(
-                                text = value?.lowercase() ?: "",
-                                containerColor = if (isSeries) {
-                                    MaterialTheme.colorScheme.tertiaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.surfaceContainerHighest
-                                },
-                                contentColor = if (isSeries) {
-                                    MaterialTheme.colorScheme.onTertiaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.onSurface
-                                },
-                                onClick = { onNavigateToSearch(value?.lowercase() ?: "") },
-                                onLongClick = if (isSeries) {
-                                    {
-                                        MissAvVideoUtils.copyToClipboard(
-                                            context,
-                                            label,
-                                            value?.lowercase() ?: ""
-                                        )
-                                    }
-                                } else {
-                                    null
-                                },
-                                modifier = Modifier.weight(1f, fill = false),
-                            )
-                        }
-                    }
-                }
-            }
-        }
+        SiteVideoInfoBox(
+            rows = infoItems.map { (label, value) ->
+                val text = value?.lowercase().orEmpty()
+                SiteInfoRow(
+                    label = label,
+                    values = listOf(
+                        SiteInfoValue(
+                            text = text,
+                            onClick = { onNavigateToSearch(text) },
+                            onLongClick = if (label == seriesLabel) {
+                                { MissAvVideoUtils.copyToClipboard(context, label, text) }
+                            } else {
+                                null
+                            },
+                        ),
+                    ),
+                )
+            },
+        )
 
         if (!info.genres.isNullOrBlank()) {
             val genreList = info.genres.split(",").map { it.trim().lowercase() }.filter { it.isNotBlank() }
             if (genreList.isNotEmpty()) {
-                val palette = missAvTagPalette()
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    genreList.forEachIndexed { index, genre ->
-                        val (container, content) = palette[index % palette.size]
-                        MissAvTagChip(
-                            text = genre,
-                            containerColor = container,
-                            contentColor = content,
-                            onClick = { onNavigateToSearch(genre) },
-                            onLongClick = {
-                                MissAvVideoUtils.copyToClipboard(context, applicationContext.getString(R.string.site_genre), genre)
-                            },
+                SiteVideoTags(
+                    tags = genreList,
+                    onTagClick = { genre -> onNavigateToSearch(genre) },
+                    onTagLongClick = { genre ->
+                        MissAvVideoUtils.copyToClipboard(
+                            context,
+                            applicationContext.getString(R.string.site_genre),
+                            genre,
                         )
-                    }
-                }
+                    },
+                )
             }
         }
 

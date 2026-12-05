@@ -1,4 +1,12 @@
 package com.yenaly.han1meviewer.SitesHub.JavMost.ui.video
+import com.yenaly.han1meviewer.SitesHub.JavMost.data.model.JavMostLink
+import com.yenaly.han1meviewer.ui.component.ExpandableRichText
+import com.yenaly.han1meviewer.ui.component.SiteVideoTags
+import com.yenaly.han1meviewer.ui.component.SiteInfoValue
+import com.yenaly.han1meviewer.ui.component.SiteInfoRow
+import com.yenaly.han1meviewer.ui.component.SiteVideoInfoBox
+import com.yenaly.han1meviewer.ui.component.SiteVideoMetaRow
+import com.yenaly.han1meviewer.ui.component.SiteVideoTitle
 
 import com.yenaly.han1meviewer.ui.screen.rememberVideoGridColumns
 import com.yenaly.han1meviewer.ui.component.SiteBackWithHomeButton
@@ -536,6 +544,32 @@ private fun JavMostVideoContent(
         ),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        item(key = "header") {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SiteVideoTitle(title = info.title)
+                SiteVideoMetaRow(date = info.release.takeIf { it.isNotBlank() })
+            }
+        }
+
+
+        item(key = "actions") {
+            SiteVideoActionBar(
+                site = SiteType.JAVMOST,
+                videoCode = videoCode,
+                title = info.title,
+                coverUrl = info.coverUrl,
+                webUrl = info.pageUrl,
+                downloadUrl = playerState.url.takeIf { it.isNotBlank() },
+                downloadQuality = playerState.quality,
+                resolveDownloadUrl = {
+                    viewModel.playerState.value.url.takeIf { it.isNotBlank() }
+                        ?: kotlinx.coroutines.withTimeoutOrNull(20_000L) {
+                            viewModel.playerState.first { it.url.isNotBlank() }.url
+                        }
+                },
+            )
+        }
+
         item(key = "servers") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SiteVideoSectionHeader(title = stringResource(R.string.javmost_servers_header))
@@ -586,74 +620,6 @@ private fun JavMostVideoContent(
             }
         }
 
-        item(key = "actions") {
-            SiteVideoActionBar(
-                site = SiteType.JAVMOST,
-                videoCode = videoCode,
-                title = info.title,
-                coverUrl = info.coverUrl,
-                webUrl = info.pageUrl,
-                downloadUrl = playerState.url.takeIf { it.isNotBlank() },
-                downloadQuality = playerState.quality,
-                resolveDownloadUrl = {
-                    viewModel.playerState.value.url.takeIf { it.isNotBlank() }
-                        ?: kotlinx.coroutines.withTimeoutOrNull(20_000L) {
-                            viewModel.playerState.first { it.url.isNotBlank() }.url
-                        }
-                },
-            )
-        }
-
-        item(key = "header") {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    text = info.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                )
-                if (info.release.isNotBlank()) {
-                    Text(
-                        text = info.release,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-            }
-        }
-
-        val linkGroups = listOf(
-            R.string.javmost_cast to info.stars,
-            R.string.javmost_maker to info.makers,
-            R.string.javmost_director to info.directors,
-            R.string.javmost_genres to info.genres,
-        ).filter { it.second.isNotEmpty() }
-        linkGroups.forEach { (labelRes, links) ->
-            item(key = "links_$labelRes") {
-                val pins = rememberTermPins("JavMost:${links.first().type}")
-                val ordered = remember(pins, links) { pins.order(links) { it.group } }
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        text = stringResource(labelRes),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        ordered.forEach { link ->
-                            PinnableChip(
-                                label = link.title,
-                                pinned = pins.isPinned(link.group),
-                                onClick = { onNavigateToList(link.title, link.type, link.group) },
-                                onLongClick = { pins.toggle(link.group) },
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
         item(key = "subtitles") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SiteVideoSectionHeader(title = stringResource(R.string.javmost_subtitles))
@@ -678,6 +644,35 @@ private fun JavMostVideoContent(
                     source = JavMostSettings.subtitleSource,
                     langCode = JavMostSettings.subtitleLanguage,
                     translateEnabled = JavMostSettings.subtitleTranslate,
+                )
+            }
+        }
+        if (info.stars.isNotEmpty() || info.makers.isNotEmpty() || info.directors.isNotEmpty()) {
+            item(key = "info") {
+                SiteVideoInfoBox(
+                    rows = listOfNotNull(
+                        javMostInfoRow(R.string.javmost_cast, info.stars, onNavigateToList),
+                        javMostInfoRow(R.string.javmost_maker, info.makers, onNavigateToList),
+                        javMostInfoRow(R.string.javmost_director, info.directors, onNavigateToList),
+                    ),
+                )
+            }
+        }
+
+        if (info.genres.isNotEmpty()) {
+            item(key = "tags") {
+                val pins = rememberTermPins("JavMost:${info.genres.first().type}")
+                val ordered = remember(pins, info.genres) { pins.order(info.genres) { it.group } }
+                SiteVideoTags(
+                    tags = ordered.map { it.title },
+                    onTagClick = { title ->
+                        ordered.firstOrNull { it.title == title }
+                            ?.let { onNavigateToList(it.title, it.type, it.group) }
+                    },
+                    onTagLongClick = { title ->
+                        ordered.firstOrNull { it.title == title }?.let { pins.toggle(it.group) }
+                    },
+                    pinnedTags = ordered.filter { pins.isPinned(it.group) }.map { it.title }.toSet(),
                 )
             }
         }
@@ -714,4 +709,27 @@ private fun JavMostVideoContent(
             }
         }
     }
+}
+
+
+@Composable
+private fun javMostInfoRow(
+    labelRes: Int,
+    links: List<JavMostLink>,
+    onNavigateToList: (String, String, String) -> Unit,
+): SiteInfoRow? {
+    if (links.isEmpty()) return null
+    val pins = rememberTermPins("JavMost:${links.first().type}")
+    val ordered = remember(pins, links) { pins.order(links) { it.group } }
+    return SiteInfoRow(
+        label = stringResource(labelRes),
+        values = ordered.map { link ->
+            SiteInfoValue(
+                text = link.title,
+                pinned = pins.isPinned(link.group),
+                onClick = { onNavigateToList(link.title, link.type, link.group) },
+                onLongClick = { pins.toggle(link.group) },
+            )
+        },
+    )
 }

@@ -2,6 +2,7 @@
 
 package com.yenaly.han1meviewer.SitesHub.MissAV.ui.account
 
+import com.yenaly.han1meviewer.ui.component.ColorfulTagChip
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -146,7 +147,7 @@ fun MissAvVideoAccountActions(
             Text(stringResource(R.string.missav_acc_actresses), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 info.actressLinks.forEach { a ->
-                    AssistChip(onClick = { onNavigateToActress(a.path, a.name) }, label = { Text(a.name) })
+                    ColorfulTagChip(text = a.name, onClick = { onNavigateToActress(a.path, a.name) })
                 }
             }
         }

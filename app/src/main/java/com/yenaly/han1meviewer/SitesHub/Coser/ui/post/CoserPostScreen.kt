@@ -1,5 +1,14 @@
 package com.yenaly.han1meviewer.SitesHub.Coser.ui.post
 
+import androidx.compose.material.icons.rounded.Language
+import com.yenaly.han1meviewer.ui.component.ExpandableRichText
+import com.yenaly.han1meviewer.ui.component.SiteInfoRow
+import com.yenaly.han1meviewer.ui.component.SiteInfoValue
+import com.yenaly.han1meviewer.ui.component.SiteVideoInfoBox
+import com.yenaly.han1meviewer.ui.component.SiteVideoMetaRow
+import com.yenaly.han1meviewer.ui.component.SiteVideoTags
+import com.yenaly.han1meviewer.ui.component.SiteVideoTitle
+import com.yenaly.han1meviewer.ui.component.ColorfulTagChip
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -521,33 +530,15 @@ private fun CoserPostContent(
 
         item(key = "header", span = { GridItemSpan(maxLineSpan) }) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 4.dp)) {
-                Text(info.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                val statLine = listOf(
-                    info.views.takeIf { it.isNotBlank() }?.let { "$it views" },
-                    info.duration.takeIf { it.isNotBlank() },
-                    info.resolution.takeIf { it.isNotBlank() },
-                    info.postedAt.takeIf { it.isNotBlank() },
-                ).filterNotNull().joinToString("  ·  ")
-                if (statLine.isNotBlank()) {
-                    Text(
-                        statLine,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                if (info.categories.isNotEmpty() || info.tags.isNotEmpty()) {
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
-                    ) {
-                        info.categories.forEach { term ->
-                            FilterChip(selected = true, onClick = { onNavigateToTerm(term) }, label = { Text(term.name) })
-                        }
-                        info.tags.forEach { term ->
-                            AssistChip(onClick = { onNavigateToTerm(term) }, label = { Text(term.name) })
-                        }
-                    }
-                }
+                SiteVideoTitle(title = info.title)
+                SiteVideoMetaRow(
+                    views = info.views.takeIf { it.isNotBlank() }?.let { "$it views" },
+                    date = info.postedAt.takeIf { it.isNotBlank() },
+                    duration = info.duration.takeIf { it.isNotBlank() },
+                    extras = listOfNotNull(
+                        info.resolution.takeIf { it.isNotBlank() }?.let { Icons.Rounded.Language to it },
+                    ),
+                )
             }
         }
 
@@ -570,6 +561,30 @@ private fun CoserPostContent(
                 } else null,
                 onDownloadClick = if (!info.hasVideo) ({ saveAll() }) else null,
             )
+        }
+
+        item(key = "info", span = { GridItemSpan(maxLineSpan) }) {
+            SiteVideoInfoBox(
+                rows = listOf(
+                    SiteInfoRow(
+                        label = stringResource(R.string.site_info_categories),
+                        values = info.categories.map { term ->
+                            SiteInfoValue(text = term.name, onClick = { onNavigateToTerm(term) })
+                        },
+                    ),
+                ),
+            )
+        }
+
+        if (info.tags.isNotEmpty()) {
+            item(key = "tags", span = { GridItemSpan(maxLineSpan) }) {
+                SiteVideoTags(
+                    tags = info.tags.map { it.name },
+                    onTagClick = { name ->
+                        info.tags.firstOrNull { it.name == name }?.let { onNavigateToTerm(it) }
+                    },
+                )
+            }
         }
 
         if (info.hasVideo) {

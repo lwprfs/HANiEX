@@ -2177,4 +2177,10 @@ hanime1.me以外のドメインは、特定の時間帯にhanime1.meにリダイ
     <string name="perverzija_err_no_link">この動画の再生可能なリンクを取得できませんでした</string>
     <string name="perverzija_home_sections">ホームのタブ</string>
     <string name="perverzija_home_sections_hint">ホームのタブの順序を変更、または不要なタブを非表示にします。</string>
+    <string name="site_info_categories">カテゴリ</string>
+    <string name="site_info_channel">チャンネル</string>
+    <string name="site_info_network">ネットワーク</string>
+    <string name="site_info_studio">スタジオ</string>
+    <string name="site_info_models">モデル</string>
+    <string name="site_info_creator">クリエイター</string>
 </resources>

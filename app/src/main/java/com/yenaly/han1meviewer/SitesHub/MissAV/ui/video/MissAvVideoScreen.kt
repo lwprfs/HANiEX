@@ -787,6 +787,14 @@ fun MissAvVideoScreen(
                         ),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
+                        item(key = "header") {
+                            MissAvVideoHeader(
+                                info = info,
+                                onNavigateToSearch = onNavigateToSearch,
+                                context = context,
+                                modifier = Modifier.padding(horizontal = 6.dp),
+                            )
+                        }
                         item(key = "site_actions") {
                             SiteVideoActionBar(
                                 site = SiteType.MISSAV,

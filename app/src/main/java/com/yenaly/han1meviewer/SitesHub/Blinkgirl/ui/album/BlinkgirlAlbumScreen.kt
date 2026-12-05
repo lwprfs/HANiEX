@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Blinkgirl.ui.album
 
+import com.yenaly.han1meviewer.ui.component.ColorfulTagChip
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -140,9 +141,9 @@ fun BlinkgirlAlbumScreen(
                                     verticalArrangement = Arrangement.spacedBy(4.dp),
                                 ) {
                                     state.categories.forEach { cat ->
-                                        AssistChip(
+                                        ColorfulTagChip(
+                                            text = cat.title,
                                             onClick = { onNavigateToCategory(cat.url, cat.title) },
-                                            label = { Text(cat.title) },
                                         )
                                     }
                                 }

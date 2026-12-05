@@ -1,5 +1,14 @@
 package com.yenaly.han1meviewer.SitesHub.LeakGallery.ui.post
 
+import androidx.compose.material.icons.rounded.Language
+import com.yenaly.han1meviewer.ui.component.ExpandableRichText
+import com.yenaly.han1meviewer.ui.component.SiteInfoRow
+import com.yenaly.han1meviewer.ui.component.SiteInfoValue
+import com.yenaly.han1meviewer.ui.component.SiteVideoInfoBox
+import com.yenaly.han1meviewer.ui.component.SiteVideoMetaRow
+import com.yenaly.han1meviewer.ui.component.SiteVideoTags
+import com.yenaly.han1meviewer.ui.component.SiteVideoTitle
+import com.yenaly.han1meviewer.ui.component.ColorfulTagChip
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -516,46 +525,16 @@ private fun LeakGalleryPostContent(
 
         item(key = "header", span = { GridItemSpan(maxLineSpan) }) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 4.dp)) {
-                Text(info.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                val statLine = listOf(
-                    if (info.views > 0) "${info.views} views" else null,
-                    info.postedAt.takeIf { it.isNotBlank() },
-                ).filterNotNull().joinToString("  ·  ")
-                if (statLine.isNotBlank()) {
-                    Text(
-                        statLine,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    info.creator?.let { creator ->
-                        FilterChip(
-                            selected = true,
-                            onClick = { onNavigateToTerm(creator) },
-                            label = { Text(creator.name) },
-                        )
-                    }
-                    info.tags.forEach { tag ->
-                        FilterChip(
-                            selected = false,
-                            onClick = {
-                                onNavigateToTerm(
-                                    LeakGalleryTerm(
-                                        slug = tag,
-                                        name = "#$tag",
-                                        customPath = LeakGalleryConstants.tagPath(tag),
-                                    )
-                                )
-                            },
-                            label = { Text("#$tag") },
-                        )
-                    }
-                }
-                if (info.caption.isNotBlank() && info.caption != info.title) {
-                    Text(info.caption, style = MaterialTheme.typography.bodyMedium)
-                }
+                SiteVideoTitle(title = info.title)
+                SiteVideoMetaRow(
+                    views = info.views.takeIf { it > 0 }?.let { "$it views" },
+                    date = info.postedAt.takeIf { it.isNotBlank() },
+                )
             }
+        }
+
+        item(key = "description", span = { GridItemSpan(maxLineSpan) }) {
+            ExpandableRichText(text = info.caption.takeIf { it != info.title }.orEmpty())
         }
 
         item(key = "social", span = { GridItemSpan(maxLineSpan) }) {
@@ -581,6 +560,37 @@ private fun LeakGalleryPostContent(
                 } else null,
                 onDownloadClick = if (!info.hasVideo) ({ saveAll() }) else null,
             )
+        }
+
+        item(key = "info", span = { GridItemSpan(maxLineSpan) }) {
+            SiteVideoInfoBox(
+                rows = listOf(
+                    SiteInfoRow(
+                        label = stringResource(R.string.site_info_creator),
+                        values = listOfNotNull(info.creator).let { terms -> terms.map { term ->
+                            SiteInfoValue(text = term.name, onClick = { onNavigateToTerm(term) })
+                        } },
+                    ),
+                ),
+            )
+        }
+
+        if (info.tags.isNotEmpty()) {
+            item(key = "tags", span = { GridItemSpan(maxLineSpan) }) {
+                SiteVideoTags(
+                    tags = info.tags.map { "#$it" },
+                    onTagClick = { text ->
+                        val tag = text.removePrefix("#")
+                        onNavigateToTerm(
+                            LeakGalleryTerm(
+                                slug = tag,
+                                name = "#$tag",
+                                customPath = LeakGalleryConstants.tagPath(tag),
+                            )
+                        )
+                    },
+                )
+            }
         }
 
         if (info.hasPhotos) {

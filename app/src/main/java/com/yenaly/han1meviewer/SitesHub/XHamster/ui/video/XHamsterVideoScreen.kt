@@ -1,5 +1,11 @@
 package com.yenaly.han1meviewer.SitesHub.XHamster.ui.video
 
+import com.yenaly.han1meviewer.ui.component.ColorfulTagChip
+import com.yenaly.han1meviewer.ui.component.ExpandableRichText
+import com.yenaly.han1meviewer.ui.component.SiteVideoMetaRow
+import com.yenaly.han1meviewer.ui.component.SiteVideoRatingButtons
+import com.yenaly.han1meviewer.ui.component.SiteVideoTags
+import com.yenaly.han1meviewer.ui.component.SiteVideoTitle
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.Box
@@ -98,6 +104,7 @@ import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterFormat
+import com.yenaly.han1meviewer.SitesHub.XHamster.data.model.XHamsterEngagement
 import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterImageLoader
 import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterSettings
 import com.yenaly.han1meviewer.SitesHub.XHamster.data.model.XHamsterDetail
@@ -526,6 +533,8 @@ private fun XHamsterVideoDetailsPage(
 ) {
     val context = LocalContext.current
     val imageLoader = XHamsterImageLoader.get(context)
+    val engagement by viewModel.engagement.collectAsStateWithLifecycle()
+    val loggedIn = XHamsterAuth.isLoggedIn
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
@@ -537,6 +546,55 @@ private fun XHamsterVideoDetailsPage(
         ),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        item(key = "header") {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SiteVideoTitle(title = info.title)
+                val eng = engagement.engagement
+                val likeCount = XHamsterFormat.count(eng?.likes ?: info.likes)
+                val dislikeCount = XHamsterFormat.count(eng?.dislikes ?: info.dislikes)
+                val likeText = listOfNotNull(likeCount, dislikeCount?.takeIf { (eng?.dislikes ?: info.dislikes ?: 0L) > 0L })
+                    .joinToString(" / ")
+                SiteVideoMetaRow(
+                    leading = if (likeText.isNotBlank()) {
+                        {
+                            SiteVideoRatingButtons(
+                                text = likeText,
+                                liked = eng?.ratingState == XHamsterEngagement.RATING_LIKED,
+                                disliked = eng?.ratingState == XHamsterEngagement.RATING_DISLIKED,
+                                enabled = !engagement.busy && eng != null,
+                                onLike = {
+                                    if (loggedIn) viewModel.rate(true) else Toast.makeText(
+                                        context,
+                                        R.string.xhamster_action_login_required,
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                },
+                                onDislike = {
+                                    if (loggedIn) viewModel.rate(false) else Toast.makeText(
+                                        context,
+                                        R.string.xhamster_action_login_required,
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                },
+                            )
+                        }
+                    } else {
+                        null
+                    },
+                    views = XHamsterFormat.count(info.views)
+                        ?.let { stringResource(R.string.xhamster_views_count, it) },
+                    date = info.dateAgo?.takeIf { it.isNotBlank() },
+                    duration = XHamsterFormat.duration(info.durationSec),
+                )
+            }
+        }
+
+        if (info.description.isNotBlank()) {
+            item(key = "description") {
+                ExpandableRichText(text = info.description)
+            }
+        }
+
         item(key = "actions") {
             SiteVideoActionBar(
                 site = SiteType.XHAMSTER,
@@ -556,12 +614,12 @@ private fun XHamsterVideoDetailsPage(
         }
 
         item(key = "engagement") {
-            val engagement by viewModel.engagement.collectAsStateWithLifecycle()
             var showPlaylists by rememberSaveable { mutableStateOf(false) }
             var showReport by rememberSaveable { mutableStateOf(false) }
             XHamsterEngagementBar(
                 state = engagement,
-                loggedIn = XHamsterAuth.isLoggedIn,
+                loggedIn = loggedIn,
+                showRating = false,
                 onLoginRequired = {
                     Toast.makeText(
                         context,
@@ -619,36 +677,6 @@ private fun XHamsterVideoDetailsPage(
             }
         }
 
-        item(key = "header") {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    text = info.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                )
-                val views = XHamsterFormat.count(info.views)
-                val likes = XHamsterFormat.count(info.likes)
-                val dislikes = XHamsterFormat.count(info.dislikes)
-                val meta = buildList {
-                    if (views != null) add(stringResource(R.string.xhamster_views_count, views))
-                    if (likes != null) add(stringResource(R.string.xhamster_likes_count, likes))
-                    if (dislikes != null && (info.dislikes ?: 0L) > 0L) {
-                        add(stringResource(R.string.xhamster_dislikes_count, dislikes))
-                    }
-                    XHamsterFormat.duration(info.durationSec)?.let { add(it) }
-                    info.dateAgo?.let { add(it) }
-                    info.uploader?.let { add(it) }
-                }
-                if (meta.isNotEmpty()) {
-                    Text(
-                        text = meta.joinToString("  ·  "),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        }
-
         info.uploaderInfo?.let { uploader ->
             item(key = "uploader") {
                 val subState by viewModel.subscribe.collectAsStateWithLifecycle()
@@ -677,43 +705,19 @@ private fun XHamsterVideoDetailsPage(
             }
         }
 
-        if (info.description.isNotBlank()) {
-            item(key = "description") {
-                Text(
-                    text = info.description,
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 6,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-
         if (info.tags.isNotEmpty()) {
             item(key = "tags") {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    info.tags.forEach { tag ->
-                        val path = tag.url
-                            .removePrefix("https://xhamster.com")
-                            .takeIf { it.startsWith("/") }
-                        Surface(
-                            modifier = if (path != null) {
-                                Modifier.clickable { onNavigateToPath(path, tag.title) }
-                            } else Modifier,
-                            shape = RoundedCornerShape(50),
-                            color = MaterialTheme.colorScheme.secondaryContainer,
-                        ) {
-                            Text(
-                                text = tag.title,
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                            )
+                SiteVideoTags(
+                    tags = info.tags.map { it.title },
+                    onTagClick = { title ->
+                        info.tags.firstOrNull { it.title == title }?.let { tag ->
+                            val path = tag.url
+                                .removePrefix("https://xhamster.com")
+                                .takeIf { it.startsWith("/") }
+                            if (path != null) onNavigateToPath(path, tag.title)
                         }
-                    }
-                }
+                    },
+                )
             }
         }
 

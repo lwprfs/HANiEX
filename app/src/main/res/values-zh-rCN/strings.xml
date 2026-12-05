@@ -2177,4 +2177,10 @@
     <string name="perverzija_err_no_link">无法获取此视频的可播放链接</string>
     <string name="perverzija_home_sections">首页分页</string>
     <string name="perverzija_home_sections_hint">调整首页分页顺序，或隐藏不需要的分页。</string>
+    <string name="site_info_categories">分类</string>
+    <string name="site_info_channel">频道</string>
+    <string name="site_info_network">联播网</string>
+    <string name="site_info_studio">工作室</string>
+    <string name="site_info_models">模特</string>
+    <string name="site_info_creator">创作者</string>
 </resources>

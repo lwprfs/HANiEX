@@ -1,5 +1,12 @@
 package com.yenaly.han1meviewer.SitesHub.SupJav.ui.video
+import com.yenaly.han1meviewer.ui.component.SiteVideoTags
+import com.yenaly.han1meviewer.ui.component.SiteInfoValue
+import com.yenaly.han1meviewer.ui.component.SiteInfoRow
+import com.yenaly.han1meviewer.ui.component.SiteVideoInfoBox
+import com.yenaly.han1meviewer.ui.component.SiteVideoMetaRow
+import com.yenaly.han1meviewer.ui.component.SiteVideoTitle
 
+import com.yenaly.han1meviewer.ui.component.ColorfulTagChip
 import com.yenaly.han1meviewer.ui.screen.rememberVideoGridColumns
 import com.yenaly.han1meviewer.ui.component.SiteBackWithHomeButton
 import com.yenaly.han1meviewer.util.PlayerOrientation
@@ -533,6 +540,28 @@ private fun SupJavVideoContent(
         ),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        item(key = "header") {
+            SiteVideoTitle(title = info.title)
+        }
+
+        item(key = "actions") {
+            SiteVideoActionBar(
+                site = SiteType.SUPJAV,
+                videoCode = videoCode,
+                title = info.title,
+                coverUrl = info.coverUrl,
+                webUrl = info.pageUrl,
+                downloadUrl = playerState.url.takeIf { it.isNotBlank() },
+                downloadQuality = playerState.quality,
+                resolveDownloadUrl = {
+                    viewModel.playerState.value.url.takeIf { it.isNotBlank() }
+                        ?: kotlinx.coroutines.withTimeoutOrNull(20_000L) {
+                            viewModel.playerState.first { it.url.isNotBlank() }.url
+                        }
+                },
+            )
+        }
+
         item(key = "servers") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SiteVideoSectionHeader(title = stringResource(R.string.supjav_servers_header))
@@ -584,71 +613,6 @@ private fun SupJavVideoContent(
             }
         }
 
-        item(key = "actions") {
-            SiteVideoActionBar(
-                site = SiteType.SUPJAV,
-                videoCode = videoCode,
-                title = info.title,
-                coverUrl = info.coverUrl,
-                webUrl = info.pageUrl,
-                downloadUrl = playerState.url.takeIf { it.isNotBlank() },
-                downloadQuality = playerState.quality,
-                resolveDownloadUrl = {
-                    viewModel.playerState.value.url.takeIf { it.isNotBlank() }
-                        ?: kotlinx.coroutines.withTimeoutOrNull(20_000L) {
-                            viewModel.playerState.first { it.url.isNotBlank() }.url
-                        }
-                },
-            )
-        }
-
-        item(key = "header") {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    text = info.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                )
-                info.category?.let {
-                    Text(
-                        text = it.title,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-                if (info.makers.isNotEmpty()) {
-                    Text(
-                        text = stringResource(R.string.supjav_maker, info.makers.joinToString { it.title }),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                if (info.cast.isNotEmpty()) {
-                    Text(
-                        text = stringResource(R.string.supjav_cast, info.cast.joinToString { it.title }),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        }
-
-        if (info.tags.isNotEmpty()) {
-            item(key = "tags") {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    info.tags.forEach { tag ->
-                        AssistChip(
-                            onClick = { onNavigateToSearch(tag.title) },
-                            label = { Text(tag.title) },
-                        )
-                    }
-                }
-            }
-        }
-
         item(key = "subtitles") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SiteVideoSectionHeader(title = stringResource(R.string.supjav_subtitles))
@@ -673,6 +637,42 @@ private fun SupJavVideoContent(
                     source = SupJavSettings.subtitleSource,
                     langCode = SupJavSettings.subtitleLanguage,
                     translateEnabled = SupJavSettings.subtitleTranslate,
+                )
+            }
+        }
+
+        if (info.category != null || info.makers.isNotEmpty() || info.cast.isNotEmpty()) {
+            item(key = "info") {
+                SiteVideoInfoBox(
+                    rows = listOf(
+                        SiteInfoRow(
+                            label = stringResource(R.string.site_info_categories),
+                            values = listOfNotNull(info.category).map { category ->
+                                SiteInfoValue(text = category.title, onClick = { onNavigateToSearch(category.title) })
+                            },
+                        ),
+                        SiteInfoRow(
+                            label = stringResource(R.string.supjav_maker, "").trim().trimEnd('：', ':', ' '),
+                            values = info.makers.map { maker ->
+                                SiteInfoValue(text = maker.title, onClick = { onNavigateToSearch(maker.title) })
+                            },
+                        ),
+                        SiteInfoRow(
+                            label = stringResource(R.string.supjav_cast, "").trim().trimEnd('：', ':', ' '),
+                            values = info.cast.map { star ->
+                                SiteInfoValue(text = star.title, onClick = { onNavigateToSearch(star.title) })
+                            },
+                        ),
+                    ),
+                )
+            }
+        }
+
+        if (info.tags.isNotEmpty()) {
+            item(key = "tags") {
+                SiteVideoTags(
+                    tags = info.tags.map { it.title },
+                    onTagClick = { title -> onNavigateToSearch(title) },
                 )
             }
         }

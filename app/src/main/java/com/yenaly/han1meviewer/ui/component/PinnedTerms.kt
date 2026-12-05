@@ -98,18 +98,19 @@ fun PinnableChip(
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(8.dp)
+    val tint = tagColorsFor(label.substringBefore(" · "))
     Surface(
         modifier = modifier
             .clip(shape)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),
         shape = shape,
-        color = if (pinned) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+        color = if (pinned) MaterialTheme.colorScheme.primaryContainer else tint.container,
         contentColor = if (pinned) {
             MaterialTheme.colorScheme.onPrimaryContainer
         } else {
-            MaterialTheme.colorScheme.onSurface
+            tint.content
         },
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = if (pinned) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),

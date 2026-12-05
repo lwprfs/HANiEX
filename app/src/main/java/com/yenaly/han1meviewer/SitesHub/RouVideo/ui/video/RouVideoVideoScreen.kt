@@ -1,5 +1,14 @@
 package com.yenaly.han1meviewer.SitesHub.RouVideo.ui.video
+import androidx.compose.material.icons.rounded.Tag
+import com.yenaly.han1meviewer.ui.component.ExpandableRichText
+import com.yenaly.han1meviewer.ui.component.SiteVideoTags
+import com.yenaly.han1meviewer.ui.component.SiteInfoValue
+import com.yenaly.han1meviewer.ui.component.SiteInfoRow
+import com.yenaly.han1meviewer.ui.component.SiteVideoInfoBox
+import com.yenaly.han1meviewer.ui.component.SiteVideoMetaRow
+import com.yenaly.han1meviewer.ui.component.SiteVideoTitle
 
+import com.yenaly.han1meviewer.ui.component.ColorfulTagChip
 import com.yenaly.han1meviewer.ui.screen.rememberVideoGridColumns
 import com.yenaly.han1meviewer.ui.component.SiteBackWithHomeButton
 import com.yenaly.han1meviewer.util.PlayerOrientation
@@ -479,6 +488,28 @@ private fun RouVideoVideoContent(
         ),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        item(key = "header") {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SiteVideoTitle(title = info.displayTitle)
+                SiteVideoMetaRow(
+                    likeText = info.likeCount.takeIf { it > 0 }?.let { RouVideoFormat.count(it) },
+                    views = info.viewCount.takeIf { it > 0 }
+                        ?.let { stringResource(R.string.rouvideo_views_count, RouVideoFormat.count(it)) },
+                    date = RouVideoFormat.age(info.createdAt).takeIf { it.isNotBlank() },
+                    duration = RouVideoFormat.duration(info.durationSec).takeIf { it.isNotBlank() },
+                    extras = listOfNotNull(info.code?.takeIf { it.isNotBlank() }?.let { Icons.Rounded.Tag to it }),
+                )
+            }
+        }
+
+        info.series?.description?.takeIf { it.isNotBlank() }?.let { seriesDescription ->
+            item(key = "description") {
+                ExpandableRichText(
+                    text = com.yenaly.han1meviewer.util.translation.AppTranslation.description(seriesDescription),
+                )
+            }
+        }
+
         item(key = "actions") {
             SiteVideoActionBar(
                 site = SiteType.ROUVIDEO,
@@ -508,66 +539,6 @@ private fun RouVideoVideoContent(
                 onToggleFavorite = viewModel::toggleFavorite,
                 onToggleFollow = viewModel::toggleFollow,
             )
-        }
-
-        item(key = "header") {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    text = info.displayTitle,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                )
-                val meta = buildList {
-                    info.code?.let { add(it) }
-                    if (info.viewCount > 0) add(stringResource(R.string.rouvideo_views_count, RouVideoFormat.count(info.viewCount)))
-                    if (info.likeCount > 0) add(stringResource(R.string.rouvideo_likes_count, RouVideoFormat.count(info.likeCount)))
-                    RouVideoFormat.duration(info.durationSec).takeIf { it.isNotBlank() }?.let { add(it) }
-                    RouVideoFormat.age(info.createdAt).takeIf { it.isNotBlank() }?.let { add(it) }
-                }
-                if (meta.isNotEmpty()) {
-                    Text(
-                        text = meta.joinToString(" · "),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                info.series?.let { series ->
-                    Text(
-                        text = listOfNotNull(
-                            series.displayTitle,
-                            series.epLabel,
-                            stringResource(
-                                if (series.isCompleted) R.string.rouvideo_series_completed
-                                else R.string.rouvideo_series_ongoing
-                            ),
-                        ).joinToString(" · "),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    series.description?.takeIf { it.isNotBlank() }?.let {
-                        Text(
-                            text = com.yenaly.han1meviewer.util.translation.AppTranslation.description(it),
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
-                }
-            }
-        }
-
-        if (info.tags.isNotEmpty()) {
-            item(key = "tags") {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    info.tags.forEachIndexed { index, tag ->
-                        AssistChip(
-                            onClick = { onNavigateToTag(tag) },
-                            label = { Text(info.displayTagAt(index)) },
-                        )
-                    }
-                }
-            }
         }
 
         if (info.episodes.size > 1) {
@@ -601,6 +572,43 @@ private fun RouVideoVideoContent(
                         }
                     }
                 }
+            }
+        }
+
+        info.series?.let { series ->
+            item(key = "info") {
+                SiteVideoInfoBox(
+                    rows = listOf(
+                        SiteInfoRow(
+                            label = stringResource(R.string.hm_series),
+                            values = listOf(
+                                SiteInfoValue(
+                                    text = listOfNotNull(
+                                        series.displayTitle,
+                                        series.epLabel,
+                                        stringResource(
+                                            if (series.isCompleted) R.string.rouvideo_series_completed
+                                            else R.string.rouvideo_series_ongoing
+                                        ),
+                                    ).joinToString(" · "),
+                                ),
+                            ),
+                        ),
+                    ),
+                )
+            }
+        }
+
+        if (info.tags.isNotEmpty()) {
+            item(key = "tags") {
+                val displayTags = info.tags.indices.map { info.displayTagAt(it) }
+                SiteVideoTags(
+                    tags = displayTags,
+                    onTagClick = { text ->
+                        val index = displayTags.indexOf(text)
+                        info.tags.getOrNull(index)?.let { onNavigateToTag(it) }
+                    },
+                )
             }
         }
 

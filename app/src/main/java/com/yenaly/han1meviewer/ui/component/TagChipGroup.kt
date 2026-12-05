@@ -3,7 +3,19 @@ package com.yenaly.han1meviewer.ui.component
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.AssistChip
@@ -42,10 +54,13 @@ fun TagChipGroup(
     collapsible: Boolean = false,
     collapsedMaxLines: Int = 2,
     headerTitle: String? = null,
+    onTagLongClick: ((String) -> Unit)? = null,
+    pinnedTags: Set<String> = emptySet(),
 ) {
     require(!collapsible || collapsedMaxLines > 0)
 
     val tagColors = rememberTagChipColors(tags)
+    val tagPairs = rememberTagChipPairs(tags)
     var expanded by rememberSaveable(tags, collapsible, collapsedMaxLines) { mutableStateOf(false) }
     var chipContentHeightTarget by remember(
         tags,
@@ -82,11 +97,21 @@ fun TagChipGroup(
 
         val chipPlaceables = subcompose(TagChipSlot.Chips) {
             tags.forEach { tag ->
-                TagChip(
-                    tag = tag,
-                    onTagClick = onTagClick,
-                    colors = tagColors[tag] ?: AssistChipDefaults.assistChipColors(),
-                )
+                if (onTagLongClick != null) {
+                    LongClickTagChip(
+                        tag = tag,
+                        onTagClick = onTagClick,
+                        onTagLongClick = onTagLongClick,
+                        pinned = tag in pinnedTags,
+                        colors = tagPairs[tag],
+                    )
+                } else {
+                    TagChip(
+                        tag = tag,
+                        onTagClick = onTagClick,
+                        colors = tagColors[tag] ?: AssistChipDefaults.assistChipColors(),
+                    )
+                }
             }
         }.map { measurable -> measurable.measure(contentConstraints) }
 
@@ -273,8 +298,63 @@ private fun TagChip(
     )
 }
 
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun LongClickTagChip(
+    tag: String,
+    onTagClick: ((String) -> Unit)?,
+    onTagLongClick: (String) -> Unit,
+    pinned: Boolean,
+    colors: Pair<Color, Color>?,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val container = if (pinned) scheme.primaryContainer else colors?.first ?: scheme.surfaceContainerHigh
+    val content = if (pinned) scheme.onPrimaryContainer else colors?.second ?: scheme.onSurface
+    val shape = RoundedCornerShape(8.dp)
+    Surface(
+        modifier = Modifier
+            .heightIn(min = 32.dp)
+            .clip(shape)
+            .combinedClickable(
+                onClick = { onTagClick?.invoke(tag) },
+                onLongClick = { onTagLongClick(tag) },
+            ),
+        shape = shape,
+        color = container,
+        contentColor = content,
+        border = if (pinned) BorderStroke(1.5.dp, scheme.primary) else null,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (pinned) {
+                Icon(
+                    imageVector = Icons.Filled.PushPin,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .padding(end = 6.dp)
+                        .size(14.dp),
+                )
+            }
+            Text(text = tag, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        }
+    }
+}
+
 @Composable
 private fun rememberTagChipColors(tags: List<String>): Map<String, ChipColors> {
+    val pairs = rememberTagChipPairs(tags)
+    return pairs.mapValues { (_, pair) ->
+        AssistChipDefaults.assistChipColors(
+            containerColor = pair.first,
+            labelColor = pair.second,
+        )
+    }
+}
+
+@Composable
+private fun rememberTagChipPairs(tags: List<String>): Map<String, Pair<Color, Color>> {
     val colorScheme = MaterialTheme.colorScheme
     val palette = remember(colorScheme) {
         listOf(
@@ -297,12 +377,7 @@ private fun rememberTagChipColors(tags: List<String>): Map<String, ChipColors> {
         assignPaletteWithoutAdjacentRepeats(tags.distinct(), palette)
     }
 
-    return assignedPalette.mapValues { (_, pair) ->
-        AssistChipDefaults.assistChipColors(
-            containerColor = pair.first,
-            labelColor = pair.second,
-        )
-    }
+    return assignedPalette
 }
 
 private fun assignPaletteWithoutAdjacentRepeats(
