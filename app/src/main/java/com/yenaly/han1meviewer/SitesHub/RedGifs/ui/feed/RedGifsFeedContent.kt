@@ -49,6 +49,7 @@ fun RedGifsFeedContent(
     images: Boolean = false,
     order: String? = null,
     forYouSource: String = "all",
+    tags: List<String> = emptyList(),
 ) {
     val context = LocalContext.current
     val imageLoader = remember { RedGifsImageLoader.get(context) }
@@ -65,7 +66,7 @@ fun RedGifsFeedContent(
     var error by remember { mutableStateOf<String?>(null) }
     var reload by remember { mutableIntStateOf(0) }
     var playing by remember { mutableStateOf<Int?>(null) }
-    val options = remember(images, order, forYouSource) { RedGifsFeedOptions(order, images, forYouSource) }
+    val options = remember(images, order, forYouSource, tags) { RedGifsFeedOptions(order, images, forYouSource, tags) }
     fun RedGifsGif.postKey(): String = galleryId ?: id
 
     LaunchedEffect(source, reload, epoch, options) {

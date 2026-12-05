@@ -48,6 +48,8 @@ import com.yenaly.han1meviewer.SitesHub.RedGifs.data.remote.RedGifsRepo
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.feed.RedGifsChoiceRow
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.feed.RedGifsCreatorFeedOrders
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.feed.RedGifsFeedContent
+import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.feed.RedGifsTagFilter
+import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.feed.rememberHasImages
 import com.yenaly.han1meviewer.ui.component.GlobalToasts
 import com.yenaly.han1meviewer.ui.component.SiteAvatar
 import com.yenaly.han1meviewer.ui.component.SiteBackButton
@@ -75,8 +77,10 @@ fun RedGifsCreatorScreen(
     var busy by remember { mutableStateOf(false) }
     var socials by remember(name) { mutableStateOf<List<String>>(emptyList()) }
     var creatorTags by remember(name) { mutableStateOf<List<String>>(emptyList()) }
-    var tab by rememberSaveable(name) { mutableStateOf(0) }
+    var tabKey by rememberSaveable(name) { mutableStateOf("gifs") }
     var order by rememberSaveable(name) { mutableStateOf(RedGifsCreatorFeedOrders.first().key) }
+    var selectedTags by rememberSaveable(name) { mutableStateOf(emptyList<String>()) }
+    val hasImages = rememberHasImages(RedGifsFeedSource.Creator(name), name)
     val actions = LocalRedGifsActions.current
     val pinsLabel = stringResource(R.string.redgifs_pinned)
     val gifsLabel = stringResource(R.string.redgifs_search_gifs)
@@ -85,7 +89,7 @@ fun RedGifsCreatorScreen(
     LaunchedEffect(name) {
         RedGifsRepo.user(name).onSuccess { user = it }
         RedGifsRepo.socials(name).onSuccess { socials = it }
-        RedGifsRepo.creatorTags(name).onSuccess { creatorTags = it.take(12) }
+        RedGifsRepo.creatorTags(name).onSuccess { creatorTags = it.take(40) }
     }
     LaunchedEffect(name, epoch) {
         following = RedGifsRepo.followingNames().contains(name.lowercase())
@@ -159,7 +163,7 @@ fun RedGifsCreatorScreen(
                         SocialStat(stringResource(R.string.site_following), u.following),
                         SocialStat(stringResource(R.string.redgifs_search_gifs), u.gifs),
                     ),
-                    extra = if (socials.isEmpty() && creatorTags.isEmpty()) null else {
+                    extra = if (socials.isEmpty()) null else {
                         {
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 SocialLinkFlow(
@@ -168,30 +172,44 @@ fun RedGifsCreatorScreen(
                                             .removePrefix("www.").substringBefore('/') to url
                                     },
                                 )
-                                SocialTagFlow(creatorTags, prefix = "#", onClick = { actions.openTag(it) })
                             }
                         }
                     },
                 )
                 },
                 pinned = {
+                    val tabs = buildList {
+                        add("gifs" to gifsLabel)
+                        if (hasImages) add("images" to imagesLabel)
+                        add("pins" to pinsLabel)
+                    }
                     SocialTabRow(
-                        labels = listOf(gifsLabel, imagesLabel, pinsLabel),
-                        selectedIndex = tab,
-                        onSelect = { tab = it },
+                        labels = tabs.map { it.second },
+                        selectedIndex = tabs.indexOfFirst { it.first == tabKey }.coerceAtLeast(0),
+                        onSelect = { tabKey = tabs[it].first },
                     )
                 },
             ) {
+                val tab = if (tabKey == "images" && !hasImages) "gifs" else tabKey
                 Column(Modifier.fillMaxSize()) {
-                    if (tab != 2) {
+                    if (tab != "pins") {
                         RedGifsChoiceRow(RedGifsCreatorFeedOrders, order, onSelect = { order = it })
+                        RedGifsTagFilter(
+                            tags = creatorTags,
+                            selected = selectedTags,
+                            onToggle = { t ->
+                                selectedTags = if (t in selectedTags) selectedTags - t else selectedTags + t
+                            },
+                            onClear = { selectedTags = emptyList() },
+                        )
                     }
-                    key(tab, order) {
+                    key(tab, order, selectedTags) {
                         RedGifsFeedContent(
-                            source = if (tab == 2) RedGifsFeedSource.Pins(name) else RedGifsFeedSource.Creator(name),
+                            source = if (tab == "pins") RedGifsFeedSource.Pins(name) else RedGifsFeedSource.Creator(name),
                             onLogin = onLogin,
-                            images = tab == 1,
-                            order = order.takeIf { tab != 2 },
+                            images = tab == "images",
+                            order = order.takeIf { tab != "pins" },
+                            tags = if (tab == "pins") emptyList() else selectedTags,
                         )
                     }
                 }

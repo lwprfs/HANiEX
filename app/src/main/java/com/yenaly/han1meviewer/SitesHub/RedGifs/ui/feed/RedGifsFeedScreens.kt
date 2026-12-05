@@ -45,13 +45,14 @@ fun RedGifsFeedScreen(
     ) { padding ->
         var mediaName by rememberSaveable { mutableStateOf(RedGifsMedia.GIFS.name) }
         var order by rememberSaveable { mutableStateOf(RedGifsSearchOrders.first().key) }
-        val media = RedGifsMedia.valueOf(mediaName)
+        val hasImages = rememberHasImages(source)
+        val media = if (hasImages) RedGifsMedia.valueOf(mediaName) else RedGifsMedia.GIFS
         val isSearch = source is RedGifsFeedSource.Search
         val isNiche = source is RedGifsFeedSource.Niche
         val orders = if (isNiche) RedGifsNicheOrders else RedGifsSearchOrders
         val shownOrder = orders.firstOrNull { it.key == order }?.key ?: orders.first().key
         Column(Modifier.fillMaxSize().padding(padding)) {
-            if (source !is RedGifsFeedSource.Pins) {
+            if (hasImages) {
                 RedGifsMediaTabs(media = media, onSelect = { mediaName = it.name })
             }
             if (isSearch || isNiche) {

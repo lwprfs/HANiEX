@@ -37,6 +37,7 @@ import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.browse.RedGifsUserRow
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.feed.RedGifsChoiceRow
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.feed.RedGifsFeedContent
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.feed.RedGifsNicheOrders
+import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.feed.rememberHasImages
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.navigation.LocalRedGifsActions
 import com.yenaly.han1meviewer.ui.component.GlobalToasts
 import com.yenaly.han1meviewer.ui.component.SiteBackButton
@@ -53,9 +54,9 @@ import com.yenaly.han1meviewer.ui.component.social.SocialTabRow
 import com.yenaly.han1meviewer.ui.component.social.SocialTagFlow
 import kotlinx.coroutines.launch
 
-private const val TAB_GIFS = 0
-private const val TAB_IMAGES = 1
-private const val TAB_CREATORS = 2
+private const val TAB_GIFS = "gifs"
+private const val TAB_IMAGES = "images"
+private const val TAB_CREATORS = "creators"
 
 /**
  * Niche page laid out like a creator profile: header (about, stats, subscribe) with
@@ -81,7 +82,8 @@ fun RedGifsNicheScreen(
     var busy by remember { mutableStateOf(false) }
     var related by remember(id) { mutableStateOf<List<RedGifsNiche>>(emptyList()) }
     var creators by remember(id) { mutableStateOf<List<RedGifsUser>?>(null) }
-    var tab by rememberSaveable(id) { mutableStateOf(TAB_GIFS) }
+    var tabKey by rememberSaveable(id) { mutableStateOf(TAB_GIFS) }
+    val hasImages = rememberHasImages(RedGifsFeedSource.Niche(id), id)
     var order by rememberSaveable(id) { mutableStateOf(RedGifsNicheOrders.first().key) }
 
     LaunchedEffect(id) {
@@ -123,11 +125,12 @@ fun RedGifsNicheScreen(
                     }
                 }
             }
-            val labels = listOf(
-                stringResource(R.string.redgifs_search_gifs),
-                stringResource(R.string.redgifs_tab_images),
-                stringResource(R.string.redgifs_creators),
-            )
+            val tabs = buildList {
+                add(TAB_GIFS to stringResource(R.string.redgifs_search_gifs))
+                if (hasImages) add(TAB_IMAGES to stringResource(R.string.redgifs_tab_images))
+                if (creators?.isEmpty() != true) add(TAB_CREATORS to stringResource(R.string.redgifs_creators))
+            }
+            val tab = tabs.firstOrNull { it.first == tabKey }?.first ?: TAB_GIFS
 
             CollapsingProfileLayout(
                 modifier = Modifier.fillMaxSize(),
@@ -179,9 +182,9 @@ fun RedGifsNicheScreen(
                 },
                 pinned = {
                     SocialTabRow(
-                        labels = labels,
-                        selectedIndex = tab,
-                        onSelect = { tab = it },
+                        labels = tabs.map { it.second },
+                        selectedIndex = tabs.indexOfFirst { it.first == tab }.coerceAtLeast(0),
+                        onSelect = { tabKey = tabs[it].first },
                         community = true,
                     )
                 },

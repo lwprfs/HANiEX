@@ -39,6 +39,7 @@ import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.creator.RedGifsCreatorScreen
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.feed.RedGifsFeedScreen
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.feed.RedGifsGifScreen
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.home.RedGifsHomeScreen
+import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.images.RedGifsImagesScreen
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.niche.RedGifsNicheScreen
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.search.RedGifsSearchScreen
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.settings.RedGifsSettingsScreen
@@ -68,6 +69,9 @@ data class RedGifsGifRoute(val id: String) : NavKey
 
 @Serializable
 data class RedGifsFeedRoute(val kind: String, val arg: String = "", val title: String = "") : NavKey
+
+@Serializable
+object RedGifsImagesRoute : NavKey
 
 @Serializable
 data class RedGifsNicheRoute(val id: String, val name: String = "") : NavKey
@@ -146,6 +150,10 @@ fun RedGifsNavHost(
                     navigator.navigateSafely(RedGifsNicheRoute(niche.id, niche.name))
                 },
             )
+        }
+
+        screen<RedGifsImagesRoute> {
+            RedGifsImagesScreen(onBack = { back() }, onLogin = { goLogin() })
         }
 
         screen<RedGifsNicheRoute> {

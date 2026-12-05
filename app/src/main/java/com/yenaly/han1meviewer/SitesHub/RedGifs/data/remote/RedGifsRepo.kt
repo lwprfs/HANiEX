@@ -72,6 +72,12 @@ sealed interface RedGifsFeedSource {
             else -> ""
         }
 
+    val supportsImages: Boolean
+        get() = when (this) {
+            ForYou, Popular, is Pins -> false
+            else -> true
+        }
+
     val requiresLogin: Boolean
         get() = this == ForYou || this == Liked || this == Mine || this == Popular
 
@@ -95,6 +101,7 @@ data class RedGifsFeedOptions(
     val order: String? = null,
     val images: Boolean = false,
     val forYouSource: String = "all",
+    val tags: List<String> = emptyList(),
 )
 
 object RedGifsRepo {
@@ -115,6 +122,7 @@ object RedGifsRepo {
         likedIds = null
         followNames = null
         subscribedNiches = null
+        imageProbe.clear()
     }
 
     fun cachedGif(id: String): RedGifsGif? = gifCache[id]
@@ -225,7 +233,7 @@ object RedGifsRepo {
             is RedGifsFeedSource.Creator ->
                 "/v2/users/${enc(source.name)}/search" to listOf(
                     "order" to (options.order ?: "new"), "count" to "40", "type" to type, "page" to p,
-                )
+                ) + (if (options.tags.isEmpty()) emptyList() else listOf("tags" to options.tags.joinToString(",")))
             is RedGifsFeedSource.Pins ->
                 "/v2/pins/${enc(source.name)}" to emptyList()
             is RedGifsFeedSource.Search ->
@@ -236,6 +244,17 @@ object RedGifsRepo {
         }
         val root = getJson(path, query).asObj() ?: throw RedGifsHttpException(0, "bad response")
         return parseFeedPage(root, includeImages = images).also(::remember)
+    }
+
+    private val imageProbe = ConcurrentHashMap<String, Boolean>()
+
+    /** True when [source] actually has image posts, so the UI only offers an Images tab where it can show something. */
+    suspend fun hasImages(source: RedGifsFeedSource): Boolean {
+        if (!source.supportsImages) return false
+        val key = source.kind + ":" + source.arg
+        imageProbe[key]?.let { return it }
+        val page = feed(source, 1, RedGifsFeedOptions(images = true)).getOrNull() ?: return false
+        return page.gifs.isNotEmpty().also { imageProbe[key] = it }
     }
 
     suspend fun gif(id: String): Result<RedGifsGif> = runCatching {

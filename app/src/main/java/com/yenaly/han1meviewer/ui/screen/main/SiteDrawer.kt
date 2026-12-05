@@ -45,6 +45,7 @@ import com.yenaly.han1meviewer.SitesHub.RedGifs.data.remote.RedGifsAuth
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.browse.RedGifsUsersMode
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.navigation.RedGifsFeedRoute
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.navigation.RedGifsLoginRoute
+import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.navigation.RedGifsImagesRoute
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.navigation.RedGifsNichesRoute
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.navigation.RedGifsSearchRoute
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.navigation.RedGifsUsersRoute
@@ -448,6 +449,7 @@ fun siteDrawerSections(context: Context, site: SiteType, loggedIn: Boolean): Lis
                         checkIn,
                         entry(str(R.string.search), R.drawable.ic_baseline_search_24, RedGifsSearchRoute()),
                         entry(str(R.string.redgifs_niches), R.drawable.baseline_grid_24, RedGifsNichesRoute()),
+                        entry(str(R.string.redgifs_tab_images), R.drawable.baseline_grid_24, RedGifsImagesRoute),
                         entry(
                             str(R.string.redgifs_creators), R.drawable.ic_video_person_24,
                             RedGifsUsersRoute(RedGifsUsersMode.CREATORS.name),

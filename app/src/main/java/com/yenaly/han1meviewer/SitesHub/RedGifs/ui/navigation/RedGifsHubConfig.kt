@@ -7,6 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Subscriptions
@@ -58,6 +59,12 @@ fun redGifsHubConfig(navigator: Navigator, activity: MainActivity): SiteHubConfi
                 title = stringResource(R.string.redgifs_niches),
                 icon = Icons.Filled.Category,
                 onClick = { navigator.navigateSafely(RedGifsNichesRoute()) },
+            ),
+            SiteHubEntry(
+                key = "images",
+                title = stringResource(R.string.redgifs_tab_images),
+                icon = Icons.Filled.Image,
+                onClick = { navigator.navigateSafely(RedGifsImagesRoute) },
             ),
             SiteHubEntry(
                 key = "tags",

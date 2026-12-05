@@ -1349,6 +1349,7 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="redgifs_sign_in">Sign in</string>
     <string name="redgifs_sign_out">Sign out</string>
     <string name="redgifs_tab_for_you">For you</string>
+    <string name="redgifs_clear_tags">Clear</string>
     <string name="redgifs_tab_images">Images</string>
     <string name="redgifs_order_hot">Hot</string>
     <string name="redgifs_order_top_week">Top this week</string>

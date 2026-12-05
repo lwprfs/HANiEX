@@ -39,6 +39,7 @@ import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.browse.RedGifsUserRow
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.feed.RedGifsChoiceRow
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.feed.RedGifsFeedContent
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.feed.RedGifsSearchOrders
+import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.feed.rememberHasImages
 import com.yenaly.han1meviewer.ui.component.SiteBackButton
 import com.yenaly.han1meviewer.ui.component.SiteChipRow
 import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
@@ -63,7 +64,9 @@ fun RedGifsSearchScreen(
     var submitted by rememberSaveable { mutableStateOf(initialQuery.orEmpty().trim()) }
     var tabName by rememberSaveable { mutableStateOf(SearchTab.GIFS.name) }
     var order by rememberSaveable { mutableStateOf(RedGifsSearchOrders.first().key) }
-    val tab = SearchTab.valueOf(tabName)
+    val hasImages = rememberHasImages(RedGifsFeedSource.Search(submitted), submitted)
+    val tabs = SearchTab.entries.filter { it != SearchTab.IMAGES || hasImages }
+    val tab = SearchTab.valueOf(tabName).takeIf { it in tabs } ?: SearchTab.GIFS
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
 
@@ -109,7 +112,7 @@ fun RedGifsSearchScreen(
                 )
             } else {
                 SiteChipRow(
-                    options = SearchTab.entries.toList(),
+                    options = tabs,
                     selected = tab,
                     label = { context.getString(it.titleRes) },
                     onSelect = { tabName = it.name },
