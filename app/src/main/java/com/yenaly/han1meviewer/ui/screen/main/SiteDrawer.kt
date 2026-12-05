@@ -552,6 +552,30 @@ fun siteDrawerSections(context: Context, site: SiteType, loggedIn: Boolean): Lis
             ),
         )
 
+        SiteType.JAVDOCK -> listOf(
+            SiteDrawerSection(
+                browse,
+                listOf(
+                    home,
+                    checkIn,
+                    entry(str(R.string.search), R.drawable.ic_baseline_search_24, com.yenaly.han1meviewer.SitesHub.JavDock.ui.navigation.JavDockSearchRoute()),
+                    entry(str(R.string.javdock_pornstars), R.drawable.baseline_grid_24, com.yenaly.han1meviewer.SitesHub.JavDock.ui.navigation.JavDockEntityRoute("pornstars")),
+                    entry(str(R.string.javdock_studios), R.drawable.baseline_grid_24, com.yenaly.han1meviewer.SitesHub.JavDock.ui.navigation.JavDockEntityRoute("studios")),
+                    entry(str(R.string.javdock_categories), R.drawable.baseline_grid_24, com.yenaly.han1meviewer.SitesHub.JavDock.ui.navigation.JavDockEntityRoute("categories")),
+                ) + com.yenaly.han1meviewer.SitesHub.JavDock.common.JavDockConstants.SECTIONS.map {
+                    entry(
+                        it.title,
+                        R.drawable.baseline_grid_24,
+                        com.yenaly.han1meviewer.SitesHub.JavDock.ui.navigation.JavDockListRoute(it.title, it.path),
+                    )
+                },
+            ),
+            SiteDrawerSection(
+                library,
+                listOf(entry(str(R.string.watch_history), history, com.yenaly.han1meviewer.SitesHub.JavDock.ui.navigation.JavDockHistoryRoute)),
+            ),
+        )
+
         SiteType.BUONDUA -> listOf(
             SiteDrawerSection(
                 browse,

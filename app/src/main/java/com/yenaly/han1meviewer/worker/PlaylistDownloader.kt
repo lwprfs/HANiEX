@@ -382,6 +382,21 @@ object PlaylistDownloader {
                 video(stream.url, stream.label, detail.title, detail.coverUrl)
             }
 
+            SiteType.JAVDOCK -> {
+                val javDock = com.yenaly.han1meviewer.SitesHub.JavDock.data.remote.JavDockStreamResolver
+                val detail = com.yenaly.han1meviewer.SitesHub.JavDock.data.remote.JavDockRepo
+                    .detail(code).getOrThrow()
+                var stream: com.yenaly.han1meviewer.SitesHub.JavDock.data.model.JavDockStream? = null
+                for (playerUrl in javDock.playerUrls(detail)) {
+                    stream = javDock.resolve(detail, playerUrl).firstOrNull()
+                    if (stream != null) break
+                }
+                val found = stream ?: noVideo()
+                com.yenaly.han1meviewer.SitesHub.JavDock.data.remote.JavDockNetwork
+                    .rememberStreamReferer(code, found.referer)
+                video(found.url, found.label, detail.title, detail.coverUrl)
+            }
+
             SiteType.SUPJAV -> {
                 val settings = com.yenaly.han1meviewer.SitesHub.SupJav.common.SupJavSettings
                 val supported = com.yenaly.han1meviewer.SitesHub.SupJav.common.SupJavConstants

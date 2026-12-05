@@ -13,6 +13,7 @@ import com.yenaly.han1meviewer.SitesHub.FullVideos.common.FullVideosConstants
 import com.yenaly.han1meviewer.SitesHub.HornySimp.common.HornySimpConstants
 import com.yenaly.han1meviewer.SitesHub.JavMost.common.JavMostConstants
 import com.yenaly.han1meviewer.SitesHub.PerverZija.common.PerverZijaConstants
+import com.yenaly.han1meviewer.SitesHub.JavDock.common.JavDockConstants
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.common.LeakGalleryConstants
 import com.yenaly.han1meviewer.SitesHub.StrawberryFields.common.StrawberryFieldsConstants
 import com.yenaly.han1meviewer.SitesHub.Thotvid.common.ThotvidConstants
@@ -207,6 +208,20 @@ object SiteDeepLink {
                 else -> null
             }
 
+            SiteType.JAVDOCK -> {
+                // Links may carry a junk "/v10/" prefix: it is not part of the real path.
+                val real = if (segs.size > 1 && JAVDOCK_VERSION.matches(segs[0])) segs.drop(1) else segs
+                when {
+                    real.size == 2 && real[0] == "video" ->
+                        JavDockConstants.codeFromPath(path)?.let { Target.Video(it) }
+
+                    real.size == 2 && real[0] == "search" ->
+                        real[1].trim().takeIf { it.isNotEmpty() }?.let { Target.Search(it) }
+
+                    else -> null
+                }
+            }
+
             SiteType.COOMER -> when {
                 segs.isEmpty() || (segs.size == 1 && segs[0] == "post-search") ->
                     url.keyword("q")?.let { Target.Search(it) }
@@ -278,6 +293,7 @@ object SiteDeepLink {
     private val SUPJAV_PAGE = Regex("""^(\d{3,})\.html$""")
     private val ROU_ID = Regex("""^[A-Za-z0-9]{10,40}$""")
     private val MISSAV_DM = Regex("""^dm\d+$""", RegexOption.IGNORE_CASE)
+    private val JAVDOCK_VERSION = Regex("""^v\d+$""", RegexOption.IGNORE_CASE)
     private val MISSAV_CODE = Regex(
         """^[a-z0-9]+(?:-[a-z0-9]+)*-\d{2,}(?:-[a-z0-9]+)*$""",
         RegexOption.IGNORE_CASE,

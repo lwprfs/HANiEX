@@ -45,6 +45,7 @@ object CardPlaylistPrefs {
         SiteType.THOTVID,
         SiteType.JAVMOST,
         SiteType.PERVERZIJA,
+        SiteType.JAVDOCK,
         SiteType.COOMER,
         SiteType.BUONDUA,
         SiteType.BLINKGIRL,

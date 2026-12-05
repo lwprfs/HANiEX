@@ -73,6 +73,12 @@
             android:launchMode="singleTask"/>
 
         <activity
+            android:name=".SitesHub.JavDock.cloudflare.JavDockCloudflareActivity"
+            android:theme="@style/Theme.Hanime"
+            android:exported="false"
+            android:launchMode="singleTask"/>
+
+        <activity
             android:name=".SitesHub.JavMost.cloudflare.JavMostCloudflareActivity"
             android:theme="@style/Theme.Hanime"
             android:exported="false"
@@ -476,6 +482,9 @@
                 <!-- PerverZija -->
                 <data android:host="perverzija.com" />
                 <data android:host="*.perverzija.com" />
+                <!-- JavDock -->
+                <data android:host="javdock.com" />
+                <data android:host="*.javdock.com" />
                 <!-- Coomer -->
                 <data android:host="coomerfans.com" />
                 <data android:host="*.coomerfans.com" />

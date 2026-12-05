@@ -139,7 +139,8 @@ fun MissAvSearchScreen(
 
     val context = LocalContext.current
     var crossEnabled by remember { mutableStateOf(false) }
-    var crossState by remember { mutableStateOf<CrossSiteState>(CrossSiteState.Idle) }
+    var crossStates by remember { mutableStateOf<Map<SiteType, CrossSiteState>>(emptyMap()) }
+    val otherSites = remember { CrossSiteSearch.otherSites(SiteType.MISSAV) }
     var crossRetry by remember { mutableIntStateOf(0) }
     var submittedQuery by remember {
         mutableStateOf(if (viewModel.hasSearched.value) viewModel.searchQuery.value.trim() else "")
@@ -207,11 +208,12 @@ fun MissAvSearchScreen(
 
     LaunchedEffect(crossEnabled, hasSearched, submittedQuery, crossRetry) {
         if (!crossEnabled || !hasSearched || !CrossSiteSearch.looksLikeJavCode(submittedQuery)) {
-            crossState = CrossSiteState.Idle
+            crossStates = emptyMap()
             return@LaunchedEffect
         }
-        crossState = CrossSiteState.Loading
-        crossState = CrossSiteSearch.search(context, SiteType.SUPJAV, submittedQuery)
+        CrossSiteSearch.searchAll(context, otherSites, submittedQuery) { site, st ->
+            crossStates = crossStates + (site to st)
+        }
     }
 
     fun clearEverything() {
@@ -326,9 +328,9 @@ fun MissAvSearchScreen(
 
             if (queryIsCode) {
                 CrossSiteToggle(
-                    otherSite = SiteType.SUPJAV,
+                    otherSites = otherSites,
                     enabled = crossEnabled,
-                    state = crossState,
+                    states = crossStates,
                     onToggle = { crossEnabled = it },
                 )
             }
@@ -420,8 +422,8 @@ fun MissAvSearchScreen(
                                 ownHits = allVideos.map {
                                     CrossSiteHit(SiteType.MISSAV, it.title, it.coverUrl, it.videoCode, "/en/${it.videoCode}")
                                 },
-                                otherSite = SiteType.SUPJAV,
-                                otherState = crossState,
+                                otherSites = otherSites,
+                                otherStates = crossStates,
                                 isLoadingMore = isLoadingMore,
 
                                 onReachEnd = {

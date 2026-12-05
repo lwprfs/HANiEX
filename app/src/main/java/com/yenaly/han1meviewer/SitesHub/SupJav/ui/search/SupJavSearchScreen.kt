@@ -65,7 +65,8 @@ fun SupJavSearchScreen(
 
     val context = LocalContext.current
     var crossEnabled by remember { mutableStateOf(false) }
-    var crossState by remember { mutableStateOf<CrossSiteState>(CrossSiteState.Idle) }
+    var crossStates by remember { mutableStateOf<Map<SiteType, CrossSiteState>>(emptyMap()) }
+    val otherSites = remember { CrossSiteSearch.otherSites(SiteType.SUPJAV) }
     var crossRetry by remember { mutableIntStateOf(0) }
     val queryIsCode = CrossSiteSearch.looksLikeJavCode(query)
     val crossActive = crossEnabled && CrossSiteSearch.looksLikeJavCode(submitted)
@@ -74,11 +75,12 @@ fun SupJavSearchScreen(
 
     LaunchedEffect(crossEnabled, submitted, crossRetry) {
         if (!crossEnabled || !CrossSiteSearch.looksLikeJavCode(submitted)) {
-            crossState = CrossSiteState.Idle
+            crossStates = emptyMap()
             return@LaunchedEffect
         }
-        crossState = CrossSiteState.Loading
-        crossState = CrossSiteSearch.search(context, SiteType.MISSAV, submitted)
+        CrossSiteSearch.searchAll(context, otherSites, submitted) { site, st ->
+            crossStates = crossStates + (site to st)
+        }
     }
 
     LaunchedEffect(submitted) {
@@ -113,9 +115,9 @@ fun SupJavSearchScreen(
             .padding(padding)) {
             if (queryIsCode) {
                 CrossSiteToggle(
-                    otherSite = SiteType.MISSAV,
+                    otherSites = otherSites,
                     enabled = crossEnabled,
-                    state = crossState,
+                    states = crossStates,
                     onToggle = { crossEnabled = it },
                 )
             }
@@ -127,8 +129,8 @@ fun SupJavSearchScreen(
                     ownHits = state.items.map {
                         CrossSiteHit(SiteType.SUPJAV, it.title, it.coverUrl, it.videoCode)
                     },
-                    otherSite = SiteType.MISSAV,
-                    otherState = crossState,
+                    otherSites = otherSites,
+                    otherStates = crossStates,
                     isLoadingMore = state.isLoadingMore,
                     onReachEnd = { viewModel.loadMore() },
                     onOpen = { hit ->

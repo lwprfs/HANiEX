@@ -35,7 +35,7 @@ enum class SiteCategory(
     ),
     JAV(
         R.string.site_category_jav, R.drawable.badge_site_category_jav,
-        listOf(SiteType.JAVCHU, SiteType.MISSAV, SiteType.SUPJAV, SiteType.JAVMOST, SiteType.WUMAOBI),
+        listOf(SiteType.JAVCHU, SiteType.MISSAV, SiteType.SUPJAV, SiteType.JAVMOST, SiteType.WUMAOBI, SiteType.JAVDOCK),
     ),
     ONION(
         R.string.site_category_onion, R.drawable.badge_site_category_onion,

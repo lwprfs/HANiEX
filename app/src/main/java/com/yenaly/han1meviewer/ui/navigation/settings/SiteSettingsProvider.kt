@@ -133,6 +133,7 @@ fun siteMainRows(site: SiteType): List<SiteSettingsRow> {
         SiteType.THOTVID -> playback(R.string.thotvid_settings_playback_title, R.string.thotvid_settings_playback_summary, ThotvidSettingsRoute)
         SiteType.JAVMOST -> playback(R.string.javmost_settings_playback_title, R.string.javmost_settings_playback_summary, JavMostSettingsRoute)
         SiteType.PERVERZIJA -> playback(R.string.perverzija_settings_playback_title, R.string.perverzija_settings_playback_summary, com.yenaly.han1meviewer.SitesHub.PerverZija.ui.navigation.PerverZijaSettingsRoute)
+        SiteType.JAVDOCK -> playback(R.string.javdock_settings_playback_title, R.string.javdock_settings_playback_summary, com.yenaly.han1meviewer.SitesHub.JavDock.ui.navigation.JavDockSettingsRoute)
         SiteType.COOMER -> playback(R.string.coomer_settings_title, R.string.coomer_settings_summary, CoomerSettingsRoute)
         SiteType.LEAKGALLERY -> playback(R.string.leakgallery_settings_title, R.string.leakgallery_settings_summary, LeakGallerySettingsRoute)
 
@@ -265,6 +266,9 @@ private fun siteResetAction(site: SiteType): (suspend () -> Unit)? = when (site)
     }
     SiteType.PERVERZIJA -> {
         { com.yenaly.han1meviewer.SitesHub.PerverZija.common.PerverZijaSettings.resetToDefaults() }
+    }
+    SiteType.JAVDOCK -> {
+        { com.yenaly.han1meviewer.SitesHub.JavDock.common.JavDockSettings.resetToDefaults() }
     }
     else -> null
 }

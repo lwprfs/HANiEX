@@ -172,6 +172,10 @@ private fun siteScreenContents(site: SiteType, rowKey: String): IntArray = when 
         R.string.perverzija_home_sections, R.string.perverzija_pref_quality,
         R.string.perverzija_troubleshooting, R.string.perverzija_reset_defaults,
     )
+    SiteType.JAVDOCK -> intArrayOf(
+        R.string.javdock_home_sections, R.string.javdock_troubleshooting,
+        R.string.javdock_reset_defaults,
+    )
     SiteType.SUPJAV -> intArrayOf(
         R.string.supjav_pref_quality, R.string.supjav_auto_fallback, R.string.supjav_servers,
         R.string.supjav_site_language, R.string.supjav_subtitles,

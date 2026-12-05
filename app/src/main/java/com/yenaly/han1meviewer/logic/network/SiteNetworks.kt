@@ -292,6 +292,14 @@ object SiteNetworks {
             cloudflareFronted = true,
         ),
         SiteNetworkProfile(
+            siteType = SiteType.JAVDOCK,
+            displayName = "JavDock",
+            catalogKey = null,
+            defaultUrls = { listOf("https://www.javdock.com") },
+            trailingSlash = false,
+            cloudflareFronted = true,
+        ),
+        SiteNetworkProfile(
             siteType = SiteType.COOMER,
             displayName = "Coomer",
             catalogKey = null,

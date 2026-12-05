@@ -70,6 +70,7 @@ object DownloadLayout {
         SiteType.THOTVID -> "Thotvid"
         SiteType.JAVMOST -> "JavMost"
         SiteType.PERVERZIJA -> "PerverZija"
+        SiteType.JAVDOCK -> "JavDock"
         SiteType.COOMER -> "Coomer"
         SiteType.LEAKGALLERY -> "LeakGallery"
         SiteType.WUMAOBI -> "Wumaobi"
@@ -317,6 +318,8 @@ object SiteDownloadClients {
                 .getOrDefault(ServiceCreator.downloadClient)
             SiteType.PERVERZIJA -> runCatching { com.yenaly.han1meviewer.SitesHub.PerverZija.data.remote.PerverZijaNetwork.sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
+            SiteType.JAVDOCK -> runCatching { com.yenaly.han1meviewer.SitesHub.JavDock.data.remote.JavDockNetwork.sharedOkHttpClient }
+                .getOrDefault(ServiceCreator.downloadClient)
             else -> ServiceCreator.downloadClient
         }
 
@@ -394,6 +397,11 @@ object SiteDownloadClients {
             }
             SiteType.PERVERZIJA -> {
                 val referer = com.yenaly.han1meviewer.SitesHub.PerverZija.data.remote.PerverZijaNetwork
+                    .streamRefererFor(SiteCheckIn.rawCodeOfDishCode(videoCode))
+                mapOf("Referer" to referer, "Origin" to referer.trimEnd('/'))
+            }
+            SiteType.JAVDOCK -> {
+                val referer = com.yenaly.han1meviewer.SitesHub.JavDock.data.remote.JavDockNetwork
                     .streamRefererFor(SiteCheckIn.rawCodeOfDishCode(videoCode))
                 mapOf("Referer" to referer, "Origin" to referer.trimEnd('/'))
             }

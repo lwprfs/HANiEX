@@ -92,6 +92,7 @@ fun JavMostNavHost(
             JavMostSearchScreen(
                 initialQuery = route.query,
                 onBack = { navigator.goBack() },
+                onOpenOtherSite = { request -> activity.confirmCrossSiteOpen(request) },
                 onNavigateToVideo = { code ->
                     navigator.navigateSafely(JavMostVideoRoute(code))
                 },

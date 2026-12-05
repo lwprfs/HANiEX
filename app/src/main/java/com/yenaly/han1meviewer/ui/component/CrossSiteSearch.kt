@@ -6,16 +6,18 @@ import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CircularProgressIndicator
@@ -38,6 +40,11 @@ import coil3.ImageLoader
 import com.yenaly.han1meviewer.SitesHub.MissAV.cloudflare.CloudflareChallengeException
 import com.yenaly.han1meviewer.SitesHub.MissAV.cloudflare.MissAvCloudflareSolver
 import com.yenaly.han1meviewer.SiteType
+import com.yenaly.han1meviewer.SitesHub.JavMost.common.JavMostImageLoader
+import com.yenaly.han1meviewer.SitesHub.JavMost.data.remote.JavMostRepo
+import com.yenaly.han1meviewer.SitesHub.JavDock.common.JavDockConstants
+import com.yenaly.han1meviewer.SitesHub.JavDock.common.JavDockImageLoader
+import com.yenaly.han1meviewer.SitesHub.JavDock.data.remote.JavDockRepo
 import com.yenaly.han1meviewer.SitesHub.SupJav.common.SupJavImageLoader
 import com.yenaly.han1meviewer.SitesHub.SupJav.data.remote.SupJavRepo
 import com.yenaly.han1meviewer.logic.exception.CloudFlareBlockedException
@@ -48,6 +55,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jsoup.Jsoup
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -81,10 +89,25 @@ object CrossSiteSearch {
         return "${m.groupValues[1].uppercase()}-${m.groupValues[2]}"
     }
 
-    fun otherSite(site: SiteType): SiteType? = when (site) {
-        SiteType.MISSAV -> SiteType.SUPJAV
-        SiteType.SUPJAV -> SiteType.MISSAV
-        else -> null
+    private val SEARCHABLE = listOf(SiteType.MISSAV, SiteType.SUPJAV, SiteType.JAVMOST, SiteType.JAVDOCK)
+
+    /** All sites that can be searched alongside [site]. Empty if [site] is not a multisite host. */
+    fun otherSites(site: SiteType): List<SiteType> =
+        if (site in SEARCHABLE) SEARCHABLE.filter { it != site } else emptyList()
+
+    /**
+     * Searches every site in [targets] in parallel and reports each result as soon as it is ready.
+     */
+    suspend fun searchAll(
+        context: Context,
+        targets: List<SiteType>,
+        rawQuery: String,
+        onUpdate: (SiteType, CrossSiteState) -> Unit,
+    ) = coroutineScope {
+        targets.forEach { onUpdate(it, CrossSiteState.Loading) }
+        targets.forEach { site ->
+            launch { onUpdate(site, search(context, site, rawQuery)) }
+        }
     }
 
     private fun key(s: String) = s.lowercase().filter { it.isLetterOrDigit() }
@@ -105,6 +128,8 @@ object CrossSiteSearch {
     }
 
     private const val SUPJAV_TIMEOUT_MS = 150_000L
+    private const val JAVMOST_TIMEOUT_MS = 60_000L
+    private const val JAVDOCK_TIMEOUT_MS = 60_000L
     private const val MISSAV_PROBE_TIMEOUT_MS = 15_000L
 
     suspend fun search(context: Context, target: SiteType, rawQuery: String): CrossSiteState {
@@ -115,6 +140,12 @@ object CrossSiteSearch {
                     ?: CrossSiteState.Error(context.getString(R.string.cross_supjav_timeout))
 
                 SiteType.MISSAV -> searchMissAv(context, code)
+                SiteType.JAVMOST -> withTimeoutOrNull(JAVMOST_TIMEOUT_MS) { searchJavMost(code) }
+                    ?: CrossSiteState.Error("JavMost took too long to answer")
+
+                SiteType.JAVDOCK -> withTimeoutOrNull(JAVDOCK_TIMEOUT_MS) { searchJavDock(code) }
+                    ?: CrossSiteState.Error("JavDock took too long to answer")
+
                 else -> CrossSiteState.Done(emptyList())
             }
         } catch (e: kotlinx.coroutines.CancellationException) {
@@ -136,6 +167,30 @@ object CrossSiteSearch {
                 )
             },
             onFailure = { CrossSiteState.Error(it.message ?: "SupJav is not reachable") },
+        )
+
+    private suspend fun searchJavMost(code: String): CrossSiteState =
+        JavMostRepo.search(code, 1).fold(
+            onSuccess = { page ->
+                CrossSiteState.Done(
+                    page.items
+                        .filter { matches(code, it.title, it.videoCode) }
+                        .map { CrossSiteHit(SiteType.JAVMOST, it.title, it.coverUrl, it.videoCode) }
+                )
+            },
+            onFailure = { CrossSiteState.Error(it.message ?: "JavMost is not reachable") },
+        )
+
+    private suspend fun searchJavDock(code: String): CrossSiteState =
+        JavDockRepo.videos(JavDockConstants.searchUrl(code)).fold(
+            onSuccess = { page ->
+                CrossSiteState.Done(
+                    page.items
+                        .filter { matches(code, it.title, it.videoCode) }
+                        .map { CrossSiteHit(SiteType.JAVDOCK, it.title, it.coverUrl, it.videoCode) }
+                )
+            },
+            onFailure = { CrossSiteState.Error(it.message ?: "JavDock is not reachable") },
         )
 
     private sealed interface Probe {
@@ -218,13 +273,14 @@ object CrossSiteSearch {
 
 @Composable
 fun CrossSiteToggle(
-    otherSite: SiteType,
+    otherSites: List<SiteType>,
     enabled: Boolean,
-    state: CrossSiteState,
+    states: Map<SiteType, CrossSiteState>,
     onToggle: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val label = CrossSiteNavigator.siteLabel(otherSite)
+    val label = otherSites.joinToString(", ") { CrossSiteNavigator.siteLabel(it) }
+    val loading = states.values.any { it is CrossSiteState.Loading }
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -238,7 +294,7 @@ fun CrossSiteToggle(
             label = { Text(stringResource(R.string.ui_cross_search_also, label)) },
             leadingIcon = {
                 when {
-                    enabled && state is CrossSiteState.Loading -> CircularProgressIndicator(
+                    enabled && loading -> CircularProgressIndicator(
                         modifier = Modifier.size(16.dp),
                         strokeWidth = 2.dp,
                     )
@@ -257,18 +313,27 @@ fun CrossSiteToggle(
     }
 }
 
-private fun imageLoaderFor(context: Context, site: SiteType): ImageLoader? =
-    if (site == SiteType.SUPJAV) SupJavImageLoader.get(context) else null
+private fun imageLoaderFor(context: Context, site: SiteType): ImageLoader? = when (site) {
+    SiteType.SUPJAV -> SupJavImageLoader.get(context)
+    SiteType.JAVMOST -> JavMostImageLoader.get(context)
+    SiteType.JAVDOCK -> JavDockImageLoader.get(context)
+    else -> null
+}
 
 private fun aspectFor(site: SiteType): Float =
-    if (site == SiteType.SUPJAV) 320f / 216f else 16f / 9f
+    if (site == SiteType.SUPJAV || site == SiteType.JAVMOST) 320f / 216f else 16f / 9f
 
+private val CARD_WIDTH = 170.dp
+
+/**
+ * Multisite results: one titled section per site, each a left-to-right scrollable row of cards.
+ */
 @Composable
 fun CrossSiteResultsGrid(
     ownSite: SiteType,
     ownHits: List<CrossSiteHit>,
-    otherSite: SiteType,
-    otherState: CrossSiteState,
+    otherSites: List<SiteType>,
+    otherStates: Map<SiteType, CrossSiteState>,
     isLoadingMore: Boolean,
     onReachEnd: () -> Unit,
     onOpen: (CrossSiteHit) -> Unit,
@@ -276,98 +341,105 @@ fun CrossSiteResultsGrid(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val gridState = rememberLazyGridState()
-    val nearEnd by remember(gridState) {
-        derivedStateOf {
-            val info = gridState.layoutInfo
-            val last = info.visibleItemsInfo.lastOrNull()?.index ?: 0
-            info.totalItemsCount > 0 && last >= info.totalItemsCount - 4
+
+    @Composable
+    fun HitRow(hits: List<CrossSiteHit>, rowState: LazyListState, showSpinner: Boolean = false) {
+        LazyRow(
+            state = rowState,
+            contentPadding = PaddingValues(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            items(hits.distinctBy { "${it.site}_${it.videoCode}_${it.path.orEmpty()}" }, key = { "${it.site}_${it.videoCode}_${it.path.orEmpty()}" }) { hit ->
+                SiteVideoCard(
+                    modifier = Modifier.width(CARD_WIDTH),
+                    title = hit.title,
+                    coverUrl = hit.coverUrl,
+                    onClick = { onOpen(hit) },
+                    aspectRatio = aspectFor(hit.site),
+                    imageLoader = imageLoaderFor(context, hit.site),
+                    playlistCode = hit.videoCode,
+                    playlistSite = hit.site,
+                )
+            }
+            if (showSpinner) {
+                item(key = "trailing") { CenteredSpinner() }
+            }
         }
     }
-    LaunchedEffect(gridState, ownHits.size) {
+
+    val ownRowState = rememberLazyListState()
+    val nearEnd by remember(ownRowState) {
+        derivedStateOf {
+            val info = ownRowState.layoutInfo
+            val last = info.visibleItemsInfo.lastOrNull()?.index ?: 0
+            info.totalItemsCount > 0 && last >= info.totalItemsCount - 3
+        }
+    }
+    LaunchedEffect(ownRowState, ownHits.size) {
         snapshotFlow { nearEnd }.distinctUntilChanged().filter { it }.collect { onReachEnd() }
     }
 
-    @Composable
-    fun HitCard(hit: CrossSiteHit, modifier: Modifier = Modifier) {
-        SiteVideoCard(
-            modifier = modifier,
-            title = hit.title,
-            coverUrl = hit.coverUrl,
-            onClick = { onOpen(hit) },
-            aspectRatio = aspectFor(hit.site),
-            topEndBadge = CrossSiteNavigator.siteLabel(hit.site),
-            imageLoader = imageLoaderFor(context, hit.site),
-            playlistCode = hit.videoCode,
-            playlistSite = hit.site,
-        )
-    }
-
-    LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 160.dp),
-        state = gridState,
+    LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        contentPadding = PaddingValues(vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item(key = "header_own", span = { GridItemSpan(maxLineSpan) }) {
-            SiteHeader("${CrossSiteNavigator.siteLabel(ownSite)} (${ownHits.size})")
-        }
-        items(ownHits, key = { "own_${it.videoCode}" }) { HitCard(it) }
-        if (isLoadingMore) {
-            item(key = "own_more", span = { GridItemSpan(maxLineSpan) }) { CenteredSpinner() }
+        item(key = "own") {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SiteHeader("${CrossSiteNavigator.siteLabel(ownSite)} (${ownHits.size})")
+                HitRow(
+                    hits = ownHits,
+                    rowState = ownRowState,
+                    showSpinner = isLoadingMore,
+                )
+            }
         }
 
-        item(key = "header_other", span = { GridItemSpan(maxLineSpan) }) {
-            val count = (otherState as? CrossSiteState.Done)?.hits?.size
-            SiteHeader(
-                CrossSiteNavigator.siteLabel(otherSite) + if (count != null) " ($count)" else ""
-            )
-        }
-        when (otherState) {
-            is CrossSiteState.Loading, CrossSiteState.Idle ->
-                item(key = "other_loading", span = { GridItemSpan(maxLineSpan) }) {
-                    Row(
-                        modifier = Modifier.padding(vertical = 8.dp),
+        items(otherSites, key = { "other_$it" }) { site ->
+            val state = otherStates[site] ?: CrossSiteState.Idle
+            val label = CrossSiteNavigator.siteLabel(site)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val count = (state as? CrossSiteState.Done)?.hits?.size
+                SiteHeader(label + if (count != null) " ($count)" else "")
+                when (state) {
+                    is CrossSiteState.Loading, CrossSiteState.Idle -> Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                         Text(
-                            text = stringResource(R.string.ui_cross_search_searching, CrossSiteNavigator.siteLabel(otherSite)),
+                            text = stringResource(R.string.ui_cross_search_searching, label),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                }
 
-            is CrossSiteState.Error -> item(key = "other_error", span = { GridItemSpan(maxLineSpan) }) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        text = otherState.message,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.weight(1f),
-                    )
-                    TextButton(onClick = onRetryOther) { Text(stringResource(R.string.retry)) }
-                }
-            }
-
-            is CrossSiteState.Done -> {
-                if (otherState.hits.isEmpty()) {
-                    item(key = "other_empty", span = { GridItemSpan(maxLineSpan) }) {
+                    is CrossSiteState.Error -> Row(
+                        modifier = Modifier.padding(horizontal = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
                         Text(
-                            text = stringResource(R.string.ui_cross_search_no_match, CrossSiteNavigator.siteLabel(otherSite)),
+                            text = state.message,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.weight(1f),
                         )
+                        TextButton(onClick = onRetryOther) { Text(stringResource(R.string.retry)) }
                     }
-                } else {
-                    items(otherState.hits, key = { "other_${it.videoCode}" }) { HitCard(it) }
+
+                    is CrossSiteState.Done ->
+                        if (state.hits.isEmpty()) {
+                            Text(
+                                text = stringResource(R.string.ui_cross_search_no_match, label),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 12.dp),
+                            )
+                        } else {
+                            HitRow(state.hits, rememberLazyListState())
+                        }
                 }
             }
         }
@@ -378,9 +450,9 @@ fun CrossSiteResultsGrid(
 private fun SiteHeader(text: String) {
     Text(
         text = text,
-        style = MaterialTheme.typography.titleSmall,
+        style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(top = 4.dp),
+        modifier = Modifier.padding(horizontal = 12.dp),
     )
 }
 
@@ -388,7 +460,7 @@ private fun SiteHeader(text: String) {
 private fun CenteredSpinner() {
     Box(
         modifier = Modifier
-            .fillMaxWidth()
+            .width(48.dp)
             .padding(16.dp),
         contentAlignment = Alignment.Center,
     ) { CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp) }

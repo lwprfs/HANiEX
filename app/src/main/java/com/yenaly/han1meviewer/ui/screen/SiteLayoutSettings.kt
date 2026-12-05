@@ -35,6 +35,7 @@ object SiteLayoutSettings {
         SiteType.THOTVID,
         SiteType.JAVMOST,
         SiteType.PERVERZIJA,
+        SiteType.JAVDOCK,
     )
 
     fun gridColumnsKey(site: SiteType): String = "site_${site.name.lowercase()}_grid_columns"
@@ -104,6 +105,7 @@ object SiteCardSettings {
         SiteType.THOTVID,
         SiteType.JAVMOST,
         SiteType.PERVERZIJA,
+        SiteType.JAVDOCK,
     )
 
     private var version by mutableIntStateOf(0)
@@ -283,7 +285,7 @@ object SiteImageSettings {
     val sites: Set<SiteType> = setOf(
         SiteType.MISSAV, SiteType.HENTAIMAMA, SiteType.ONAIR, SiteType.STRAWBERRY, SiteType.FAPFOLDER, SiteType.SUPJAV,
         SiteType.ROUVIDEO, SiteType.XHAMSTER, SiteType.BUONDUA, SiteType.BLINKGIRL, SiteType.COSPLAYTELE, SiteType.COSPLAYBOOBS, SiteType.STRAWBERRYFIELDS, SiteType.COSER,
-        SiteType.FULLVIDEOS, SiteType.FUCKINGSESSION, SiteType.HORNYSIMP, SiteType.WUMAOBI, SiteType.XXXTUBE, SiteType.THOTVID, SiteType.JAVMOST, SiteType.PERVERZIJA, SiteType.COOMER,
+        SiteType.FULLVIDEOS, SiteType.FUCKINGSESSION, SiteType.HORNYSIMP, SiteType.WUMAOBI, SiteType.XXXTUBE, SiteType.THOTVID, SiteType.JAVMOST, SiteType.PERVERZIJA, SiteType.JAVDOCK, SiteType.COOMER,
         SiteType.LEAKGALLERY,
     )
 
