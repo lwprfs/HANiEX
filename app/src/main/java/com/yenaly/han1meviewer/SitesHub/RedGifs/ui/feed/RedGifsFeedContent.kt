@@ -28,8 +28,10 @@ import com.yenaly.han1meviewer.SitesHub.RedGifs.common.RedGifsImageLoader
 import com.yenaly.han1meviewer.SitesHub.RedGifs.common.RedGifsSession
 import com.yenaly.han1meviewer.SitesHub.RedGifs.data.model.RedGifsGif
 import com.yenaly.han1meviewer.SitesHub.RedGifs.data.remote.RedGifsAuth
+import com.yenaly.han1meviewer.SitesHub.RedGifs.data.remote.RedGifsFeedOptions
 import com.yenaly.han1meviewer.SitesHub.RedGifs.data.remote.RedGifsFeedSource
 import com.yenaly.han1meviewer.SitesHub.RedGifs.data.remote.RedGifsRepo
+import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.shorts.RedGifsImageViewer
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.shorts.RedGifsShortsPlayer
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.shorts.toSiteShort
 import com.yenaly.han1meviewer.ui.component.SiteEmptyContent
@@ -44,6 +46,9 @@ fun RedGifsFeedContent(
     source: RedGifsFeedSource,
     modifier: Modifier = Modifier,
     onLogin: () -> Unit = {},
+    images: Boolean = false,
+    order: String? = null,
+    forYouSource: String = "all",
 ) {
     val context = LocalContext.current
     val imageLoader = remember { RedGifsImageLoader.get(context) }
@@ -60,18 +65,20 @@ fun RedGifsFeedContent(
     var error by remember { mutableStateOf<String?>(null) }
     var reload by remember { mutableIntStateOf(0) }
     var playing by remember { mutableStateOf<Int?>(null) }
+    val options = remember(images, order, forYouSource) { RedGifsFeedOptions(order, images, forYouSource) }
+    fun RedGifsGif.postKey(): String = galleryId ?: id
 
-    LaunchedEffect(source, reload, epoch) {
+    LaunchedEffect(source, reload, epoch, options) {
         if (blocked) {
             loading = false
             return@LaunchedEffect
         }
         loading = true
         error = null
-        RedGifsRepo.feed(source, 1)
+        RedGifsRepo.feed(source, 1, options)
             .onSuccess { result ->
-                gifs = result.gifs.distinctBy { it.id }
-                page = 1
+                gifs = result.gifs.distinctBy { it.postKey() }
+                page = result.page
                 hasNext = result.hasNext && result.gifs.isNotEmpty()
             }
             .onFailure {
@@ -86,12 +93,12 @@ fun RedGifsFeedContent(
         if (!hasNext || loadingMore || loading) return
         loadingMore = true
         scope.launch {
-            RedGifsRepo.feed(source, page + 1)
+            RedGifsRepo.feed(source, page + 1, options)
                 .onSuccess { result ->
-                    val known = gifs.map { it.id }.toHashSet()
-                    val fresh = result.gifs.filter { it.id !in known }.distinctBy { it.id }
+                    val known = gifs.map { it.postKey() }.toHashSet()
+                    val fresh = result.gifs.filter { it.postKey() !in known }.distinctBy { it.postKey() }
                     gifs = gifs + fresh
-                    page += 1
+                    page = maxOf(page + 1, result.page)
                     hasNext = result.hasNext && fresh.isNotEmpty()
                 }
                 .onFailure { hasNext = false }
@@ -120,12 +127,22 @@ fun RedGifsFeedContent(
     }
 
     playing?.let { start ->
-        RedGifsShortsPlayer(
-            items = shorts,
-            initialIndex = start,
-            hasMore = hasNext,
-            onLoadMore = { loadMore() },
-            onDismiss = { playing = null },
-        )
+        if (images) {
+            RedGifsImageViewer(
+                posts = gifs,
+                initialIndex = start,
+                hasMore = hasNext,
+                onLoadMore = { loadMore() },
+                onDismiss = { playing = null },
+            )
+        } else {
+            RedGifsShortsPlayer(
+                items = shorts,
+                initialIndex = start,
+                hasMore = hasNext,
+                onLoadMore = { loadMore() },
+                onDismiss = { playing = null },
+            )
+        }
     }
 }

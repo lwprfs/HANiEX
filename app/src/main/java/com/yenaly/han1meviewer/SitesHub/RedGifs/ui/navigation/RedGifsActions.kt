@@ -8,6 +8,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 data class RedGifsActions(
     val openCreator: (username: String) -> Unit = {},
     val openTag: (tag: String) -> Unit = {},
+    val openNiche: (id: String, name: String) -> Unit = { _, _ -> },
 )
 
 val LocalRedGifsActions = staticCompositionLocalOf { RedGifsActions() }

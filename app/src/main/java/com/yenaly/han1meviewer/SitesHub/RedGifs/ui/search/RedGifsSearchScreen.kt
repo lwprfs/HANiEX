@@ -36,13 +36,16 @@ import com.yenaly.han1meviewer.SitesHub.RedGifs.data.remote.RedGifsRepo
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.browse.RedGifsNicheRow
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.browse.RedGifsPagedList
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.browse.RedGifsUserRow
+import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.feed.RedGifsChoiceRow
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.feed.RedGifsFeedContent
+import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.feed.RedGifsSearchOrders
 import com.yenaly.han1meviewer.ui.component.SiteBackButton
 import com.yenaly.han1meviewer.ui.component.SiteChipRow
 import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
 
 private enum class SearchTab(val titleRes: Int) {
     GIFS(R.string.redgifs_search_gifs),
+    IMAGES(R.string.redgifs_tab_images),
     CREATORS(R.string.redgifs_creators),
     NICHES(R.string.redgifs_niches),
 }
@@ -59,6 +62,7 @@ fun RedGifsSearchScreen(
     var input by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }
     var submitted by rememberSaveable { mutableStateOf(initialQuery.orEmpty().trim()) }
     var tabName by rememberSaveable { mutableStateOf(SearchTab.GIFS.name) }
+    var order by rememberSaveable { mutableStateOf(RedGifsSearchOrders.first().key) }
     val tab = SearchTab.valueOf(tabName)
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
@@ -111,9 +115,17 @@ fun RedGifsSearchScreen(
                     onSelect = { tabName = it.name },
                     key = { it.name },
                 )
+                if (tab == SearchTab.GIFS || tab == SearchTab.IMAGES) {
+                    RedGifsChoiceRow(RedGifsSearchOrders, order, onSelect = { order = it })
+                }
                 when (tab) {
-                    SearchTab.GIFS -> key(submitted) {
-                        RedGifsFeedContent(source = RedGifsFeedSource.Search(submitted), onLogin = onLogin)
+                    SearchTab.GIFS, SearchTab.IMAGES -> key(submitted, tab, order) {
+                        RedGifsFeedContent(
+                            source = RedGifsFeedSource.Search(submitted),
+                            onLogin = onLogin,
+                            images = tab == SearchTab.IMAGES,
+                            order = order,
+                        )
                     }
                     SearchTab.CREATORS -> RedGifsPagedList(
                         reloadKey = submitted,

@@ -42,6 +42,8 @@ import com.yenaly.han1meviewer.SitesHub.RedGifs.data.model.RedGifsListPage
 import com.yenaly.han1meviewer.SitesHub.RedGifs.data.model.RedGifsNiche
 import com.yenaly.han1meviewer.SitesHub.RedGifs.data.model.RedGifsUser
 import com.yenaly.han1meviewer.SitesHub.RedGifs.data.remote.RedGifsRepo
+import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.feed.RedGifsChoiceRow
+import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.feed.RedGifsNicheListOrders
 import com.yenaly.han1meviewer.ui.component.SiteAvatar
 import com.yenaly.han1meviewer.ui.component.SiteBackButton
 import com.yenaly.han1meviewer.ui.component.SiteChipRow
@@ -185,6 +187,7 @@ fun RedGifsNichesScreen(
 ) {
     var categories by remember { mutableStateOf<List<String>>(emptyList()) }
     var category by rememberSaveable { mutableStateOf("") }
+    var nicheOrder by rememberSaveable { mutableStateOf(RedGifsNicheListOrders.first().key) }
     val allLabel = stringResource(R.string.redgifs_all)
     val pins = rememberTermPins("RedGifs:niches")
 
@@ -204,6 +207,9 @@ fun RedGifsNichesScreen(
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
+            if (!following) {
+                RedGifsChoiceRow(RedGifsNicheListOrders, nicheOrder, onSelect = { nicheOrder = it })
+            }
             if (!following && categories.isNotEmpty()) {
                 val options = listOf("") + categories
                 SiteChipRow(
@@ -215,12 +221,12 @@ fun RedGifsNichesScreen(
                 )
             }
             RedGifsPagedList(
-                reloadKey = category to following,
+                reloadKey = Triple(category, following, nicheOrder),
                 load = { page ->
                     if (following) {
                         RedGifsRepo.followedNiches().map { RedGifsListPage(it, 1, 1) }
                     } else {
-                        RedGifsRepo.niches("subscribers", page, category.ifEmpty { null })
+                        RedGifsRepo.niches(nicheOrder, page, category.ifEmpty { null })
                     }
                 },
                 itemKey = { it.id },

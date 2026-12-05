@@ -1349,6 +1349,17 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="redgifs_sign_in">Sign in</string>
     <string name="redgifs_sign_out">Sign out</string>
     <string name="redgifs_tab_for_you">For you</string>
+    <string name="redgifs_tab_images">Images</string>
+    <string name="redgifs_order_hot">Hot</string>
+    <string name="redgifs_order_top_week">Top this week</string>
+    <string name="redgifs_order_top_month">Top this month</string>
+    <string name="redgifs_sort_subscribers">Subscribers</string>
+    <string name="redgifs_sort_posts">Posts</string>
+    <string name="redgifs_sort_az">Name: A-Z</string>
+    <string name="redgifs_sort_za">Name: Z-A</string>
+    <string name="redgifs_subscribers">Subscribers</string>
+    <string name="redgifs_posts">Posts</string>
+    <string name="redgifs_related_niches">Related niches</string>
     <string name="redgifs_tab_new">New</string>
     <string name="redgifs_tab_popular">Popular</string>
     <string name="redgifs_tab_trending">Trending</string>

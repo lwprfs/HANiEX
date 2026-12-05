@@ -25,7 +25,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -43,6 +45,8 @@ import com.yenaly.han1meviewer.SitesHub.RedGifs.data.model.RedGifsUser
 import com.yenaly.han1meviewer.SitesHub.RedGifs.data.remote.RedGifsAuth
 import com.yenaly.han1meviewer.SitesHub.RedGifs.data.remote.RedGifsFeedSource
 import com.yenaly.han1meviewer.SitesHub.RedGifs.data.remote.RedGifsRepo
+import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.feed.RedGifsChoiceRow
+import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.feed.RedGifsCreatorFeedOrders
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.feed.RedGifsFeedContent
 import com.yenaly.han1meviewer.ui.component.GlobalToasts
 import com.yenaly.han1meviewer.ui.component.SiteAvatar
@@ -71,10 +75,12 @@ fun RedGifsCreatorScreen(
     var busy by remember { mutableStateOf(false) }
     var socials by remember(name) { mutableStateOf<List<String>>(emptyList()) }
     var creatorTags by remember(name) { mutableStateOf<List<String>>(emptyList()) }
-    var pinned by remember(name) { mutableStateOf(false) }
+    var tab by rememberSaveable(name) { mutableStateOf(0) }
+    var order by rememberSaveable(name) { mutableStateOf(RedGifsCreatorFeedOrders.first().key) }
     val actions = LocalRedGifsActions.current
     val pinsLabel = stringResource(R.string.redgifs_pinned)
-    val allLabel = stringResource(R.string.redgifs_tab_new)
+    val gifsLabel = stringResource(R.string.redgifs_search_gifs)
+    val imagesLabel = stringResource(R.string.redgifs_tab_images)
 
     LaunchedEffect(name) {
         RedGifsRepo.user(name).onSuccess { user = it }
@@ -170,17 +176,24 @@ fun RedGifsCreatorScreen(
                 },
                 pinned = {
                     SocialTabRow(
-                        labels = listOf(allLabel, pinsLabel),
-                        selectedIndex = if (pinned) 1 else 0,
-                        onSelect = { pinned = it == 1 },
+                        labels = listOf(gifsLabel, imagesLabel, pinsLabel),
+                        selectedIndex = tab,
+                        onSelect = { tab = it },
                     )
                 },
             ) {
-                key(pinned) {
-                    RedGifsFeedContent(
-                        source = if (pinned) RedGifsFeedSource.Pins(name) else RedGifsFeedSource.Creator(name),
-                        onLogin = onLogin,
-                    )
+                Column(Modifier.fillMaxSize()) {
+                    if (tab != 2) {
+                        RedGifsChoiceRow(RedGifsCreatorFeedOrders, order, onSelect = { order = it })
+                    }
+                    key(tab, order) {
+                        RedGifsFeedContent(
+                            source = if (tab == 2) RedGifsFeedSource.Pins(name) else RedGifsFeedSource.Creator(name),
+                            onLogin = onLogin,
+                            images = tab == 1,
+                            order = order.takeIf { tab != 2 },
+                        )
+                    }
                 }
             }
         }

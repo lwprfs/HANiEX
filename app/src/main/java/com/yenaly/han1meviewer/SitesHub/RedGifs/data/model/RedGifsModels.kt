@@ -28,6 +28,8 @@ data class RedGifsGif(
     val thumbnailUrl: String,
     val posterUrl: String,
     val createDate: Long,
+    val isImage: Boolean = false,
+    val galleryId: String? = null,
 ) {
     val pageUrl: String get() = RedGifsConstants.gifUrl(id)
 }
@@ -53,6 +55,8 @@ data class RedGifsNiche(
     val gifs: Long,
     val subscribers: Long,
     val thumbnailUrl: String?,
+    val tags: List<String> = emptyList(),
+    val preferences: List<String> = emptyList(),
 )
 
 data class RedGifsCollection(
@@ -110,12 +114,14 @@ internal fun JsonObject.obj(key: String): JsonObject? = this[key] as? JsonObject
 
 internal fun JsonObject.arr(key: String): JsonArray? = this[key] as? JsonArray
 
-internal fun parseGif(o: JsonObject): RedGifsGif? {
+internal fun parseGif(o: JsonObject, includeImages: Boolean? = false): RedGifsGif? {
     val id = o.str("id") ?: return null
     if (o["cta"] != null && o["cta"] !is JsonNull) return null
     if (o.bool("promoted")) return null
-    if (o["gallery"] != null && o["gallery"] !is JsonNull) return null
-    if (o.long("type") == 2L) return null
+    val gallery = o.str("gallery")
+    val isImage = o.long("type") == 2L
+    if (includeImages != null && isImage != includeImages) return null
+    if (!isImage && gallery != null) return null
     val urls = o.obj("urls") ?: return null
     val hd = urls.str("hd").orEmpty()
     val sd = urls.str("sd").orEmpty()
@@ -137,6 +143,8 @@ internal fun parseGif(o: JsonObject): RedGifsGif? {
         thumbnailUrl = urls.str("thumbnail").orEmpty().ifBlank { urls.str("poster").orEmpty() },
         posterUrl = urls.str("poster").orEmpty().ifBlank { urls.str("thumbnail").orEmpty() },
         createDate = o.long("createDate"),
+        isImage = isImage,
+        galleryId = gallery,
     )
 }
 
@@ -166,11 +174,13 @@ internal fun parseNiche(o: JsonObject): RedGifsNiche? {
         gifs = o.long("gifs"),
         subscribers = o.long("subscribers"),
         thumbnailUrl = o.str("thumbnail") ?: o.str("cover"),
+        tags = o.strList("tags"),
+        preferences = o.strList("preferences"),
     )
 }
 
-internal fun parseFeedPage(root: JsonObject): RedGifsFeedPage {
-    val gifs = root.arr("gifs")?.mapNotNull { it.asObj()?.let(::parseGif) }.orEmpty()
+internal fun parseFeedPage(root: JsonObject, includeImages: Boolean = false): RedGifsFeedPage {
+    val gifs = root.arr("gifs")?.mapNotNull { it.asObj()?.let { g -> parseGif(g, includeImages) } }.orEmpty()
     val users = HashMap<String, RedGifsUser>()
     root.arr("users")?.forEach { e -> e.asObj()?.let(::parseUser)?.let { users[it.username.lowercase()] = it } }
     return RedGifsFeedPage(

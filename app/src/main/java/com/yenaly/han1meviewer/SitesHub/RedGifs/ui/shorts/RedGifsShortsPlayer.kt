@@ -32,7 +32,7 @@ internal fun RedGifsGif.toSiteShort(): SiteShort {
         views = views,
         durationSeconds = duration.toInt().takeIf { it > 0 },
 
-        isGif = !hasAudio,
+        isGif = !isImage && !hasAudio,
     )
 }
 

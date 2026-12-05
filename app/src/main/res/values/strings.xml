@@ -1390,6 +1390,17 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="redgifs_sign_in">登入</string>
     <string name="redgifs_sign_out">登出</string>
     <string name="redgifs_tab_for_you">為你推薦</string>
+    <string name="redgifs_tab_images">圖片</string>
+    <string name="redgifs_order_hot">熱門</string>
+    <string name="redgifs_order_top_week">本週最佳</string>
+    <string name="redgifs_order_top_month">本月最佳</string>
+    <string name="redgifs_sort_subscribers">訂閱者</string>
+    <string name="redgifs_sort_posts">貼文數</string>
+    <string name="redgifs_sort_az">名稱：A-Z</string>
+    <string name="redgifs_sort_za">名稱：Z-A</string>
+    <string name="redgifs_subscribers">訂閱者</string>
+    <string name="redgifs_posts">貼文</string>
+    <string name="redgifs_related_niches">相關分類</string>
     <string name="redgifs_tab_new">最新</string>
     <string name="redgifs_tab_popular">熱門</string>
     <string name="redgifs_tab_trending">趨勢</string>

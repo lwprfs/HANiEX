@@ -91,6 +91,12 @@ sealed interface RedGifsFeedSource {
     }
 }
 
+data class RedGifsFeedOptions(
+    val order: String? = null,
+    val images: Boolean = false,
+    val forYouSource: String = "all",
+)
+
 object RedGifsRepo {
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -108,6 +114,7 @@ object RedGifsRepo {
     fun clearCaches() {
         likedIds = null
         followNames = null
+        subscribedNiches = null
     }
 
     fun cachedGif(id: String): RedGifsGif? = gifCache[id]
@@ -158,45 +165,91 @@ object RedGifsRepo {
         return if (msg.isBlank()) "HTTP $code" else "HTTP $code: $msg"
     }
 
-    suspend fun feed(source: RedGifsFeedSource, page: Int): Result<RedGifsFeedPage> = runCatching {
+    private fun supportsImageType(source: RedGifsFeedSource): Boolean = when (source) {
+        RedGifsFeedSource.Trending, RedGifsFeedSource.Latest, RedGifsFeedSource.Mine,
+        RedGifsFeedSource.Liked, is RedGifsFeedSource.Creator, is RedGifsFeedSource.Search -> true
+        else -> false
+    }
+
+    suspend fun feed(
+        source: RedGifsFeedSource,
+        page: Int,
+        options: RedGifsFeedOptions = RedGifsFeedOptions(),
+    ): Result<RedGifsFeedPage> = runCatching {
+        if (!options.images || supportsImageType(source)) return@runCatching feedPage(source, page, options)
+
+        var current = page
+        val collected = ArrayList<RedGifsGif>()
+        var last: RedGifsFeedPage? = null
+        var tries = 0
+        while (tries < 5) {
+            val result = feedPage(source, current, options)
+            last = result
+            collected += result.gifs
+            tries++
+            if (!result.hasNext || collected.size >= 12) break
+            current++
+        }
+        val l = last ?: throw RedGifsHttpException(0, "bad response")
+        RedGifsFeedPage(collected.distinctBy { it.id }, l.users, l.page, l.pages)
+    }
+
+    private suspend fun feedPage(
+        source: RedGifsFeedSource,
+        page: Int,
+        options: RedGifsFeedOptions,
+    ): RedGifsFeedPage {
         val p = page.toString()
+        val images = options.images
+        val type = if (images) "i" else "g"
         val verified = if (RedGifsSettings.verifiedOnly) listOf("verified" to "y") else emptyList()
         val (path, query) = when (source) {
             RedGifsFeedSource.ForYou ->
-                "/v2/feeds/for-you" to listOf("page" to p, "count" to "50", "source" to "all")
+                "/v2/feeds/for-you" to listOf("page" to p, "count" to "50", "source" to options.forYouSource)
             RedGifsFeedSource.Trending ->
-                "/v2/gifs/search" to listOf("type" to "g", "order" to "trending", "count" to "30", "page" to p) + verified
+                "/v2/gifs/search" to listOf(
+                    "type" to type, "order" to (options.order ?: "trending"), "count" to "30", "page" to p,
+                ) + verified
             RedGifsFeedSource.Latest ->
-                "/v2/gifs/search" to listOf("type" to "g", "order" to "new", "count" to "30", "page" to p) + verified
+                "/v2/gifs/search" to listOf("type" to type, "order" to "new", "count" to "30", "page" to p) + verified
             RedGifsFeedSource.Popular ->
                 "/v2/feeds/trending/popular" to listOf("page" to p, "count" to "50")
             RedGifsFeedSource.Liked ->
-                "/v2/feeds/liked" to listOf("page" to p, "count" to "30", "type" to "g")
+                "/v2/feeds/liked" to listOf("page" to p, "count" to "30", "type" to type)
             RedGifsFeedSource.Mine ->
-                "/v2/me/content" to listOf("order" to "new", "count" to "50", "type" to "g", "page" to p)
+                "/v2/me/content" to listOf("order" to "new", "count" to "50", "type" to type, "page" to p)
             is RedGifsFeedSource.Niche ->
-                "/v2/niches/${enc(source.id)}/gifs" to listOf("count" to "30", "page" to p, "order" to "hot")
+                "/v2/niches/${enc(source.id)}/gifs" to listOf(
+                    "count" to "30", "page" to p, "order" to (options.order ?: "hot"),
+                )
             is RedGifsFeedSource.Creator ->
-                "/v2/users/${enc(source.name)}/search" to listOf("order" to "new", "count" to "40", "type" to "g", "page" to p)
+                "/v2/users/${enc(source.name)}/search" to listOf(
+                    "order" to (options.order ?: "new"), "count" to "40", "type" to type, "page" to p,
+                )
             is RedGifsFeedSource.Pins ->
                 "/v2/pins/${enc(source.name)}" to emptyList()
             is RedGifsFeedSource.Search ->
                 "/v2/gifs/search" to listOf(
-                    "search_text" to source.query, "type" to "g", "order" to "trending",
+                    "search_text" to source.query, "type" to type, "order" to (options.order ?: "trending"),
                     "count" to "30", "page" to p,
                 )
         }
         val root = getJson(path, query).asObj() ?: throw RedGifsHttpException(0, "bad response")
-        parseFeedPage(root).also(::remember)
+        return parseFeedPage(root, includeImages = images).also(::remember)
     }
 
     suspend fun gif(id: String): Result<RedGifsGif> = runCatching {
         gifCache[id]?.let { return@runCatching it }
         val root = getJson("/v2/gifs/${enc(id)}").asObj()
-        val gif = root?.obj("gif")?.let(::parseGif) ?: throw RedGifsHttpException(404, "not found")
+        val gif = root?.obj("gif")?.let { parseGif(it, includeImages = null) } ?: throw RedGifsHttpException(404, "not found")
         root.obj("user")?.let(::parseUser)?.let { userCache[it.username.lowercase()] = it }
         gifCache[gif.id] = gif
         gif
+    }
+
+    suspend fun gallery(id: String): Result<List<RedGifsGif>> = runCatching {
+        val root = getJson("/v2/gallery/${enc(id)}").asObj() ?: throw RedGifsHttpException(0, "bad response")
+        root.arr("gifs")?.mapNotNull { it.asObj()?.let { g -> parseGif(g, includeImages = true) } }.orEmpty()
     }
 
     suspend fun user(name: String): Result<RedGifsUser> = runCatching {
@@ -227,8 +280,58 @@ object RedGifsRepo {
             if (!query.isNullOrBlank()) q += "search_text" to query
             val root = getJson("/v2/niches/search/previews", q).asObj() ?: throw RedGifsHttpException(0, "bad response")
             val niches = root.arr("previews")?.mapNotNull { it.asObj()?.obj("niche")?.let(::parseNiche) }.orEmpty()
+            niches.forEach { nicheCache[it.id] = it }
             RedGifsListPage(niches, root.long("page").toInt().coerceAtLeast(1), root.long("pages").toInt().coerceAtLeast(1))
         }
+
+    private val nicheCache = ConcurrentHashMap<String, RedGifsNiche>()
+
+    @Volatile
+    private var subscribedNiches: MutableSet<String>? = null
+
+    fun cachedNiche(id: String): RedGifsNiche? = nicheCache[id]
+
+    suspend fun niche(id: String): Result<RedGifsNiche> = runCatching {
+        nicheCache[id]?.let { return@runCatching it }
+        val direct = runCatching {
+            val o = getJson("/v2/niches/${enc(id)}").asObj()
+            (o?.obj("niche") ?: o)?.let(::parseNiche)
+        }.getOrNull()
+        val found = direct ?: runCatching {
+            val root = getJson("/v2/niches/search/previews", listOf("order" to "subscribers", "search_text" to id, "count" to "30")).asObj()
+            root?.arr("previews")?.mapNotNull { it.asObj()?.obj("niche")?.let(::parseNiche) }
+                ?.firstOrNull { it.id.equals(id, true) }
+        }.getOrNull() ?: throw RedGifsHttpException(404, "not found")
+        nicheCache[found.id] = found
+        found
+    }
+
+    suspend fun nicheTopCreators(id: String): Result<List<RedGifsUser>> = runCatching {
+        val users = getJson("/v2/niches/${enc(id)}/top-creators").asObj()?.arr("creators")
+            ?.mapNotNull { it.asObj()?.let(::parseUser) }.orEmpty()
+        users.forEach { userCache[it.username.lowercase()] = it }
+        users
+    }
+
+    suspend fun relatedNiches(id: String): Result<List<RedGifsNiche>> = runCatching {
+        val list = getJson("/v2/niches/${enc(id)}/related").asObj()?.arr("niches")
+            ?.mapNotNull { it.asObj()?.let(::parseNiche) }.orEmpty()
+        list.forEach { nicheCache[it.id] = it }
+        list
+    }
+
+    suspend fun subscribedNicheIds(): Set<String> {
+        subscribedNiches?.let { return it }
+        if (!RedGifsAuth.isLoggedIn) return emptySet()
+        val set = followedNiches().getOrNull()?.map { it.id }.orEmpty().toMutableSet()
+        subscribedNiches = set
+        return set
+    }
+
+    suspend fun setNicheSubscribed(id: String, subscribe: Boolean): Result<Unit> = runCatching {
+        send(if (subscribe) "POST" else "DELETE", "/v2/niches/${enc(id)}/subscription", if (subscribe) "{}" else null)
+        subscribedNiches?.let { if (subscribe) it.add(id) else it.remove(id) }
+    }
 
     suspend fun nicheCategories(): Result<List<String>> = runCatching {
         getJson("/v2/niches/categories").asObj()?.strList("categories").orEmpty()
@@ -236,6 +339,7 @@ object RedGifsRepo {
 
     suspend fun followedNiches(): Result<List<RedGifsNiche>> = runCatching {
         getJson("/v2/niches/following").asObj()?.arr("niches")?.mapNotNull { it.asObj()?.let(::parseNiche) }.orEmpty()
+            .also { list -> list.forEach { nicheCache[it.id] = it } }
     }
 
     suspend fun myFollowing(page: Int): Result<RedGifsListPage<RedGifsUser>> = userList("/v2/me/following", page)

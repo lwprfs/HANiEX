@@ -39,6 +39,7 @@ import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.creator.RedGifsCreatorScreen
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.feed.RedGifsFeedScreen
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.feed.RedGifsGifScreen
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.home.RedGifsHomeScreen
+import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.niche.RedGifsNicheScreen
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.search.RedGifsSearchScreen
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.settings.RedGifsSettingsScreen
 import com.yenaly.han1meviewer.SiteType
@@ -67,6 +68,9 @@ data class RedGifsGifRoute(val id: String) : NavKey
 
 @Serializable
 data class RedGifsFeedRoute(val kind: String, val arg: String = "", val title: String = "") : NavKey
+
+@Serializable
+data class RedGifsNicheRoute(val id: String, val name: String = "") : NavKey
 
 @Serializable
 data class RedGifsCreatorRoute(val name: String) : NavKey
@@ -115,6 +119,7 @@ fun RedGifsNavHost(
         RedGifsActions(
             openCreator = { name -> navigator.navigateSafely(RedGifsCreatorRoute(name)) },
             openTag = { tag -> navigator.navigateSafely(RedGifsFeedRoute("search", tag, "#$tag")) },
+            openNiche = { id, name -> navigator.navigateSafely(RedGifsNicheRoute(id, name)) },
         )
     }
 
@@ -138,8 +143,18 @@ fun RedGifsNavHost(
                 onLogin = { goLogin() },
                 onOpenCreator = { user -> navigator.navigateSafely(RedGifsCreatorRoute(user.username)) },
                 onOpenNiche = { niche ->
-                    navigator.navigateSafely(RedGifsFeedRoute("niche", niche.id, niche.name))
+                    navigator.navigateSafely(RedGifsNicheRoute(niche.id, niche.name))
                 },
+            )
+        }
+
+        screen<RedGifsNicheRoute> {
+            val route = it
+            RedGifsNicheScreen(
+                id = route.id,
+                title = route.name,
+                onBack = { back() },
+                onLogin = { goLogin() },
             )
         }
 
@@ -175,7 +190,7 @@ fun RedGifsNavHost(
                     following = route.following,
                     onBack = { back() },
                     onOpenNiche = { niche ->
-                        navigator.navigateSafely(RedGifsFeedRoute("niche", niche.id, niche.name))
+                        navigator.navigateSafely(RedGifsNicheRoute(niche.id, niche.name))
                     },
                 )
             }
