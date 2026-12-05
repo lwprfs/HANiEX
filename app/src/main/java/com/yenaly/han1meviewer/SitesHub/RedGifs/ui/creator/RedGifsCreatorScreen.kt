@@ -77,6 +77,7 @@ fun RedGifsCreatorScreen(
     var busy by remember { mutableStateOf(false) }
     var socials by remember(name) { mutableStateOf<List<String>>(emptyList()) }
     var creatorTags by remember(name) { mutableStateOf<List<String>>(emptyList()) }
+    var imageTags by remember(name) { mutableStateOf<List<String>>(emptyList()) }
     var tabKey by rememberSaveable(name) { mutableStateOf("gifs") }
     var order by rememberSaveable(name) { mutableStateOf(RedGifsCreatorFeedOrders.first().key) }
     var selectedTags by rememberSaveable(name) { mutableStateOf(emptyList<String>()) }
@@ -89,7 +90,8 @@ fun RedGifsCreatorScreen(
     LaunchedEffect(name) {
         RedGifsRepo.user(name).onSuccess { user = it }
         RedGifsRepo.socials(name).onSuccess { socials = it }
-        RedGifsRepo.creatorTags(name).onSuccess { creatorTags = it.take(40) }
+        RedGifsRepo.creatorTags(name, "gifs").onSuccess { creatorTags = it.take(40) }
+        RedGifsRepo.creatorTags(name, "images").onSuccess { imageTags = it.take(40) }
     }
     LaunchedEffect(name, epoch) {
         following = RedGifsRepo.followingNames().contains(name.lowercase())
@@ -191,11 +193,12 @@ fun RedGifsCreatorScreen(
                 },
             ) {
                 val tab = if (tabKey == "images" && !hasImages) "gifs" else tabKey
+                LaunchedEffect(tab) { selectedTags = emptyList() }
                 Column(Modifier.fillMaxSize()) {
                     if (tab != "pins") {
                         RedGifsChoiceRow(RedGifsCreatorFeedOrders, order, onSelect = { order = it })
                         RedGifsTagFilter(
-                            tags = creatorTags,
+                            tags = if (tab == "images") imageTags else creatorTags,
                             selected = selectedTags,
                             onToggle = { t ->
                                 selectedTags = if (t in selectedTags) selectedTags - t else selectedTags + t

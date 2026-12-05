@@ -471,10 +471,23 @@ object RedGifsRepo {
         }.orEmpty().filter { it.startsWith("http") }
     }
 
-    suspend fun creatorTags(name: String): Result<List<String>> = runCatching {
-        getJson("/v2/creators/${enc(name)}/tags").asObj()?.obj("tags")?.arr("all")?.mapNotNull { e ->
-            (e as? JsonPrimitive)?.contentOrNull ?: e.asObj()?.str("name")
-        }.orEmpty().distinct()
+    /**
+     * Tags a creator has used. The API returns `tags.<kind>` as an object of tag -> count
+     * (and an empty array when there are none), so read both shapes, most used first.
+     * [kind] is "all", "gifs" or "images".
+     */
+    suspend fun creatorTags(name: String, kind: String = "all"): Result<List<String>> = runCatching {
+        val el = getJson("/v2/creators/${enc(name)}/tags").asObj()?.obj("tags")?.get(kind)
+        when (el) {
+            is JsonObject -> el.entries
+                .map { (tag, count) -> tag to ((count as? JsonPrimitive)?.contentOrNull?.toLongOrNull() ?: 0L) }
+                .sortedByDescending { it.second }
+                .map { it.first }
+            is kotlinx.serialization.json.JsonArray -> el.mapNotNull { e ->
+                (e as? JsonPrimitive)?.contentOrNull ?: e.asObj()?.str("name")
+            }
+            else -> emptyList()
+        }.distinct()
     }
 
     suspend fun tags(): Result<List<Pair<String, Long>>> = runCatching {
