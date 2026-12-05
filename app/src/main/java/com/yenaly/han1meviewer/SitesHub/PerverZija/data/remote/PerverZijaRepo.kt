@@ -61,7 +61,6 @@ object PerverZijaRepo {
         }
     }
 
-    /** Resolves the playable streams of an already parsed video page. */
     suspend fun streams(detail: PerverZijaDetail): List<PerverZijaStream> {
         if (detail.playerUrl.isBlank()) return emptyList()
         return PerverZijaStreamResolver.resolve(detail.playerUrl)

@@ -10,7 +10,6 @@ data class PerverZijaListPage(
 data class PerverZijaEntity(
     val name: String,
 
-    /** Site path, e.g. `/studio/adulttime`. */
     val path: String,
     val imageUrl: String,
     val subtitle: String,
@@ -27,7 +26,6 @@ data class PerverZijaLink(val title: String, val url: String) {
         get() = runCatching { java.net.URI(url).path }.getOrNull().orEmpty().ifBlank { url }
 }
 
-/** One playable stream (a single file or one HLS rendition) plus the headers it needs. */
 data class PerverZijaStream(
     val label: String,
     val url: String,
@@ -43,7 +41,6 @@ data class PerverZijaDetail(
     val description: String,
     val date: String,
     val durationSeconds: Long,
-    /** URL of the embedded player iframe (xtremestream), or empty when none was found. */
     val playerUrl: String,
     val studios: List<PerverZijaLink>,
     val stars: List<PerverZijaLink>,

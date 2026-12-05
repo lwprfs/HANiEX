@@ -20,7 +20,6 @@ object PerverZijaParser {
     private val DATE_PUBLISHED = Regex(""""datePublished"\s*:\s*"([^"]+)"""")
     private val JSON_DURATION = Regex(""""duration"\s*:\s*"(PT[^"]+)"""")
 
-    /** Widget iframes the theme renders on every video page; never the player. */
     private val WIDGET_HOSTS = listOf(
         "discord.com", "discordapp.com", "youtube.com", "youtu.be", "facebook.com",
         "twitter.com", "x.com", "instagram.com", "telegram.org", "t.me", "podbean.com",
@@ -30,7 +29,6 @@ object PerverZijaParser {
     private fun hasNext(doc: Document): Boolean =
         doc.selectFirst("link[rel=next], .wp-pagenavi a.nextpostslink, a[rel=next]") != null
 
-    /** Listing cards live in `section.video-listing`; carousels/widgets elsewhere are skipped. */
     fun parseListPage(html: String): PerverZijaListPage {
         val doc = Jsoup.parse(html, PerverZijaConstants.BASE_URL)
         var cards = doc.select("section.video-listing div.video-item")
@@ -78,11 +76,6 @@ object PerverZijaParser {
     private fun entityPath(href: String): String =
         runCatching { java.net.URI(href).path }.getOrNull().orEmpty().trimEnd('/')
 
-    /**
-     * Studios / stars / tags index pages. Anchors are matched by their URL shape so the parser
-     * keeps working if the markup of the index changes; the sidebar widgets (which carry the
-     * popular tags and stars) are the fallback when the main column yields nothing.
-     */
     fun parseEntities(html: String, kind: PerverZijaConstants.EntityKind): PerverZijaEntityPage {
         val doc = Jsoup.parse(html, PerverZijaConstants.BASE_URL)
         val prefix = when (kind) {
@@ -177,18 +170,12 @@ object PerverZijaParser {
         return (h.toLongOrNull() ?: 0L) * 3600 + (mi.toLongOrNull() ?: 0L) * 60 + (s.toLongOrNull() ?: 0L)
     }
 
-    /**
-     * The video's player iframe. The xtremestream host varies per video (pervlN/pervmN/jN), so
-     * pick structurally: known player family first, else the first iframe that is not a known
-     * widget. Protocol-relative srcs are normalised to https.
-     */
     fun playerEmbed(doc: Document, rawHtml: String = ""): String? {
         val srcs = doc.select("iframe[src]").map { it.attr("src").trim() }
             .filter { it.isNotEmpty() }
             .map { if (it.startsWith("//")) "https:$it" else it }
         srcs.firstOrNull { it.contains(PerverZijaConstants.PLAYER_DOMAIN) }?.let { return it }
         srcs.firstOrNull(::isPlayerEmbedUrl)?.let { return it }
-        // The same URL is also present in the quick-view `data-embed` blob.
         val fromBlob = PLAYER_URL_REGEX.find(rawHtml.ifEmpty { doc.html() })?.value
         return fromBlob?.let { if (it.startsWith("//")) "https:$it" else it }
     }

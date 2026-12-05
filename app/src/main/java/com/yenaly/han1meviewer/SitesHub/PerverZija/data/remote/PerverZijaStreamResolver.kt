@@ -10,18 +10,6 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
 import java.net.URI
 
-/**
- * Turns the video page's player iframe (`https://<host>.xtremestream.xyz/player/index.php?data=<id>`)
- * into playable streams.
- *
- * Flow (mirrors the CloudStream provider this site was ported from):
- *  1. open the player page with the site as Referer;
- *  2. a page carrying `XSFTK.boot(...)` is "gated": use the signed-token API ([PerverZijaXsftk]);
- *     a gated page must never fall back to the tokenless `xs1.php` (that URL is a 404 decoy);
- *  3. a pre-gate page is served from the live legacy master `xs1.php?data=<id>`, or from a
- *     direct file/playlist URL found in the page.
- * HLS masters are expanded into one entry per rendition.
- */
 object PerverZijaStreamResolver {
 
     private const val TAG = "PerverZijaResolver"
@@ -88,7 +76,6 @@ object PerverZijaStreamResolver {
     private fun originOf(url: String): String? =
         url.toHttpUrlOrNull()?.let { "${it.scheme}://${it.host}" }
 
-    /** Lists the renditions of an HLS master; anything else is returned unchanged. */
     private fun expandHls(stream: PerverZijaStream): List<PerverZijaStream> {
         val single = listOf(stream)
         if (stream.url.substringBefore('?').endsWith(".mp4", ignoreCase = true)) return single
@@ -129,7 +116,6 @@ object PerverZijaStreamResolver {
         return listOf(chosen) + streams.filter { it !== chosen }
     }
 
-    /** Dean Edwards p.a.c.k.e.r unpacker for player pages that ship a packed script. */
     internal fun unpack(source: String): String? {
         val m = PACKED_REGEX.find(source) ?: return null
         val payload = m.groupValues[1].replace("\\'", "'")

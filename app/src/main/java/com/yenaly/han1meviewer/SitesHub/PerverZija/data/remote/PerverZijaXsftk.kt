@@ -7,18 +7,6 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.security.MessageDigest
 
-/**
- * Signed-token ("XSFTK") layer of the xtremestream player.
- *
- * Everything that is documented by the site's own scripts is implemented here:
- *  - the boot call `XSFTK.boot("<hex id>", "<hex>.<expiry>", player)` in the player page,
- *  - header `X-XS-P: 1` on every API op,
- *  - `op=manifest` answers octet-stream bytes XORed with SHA-256("M|<id>|<token>").
- *
- * The exact API URL layout and the manifest schema are NOT confirmed by any file in this
- * project (see [apiUrl] and [streamsFromManifest]); both are isolated here so they can be
- * corrected in one place once a captured player session is available.
- */
 internal object PerverZijaXsftk {
 
     private const val TAG = "PerverZijaXsftk"
@@ -32,7 +20,6 @@ internal object PerverZijaXsftk {
 
     fun isGated(playerHtml: String): Boolean = playerHtml.contains("XSFTK")
 
-    /** Id and token of the boot call; [expectedId] is the player URL's `data=` value. */
     fun boot(playerHtml: String, expectedId: String?): Boot? {
         val args = BOOT_CALL.findAll(playerHtml).flatMap { call ->
             QUOTED.findAll(call.groupValues[1]).map { it.groupValues[1] }
@@ -45,11 +32,9 @@ internal object PerverZijaXsftk {
         return Boot(id, token)
     }
 
-    /** UNVERIFIED layout: `<origin>/player/xs1.php?data=<id>&t=<token>&op=<op>`. */
     fun apiUrl(origin: String, boot: Boot, op: String): String =
         "$origin/player/xs1.php?data=${boot.id}&t=${boot.token}&op=$op"
 
-    /** Decodes the `op=manifest` body to its JSON text, or null when it is not a JSON object. */
     fun decodeManifest(raw: ByteArray, boot: Boot): String? {
         if (raw.isEmpty()) return null
         val key = MessageDigest.getInstance("SHA-256")
@@ -77,12 +62,6 @@ internal object PerverZijaXsftk {
         }
     }.onFailure { Log.w(TAG, "manifest failed", it) }.getOrNull()
 
-    /**
-     * Collects directly playable URLs from a decoded manifest (any string value that is an
-     * absolute http(s) m3u8/mp4 URL, or a `master`/`hls`/`playlist`/`file`/`src` string).
-     * Returns an empty list when the manifest only carries segment tables, which need the
-     * site-specific playlist synthesis that is not available here.
-     */
     fun streamsFromManifest(json: String, referer: String): List<PerverZijaStream> {
         val root = runCatching { JSONObject(json) }.getOrNull() ?: return emptyList()
         Log.d(TAG, "manifest keys=${root.keys().asSequence().toList()}")

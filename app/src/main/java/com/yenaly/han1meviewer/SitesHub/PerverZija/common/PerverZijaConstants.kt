@@ -11,15 +11,11 @@ object PerverZijaConstants {
             listOf("tube.perverzija.com", "perverzija.com"),
         )
 
-    /** Hosts of the embedded player (pervl2, pervl7, j2, ...). */
     const val PLAYER_DOMAIN = "xtremestream.xyz"
 
     val QUALITIES = listOf("2160p", "1080p", "720p", "480p", "360p")
     const val DEFAULT_QUALITY = "1080p"
 
-    /**
-     * [path] is a site path, optionally followed by a query ("?orderby=view").
-     */
     data class Section(val key: String, val title: String, val path: String)
 
     val SECTIONS: List<Section> = listOf(
@@ -33,7 +29,6 @@ object PerverZijaConstants {
         Section("subtitled", "Subtitled", "/tag/subtitles"),
     )
 
-    /** Sort filter shown on every listing (the site's own `?orderby=` filter). */
     val SORTS: List<Section> = listOf(
         Section("date", "Date", ""),
         Section("title", "Title", "?orderby=title"),
@@ -57,7 +52,6 @@ object PerverZijaConstants {
         return if (i < 0) path to "" else path.substring(0, i) to path.substring(i)
     }
 
-    /** Listing URL: `/<path>/`, `/<path>/page/<n>/`, optional `?query` kept at the end. */
     fun pagedUrl(path: String, page: Int): String {
         val (rawPath, query) = splitQuery(path.trim())
         val clean = rawPath.trim('/')
@@ -70,7 +64,6 @@ object PerverZijaConstants {
         return if (page <= 1) "$BASE_URL/?s=$q" else "$BASE_URL/page/$page/?s=$q"
     }
 
-    /** First path segments that are never a video page. */
     private val RESERVED = setOf(
         "studio", "studios", "stars", "star", "tag", "tags", "vr", "full-movie", "featured-scenes",
         "featured", "page", "category", "author", "advanced-search", "search", "feed", "comments",
@@ -78,7 +71,6 @@ object PerverZijaConstants {
         "dmca", "2257", "privacy", "terms", "login", "register", "my-account", "favorites",
     )
 
-    /** A video page is a single path segment (`/<slug>/`). */
     fun codeFromUrl(url: String): String? {
         val path = runCatching { java.net.URI(url).path }.getOrNull() ?: url.substringBefore('?')
         val segs = path.split('/').filter { it.isNotBlank() }
