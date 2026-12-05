@@ -551,7 +551,6 @@ private fun JavMostVideoContent(
             }
         }
 
-
         item(key = "actions") {
             SiteVideoActionBar(
                 site = SiteType.JAVMOST,
@@ -710,7 +709,6 @@ private fun JavMostVideoContent(
         }
     }
 }
-
 
 @Composable
 private fun javMostInfoRow(

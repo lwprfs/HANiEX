@@ -57,7 +57,6 @@ import com.yenaly.han1meviewer.ui.theme.VideoNormalCardMinWidth
 import com.yenaly.han1meviewer.util.applicationContext
 import java.util.regex.Pattern
 
-/** Title, code / release date meta row and the description box (top of the video page). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MissAvVideoHeader(
@@ -133,7 +132,6 @@ fun MissAvVideoHeader(
     }
 }
 
-/** Makers / series box, expandable genre tags and the subtitle section (below the actions). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MissAvVideoDetails(

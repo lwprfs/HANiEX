@@ -12,7 +12,6 @@ import com.yenaly.han1meviewer.ui.component.SiteInfoValue
 import com.yenaly.han1meviewer.ui.component.SiteVideoInfoBox
 import com.yenaly.han1meviewer.ui.component.SiteVideoTags
 
-/** Synopsis in an expandable box. Hidden when the episode has no synopsis. */
 @Composable
 fun HentaiMamaEpisodeDescription(
     info: EpisodeInfo,
@@ -32,7 +31,6 @@ fun HentaiMamaEpisodeDescription(
     }
 }
 
-/** Studio / series box. Hidden when there is neither a studio nor a series link. */
 @Composable
 fun HentaiMamaEpisodeInfoBox(
     info: EpisodeInfo,
@@ -62,7 +60,6 @@ fun HentaiMamaEpisodeInfoBox(
     )
 }
 
-/** Expandable genre chips (no box). */
 @Composable
 fun HentaiMamaEpisodeGenres(
     info: EpisodeInfo,

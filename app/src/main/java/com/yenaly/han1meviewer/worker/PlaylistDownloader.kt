@@ -372,9 +372,6 @@ object PlaylistDownloader {
                 noVideo()
             }
 
-            SiteType.SUPJAV -> {                noVideo()
-            }
-
             SiteType.PERVERZIJA -> {
                 val detail = com.yenaly.han1meviewer.SitesHub.PerverZija.data.remote.PerverZijaRepo
                     .detail(code).getOrThrow()

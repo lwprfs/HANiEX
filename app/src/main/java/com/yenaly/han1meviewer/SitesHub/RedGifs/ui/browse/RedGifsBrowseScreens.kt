@@ -225,12 +225,12 @@ fun RedGifsNichesScreen(
                 },
                 itemKey = { it.id },
                 emptyHint = stringResource(R.string.redgifs_empty),
-                order = { list -> pins.order(list) { it.id.toString() } },
+                order = { list -> pins.order(list) { it.id } },
             ) { niche ->
                 RedGifsNicheRow(
                     niche = niche,
-                    onLongClick = { pins.toggle(niche.id.toString()) },
-                    pinned = pins.isPinned(niche.id.toString()),
+                    onLongClick = { pins.toggle(niche.id) },
+                    pinned = pins.isPinned(niche.id),
                 ) { onOpenNiche(niche) }
             }
         }

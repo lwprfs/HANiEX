@@ -41,18 +41,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
-/**
- * General video-page building blocks (Hanime1 style) shared by every site so that all
- * video / post detail pages follow the same order:
- *
- *  1. [SiteVideoTitle]
- *  2. [SiteVideoMetaRow]  (like %, views, date, duration)
- *  3. description in a box  -> [ExpandableRichText]
- *  4. check-in / favourite / download actions  -> SiteVideoActionBar
- *  5. [SiteVideoInfoBox]  (makers, series, studios, models ...)
- *  6. [SiteVideoTags]  (expandable tag chips, no box)
- *  7. related videos
- */
 @Composable
 fun SiteVideoTitle(
     title: String,
@@ -87,10 +75,6 @@ fun SiteVideoTitle(
     }
 }
 
-/**
- * Hanime style meta row: optional like pill (thumb + "98% (1.2k)"), then views / date /
- * duration with a small icon each. Blank values are skipped; the row is hidden when empty.
- */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SiteVideoMetaRow(
@@ -134,10 +118,6 @@ fun SiteVideoMetaRow(
     }
 }
 
-/**
- * Hanime style like / dislike pill for sites that support voting:
- * [thumb up] 98% (1.2k) | [thumb down]
- */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SiteVideoRatingButtons(
@@ -271,7 +251,6 @@ fun SiteVideoMetaItem(
     }
 }
 
-/** One labelled line of a [SiteVideoInfoBox] holding one or more clickable chips. */
 data class SiteInfoRow(
     val label: String,
     val values: List<SiteInfoValue>,
@@ -281,16 +260,10 @@ data class SiteInfoValue(
     val text: String,
     val onClick: (() -> Unit)? = null,
     val onLongClick: (() -> Unit)? = null,
-    /** null = plain chip; true/false = pinnable chip (long press toggles the pin). */
     val pinned: Boolean? = null,
-    /** Replaces the default chip (e.g. a model chip with an avatar). */
     val customChip: (@Composable () -> Unit)? = null,
 )
 
-/**
- * "Makers / series / studios / models" box (MissAV style): a single tonal card with one
- * row per label, each holding coloured chips. Hidden when there is nothing to show.
- */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 fun SiteVideoInfoBox(
@@ -356,10 +329,6 @@ fun SiteVideoInfoBox(
     }
 }
 
-/**
- * Expandable tag chips (Hanime style, no surrounding box). [onTagClick] receives the tag
- * text; callers that need extra data (paths, ids) look it up from the text.
- */
 @Composable
 fun SiteVideoTags(
     tags: List<String>,

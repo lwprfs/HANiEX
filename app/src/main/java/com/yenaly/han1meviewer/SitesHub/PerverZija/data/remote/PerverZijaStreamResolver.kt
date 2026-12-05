@@ -50,7 +50,6 @@ object PerverZijaStreamResolver {
                 )
                 manifest?.let { PerverZijaXsftk.streamsFromManifest(it, playerReferer) }.orEmpty()
             }
-            // The gate can change shape; fall back to whatever the page itself exposes.
             gated.ifEmpty { direct(html, playerReferer) }
         } else {
             legacy(html, origin, id, playerReferer)

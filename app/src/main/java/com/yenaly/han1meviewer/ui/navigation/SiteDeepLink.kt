@@ -198,9 +198,6 @@ object SiteDeepLink {
                 else -> null
             }
 
-            SiteType.COOMER -> when {                else -> null
-            }
-
             SiteType.PERVERZIJA -> when {
                 segs.isEmpty() -> url.keyword("s")?.let { Target.Search(it) }
                 segs.size == 1 ->

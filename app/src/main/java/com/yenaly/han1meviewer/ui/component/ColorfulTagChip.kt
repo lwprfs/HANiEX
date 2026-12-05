@@ -21,9 +21,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
-/**
- * Container / content colour pair for a tag-like chip.
- */
 @Immutable
 data class TagColors(val container: Color, val content: Color)
 
@@ -31,10 +28,6 @@ private val TagHues = floatArrayOf(
     350f, 20f, 42f, 75f, 140f, 168f, 192f, 217f, 250f, 282f, 312f,
 )
 
-/**
- * Stable colour for [key]: the same tag / genre / maker gets the same colour on every screen and
- * every site, in both light and dark themes.
- */
 @Composable
 fun tagColorsFor(key: String): TagColors {
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
@@ -56,10 +49,6 @@ fun tagColorsFor(key: String): TagColors {
     }
 }
 
-/**
- * Colourful rounded tag chip (MissAV / Hanime style) for tags, genres, categories, makers,
- * studios, stars, creators etc. Colour is derived from [colorKey] (defaults to [text]).
- */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ColorfulTagChip(
