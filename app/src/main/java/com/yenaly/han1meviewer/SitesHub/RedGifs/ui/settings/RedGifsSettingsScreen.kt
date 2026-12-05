@@ -33,6 +33,7 @@ import com.yenaly.han1meviewer.ui.component.GlobalToasts
 import com.yenaly.han1meviewer.ui.component.SettingHintText
 import com.yenaly.han1meviewer.ui.component.SettingRadioItem
 import com.yenaly.han1meviewer.ui.component.SettingSectionHeader
+import com.yenaly.han1meviewer.ui.component.SettingSliderItem
 import com.yenaly.han1meviewer.ui.component.SettingSwitchItem
 import com.yenaly.han1meviewer.ui.component.SiteBackButton
 import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
@@ -48,6 +49,7 @@ fun RedGifsSettingsScreen(onBack: () -> Unit) {
 
     var quality by remember { mutableStateOf(RedGifsSettings.quality) }
     var verifiedOnly by remember { mutableStateOf(RedGifsSettings.verifiedOnly) }
+    var imageInterval by remember { mutableStateOf(RedGifsSettings.imageIntervalSeconds) }
     var orientations by remember { mutableStateOf<Set<String>>(emptySet()) }
     var blocked by remember { mutableStateOf("") }
     var saving by remember { mutableStateOf(false) }
@@ -91,6 +93,18 @@ fun RedGifsSettingsScreen(onBack: () -> Unit) {
                 onCheckedChange = {
                     verifiedOnly = it
                     RedGifsSettings.verifiedOnly = it
+                },
+            )
+            SettingSliderItem(
+                title = stringResource(R.string.redgifs_pref_image_interval),
+                summary = stringResource(R.string.redgifs_pref_image_interval_summary),
+                value = imageInterval,
+                valueRange = 0..RedGifsSettings.IMAGE_INTERVAL_MAX,
+                valueLabel = if (imageInterval <= 0) stringResource(R.string.redgifs_pref_image_interval_off)
+                else stringResource(R.string.redgifs_seconds_short, imageInterval),
+                onValueChange = {
+                    imageInterval = it
+                    RedGifsSettings.imageIntervalSeconds = it
                 },
             )
 

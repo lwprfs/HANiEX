@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="redgifs_pref_image_interval">Image slideshow time</string>
+    <string name="redgifs_pref_image_interval_summary">Seconds before the next image of the same post is shown automatically. 0 turns it off</string>
+    <string name="redgifs_pref_image_interval_off">Off</string>
+    <string name="redgifs_seconds_short">%1$d s</string>
+    <string name="redgifs_save_post_images">Save all images of this post</string>
+    <string name="redgifs_post_saved">Saved %1$d images</string>
+</resources>

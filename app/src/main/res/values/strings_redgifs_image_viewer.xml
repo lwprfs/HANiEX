@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="redgifs_pref_image_interval">圖片自動切換時間</string>
+    <string name="redgifs_pref_image_interval_summary">同一則貼文的圖片會在這段時間後自動切換到下一張，0 為關閉</string>
+    <string name="redgifs_pref_image_interval_off">關閉</string>
+    <string name="redgifs_seconds_short">%1$d 秒</string>
+    <string name="redgifs_save_post_images">儲存此貼文的所有圖片</string>
+    <string name="redgifs_post_saved">已儲存 %1$d 張圖片</string>
+</resources>

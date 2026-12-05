@@ -6,6 +6,10 @@ object RedGifsSettings {
 
     private const val KEY_QUALITY = "redgifs_quality"
     private const val KEY_VERIFIED_ONLY = "redgifs_verified_only"
+    private const val KEY_IMAGE_INTERVAL = "redgifs_image_interval_seconds"
+
+    const val IMAGE_INTERVAL_DEFAULT = 5
+    const val IMAGE_INTERVAL_MAX = 30
 
     const val QUALITY_HD = "hd"
     const val QUALITY_SD = "sd"
@@ -20,7 +24,12 @@ object RedGifsSettings {
         get() = sp.getBoolean(KEY_VERIFIED_ONLY, true)
         set(value) = sp.edit().putBoolean(KEY_VERIFIED_ONLY, value).apply()
 
+    /** Seconds before the image viewer moves to the next image of the same post; 0 turns it off. */
+    var imageIntervalSeconds: Int
+        get() = sp.getInt(KEY_IMAGE_INTERVAL, IMAGE_INTERVAL_DEFAULT).coerceIn(0, IMAGE_INTERVAL_MAX)
+        set(value) = sp.edit().putInt(KEY_IMAGE_INTERVAL, value.coerceIn(0, IMAGE_INTERVAL_MAX)).apply()
+
     fun resetToDefaults() {
-        sp.edit().remove(KEY_QUALITY).remove(KEY_VERIFIED_ONLY).apply()
+        sp.edit().remove(KEY_QUALITY).remove(KEY_VERIFIED_ONLY).remove(KEY_IMAGE_INTERVAL).apply()
     }
 }
