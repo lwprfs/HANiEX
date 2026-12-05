@@ -52,6 +52,7 @@ class HlsDownloader(
         }.build()
 
     private fun fetchBytes(url: String): ByteArray {
+        if (url.startsWith("data:", ignoreCase = true)) return decodeDataUri(url)
         if (!urlConnectionFallback) return fetchBytesOkHttp(url)
         return try {
             fetchBytesOkHttp(url)
@@ -102,8 +103,25 @@ class HlsDownloader(
 
     private fun fetchText(url: String): String = String(fetchBytes(url), Charsets.UTF_8)
 
-    private fun resolve(base: String, ref: String): String =
-        runCatching { URI(base).resolve(ref).toString() }.getOrDefault(ref)
+    private fun decodeDataUri(url: String): ByteArray {
+        val comma = url.indexOf(',')
+        if (comma < 0) throw IOException("Malformed data URI")
+        val meta = url.substring(0, comma)
+        val body = url.substring(comma + 1)
+        return if (meta.endsWith(";base64", ignoreCase = true)) {
+            java.util.Base64.getMimeDecoder().decode(body)
+        } else {
+            java.net.URLDecoder.decode(body, "UTF-8").toByteArray(Charsets.UTF_8)
+        }
+    }
+
+    private fun resolve(base: String, ref: String): String {
+        val r = ref.trim()
+        if (r.startsWith("data:", true) || r.startsWith("http://", true) || r.startsWith("https://", true)) return r
+        if (r.startsWith("//")) return "https:$r"
+        if (base.startsWith("data:", true)) return r
+        return runCatching { URI(base).resolve(r).toString() }.getOrDefault(r)
+    }
 
     suspend fun resolvePlaylist(url: String): MediaPlaylist = withContext(Dispatchers.IO) {
         var currentUrl = url
@@ -507,6 +525,9 @@ class HlsDownloader(
         fun isHls(url: String?): Boolean {
             if (url.isNullOrBlank()) return false
             val clean = url.substringBefore('#').lowercase()
+            if (clean.startsWith("data:application/vnd.apple.mpegurl") ||
+                clean.startsWith("data:application/x-mpegurl")
+            ) return true
             return clean.contains(".m3u8") || clean.contains("/api/hls/")
         }
     }

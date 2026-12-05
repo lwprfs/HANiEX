@@ -111,20 +111,103 @@ internal object PerverZijaXsftk {
         else -> value?.javaClass?.simpleName ?: "null"
     }
 
+    private val QUALITY_KEYS = listOf("label", "quality", "res", "resolution", "height", "name", "q")
+    private val URL_KEYS = listOf("url", "u", "src", "file", "link", "uri", "href")
+    private val DURATION_KEYS = listOf("duration", "dur", "d", "time", "extinf", "length")
+
+    private val STRICT_HEIGHT = Regex("""^(?:[A-Za-z_-]{0,8}|\d{3,4}x)(\d{3,4})\s*p?$""", RegexOption.IGNORE_CASE)
+    private val LABEL_HEIGHT = Regex("""(?<!\d)(\d{3,4})\s*p\b""", RegexOption.IGNORE_CASE)
+
+    /** Only accepts quality-looking text ("1080", "720p", "q480", "1920x1080"), never ids or sizes. */
+    private fun heightFromText(text: String): Int {
+        val t = text.trim()
+        val m = STRICT_HEIGHT.find(t)?.groupValues?.get(1) ?: LABEL_HEIGHT.find(t)?.groupValues?.get(1)
+        return m?.toIntOrNull()?.takeIf { it in 144..4320 } ?: 0
+    }
+
+    private fun decodeHlsDataUri(url: String): String? {
+        if (!url.startsWith("data:", ignoreCase = true)) return null
+        val comma = url.indexOf(',')
+        if (comma < 0) return null
+        return runCatching {
+            String(Base64.getMimeDecoder().decode(url.substring(comma + 1)), Charsets.UTF_8)
+        }.getOrNull()
+    }
+
+    /** Height of a media playlist, read from its first segment path (`/1080_enc/...`). */
+    internal fun heightFromPlayable(url: String): Int {
+        heightFromUrl(url).let { if (it > 0) return it }
+        val text = decodeHlsDataUri(url) ?: return 0
+        val resolution = Regex("""RESOLUTION=\d+x(\d+)""").find(text)?.groupValues?.get(1)?.toIntOrNull()
+        if (resolution != null) return resolution
+        val firstSegment = text.lineSequence().map { it.trim() }
+            .firstOrNull { it.isNotEmpty() && !it.startsWith("#") } ?: return 0
+        return heightFromUrl(firstSegment)
+    }
+
+    private fun looksLikeSegmentUrl(v: String): Boolean {
+        val t = v.trim()
+        if (!(t.startsWith("http://", true) || t.startsWith("https://", true) || t.startsWith("//"))) return false
+        val path = t.substringBefore('?').lowercase()
+        return !path.endsWith(".m3u8") && !path.endsWith(".mp4")
+    }
+
+    private fun segmentOf(item: Any?): Pair<String, Double>? = when (item) {
+        is String -> if (looksLikeSegmentUrl(item)) item.trim() to 8.0 else null
+        is JSONObject -> {
+            val url = URL_KEYS.firstNotNullOfOrNull { k -> item.optString(k, "").takeIf { it.isNotBlank() } }
+            val dur = DURATION_KEYS.firstNotNullOfOrNull { k ->
+                item.optDouble(k, Double.NaN).takeIf { !it.isNaN() && it > 0 }
+            } ?: 8.0
+            if (url != null && looksLikeSegmentUrl(url)) url.trim() to dur else null
+        }
+        else -> null
+    }
+
+    /** Turn a JSON list of segments into an inline HLS media playlist (same shape the site's player builds). */
+    private fun playlistFromSegments(array: JSONArray): String? {
+        if (array.length() < 2) return null
+        val segments = (0 until array.length()).map { segmentOf(array.opt(it)) ?: return null }
+        val sb = StringBuilder("#EXTM3U\n#EXT-X-VERSION:3\n")
+        sb.append("#EXT-X-TARGETDURATION:").append(kotlin.math.ceil(segments.maxOf { it.second }).toInt()).append('\n')
+        sb.append("#EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-PLAYLIST-TYPE:VOD\n")
+        segments.forEach { (url, dur) ->
+            val abs = if (url.startsWith("//")) "https:$url" else url
+            sb.append("#EXTINF:").append(dur).append(",\n").append(abs).append('\n')
+        }
+        sb.append("#EXT-X-ENDLIST\n")
+        return sb.toString()
+    }
+
     fun streamsFromManifest(json: String, referer: String): List<PerverZijaStream> {
         val root = runCatching { JSONTokener(json).nextValue() }.getOrNull()
         if (root !is JSONObject && root !is JSONArray) return emptyList()
         val found = LinkedHashMap<String, Int>()
+        fun add(raw: String, heightHint: Int) {
+            val url = normalizePlayable(raw, referer) ?: return
+            val h = if (heightHint > 0) heightHint else heightFromPlayable(url)
+            val prev = found[url]
+            if (prev == null || (prev == 0 && h > 0)) found[url] = h
+        }
         fun visit(value: Any?, heightHint: Int) {
             when (value) {
-                is JSONObject -> value.keys().forEach { k ->
-                    val h = HEIGHT.find(k)?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it in 144..4320 }
-                    visit(value.opt(k), h ?: heightHint)
+                is JSONObject -> {
+                    val sibling = QUALITY_KEYS.firstNotNullOfOrNull { k ->
+                        value.opt(k)?.let { v -> if (v is String || v is Number) heightFromText(v.toString()) else 0 }
+                            ?.takeIf { it > 0 }
+                    } ?: 0
+                    val base = if (sibling > 0) sibling else heightHint
+                    value.keys().forEach { k ->
+                        val h = heightFromText(k)
+                        visit(value.opt(k), if (h > 0) h else base)
+                    }
                 }
-                is JSONArray -> for (i in 0 until value.length()) visit(value.opt(i), heightHint)
-                is String -> normalizePlayable(value, referer)?.let { url ->
-                    found.putIfAbsent(url, if (heightHint > 0) heightHint else heightFromUrl(url))
+                is JSONArray -> {
+                    val synthesized = playlistFromSegments(value)
+                    if (synthesized != null) add(synthesized, heightHint)
+                    else for (i in 0 until value.length()) visit(value.opt(i), heightHint)
                 }
+                is String -> add(value, heightHint)
             }
         }
         visit(root, 0)

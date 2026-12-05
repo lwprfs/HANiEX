@@ -54,7 +54,34 @@ object PerverZijaStreamResolver {
         } else {
             legacy(html, origin, id, playerReferer)
         }
-        orderByPreference(streams.flatMap(::expandHls).distinctBy { it.url })
+        orderByPreference(finalizeStreams(streams.flatMap(::expandHls).distinctBy { it.url }))
+    }
+
+    private val BANDWIDTH_BY_HEIGHT = mapOf(240 to 400_000L, 360 to 600_000L, 480 to 820_000L,
+        720 to 1_600_000L, 1080 to 3_300_000L, 1440 to 6_000_000L, 2160 to 12_000_000L)
+
+    /** Unique labels (the quality menu is keyed by label) and an "Auto" master when only variants exist. */
+    private fun finalizeStreams(input: List<PerverZijaStream>): List<PerverZijaStream> {
+        val variants = input.filter { it.height > 0 }.distinctBy { it.height }.sortedByDescending { it.height }
+        val hasAuto = input.any { it.height == 0 && it.label.equals("Auto", true) }
+        val withAuto = if (!hasAuto && variants.size >= 2) {
+            val sb = StringBuilder("#EXTM3U\n#EXT-X-VERSION:3\n")
+            variants.sortedBy { it.height }.forEach { v ->
+                val bw = BANDWIDTH_BY_HEIGHT[v.height] ?: (v.height.toLong() * v.height * 3)
+                sb.append("#EXT-X-STREAM-INF:BANDWIDTH=").append(bw)
+                    .append(",RESOLUTION=").append(v.height * 16 / 9).append('x').append(v.height).append('\n')
+                    .append(v.url).append('\n')
+            }
+            val master = "data:application/vnd.apple.mpegurl;base64," +
+                Base64.getEncoder().encodeToString(sb.toString().toByteArray(Charsets.UTF_8))
+            input + PerverZijaStream("Auto", master, variants.first().referer)
+        } else input
+        val seen = HashMap<String, Int>()
+        return withAuto.map { s ->
+            val n = (seen[s.label] ?: 0) + 1
+            seen[s.label] = n
+            if (n == 1) s else s.copy(label = "${s.label} #$n")
+        }
     }
 
     private fun direct(html: String, referer: String): List<PerverZijaStream> {
@@ -103,7 +130,11 @@ object PerverZijaStreamResolver {
         return runCatching {
             val text = fetch(stream.url, stream.referer, stream.referer.trimEnd('/'))
             if (!text.trimStart().startsWith("#EXTM3U")) return emptyList()
-            if (!text.contains("#EXT-X-STREAM-INF")) return single
+            if (!text.contains("#EXT-X-STREAM-INF")) {
+                if (stream.height > 0) return single
+                val h = PerverZijaXsftk.heightFromPlayable(stream.url)
+                return if (h > 0) listOf(stream.copy(label = "${h}p", height = h)) else single
+            }
             val base = if (isDataUri(stream.url)) null else URI(stream.url)
             val lines = text.lines()
             val variants = mutableListOf<PerverZijaStream>()
@@ -111,7 +142,8 @@ object PerverZijaStreamResolver {
                 if (!line.startsWith("#EXT-X-STREAM-INF")) return@forEachIndexed
                 val uri = lines.drop(i + 1).firstOrNull { it.isNotBlank() && !it.startsWith("#") }
                     ?.trim() ?: return@forEachIndexed
-                val height = RESOLUTION_REGEX.find(line)?.groupValues?.get(2)?.toIntOrNull() ?: 0
+                var height = RESOLUTION_REGEX.find(line)?.groupValues?.get(2)?.toIntOrNull() ?: 0
+                if (height == 0) height = PerverZijaXsftk.heightFromPlayable(resolveVariant(base, uri))
                 val kbps = (BANDWIDTH_REGEX.find(line)?.groupValues?.get(1)?.toLongOrNull() ?: 0L) / 1000
                 val tag = if (height > 0) "${height}p" else if (kbps > 0) "${kbps}k" else "auto"
                 variants += PerverZijaStream(
