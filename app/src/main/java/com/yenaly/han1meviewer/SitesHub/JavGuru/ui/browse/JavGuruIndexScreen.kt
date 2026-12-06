@@ -144,7 +144,6 @@ fun JavGuruIndexScreen(
     LaunchedEffect(listState, state.items.size) {
         snapshotFlow { nearEnd }.distinctUntilChanged().filter { it }.collect { viewModel.loadMore() }
     }
-    // While filtering a paginated list, keep pulling pages until something matches.
     LaunchedEffect(query, filtered.size, state.hasNext, state.isLoadingMore) {
         if (query.isNotBlank() && filtered.isEmpty() && state.hasNext && !state.isLoadingMore) {
             viewModel.loadMore()

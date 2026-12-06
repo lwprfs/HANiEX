@@ -42,7 +42,6 @@ fun JavGuruListScreen(
     val genre = JavGuruConstants.GENRES.first { it.key == genreKey }
     val cast = JavGuruConstants.CASTS.first { it.key == castKey }
     val sort = JavGuruConstants.SORTS.first { it.key == sortKey }
-    // Plain sections ("path" routes such as the rank page) keep their own fixed layout.
     val filterable = !(type == "path" && !group.startsWith("/category/"))
 
     val headerContent: (@Composable () -> Unit)? = if (filterable) {

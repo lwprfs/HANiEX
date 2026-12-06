@@ -65,8 +65,6 @@ object JavGuruParser {
             )
         }.distinctBy { it.videoCode }
         if (items.isNotEmpty()) return JavGuruListPage(items = items, hasNext = false)
-        // The rank page was never captured: fall back to the normal card layout,
-        // then to any post link that wraps an image.
         val cards = parseListPage(html).items
         if (cards.isNotEmpty()) return JavGuruListPage(items = cards, hasNext = false)
         val scope = doc.selectFirst("main#main") ?: doc

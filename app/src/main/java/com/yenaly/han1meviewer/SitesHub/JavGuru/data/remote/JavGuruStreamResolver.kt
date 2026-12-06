@@ -94,7 +94,6 @@ object JavGuruStreamResolver {
             return if (host == ownHost) null else u
         }
 
-        // 1) token param (xd/td/ed/cd/hd/od ...) -> "<first letter>r=<token reversed>"
         val tokenParam = parsed.queryParameterNames.firstOrNull { it.length == 2 && it[1] == 'd' }
         val token = tokenParam?.let { parsed.queryParameter(it) }.orEmpty()
         if (tokenParam != null && token.isNotBlank()) {
@@ -102,7 +101,6 @@ object JavGuruStreamResolver {
             followToExternal(url, iframeUrl, ownHost)?.let { return it }
         }
 
-        // 2) cfg-script on the iframe page (token assembled from element attributes)
         val html = runCatching { fetch(iframeUrl, pageUrl) }
             .onFailure { fail("iframe page: ${it.message}") }
             .getOrNull() ?: return null
@@ -129,7 +127,6 @@ object JavGuruStreamResolver {
             }
         }.onFailure { Log.e(TAG, "cfg scrape failed", it) }
 
-        // 3) the page itself points somewhere (iframe / meta refresh / location)
         val candidates = listOfNotNull(
             IFRAME_SRC_REGEX.find(html)?.groupValues?.get(1),
             META_REFRESH_REGEX.find(html)?.groupValues?.get(1),
