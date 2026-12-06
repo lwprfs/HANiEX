@@ -12,6 +12,7 @@ data class JavGuruEntity(
     val type: String,
     val group: String,
     val count: String = "",
+    val imageUrl: String = "",
 )
 
 data class JavGuruIndexPage(

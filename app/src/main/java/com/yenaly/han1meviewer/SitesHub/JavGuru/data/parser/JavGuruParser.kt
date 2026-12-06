@@ -140,7 +140,13 @@ object JavGuruParser {
                 ?: a.parent()?.takeIf { it.tagName() == "li" }?.ownText()
                 ?: ""
             val count = COUNT_REGEX.find(countSource)?.groupValues?.get(1).orEmpty()
-            JavGuruEntity(title = name, type = link.type, group = link.group, count = count)
+            JavGuruEntity(
+                title = name,
+                type = link.type,
+                group = link.group,
+                count = count,
+                imageUrl = imageUrl(a.selectFirst("img")),
+            )
         }
         val hasNext = doc.selectFirst("a.next.page-numbers, a.nextpostslink") != null
         return JavGuruIndexPage(items = items, hasNext = hasNext && items.isNotEmpty())

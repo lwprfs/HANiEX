@@ -8,7 +8,20 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.grid.items as gridItems
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import coil3.compose.AsyncImage
+import com.yenaly.han1meviewer.SitesHub.JavGuru.common.JavGuruImageLoader
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
@@ -134,14 +147,25 @@ fun JavGuruIndexScreen(
         else state.items.filter { it.title.contains(q, ignoreCase = true) || it.group.contains(q, ignoreCase = true) }
     }
 
-    val nearEnd by remember(listState) {
+    val gridState = rememberLazyGridState()
+    val useGrid = remember(state.items) { state.items.any { it.imageUrl.isNotBlank() } }
+    val nearEnd by remember(listState, gridState, useGrid) {
         derivedStateOf {
-            val info = listState.layoutInfo
-            val last = info.visibleItemsInfo.lastOrNull()?.index ?: 0
-            info.totalItemsCount > 0 && last >= info.totalItemsCount - 6
+            val last: Int
+            val total: Int
+            if (useGrid) {
+                val info = gridState.layoutInfo
+                last = info.visibleItemsInfo.lastOrNull()?.index ?: 0
+                total = info.totalItemsCount
+            } else {
+                val info = listState.layoutInfo
+                last = info.visibleItemsInfo.lastOrNull()?.index ?: 0
+                total = info.totalItemsCount
+            }
+            total > 0 && last >= total - 6
         }
     }
-    LaunchedEffect(listState, state.items.size) {
+    LaunchedEffect(listState, gridState, state.items.size) {
         snapshotFlow { nearEnd }.distinctUntilChanged().filter { it }.collect { viewModel.loadMore() }
     }
     LaunchedEffect(query, filtered.size, state.hasNext, state.isLoadingMore) {
@@ -179,6 +203,26 @@ fun JavGuruIndexScreen(
                     state.items.isEmpty() && state.error != null ->
                         SiteErrorContent(message = state.error!!, onRetry = { viewModel.refresh() })
                     filtered.isEmpty() && query.isBlank() -> SiteEmptyContent(hint = "Nothing here")
+                    useGrid -> LazyVerticalGrid(
+                        columns = GridCells.Adaptive(130.dp),
+                        state = gridState,
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        gridItems(filtered, key = { it.type + "/" + it.group }) { e ->
+                            JavGuruEntityCard(e, onClick = { onOpenEntity(e.title, e.type, e.group) })
+                        }
+                        if (state.isLoadingMore) {
+                            item(span = { GridItemSpan(maxLineSpan) }) {
+                                Box(
+                                    Modifier.fillMaxWidth().padding(16.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) { CircularProgressIndicator() }
+                            }
+                        }
+                    }
                     else -> LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
                         items(filtered, key = { it.type + "/" + it.group }) { e ->
                             Row(
@@ -216,6 +260,39 @@ fun JavGuruIndexScreen(
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun JavGuruEntityCard(entity: JavGuruEntity, onClick: () -> Unit) {
+    val imageLoader = JavGuruImageLoader.get(LocalContext.current)
+    ElevatedCard(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+        Column {
+            if (entity.imageUrl.isNotBlank()) {
+                AsyncImage(
+                    model = entity.imageUrl,
+                    imageLoader = imageLoader,
+                    contentDescription = entity.title,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxWidth().aspectRatio(1f),
+                )
+            }
+            Column(modifier = Modifier.padding(8.dp)) {
+                Text(
+                    entity.title,
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (entity.count.isNotBlank()) {
+                    Text(
+                        entity.count,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
         }
