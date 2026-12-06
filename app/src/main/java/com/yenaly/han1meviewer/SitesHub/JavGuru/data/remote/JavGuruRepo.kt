@@ -16,7 +16,6 @@ object JavGuruRepo {
         response.body()?.string().orEmpty()
     }
 
-    /** [path] is a site path without trailing slash ("" = home, `/category/x`, `/actress/y`...). */
     suspend fun listing(path: String, page: Int, sortQuery: String = ""): Result<JavGuruListPage> =
         runCatching {
             withContext(Dispatchers.Default) {

@@ -7,10 +7,8 @@ data class JavGuruListPage(
     val hasNext: Boolean,
 )
 
-/** A browsable entity on the site: [type] is the URL folder (actress, actor, maker, ...), [group] its slug. */
 data class JavGuruLink(val title: String, val type: String, val group: String)
 
-/** One "STREAM xx" button; [iframeUrl] is the decoded `/searcho/?xd=...` URL. */
 data class JavGuruServer(val name: String, val iframeUrl: String)
 
 data class JavGuruDetail(

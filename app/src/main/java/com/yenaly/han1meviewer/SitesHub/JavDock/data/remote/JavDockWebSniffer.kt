@@ -14,12 +14,6 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
-/**
- * Loads a javdock player page in a hidden WebView and returns the first HLS playlist it
- * requests that [accept] approves. The player script is obfuscated, so watching its network
- * traffic is more reliable than parsing it. Only `.m3u8` requests count, and every one is
- * offered to [accept] (dead servers request a playlist that answers 403, which is skipped).
- */
 object JavDockWebSniffer {
 
     private const val TIMEOUT_MS = 25_000L

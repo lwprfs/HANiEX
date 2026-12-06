@@ -31,8 +31,6 @@ object JavGuruParser {
         return JavGuruConstants.videoIdFromPath(path)
     }
 
-    // ------------------------------------------------------------------ lists
-
     fun parseListPage(html: String): JavGuruListPage {
         val doc = Jsoup.parse(html, JavGuruConstants.BASE_URL)
         val scope = doc.selectFirst("main#main") ?: doc
@@ -51,7 +49,6 @@ object JavGuruParser {
         return JavGuruListPage(items = items, hasNext = hasNext && items.isNotEmpty())
     }
 
-    /** `/most-watched-rank/` is a single page of `.rank-item` entries. */
     fun parseRankPage(html: String): JavGuruListPage {
         val doc = Jsoup.parse(html, JavGuruConstants.BASE_URL)
         val items = doc.select(".rank-item").mapNotNull { el ->
@@ -92,8 +89,6 @@ object JavGuruParser {
             itemType = HanimeInfo.NORMAL,
         )
     }
-
-    // ----------------------------------------------------------------- detail
 
     private fun linkFor(a: Element): JavGuruLink? {
         val path = runCatching { java.net.URI(a.absUrl("href").replace(" ", "%20")).rawPath }

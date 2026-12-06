@@ -93,17 +93,12 @@ object CrossSiteSearch {
 
     private val SEARCHABLE = listOf(SiteType.MISSAV, SiteType.SUPJAV, SiteType.JAVMOST, SiteType.JAVDOCK, SiteType.JAVGURU)
 
-    /** All sites that can be searched alongside [site]. Empty if [site] is not a multisite host. */
     fun otherSites(site: SiteType): List<SiteType> =
         if (site in SEARCHABLE) SEARCHABLE.filter { it != site } else emptyList()
 
-    /** Every searchable site, [site] included, so the person can pick any subset. */
     fun searchableWith(site: SiteType): List<SiteType> =
         if (site in SEARCHABLE) SEARCHABLE else emptyList()
 
-    /**
-     * Searches every site in [targets] in parallel and reports each result as soon as it is ready.
-     */
     suspend fun searchAll(
         context: Context,
         targets: List<SiteType>,
@@ -334,10 +329,6 @@ fun CrossSiteToggle(
     }
 }
 
-/**
- * Site picker for multisite search: an "All" chip plus one chip per site. Any subset can be
- * chosen (one site, several, or all at once); at least one site always stays selected.
- */
 @Composable
 fun CrossSiteSelector(
     own: SiteType,
@@ -416,9 +407,6 @@ private fun aspectFor(site: SiteType): Float =
 
 private val CARD_WIDTH = 170.dp
 
-/**
- * Multisite results: one titled section per site, each a left-to-right scrollable row of cards.
- */
 @Composable
 fun CrossSiteResultsGrid(
     ownSite: SiteType,

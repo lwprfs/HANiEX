@@ -14,14 +14,6 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URI
 
-/**
- * javdock stream flow:
- * 1. `data-ts-live` of `#player-wrapper` is decoded into a `sources` token.
- * 2. `POST /api/play/` returns the player URL (`data`) and fallback servers (`reserve`),
- *    both encoded with [JavDockPlayerCodec].
- * 3. The player page is opened and its HLS playlist is taken from the page source or,
- *    failing that, from the traffic of a hidden WebView ([JavDockWebSniffer]).
- */
 object JavDockStreamResolver {
 
     private const val TAG = "JavDockResolver"
@@ -32,7 +24,6 @@ object JavDockStreamResolver {
     private val RESOLUTION_REGEX = Regex("""RESOLUTION=(\d+)x(\d+)""")
     private val BANDWIDTH_REGEX = Regex("""BANDWIDTH=(\d+)""")
 
-    /** Player URLs for a video, best server first. */
     suspend fun playerUrls(detail: JavDockDetail): List<String> = withContext(Dispatchers.IO) {
         val info = detail.player ?: return@withContext emptyList()
         val sources = runCatching { JavDockPlayerCodec.decode(info.postId, info.live, true) }
@@ -83,8 +74,6 @@ object JavDockStreamResolver {
             val origin = originOf(playerUrl) ?: return@withContext emptyList()
             val referer = "$origin/"
 
-            // Some servers are dead (their playlist answers 403), so every candidate is verified
-            // before it is accepted: the caller then moves on to the next server.
             val fromPage = runCatching { findAllInPage(playerUrl, JavDockConstants.BASE_URL + "/") }
                 .onFailure { Log.w(TAG, "page scan failed: $playerUrl", it) }
                 .getOrDefault(emptyList())
@@ -99,7 +88,6 @@ object JavDockStreamResolver {
                 }
                 Log.w(TAG, "playlist rejected: ${candidate.substringBefore('?')}")
             }
-            // Only watch the player's traffic when the page itself gave no link at all.
             if (master == null && fromPage.isEmpty()) {
                 master = JavDockWebSniffer.sniff(playerUrl, JavDockConstants.BASE_URL + "/") { url ->
                     fetchPlaylist(url, referer)?.also { masterText = it } != null
@@ -116,7 +104,6 @@ object JavDockStreamResolver {
             ?.let { if (it.startsWith("//")) "https:$it" else it }
             ?.takeIf { it.startsWith("http") }
 
-    /** The site sets a marker cookie through this endpoint; failures are harmless. */
     private fun warmUp() {
         val request = Request.Builder()
             .url("${JavDockConstants.BASE_URL}/api/scribe/")
@@ -128,7 +115,6 @@ object JavDockStreamResolver {
 
     private val BASE64_BLOB = Regex("""["']([A-Za-z0-9+/_-]{24,}={0,2})["']""")
 
-    /** Every HLS playlist link in the player page, in page order: plain, escaped or base64. */
     private fun findAllInPage(playerUrl: String, referer: String): List<String> {
         val request = Request.Builder().url(playerUrl).header("Referer", referer).build()
         val html = JavDockNetwork.sharedOkHttpClient.newCall(request).execute().use { resp ->
@@ -140,7 +126,6 @@ object JavDockStreamResolver {
             urls += it.value.replace("\\/", "/").replace("\\u0026", "&").replace("&amp;", "&")
         }
         if (urls.isEmpty()) {
-            // The link may be hidden in a base64 blob (the player script calls atob on it).
             BASE64_BLOB.findAll(html).forEach { m ->
                 val blob = m.groupValues[1]
                 for (variant in listOf(blob, blob.reversed())) {
@@ -156,7 +141,6 @@ object JavDockStreamResolver {
         return urls.map { if (it.startsWith("//")) "https:$it" else it }
     }
 
-    /** The playlist text when [url] really serves an HLS playlist, otherwise null. */
     private fun fetchPlaylist(url: String, referer: String): String? = runCatching {
         val request = Request.Builder()
             .url(url)

@@ -15,12 +15,6 @@ import org.json.JSONObject
 import org.jsoup.Jsoup
 import java.net.URI
 
-/**
- * jav.guru embeds every "STREAM xx" button as `https://jav.guru/searcho/?<c>d=<token>`.
- * Requesting `?<c>r=<token reversed>` (with the iframe as Referer) answers with a redirect whose
- * `Location` is the real host (streamwish family, streamtape, dood, mixdrop, maxstream, emturbovid,
- * ...). That host page is then scraped for the playable URL.
- */
 object JavGuruStreamResolver {
 
     private const val TAG = "JavGuruResolver"
@@ -69,8 +63,6 @@ object JavGuruStreamResolver {
             orderByPreference(expandHls(single))
         }
 
-    // ------------------------------------------------------- iframe -> hoster
-
     private fun resolveHosterUrl(iframeUrl: String, pageUrl: String): String? {
         val parsed = iframeUrl.toHttpUrlOrNull() ?: return null
         val ownHost = JavGuruConstants.BASE_URL.toHttpUrlOrNull()?.host
@@ -82,7 +74,6 @@ object JavGuruStreamResolver {
             return abs.takeUnless { host == ownHost }
         }
 
-        // 1) `?<c>d=<token>`  ->  `?<c>r=<reversed token>`
         val tokenParam = parsed.queryParameterNames.firstOrNull { it.length == 2 && it[1] == 'd' }
         val token = tokenParam?.let { parsed.queryParameter(it) }.orEmpty()
         if (tokenParam != null && token.isNotBlank()) {
@@ -90,7 +81,6 @@ object JavGuruStreamResolver {
             accept(redirectLocation(url, iframeUrl), url)?.let { return it }
         }
 
-        // 2) the iframe page carries a `cfg` script describing how to build the request
         return runCatching {
             val html = fetch(iframeUrl, pageUrl)
             val doc = Jsoup.parse(html, iframeUrl)
@@ -117,8 +107,6 @@ object JavGuruStreamResolver {
         JavGuruNetwork.noRedirectClient.newCall(request).execute().use { it.header("location") }
     }.onFailure { Log.w(TAG, "redirect lookup failed", it) }.getOrNull()
 
-    // ---------------------------------------------------------------- hosters
-
     private fun resolveHoster(url: String, host: String, label: String): JavGuruStream? = when {
         host.contains("streamtape") || host.contains("strtpe") || host.contains("tape") ->
             streamtape(url, label)
@@ -133,7 +121,6 @@ object JavGuruStreamResolver {
         host.contains("emturbovid") || host.contains("turbovid") -> emturbovid(url, label)
         host.contains("voe") -> voe(url, label)
 
-        // javplaya / javclan / streamwish / wishembed ... and anything else with a packed player
         else -> generic(url, label, siteReferer, JavGuruConstants.BASE_URL + "/")
     }
 
@@ -294,8 +281,6 @@ object JavGuruStreamResolver {
         s = String(Base64.decode(s, Base64.DEFAULT))
         return JSONObject(s)
     }
-
-    // -------------------------------------------------------------------- HLS
 
     private fun expandHls(stream: JavGuruStream): List<JavGuruStream> {
         val single = listOf(stream)

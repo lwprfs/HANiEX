@@ -153,8 +153,6 @@ private fun buildPerverZijaMediaSource(context: Context, url: String, referer: S
         )
     val dsFactory = DefaultDataSource.Factory(context, http)
     val lower = url.lowercase()
-    // Resolved HLS playlists are often inline `data:` URIs (no ".m3u8" in them), so detect by
-    // mime type as well, otherwise ExoPlayer would treat them as a progressive file and fail.
     val isHls = lower.startsWith("data:application/vnd.apple.mpegurl") ||
         lower.startsWith("data:application/x-mpegurl") ||
         lower.substringBefore('?').contains(".m3u8")

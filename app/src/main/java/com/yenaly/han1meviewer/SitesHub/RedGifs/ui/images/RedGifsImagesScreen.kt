@@ -22,7 +22,6 @@ import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.feed.RedGifsSearchOrders
 import com.yenaly.han1meviewer.ui.component.SiteBackButton
 import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
 
-/** Browse RedGifs image posts (trending feed, images only) with the usual order chips. */
 @Composable
 fun RedGifsImagesScreen(
     onBack: () -> Unit,

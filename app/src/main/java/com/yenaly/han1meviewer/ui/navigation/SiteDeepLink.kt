@@ -210,7 +210,6 @@ object SiteDeepLink {
             }
 
             SiteType.JAVDOCK -> {
-                // Links may carry a junk "/v10/" prefix: it is not part of the real path.
                 val real = if (segs.size > 1 && JAVDOCK_VERSION.matches(segs[0])) segs.drop(1) else segs
                 when {
                     real.size == 2 && real[0] == "video" ->

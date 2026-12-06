@@ -90,10 +90,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/**
- * One creator post: a single image, or a gallery whose images are loaded the first time the post
- * is shown. Swiping the pager moves between posts; [index] is the image shown inside this post.
- */
 private class ViewerPost(first: RedGifsGif) {
     val key: String = first.galleryId ?: first.id
     var images by mutableStateOf(listOf(first))
@@ -103,7 +99,6 @@ private class ViewerPost(first: RedGifsGif) {
 
     val creator: String get() = images.first().userName
 
-    /** Fills [images] with the whole gallery. Safe to call repeatedly and from several places. */
     suspend fun loadGallery() {
         if (loaded) return
         lock.withLock {
@@ -127,15 +122,6 @@ private class ViewerPost(first: RedGifsGif) {
     }
 }
 
-/**
- * Full-screen viewer for RedGifs image posts.
- *
- * - Swipe left/right: move to the next/previous creator post.
- * - Tap the left/right edge: previous/next image of the same post (at a post's edge it moves on
- *   to the neighbouring post). Tap the middle to show/hide the details.
- * - The images of a post advance by themselves after the interval from the RedGifs settings.
- * - Download saves every image of the current post, not the whole feed.
- */
 @Composable
 internal fun RedGifsImageViewer(
     posts: List<RedGifsGif>,
@@ -151,14 +137,12 @@ internal fun RedGifsImageViewer(
     val actions = LocalRedGifsActions.current
 
     val groups = remember {
-        // Filled right away so the pager can open on the tapped post.
         mutableStateListOf<ViewerPost>().also { list ->
             val seen = HashSet<String>()
             posts.forEach { gif -> if (seen.add(gif.galleryId ?: gif.id)) list.add(ViewerPost(gif)) }
         }
     }
     LaunchedEffect(posts) {
-        // Keep the posts that are already open when paging appends more of them.
         val known = groups.map { it.key }.toHashSet()
         posts.forEach { gif ->
             val key = gif.galleryId ?: gif.id
@@ -312,7 +296,6 @@ private fun PostPage(
         if (target in 0 until pagerState.pageCount) scope.launch { pagerState.animateScrollToPage(target) }
     }
 
-    // Read the live state when tapping so a tap never works on an outdated image list.
     fun previous() {
         if (post.index > 0) post.index-- else goToPage(page - 1)
     }
@@ -321,7 +304,6 @@ private fun PostPage(
         if (post.index < post.images.lastIndex) post.index++ else goToPage(page + 1)
     }
 
-    // Slideshow: move to the next image of this post when the timer runs out.
     val progress = remember { Animatable(0f) }
     LaunchedEffect(post.index, active, zoomed, intervalSeconds, images.size) {
         progress.snapTo(0f)
@@ -331,7 +313,6 @@ private fun PostPage(
         post.index = (post.index + 1).coerceAtMost(post.images.lastIndex)
     }
 
-    // Warm the cache with the next image so the slideshow does not stall.
     LaunchedEffect(index, images) {
         images.getOrNull(index + 1)?.let { n ->
             imageLoader.enqueue(
@@ -388,7 +369,6 @@ private fun PostPage(
                             i == index -> progress.value
                             else -> 0f
                         }
-                        // The current image shows a solid bar when there is no timer running.
                         val shown = if (i == index && (intervalSeconds <= 0 || index >= images.lastIndex)) 1f else fill
                         Box(Modifier.fillMaxWidth(shown).height(3.dp).background(Color.White))
                     }
@@ -557,7 +537,6 @@ private fun ZoomableImage(
     imageLoader: coil3.ImageLoader,
     isActive: Boolean,
     onZoomChange: (Boolean) -> Unit,
-    /** Gets the horizontal tap position as a fraction (0 = left edge, 1 = right edge) of the image area. */
     onTap: (Float) -> Unit,
 ) {
     var scale by remember(url) { mutableFloatStateOf(1f) }

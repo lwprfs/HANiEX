@@ -2,15 +2,6 @@ package com.yenaly.han1meviewer.SitesHub.JavDock.data.remote
 
 import android.util.Base64
 
-/**
- * Decoder for the javdock `/api/play/` flow (reverse-engineered, not compiled).
- *
- * key   = reverse(base64(postId + (if (live) "_0x48107a" else "undefined")))
- * plain = base64Decode(RC4(key, base64Decode(input)))
- *
- * live = true  : decodes the `data-ts-live` attribute of `#player-wrapper` into the `sources` token.
- * live = false : decodes `data` / `reserve[].data` fields of the `/api/play/` response.
- */
 object JavDockPlayerCodec {
 
     fun decode(postId: String, input: String, live: Boolean): String {

@@ -13,7 +13,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 sealed interface JavGuruSource {
-    /** [path] is a site path without trailing slash ("" = home); [sort] a `orderby=..&order=..` query. */
     data class Listing(val path: String, val sort: String = "") : JavGuruSource
     data class Search(val query: String) : JavGuruSource
 }

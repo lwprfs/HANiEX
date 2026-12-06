@@ -24,7 +24,6 @@ object RedGifsSettings {
         get() = sp.getBoolean(KEY_VERIFIED_ONLY, true)
         set(value) = sp.edit().putBoolean(KEY_VERIFIED_ONLY, value).apply()
 
-    /** Seconds before the image viewer moves to the next image of the same post; 0 turns it off. */
     var imageIntervalSeconds: Int
         get() = sp.getInt(KEY_IMAGE_INTERVAL, IMAGE_INTERVAL_DEFAULT).coerceIn(0, IMAGE_INTERVAL_MAX)
         set(value) = sp.edit().putInt(KEY_IMAGE_INTERVAL, value.coerceIn(0, IMAGE_INTERVAL_MAX)).apply()

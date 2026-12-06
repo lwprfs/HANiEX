@@ -58,10 +58,6 @@ private const val TAB_GIFS = "gifs"
 private const val TAB_IMAGES = "images"
 private const val TAB_CREATORS = "creators"
 
-/**
- * Niche page laid out like a creator profile: header (about, stats, subscribe) with
- * GIFs / Images / Creators tabs underneath, all on one page.
- */
 @Composable
 fun RedGifsNicheScreen(
     id: String,

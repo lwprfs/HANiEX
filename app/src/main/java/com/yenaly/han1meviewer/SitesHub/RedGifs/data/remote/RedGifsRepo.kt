@@ -248,7 +248,6 @@ object RedGifsRepo {
 
     private val imageProbe = ConcurrentHashMap<String, Boolean>()
 
-    /** True when [source] actually has image posts, so the UI only offers an Images tab where it can show something. */
     suspend fun hasImages(source: RedGifsFeedSource): Boolean {
         if (!source.supportsImages) return false
         val key = source.kind + ":" + source.arg
@@ -471,11 +470,6 @@ object RedGifsRepo {
         }.orEmpty().filter { it.startsWith("http") }
     }
 
-    /**
-     * Tags a creator has used. The API returns `tags.<kind>` as an object of tag -> count
-     * (and an empty array when there are none), so read both shapes, most used first.
-     * [kind] is "all", "gifs" or "images".
-     */
     suspend fun creatorTags(name: String, kind: String = "all"): Result<List<String>> = runCatching {
         val el = getJson("/v2/creators/${enc(name)}/tags").asObj()?.obj("tags")?.get(kind)
         when (el) {

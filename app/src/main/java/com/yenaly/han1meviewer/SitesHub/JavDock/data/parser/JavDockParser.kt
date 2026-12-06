@@ -17,10 +17,6 @@ object JavDockParser {
     private val COUNT_REGEX = Regex("""^\s*([\d,.]+)\s+videos?\s*$""", RegexOption.IGNORE_CASE)
     private val SITE_TITLE_SUFFIX = Regex("""\s*[-–|]\s*JAVDOCK.*$""", RegexOption.IGNORE_CASE)
 
-    /**
-     * Listings expose numbered page links (`.../page/N/`). The next page exists when the
-     * link for the following number is present.
-     */
     private fun nextUrl(doc: Document, currentUrl: String): String? {
         val next = JavDockConstants.pageOf(currentUrl) + 1
         val suffix = "/page/$next/"
@@ -106,7 +102,6 @@ object JavDockParser {
                 )
             }
         }
-        // Cover-only anchors can appear before the title anchor; fill covers by path.
         doc.select("a[href]").forEach { a ->
             val path = JavDockConstants.cleanPath(a.absUrl("href")).trimEnd('/')
             val e = byPath[path] ?: return@forEach
@@ -127,7 +122,6 @@ object JavDockParser {
     private fun link(a: Element): JavDockLink =
         JavDockLink(a.attr("title").trim().ifBlank { a.text().trim() }.trim().trimStart('#'), a.absUrl("href"))
 
-    /** Value cell of an info row such as `Code:`, `Date:`, `Studio:`. */
     private fun infoRow(doc: Document, label: String): Element? =
         doc.select("div.text-secondary").firstOrNull {
             it.selectFirst("span.mr-1")?.text()?.trim().equals(label, ignoreCase = true)

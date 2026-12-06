@@ -11,7 +11,6 @@ object JavDockConstants {
             listOf("javdock.com"),
         )
 
-    /** Origin of the iframe player; the HLS hosts check Origin/Referer against it. */
     const val PLAYER_ORIGIN = "https://video.javdock.com"
 
     data class Section(val key: String, val title: String, val path: String)
@@ -25,7 +24,6 @@ object JavDockConstants {
         Section("uncensored-top", "Uncensored: Most viewed", "/category/uncensored/filter/most-viewed/"),
     )
 
-    /** Sort options of a listing; [path] is the suffix appended to the listing path. */
     val ORDERS: List<Section> = listOf(
         Section("latest", "Latest", ""),
         Section("viewed", "Most viewed", "filter/most-viewed/"),
@@ -44,7 +42,6 @@ object JavDockConstants {
         }
     }
 
-    /** Links may carry a junk version prefix such as `/v10/`; it is not part of the real path. */
     private val VERSION_PREFIX = Regex("""^/v\d+(?=/)""")
     private val VIDEO_PATH = Regex("""^/video/([^/?#]+)/?$""")
     private val PAGE_SUFFIX = Regex("""/page/(\d+)/?$""")
@@ -62,7 +59,6 @@ object JavDockConstants {
         if (pathOrUrl.startsWith("http://") || pathOrUrl.startsWith("https://")) pathOrUrl
         else BASE_URL + (if (pathOrUrl.startsWith("/")) pathOrUrl else "/$pathOrUrl")
 
-    /** Path of the Nth page of a listing path (`/category/x/` -> `/category/x/page/2/`). */
     fun pagePath(path: String, page: Int): String {
         val base = path.replace(PAGE_SUFFIX, "").trimEnd('/') + "/"
         return if (page <= 1) base else "${base}page/$page/"
@@ -97,7 +93,6 @@ object JavDockConstants {
     fun videoUrl(code: String): String =
         "$BASE_URL/video/${java.net.URLEncoder.encode(code, "UTF-8").replace("+", "%20")}/"
 
-    /** Display form of a slug code, e.g. `mida-844-sub` -> `MIDA-844`. */
     private val JAV_CODE_REGEX = Regex("""^(\d{0,3}[A-Za-z]{2,7})-(\d{2,5})""")
 
     fun displayCode(code: String): String {

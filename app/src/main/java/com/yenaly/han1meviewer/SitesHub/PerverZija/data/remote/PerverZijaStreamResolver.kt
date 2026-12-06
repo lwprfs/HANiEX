@@ -50,7 +50,6 @@ object PerverZijaStreamResolver {
                 emptyList()
             } else {
                 val client = PerverZijaNetwork.sharedOkHttpClient
-                // Same order as the site's player: key first, then manifest.
                 val key = PerverZijaXsftk.fetchKey(client, clean, origin, boot)
                 val manifest = PerverZijaXsftk.fetchManifest(client, clean, origin, boot)
                 when {
@@ -81,7 +80,6 @@ object PerverZijaStreamResolver {
     private val BANDWIDTH_BY_HEIGHT = mapOf(240 to 400_000L, 360 to 600_000L, 480 to 820_000L,
         720 to 1_600_000L, 1080 to 3_300_000L, 1440 to 6_000_000L, 2160 to 12_000_000L)
 
-    /** Unique labels (the quality menu is keyed by label) and an "Auto" master when only variants exist. */
     private fun finalizeStreams(input: List<PerverZijaStream>): List<PerverZijaStream> {
         val variants = input.filter { it.height > 0 }.distinctBy { it.height }.sortedByDescending { it.height }
         val hasAuto = input.any { it.height == 0 && it.label.equals("Auto", true) }

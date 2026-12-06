@@ -111,7 +111,6 @@ fun RedGifsChoiceRow(
     )
 }
 
-/** Whether [source] has any image posts. Stays false until the check finishes, so empty Images tabs never show. */
 @Composable
 fun rememberHasImages(source: RedGifsFeedSource, vararg keys: Any?): Boolean {
     var has by remember(source, *keys) { mutableStateOf(false) }
@@ -121,10 +120,6 @@ fun rememberHasImages(source: RedGifsFeedSource, vararg keys: Any?): Boolean {
 
 private const val TAG_COLLAPSED_COUNT = 8
 
-/**
- * Colored, multi-select tag filter that collapses to a few chips and expands on demand.
- * Selected tags are drawn with inverted colors.
- */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun RedGifsTagFilter(
@@ -137,7 +132,6 @@ fun RedGifsTagFilter(
     if (tags.isEmpty()) return
     var expanded by rememberSaveable(tags) { mutableStateOf(false) }
     val visible = if (expanded) tags else {
-        // Keep selected tags visible even when collapsed.
         (tags.take(TAG_COLLAPSED_COUNT) + selected.filter { it in tags }).distinct()
     }
     val hidden = tags.size - visible.size

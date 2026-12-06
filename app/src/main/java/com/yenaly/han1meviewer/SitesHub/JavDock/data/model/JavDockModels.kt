@@ -33,7 +33,6 @@ data class JavDockLink(val title: String, val url: String) {
         get() = path
 }
 
-/** The data needed to ask `/api/play/` for the player URLs of a video page. */
 data class JavDockPlayerInfo(
     val postId: String,
     val live: String,

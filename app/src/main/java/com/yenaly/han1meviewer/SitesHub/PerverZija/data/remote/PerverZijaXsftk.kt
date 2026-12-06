@@ -49,10 +49,6 @@ internal object PerverZijaXsftk {
         return Boot(id, token)
     }
 
-    /**
-     * The player's API moved from `xs1.php?data=..&t=..&op=..` to
-     * `proto_api.php?data=..&op=..&vt=..` (see `XSFTK` in `ftk_engine.js`); the old endpoint is gone.
-     */
     fun apiUrl(origin: String, boot: Boot, op: String): String =
         "$origin/player/proto_api.php?data=${boot.id}&op=$op" +
             "&vt=${URLEncoder.encode(boot.token, "UTF-8")}"
@@ -84,7 +80,6 @@ internal object PerverZijaXsftk {
         return runCatching { Base64.getMimeDecoder().decode(t.replace('-', '+').replace('_', '/')) }.getOrNull()
     }
 
-    /** Key seeds tried in order; the first is the known scheme, the rest are fallbacks in case the site reshuffled it. */
     private fun keySeeds(boot: Boot) = listOf(
         "M|${boot.id}|${boot.token}",
         "M|${boot.token}|${boot.id}",
@@ -114,10 +109,6 @@ internal object PerverZijaXsftk {
     private fun printable(b: ByteArray, n: Int = 100) =
         String(b.take(n).toByteArray(), Charsets.ISO_8859_1).map { if (it in ' '..'~') it else '.' }.joinToString("")
 
-    /**
-     * AES-128 key for the `_enc` segments (16 raw bytes). The player requests it before the manifest
-     * and sends `X-XS-P: 1` with it.
-     */
     fun fetchKey(
         client: OkHttpClient,
         playerUrl: String,
@@ -148,7 +139,6 @@ internal object PerverZijaXsftk {
         origin: String,
         boot: Boot,
     ): String? = runCatching {
-        // The page's own script fetches the manifest with just a Referer (no X-XS-P, no Origin).
         val request = Request.Builder()
             .url(apiUrl(origin, boot, "manifest"))
             .header("Referer", playerUrl)
@@ -211,7 +201,6 @@ internal object PerverZijaXsftk {
     private val STRICT_HEIGHT = Regex("""^(?:[A-Za-z_-]{0,8}|\d{3,4}x)(\d{3,4})\s*p?$""", RegexOption.IGNORE_CASE)
     private val LABEL_HEIGHT = Regex("""(?<!\d)(\d{3,4})\s*p\b""", RegexOption.IGNORE_CASE)
 
-    /** Only accepts quality-looking text ("1080", "720p", "q480", "1920x1080"), never ids or sizes. */
     private fun heightFromText(text: String): Int {
         val t = text.trim()
         val m = STRICT_HEIGHT.find(t)?.groupValues?.get(1) ?: LABEL_HEIGHT.find(t)?.groupValues?.get(1)
@@ -227,7 +216,6 @@ internal object PerverZijaXsftk {
         }.getOrNull()
     }
 
-    /** Height of a media playlist, read from its first segment path (`/1080_enc/...`). */
     internal fun heightFromPlayable(url: String): Int {
         heightFromUrl(url).let { if (it > 0) return it }
         val text = decodeHlsDataUri(url) ?: return 0
@@ -257,7 +245,6 @@ internal object PerverZijaXsftk {
         else -> null
     }
 
-    /** Turn a JSON list of segments into an inline HLS media playlist (same shape the site's player builds). */
     private fun playlistFromSegments(array: JSONArray): String? {
         if (array.length() < 2) return null
         val segments = (0 until array.length()).map { segmentOf(array.opt(it)) ?: return null }
@@ -283,18 +270,6 @@ internal object PerverZijaXsftk {
     private fun plainNumber(d: Double): String =
         BigDecimal.valueOf(d).stripTrailingZeros().toPlainString()
 
-    /**
-     * Current manifest shape, as consumed by the site's own player:
-     *
-     *     { "cdn": ["host1", "host2", ...],
-     *       "480":  { "durs": [1.24, 10, ...], "td": 10, "bw": .., "res": "854x480" },
-     *       "720":  { ... }, "1080": { ... } }
-     *
-     * Segment `i` of quality `q` lives at `https://<cdn[i % n]>/cdn/down/<id>/<q>_enc/<q><i>.html` and is
-     * AES-128-CBC encrypted with [key], IV = segment index (big endian). That is exactly HLS AES-128 with the
-     * implicit sequence-number IV, so each quality becomes an inline media playlist with an `#EXT-X-KEY`
-     * (key embedded as a `data:` URI) and ExoPlayer / HlsDownloader decrypt it natively.
-     */
     fun streamsFromCdnManifest(
         json: String,
         boot: Boot,
