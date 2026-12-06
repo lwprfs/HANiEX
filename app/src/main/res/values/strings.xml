@@ -4431,4 +4431,10 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="javguru_label">廠牌</string>
     <string name="cross_all_sites">全部</string>
     <string name="cross_search_on">搜尋範圍</string>
+    <!-- JavGuru comments -->
+    <string name="javguru_comment_name">名稱</string>
+    <string name="javguru_comment_email">電子郵件（選填）</string>
+    <string name="javguru_comment_name_title">以此名稱發表</string>
+    <string name="javguru_comment_post_failed">無法發表留言</string>
+    <string name="javguru_comment_pending">留言已送出，審核後可能才會顯示。</string>
 </resources>

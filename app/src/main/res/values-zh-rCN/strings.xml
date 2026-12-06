@@ -2254,4 +2254,10 @@
     <string name="javguru_label">厂牌</string>
     <string name="cross_all_sites">全部</string>
     <string name="cross_search_on">搜索范围</string>
+    <!-- JavGuru comments -->
+    <string name="javguru_comment_name">昵称</string>
+    <string name="javguru_comment_email">邮箱（选填）</string>
+    <string name="javguru_comment_name_title">以此名称发表</string>
+    <string name="javguru_comment_post_failed">无法发表评论</string>
+    <string name="javguru_comment_pending">评论已提交，审核后可能才会显示。</string>
 </resources>

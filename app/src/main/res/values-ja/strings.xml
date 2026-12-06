@@ -2254,4 +2254,10 @@ hanime1.me以外のドメインは、特定の時間帯にhanime1.meにリダイ
     <string name="javguru_label">レーベル</string>
     <string name="cross_all_sites">すべて</string>
     <string name="cross_search_on">検索先</string>
+    <!-- JavGuru comments -->
+    <string name="javguru_comment_name">名前</string>
+    <string name="javguru_comment_email">メール（任意）</string>
+    <string name="javguru_comment_name_title">この名前で投稿</string>
+    <string name="javguru_comment_post_failed">コメントを投稿できませんでした</string>
+    <string name="javguru_comment_pending">コメントを送信しました。承認後に表示される場合があります。</string>
 </resources>

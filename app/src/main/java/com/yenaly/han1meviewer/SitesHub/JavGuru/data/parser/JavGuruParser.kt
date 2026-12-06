@@ -2,6 +2,8 @@ package com.yenaly.han1meviewer.SitesHub.JavGuru.data.parser
 
 import android.util.Base64
 import com.yenaly.han1meviewer.SitesHub.JavGuru.common.JavGuruConstants
+import com.yenaly.han1meviewer.SitesHub.JavGuru.data.model.JavGuruComment
+import com.yenaly.han1meviewer.SitesHub.JavGuru.data.model.JavGuruComments
 import com.yenaly.han1meviewer.SitesHub.JavGuru.data.model.JavGuruDetail
 import com.yenaly.han1meviewer.SitesHub.JavGuru.data.model.JavGuruEntity
 import com.yenaly.han1meviewer.SitesHub.JavGuru.data.model.JavGuruIndexPage
@@ -226,6 +228,41 @@ object JavGuruParser {
             tags = linksOf("tag"),
             servers = parseServers(html, doc),
             related = related,
+            comments = parseComments(doc, html),
         )
+    }
+
+    private val COMMENT_ID_REGEX = Regex("wpd-comm-(\\d+)_(\\d+)")
+    private val COMMENT_LEVEL_REGEX = Regex("wpd_comment_level-(\\d+)")
+    private val NONCE_NAME_REGEX = Regex("\"nonceName\":\"([^\"]+)\"")
+    private val BR_REGEX = Regex("(?i)<br\\s*/?>")
+    private val P_END_REGEX = Regex("(?i)</p>\\s*")
+    private val BLANK_LINES_REGEX = Regex("\n{3,}")
+
+    fun parseComments(html: String): JavGuruComments =
+        parseComments(Jsoup.parse(html, JavGuruConstants.BASE_URL), html)
+
+    fun parseComments(doc: org.jsoup.nodes.Document, html: String = ""): JavGuruComments {
+        doc.outputSettings().prettyPrint(false)
+        val items = doc.select("div.wpd-comment").mapNotNull { el ->
+            val ids = COMMENT_ID_REGEX.find(el.id()) ?: return@mapNotNull null
+            val textEl = el.selectFirst(".wpd-comment-text") ?: return@mapNotNull null
+            val raw = textEl.html().replace(BR_REGEX, "\n").replace(P_END_REGEX, "\n\n")
+            val text = Jsoup.parse(raw).wholeText().replace(BLANK_LINES_REGEX, "\n\n").trim()
+            if (text.isBlank()) return@mapNotNull null
+            JavGuruComment(
+                id = ids.groupValues[1],
+                parentId = ids.groupValues[2],
+                depth = COMMENT_LEVEL_REGEX.find(el.className())?.groupValues?.get(1)?.toIntOrNull() ?: 1,
+                author = el.selectFirst(".wpd-comment-author")?.text()?.trim().orEmpty().ifBlank { "Anonymous" },
+                text = text,
+                date = el.selectFirst(".wpd-comment-date")?.text()?.trim().orEmpty(),
+                replyTo = el.selectFirst(".wpd-reply-to a")?.text()?.trim().orEmpty(),
+            )
+        }.distinctBy { it.id }
+        val count = doc.selectFirst(".wpd-thread-info")?.attr("data-comments-count")
+            ?.toIntOrNull() ?: items.size
+        val nonceName = NONCE_NAME_REGEX.find(html)?.groupValues?.get(1) ?: "wpdiscuz_nonce"
+        return JavGuruComments(count = count, items = items, nonceName = nonceName)
     }
 }

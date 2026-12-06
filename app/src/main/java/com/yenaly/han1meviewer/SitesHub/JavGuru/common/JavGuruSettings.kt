@@ -10,6 +10,9 @@ object JavGuruSettings {
     private const val KEY_SUB_LANGUAGE = "javguru_subtitlecat_language"
     private const val KEY_SUB_TRANSLATE = "javguru_subtitlecat_translate"
 
+    private const val KEY_COMMENT_NAME = "javguru_comment_name"
+    private const val KEY_COMMENT_EMAIL = "javguru_comment_email"
+
     private val sp get() = SettingsStore.preferences
 
     var preferredQuality: String
@@ -42,6 +45,18 @@ object JavGuruSettings {
         get() = sp.getBoolean(KEY_SUB_TRANSLATE, true)
         set(value) {
             sp.edit().putBoolean(KEY_SUB_TRANSLATE, value).apply()
+        }
+
+    var commentName: String
+        get() = sp.getString(KEY_COMMENT_NAME, null).orEmpty()
+        set(value) {
+            sp.edit().putString(KEY_COMMENT_NAME, value).apply()
+        }
+
+    var commentEmail: String
+        get() = sp.getString(KEY_COMMENT_EMAIL, null).orEmpty()
+        set(value) {
+            sp.edit().putString(KEY_COMMENT_EMAIL, value).apply()
         }
 
     fun resetToDefaults() {

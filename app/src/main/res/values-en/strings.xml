@@ -4390,4 +4390,10 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="javguru_label">Label</string>
     <string name="cross_all_sites">All</string>
     <string name="cross_search_on">Search on</string>
+    <!-- JavGuru comments -->
+    <string name="javguru_comment_name">Name</string>
+    <string name="javguru_comment_email">Email (optional)</string>
+    <string name="javguru_comment_name_title">Post as</string>
+    <string name="javguru_comment_post_failed">Couldn\'t post comment</string>
+    <string name="javguru_comment_pending">Comment sent. It may appear after moderation.</string>
 </resources>

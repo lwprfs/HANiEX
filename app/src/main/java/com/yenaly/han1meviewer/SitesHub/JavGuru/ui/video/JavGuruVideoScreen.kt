@@ -716,6 +716,10 @@ private fun JavGuruVideoContent(
                 }
             }
         }
+
+        item(key = "comments") {
+            JavGuruCommentsSection(viewModel = viewModel)
+        }
     }
 }
 

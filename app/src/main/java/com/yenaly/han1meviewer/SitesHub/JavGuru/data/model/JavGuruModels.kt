@@ -42,6 +42,7 @@ data class JavGuruDetail(
     val tags: List<JavGuruLink>,
     val servers: List<JavGuruServer>,
     val related: List<HanimeInfo>,
+    val comments: JavGuruComments = JavGuruComments(),
 )
 
 data class JavGuruStream(
@@ -51,4 +52,20 @@ data class JavGuruStream(
     val referer: String,
 
     val height: Int = 0,
+)
+
+data class JavGuruComment(
+    val id: String,
+    val parentId: String,
+    val depth: Int,
+    val author: String,
+    val text: String,
+    val date: String,
+    val replyTo: String = "",
+)
+
+data class JavGuruComments(
+    val count: Int = 0,
+    val items: List<JavGuruComment> = emptyList(),
+    val nonceName: String = "wpdiscuz_nonce",
 )

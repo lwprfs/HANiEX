@@ -7,6 +7,8 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yenaly.han1meviewer.SitesHub.JavGuru.common.JavGuruSettings
+import com.yenaly.han1meviewer.SitesHub.JavGuru.data.model.JavGuruComment
+import com.yenaly.han1meviewer.SitesHub.JavGuru.data.model.JavGuruComments
 import com.yenaly.han1meviewer.SitesHub.JavGuru.data.model.JavGuruDetail
 import com.yenaly.han1meviewer.SitesHub.JavGuru.data.model.JavGuruServer
 import com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote.JavGuruRepo
@@ -33,6 +35,12 @@ sealed interface JavGuruStreamState {
     data object Success : JavGuruStreamState
 }
 
+data class JavGuruCommentsState(
+    val comments: JavGuruComments = JavGuruComments(),
+    val posting: Boolean = false,
+    val message: String? = null,
+)
+
 class JavGuruVideoViewModel : ViewModel() {
 
     private companion object {
@@ -47,6 +55,9 @@ class JavGuruVideoViewModel : ViewModel() {
 
     private val _streamState = MutableStateFlow<JavGuruStreamState>(JavGuruStreamState.Idle)
     val streamState: StateFlow<JavGuruStreamState> = _streamState.asStateFlow()
+
+    private val _comments = MutableStateFlow(JavGuruCommentsState())
+    val comments: StateFlow<JavGuruCommentsState> = _comments.asStateFlow()
 
     private val _selectedServer = MutableStateFlow(-1)
     val selectedServer: StateFlow<Int> = _selectedServer.asStateFlow()
@@ -64,6 +75,7 @@ class JavGuruVideoViewModel : ViewModel() {
         loadJob?.cancel()
         streamJob?.cancel()
         _detailState.value = JavGuruDetailState.Loading
+        _comments.value = JavGuruCommentsState()
         _streamState.value = JavGuruStreamState.Idle
         _selectedServer.value = -1
         _playerState.update {
@@ -73,6 +85,7 @@ class JavGuruVideoViewModel : ViewModel() {
             JavGuruRepo.detail(code)
                 .onSuccess { detail ->
                     _detailState.value = JavGuruDetailState.Success(detail)
+                    _comments.value = JavGuruCommentsState(comments = detail.comments)
                     resolveAuto(detail)
                 }
                 .onFailure {
@@ -148,6 +161,44 @@ class JavGuruVideoViewModel : ViewModel() {
             )
         }
     }
+
+    fun postComment(name: String, email: String, text: String, parent: JavGuruComment?) {
+        val code = currentCode
+        if (code.isBlank() || _comments.value.posting) return
+        val before = _comments.value.comments
+        viewModelScope.launch {
+            _comments.update { it.copy(posting = true) }
+            JavGuruRepo.postComment(code, name, email, text, parent, before.nonceName)
+                .onSuccess {
+                    JavGuruSettings.commentName = name
+                    JavGuruSettings.commentEmail = email
+                    val refreshed = JavGuruRepo.comments(code).getOrNull()
+                    val appeared = refreshed != null && refreshed.items.size > before.items.size
+                    _comments.update { state ->
+                        state.copy(
+                            comments = refreshed ?: state.comments,
+                            posting = false,
+                            message = applicationContext.getString(
+                                if (appeared) R.string.xh_comment_posted
+                                else R.string.javguru_comment_pending
+                            ),
+                        )
+                    }
+                }
+                .onFailure { e ->
+                    Log.e(TAG, "post comment failed", e)
+                    _comments.update { state ->
+                        state.copy(
+                            posting = false,
+                            message = applicationContext.getString(R.string.javguru_comment_post_failed) +
+                                e.message?.takeIf { it.isNotBlank() }?.let { ": $it" }.orEmpty(),
+                        )
+                    }
+                }
+        }
+    }
+
+    fun consumeCommentMessage() = _comments.update { it.copy(message = null) }
 
     fun setQuality(quality: String) {
         val url = _playerState.value.qualityOptions[quality] ?: return
