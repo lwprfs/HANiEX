@@ -12,9 +12,13 @@ import java.net.URI
 
 class HProxySelector : ProxySelector() {
 
-    private val alternative: ProxySelector = getDefault() ?: NullProxySelector
-
     companion object {
+        /**
+         * 平台默认的 ProxySelector。首个实例在 HanimeApplication 调用 setDefault 之前创建，
+         * 那时拿到的才是平台默认；放在这里，之后创建的实例拿到的仍是它，而不是应用自己。
+         */
+        private val systemDefault: ProxySelector = getDefault() ?: NullProxySelector
+
         const val TYPE_DIRECT = 0
         const val TYPE_SYSTEM = 1
         const val TYPE_HTTP = 2
@@ -69,10 +73,10 @@ class HProxySelector : ProxySelector() {
 
         if (type == TYPE_DIRECT) return mutableListOf(Proxy.NO_PROXY)
 
-        return alternative.select(uri)
+        return systemDefault.select(uri)
     }
 
     override fun connectFailed(uri: URI?, sa: SocketAddress?, ioe: IOException?) {
-
+        systemDefault.connectFailed(uri, sa, ioe)
     }
 }

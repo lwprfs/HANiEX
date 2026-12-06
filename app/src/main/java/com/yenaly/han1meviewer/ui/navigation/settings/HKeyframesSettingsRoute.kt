@@ -24,6 +24,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.logic.entity.HKeyframeEntity
+import com.yenaly.han1meviewer.logic.entity.HKeyframeJson
 import com.yenaly.han1meviewer.ui.component.ConfirmDialog
 import com.yenaly.han1meviewer.ui.component.GlobalToasts
 import com.yenaly.han1meviewer.ui.screen.settings.HKeyframeSettingsScreen
@@ -133,7 +134,7 @@ private fun parseSharedHKeyframe(content: String): HKeyframeEntity? {
         val matchResult = shareRegex.find(content) ?: return@runCatching null
         val (toBase64) = matchResult.destructured
         val toJson = String(Base64.decode(toBase64.toByteArray(), Base64.DEFAULT))
-        Json.decodeFromString<HKeyframeEntity>(toJson)
+        HKeyframeJson.decodeFromString<HKeyframeEntity>(toJson)
     }.getOrNull()
 }
 

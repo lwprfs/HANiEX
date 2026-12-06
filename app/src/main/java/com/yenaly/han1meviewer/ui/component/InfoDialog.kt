@@ -1,10 +1,8 @@
 package com.yenaly.han1meviewer.ui.component
 
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.yenaly.han1meviewer.R
@@ -21,14 +19,13 @@ fun InfoDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit = onConfirm,
 ) {
-    if (!visible) return
-
-    val windowHeightPx = LocalWindowInfo.current.containerSize.height
-    AlertDialog(
-        onDismissRequest = { if (cancelable) onDismiss() },
-        title = { Text(text = title) },
-
-        text = content ?: message?.let { { DialogBody(windowHeightPx) { Text(text = it) } } },
+    HanimeDialog(
+        visible = visible,
+        title = title,
+        onDismiss = onDismiss,
+        cancelable = cancelable,
+        message = message,
+        content = content,
         confirmButton = {
             TextButton(onClick = onConfirm) {
                 Text(text = confirmText)

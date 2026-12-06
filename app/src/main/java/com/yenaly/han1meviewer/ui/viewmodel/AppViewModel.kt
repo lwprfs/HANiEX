@@ -50,6 +50,8 @@ object AppViewModel : BaseViewModel(application), IHCsrfToken {
         viewModelScope.launch(Dispatchers.Main) {
             Preferences.loginStateFlow.collect { isLogin ->
                 Log.d("LoginState", "isLogin: $isLogin")
+                // 登出 / 登录态失效后不再保留旧会话的 CSRF token，避免后续请求带旧令牌被 419
+                if (!isLogin) csrfToken = null
                 Firebase.crashlytics.setCustomKeys {
                     key(FirebaseConstants.LOGIN_STATE, isLogin)
                 }

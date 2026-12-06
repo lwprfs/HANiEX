@@ -94,6 +94,8 @@ object NetworkRepo {
         }
         emit(WebsiteState.Success(Parser.hanimePreviewFromSearch(list)))
     }.catch { e ->
+        // 取消不是网络错误，直接抛出，不上报
+        if (e is CancellationException) throw e
         HAnalytics.logNetworkError("preview", e)
         emit(WebsiteState.Error(handleException(e)))
     }.flowOn(Dispatchers.IO)
@@ -569,6 +571,8 @@ object NetworkRepo {
             emit(WebsiteState.Error(IllegalStateException(getString(R.string.account_or_password_wrong))))
         }
     }.catch { e ->
+        // 取消不是网络错误，直接抛出，不上报
+        if (e is CancellationException) throw e
         HAnalytics.logNetworkError("login", e)
         emit(WebsiteState.Error(handleException(e)))
     }.flowOn(Dispatchers.IO)
@@ -588,6 +592,8 @@ object NetworkRepo {
             requestResult.throwRequestException()
         }
     }.catch { e ->
+        // 取消不是网络错误，直接抛出，不上报
+        if (e is CancellationException) throw e
         HAnalytics.logNetworkError(source, e)
         emit(WebsiteState.Error(handleException(e)))
     }.flowOn(Dispatchers.IO)
@@ -605,6 +611,8 @@ object NetworkRepo {
             requestResult.throwRequestException()
         }
     }.catch { e ->
+        // 取消不是网络错误，直接抛出，不上报
+        if (e is CancellationException) throw e
         HAnalytics.logNetworkError(source, e)
         emit(PageLoadingState.Error(handleException(e)))
     }.flowOn(Dispatchers.IO)
@@ -622,6 +630,8 @@ object NetworkRepo {
             requestResult.throwRequestException()
         }
     }.catch { e ->
+        // 取消不是网络错误，直接抛出，不上报
+        if (e is CancellationException) throw e
         HAnalytics.logNetworkError(source, e)
         emit(VideoLoadingState.Error(handleException(e)))
     }.flowOn(Dispatchers.IO)

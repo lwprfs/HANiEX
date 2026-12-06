@@ -598,6 +598,8 @@
     <string name="updating">更新中…</string>
     <string name="changing">更改中…</string>
     <string name="title_activity_qrcode_scanner">手動錄入cookies</string>
+    <string name="title_activity_manual_cookies">手動錄入cookies</string>
+    <string name="manual_input_cookies">手動錄入cookies</string>
     <string name="scan_for_cookies">手動錄入cookies</string>
     <string name="cookies_import_desc">引導圖片</string>
     <string name="cookies_import_title">如何導入</string>

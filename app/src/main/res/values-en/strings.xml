@@ -579,6 +579,8 @@ Recommendations are as follows:\n
     <string name="updating">Updating…</string>
     <string name="changing">Changing…</string>
     <string name="title_activity_qrcode_scanner">Manual Cookies Input</string>
+    <string name="title_activity_manual_cookies">Manual Cookies Input</string>
+    <string name="manual_input_cookies">Manual Cookies Input</string>
     <string name="scan_for_cookies">Manual Cookies Input</string>
     <string name="cookies_import_desc">Guide</string>
     <string name="cookies_import_title">How to import</string>

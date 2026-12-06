@@ -288,9 +288,10 @@ class HanimeDownloadWorker(
     private suspend fun createNewRaf(file: File): HanimeDownloadEntity? {
         return withContext(Dispatchers.IO) {
             var raf: RandomAccessFile? = null
+            var safUri: Uri? = null
             try {
 
-                val safUri = SafFileManager.getDownloadVideoFileUri(context, videoCode, createVideoName(hanimeName, quality, videoType))
+                safUri = SafFileManager.getDownloadVideoFileUri(context, videoCode, createVideoName(hanimeName, quality, videoType))
                 Log.i(TAG, "SAF uri resolved: ${safUri != null}")
                 if (safUri != null) {
                     context.contentResolver.openFileDescriptor(safUri, "rw")?.closeQuietly()
@@ -302,6 +303,7 @@ class HanimeDownloadWorker(
                 val len = fetchContentLength()
                 if (len == null) {
                     Log.e(TAG, "❌ 文件长度获取失败：videoCode=${videoCode.logId()}, url host=${downloadUrl.logHost()}")
+                    SafFileManager.cleanupFailedDownload(context, videoCode, file.name, safUri)
                     return@withContext null
                 }
                 Log.i(TAG, "文件长度获取成功：videoCode=${videoCode.logId()}, length=$len")
@@ -334,11 +336,8 @@ class HanimeDownloadWorker(
                 }
                 lastSetupError = e
                 e.printStackTrace()
-                if (file.exists() && file.length() == 0L) {
-                    dbScope.launch {
-                        HFileManager.getDownloadVideoFolder(context, videoCode).deleteRecursively()
-                    }
-                }
+                // 同时覆盖 SAF 与私有目录：SAF 模式下 [file] 并不存在，原先的判断清理不到
+                SafFileManager.cleanupFailedDownload(context, videoCode, file.name, safUri)
             } finally {
                 raf?.closeQuietly()
             }

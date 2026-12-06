@@ -32,7 +32,7 @@ object ServiceCreator {
     )
 
     private val downloadSpeedLimitInterceptor by unsafeLazy {
-        SpeedLimitInterceptor(maxSpeed = Preferences.downloadSpeedLimit)
+        SpeedLimitInterceptor { Preferences.downloadSpeedLimit }
     }
 
     private val dns = HDns()
