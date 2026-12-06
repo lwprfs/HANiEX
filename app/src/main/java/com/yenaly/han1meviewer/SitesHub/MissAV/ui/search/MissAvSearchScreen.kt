@@ -147,8 +147,6 @@ fun MissAvSearchScreen(
         mutableStateOf(if (viewModel.hasSearched.value) viewModel.submittedQuery else "")
     }
     val crossActive = crossEnabled && hasSearched && CrossSiteSearch.looksLikeJavCode(submittedQuery)
-    // The text differs from the search that is on screen: show suggestions instead of the old
-    // results until the user actually presses search.
     val isEditing = hasSearched && searchQuery.trim() != submittedQuery
     val typedHistory = remember(recentHistory, searchQuery) {
         val typed = searchQuery.trim()

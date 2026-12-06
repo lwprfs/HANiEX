@@ -78,18 +78,12 @@ class MissAvViewModel(application: Application) : AndroidViewModel(application) 
 
     private var searchJob: Job? = null
 
-    /**
-     * The criteria of the search that was actually submitted. The editable fields above change on
-     * every keystroke, so next-page loads, retries and pull-to-refresh must use this snapshot,
-     * otherwise a half-typed query would be mixed into the previous search's results.
-     */
     private var activeQuery = ""
     private var activeSort: String? = null
     private var activeFilter: String? = null
     private var activeGenre: String? = null
     private var pageFailed = false
 
-    /** Query of the search that is currently displayed (not what is being typed). */
     val submittedQuery: String get() = activeQuery
 
     fun setSearchQuery(query: String) { _searchQuery.value = query }
@@ -119,7 +113,6 @@ class MissAvViewModel(application: Application) : AndroidViewModel(application) 
         pageFailed = false
     }
 
-    /** Re-runs the last submitted search (pull-to-refresh / retry), ignoring unsent edits. */
     fun refreshSearch() {
         if (!_hasSearched.value) return
         performSearch(resetPage = true, useSubmitted = true)
@@ -201,8 +194,6 @@ class MissAvViewModel(application: Application) : AndroidViewModel(application) 
 
     private fun failPage(wasReset: Boolean) {
         if (!wasReset) {
-            // The page was never loaded: step back so a retry asks for the same page again
-            // instead of silently skipping it, and stop the automatic load-more loop.
             _currentPage.value = (_currentPage.value - 1).coerceAtLeast(1)
             pageFailed = true
         }

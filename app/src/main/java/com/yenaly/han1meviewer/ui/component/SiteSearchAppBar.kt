@@ -39,10 +39,6 @@ import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.search.SearchAppBar
 
-/**
- * Per-site list of recent search texts, shown on every site's search page the same way
- * Hanime1 shows its "Recent searches".
- */
 object SiteSearchHistory {
 
     private const val MAX_ENTRIES = 30
@@ -110,11 +106,6 @@ fun SiteSearchAppBar(
     }
 }
 
-/**
- * Empty state of a site's search page. With [site] and [onPick] it shows the site's recent
- * searches (filtered by what is being typed), like Hanime1's search page; with no history yet
- * it falls back to the plain [text] prompt.
- */
 @Composable
 fun SiteSearchPrompt(
     text: String,
@@ -132,7 +123,6 @@ fun SiteSearchPrompt(
     }
 }
 
-/** True when [site] has recent searches that match what is being typed in [query]. */
 fun siteHasRecentSearches(site: SiteType, query: String): Boolean {
     val typed = query.trim()
     val all = SiteSearchHistory.load(site)
@@ -140,10 +130,6 @@ fun siteHasRecentSearches(site: SiteType, query: String): Boolean {
     else all.any { it.contains(typed, ignoreCase = true) }
 }
 
-/**
- * Hanime1-style "Recent searches" list for [site]. Shows [fallback] when there is nothing to
- * list (no history, or nothing matches the typed [query]).
- */
 @Composable
 fun SiteRecentSearches(
     site: SiteType,

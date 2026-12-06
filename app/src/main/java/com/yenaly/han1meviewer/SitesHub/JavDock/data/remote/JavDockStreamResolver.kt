@@ -88,14 +88,28 @@ object JavDockStreamResolver {
                 }
                 Log.w(TAG, "playlist rejected: ${candidate.substringBefore('?')}")
             }
+            var streamReferer = referer
             if (master == null && fromPage.isEmpty()) {
-                master = JavDockWebSniffer.sniff(playerUrl, JavDockConstants.BASE_URL + "/") { url ->
-                    fetchPlaylist(url, referer)?.also { masterText = it } != null
+                val sniffed = JavDockWebSniffer.sniff(playerUrl, JavDockConstants.BASE_URL + "/") { s ->
+                    val pageReferer = s.referer?.let(::originOf)?.let { "$it/" }
+                    val attempts = listOfNotNull(pageReferer, referer).distinct()
+                    attempts.firstNotNullOfOrNull { ref ->
+                        fetchPlaylist(s.url, ref)?.let { text -> ref to text }
+                    }?.also { (ref, text) ->
+                        masterText = text
+                        streamReferer = ref
+                    } != null
+                }
+                if (sniffed != null) {
+                    master = sniffed.url
+                    if (masterText == null) {
+                        streamReferer = sniffed.referer?.let(::originOf)?.let { "$it/" } ?: referer
+                    }
                 }
             }
             val found = master ?: return@withContext emptyList()
             Log.d(TAG, "playlist for ${detail.code}: ${found.substringBefore('?')}")
-            expandHls(JavDockStream(found, "Auto", referer), masterText)
+            expandHls(JavDockStream(found, "Auto", streamReferer), masterText)
         }
 
     private fun decodeUrl(postId: String, encoded: String): String? =
@@ -148,8 +162,15 @@ object JavDockStreamResolver {
             .header("Origin", referer.trimEnd('/'))
             .build()
         JavDockNetwork.streamClient.newCall(request).execute().use { resp ->
-            if (!resp.isSuccessful) return@use null
+            if (!resp.isSuccessful) {
+                Log.w(TAG, "playlist HTTP ${resp.code}: ${url.substringBefore('?')} (referer=$referer)")
+                return@use null
+            }
             resp.body.string().takeIf { it.trimStart().startsWith("#EXTM3U") }
+                ?: run {
+                    Log.w(TAG, "not an m3u8: ${url.substringBefore('?')}")
+                    null
+                }
         }
     }.onFailure { Log.w(TAG, "playlist fetch failed: ${url.substringBefore('?')}", it) }.getOrNull()
 
