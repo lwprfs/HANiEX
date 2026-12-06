@@ -104,6 +104,7 @@ fun JavMostSearchScreen(
     Scaffold(
         topBar = {
             SiteSearchAppBar(
+                historySite = SiteType.JAVMOST,
                 query = query,
                 onQueryChange = { query = it },
                 onSubmit = { submitted = query.trim() },
@@ -126,7 +127,12 @@ fun JavMostSearchScreen(
                 )
             }
             if (submitted.isBlank()) {
-                SiteSearchPrompt(stringResource(R.string.javmost_search_prompt))
+                SiteSearchPrompt(
+    stringResource(R.string.javmost_search_prompt),
+    site = SiteType.JAVMOST,
+    query = query,
+    onPick = { query = it; submitted = it.trim() },
+)
             } else if (crossActive && !(state.items.isEmpty() && state.isLoading)) {
                 CrossSiteResultsGrid(
                     ownSite = SiteType.JAVMOST,

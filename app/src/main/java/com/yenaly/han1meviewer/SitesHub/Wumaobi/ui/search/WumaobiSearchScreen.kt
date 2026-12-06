@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Wumaobi.ui.search
 
+import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Column
@@ -71,6 +72,7 @@ fun WumaobiSearchScreen(
     Scaffold(
         topBar = {
             SiteSearchAppBar(
+                historySite = SiteType.WUMAOBI,
                 query = query,
                 onQueryChange = { query = it },
                 onSubmit = { submitted = query.trim() },
@@ -84,7 +86,12 @@ fun WumaobiSearchScreen(
             .fillMaxSize()
             .padding(padding)) {
             if (submitted.isBlank()) {
-                SiteSearchPrompt(stringResource(R.string.wumaobi_search_prompt))
+                SiteSearchPrompt(
+    stringResource(R.string.wumaobi_search_prompt),
+    site = SiteType.WUMAOBI,
+    query = query,
+    onPick = { query = it; submitted = it.trim() },
+)
             } else {
                 WumaobiVideoGrid(
                     state = state,

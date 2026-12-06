@@ -78,6 +78,20 @@ class MissAvViewModel(application: Application) : AndroidViewModel(application) 
 
     private var searchJob: Job? = null
 
+    /**
+     * The criteria of the search that was actually submitted. The editable fields above change on
+     * every keystroke, so next-page loads, retries and pull-to-refresh must use this snapshot,
+     * otherwise a half-typed query would be mixed into the previous search's results.
+     */
+    private var activeQuery = ""
+    private var activeSort: String? = null
+    private var activeFilter: String? = null
+    private var activeGenre: String? = null
+    private var pageFailed = false
+
+    /** Query of the search that is currently displayed (not what is being typed). */
+    val submittedQuery: String get() = activeQuery
+
     fun setSearchQuery(query: String) { _searchQuery.value = query }
 
     fun setSort(sort: String?) { _selectedSort.value = sort }
@@ -89,7 +103,7 @@ class MissAvViewModel(application: Application) : AndroidViewModel(application) 
     fun resetSearch() {
         searchJob?.cancel()
         _searchQuery.value = ""
-        _selectedSort.value = null
+        _selectedSort.value = SiteSearchSettings.defaultSort(SiteType.MISSAV)
         _selectedFilter.value = null
         _selectedGenre.value = null
         _currentPage.value = 1
@@ -98,22 +112,42 @@ class MissAvViewModel(application: Application) : AndroidViewModel(application) 
         _isLoadingMore.value = false
         _searchResults.value = emptyList()
         _searchFlow.value = null
+        activeQuery = ""
+        activeSort = null
+        activeFilter = null
+        activeGenre = null
+        pageFailed = false
     }
 
-    fun performSearch(resetPage: Boolean = true) {
+    /** Re-runs the last submitted search (pull-to-refresh / retry), ignoring unsent edits. */
+    fun refreshSearch() {
+        if (!_hasSearched.value) return
+        performSearch(resetPage = true, useSubmitted = true)
+    }
+
+    fun performSearch(resetPage: Boolean = true, useSubmitted: Boolean = false) {
         searchJob?.cancel()
         if (resetPage) {
+            if (!useSubmitted) {
+                activeQuery = _searchQuery.value.trim()
+                activeSort = _selectedSort.value
+                activeFilter = _selectedFilter.value
+                activeGenre = _selectedGenre.value
+            }
             _currentPage.value = 1
             _searchResults.value = emptyList()
             _hasMorePages.value = true
+            pageFailed = false
         }
         _hasSearched.value = true
         _isLoadingMore.value = true
 
-        val query = _searchQuery.value
+        val query = activeQuery
+        val sort = activeSort
+        val filter = activeFilter
         val isBrowsing = query.isBlank()
         val genreToUse = if (isBrowsing) {
-            _selectedGenre.value ?: MissAvOptions.DEFAULT_GENRE_KEY
+            activeGenre ?: MissAvOptions.DEFAULT_GENRE_KEY
         } else {
             MissAvOptions.DEFAULT_GENRE_KEY
         }
@@ -123,11 +157,11 @@ class MissAvViewModel(application: Application) : AndroidViewModel(application) 
             runCatching {
                 val flow = when {
                     genreToUse != MissAvOptions.DEFAULT_GENRE_KEY && query.isBlank() ->
-                        MissAvNetworkRepo.getGenreVideos(genreToUse, page, _selectedSort.value, _selectedFilter.value)
+                        MissAvNetworkRepo.getGenreVideos(genreToUse, page, sort, filter)
                     query.isNotBlank() ->
-                        MissAvNetworkRepo.searchVideos(query, page, _selectedSort.value, _selectedFilter.value)
+                        MissAvNetworkRepo.searchVideos(query, page, sort, filter)
                     else ->
-                        MissAvNetworkRepo.getGenreVideos(genreToUse, page, _selectedSort.value, _selectedFilter.value)
+                        MissAvNetworkRepo.getGenreVideos(genreToUse, page, sort, filter)
                 }
                 flow.collect { state ->
                     if (!isActive) return@collect
@@ -143,6 +177,7 @@ class MissAvViewModel(application: Application) : AndroidViewModel(application) 
                                 _hasMorePages.value = false
                                 _searchFlow.value = PageLoadingState.NoMoreData
                             }
+                            pageFailed = false
                             _isLoadingMore.value = false
                         }
                         is PageLoadingState.NoMoreData -> {
@@ -150,30 +185,36 @@ class MissAvViewModel(application: Application) : AndroidViewModel(application) 
                             _isLoadingMore.value = false
                         }
                         is PageLoadingState.Error -> {
-                            _isLoadingMore.value = false
+                            failPage(resetPage)
                         }
                         is PageLoadingState.Loading -> Unit
                     }
                 }
             }.onFailure { e ->
+                if (e is kotlinx.coroutines.CancellationException) throw e
                 Log.e(TAG, "performSearch failure", e)
                 _searchFlow.value = PageLoadingState.Error(e)
-                _isLoadingMore.value = false
+                failPage(resetPage)
             }
         }
     }
 
-    fun loadNextPage() {
+    private fun failPage(wasReset: Boolean) {
+        if (!wasReset) {
+            // The page was never loaded: step back so a retry asks for the same page again
+            // instead of silently skipping it, and stop the automatic load-more loop.
+            _currentPage.value = (_currentPage.value - 1).coerceAtLeast(1)
+            pageFailed = true
+        }
+        _isLoadingMore.value = false
+    }
+
+    fun loadNextPage(force: Boolean = false) {
         if (_isLoadingMore.value || !_hasMorePages.value) return
+        if (pageFailed && !force) return
         if (_searchFlow.value is PageLoadingState.Loading) return
         _currentPage.value = _currentPage.value + 1
         performSearch(resetPage = false)
-    }
-
-    fun goToPage(page: Int) {
-        if (_isLoadingMore.value) return
-        _currentPage.value = page
-        performSearch(resetPage = true)
     }
 
     fun getHomePage() {

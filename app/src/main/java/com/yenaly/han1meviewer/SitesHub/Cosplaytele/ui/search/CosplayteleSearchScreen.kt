@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Cosplaytele.ui.search
 
+import com.yenaly.han1meviewer.SiteType
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -105,6 +106,7 @@ fun CosplayteleSearchScreen(
     Scaffold(
         topBar = {
             SiteSearchAppBar(
+                historySite = SiteType.COSPLAYTELE,
                 query = query,
                 onQueryChange = { query = it },
                 onSubmit = { submit() },
@@ -117,7 +119,12 @@ fun CosplayteleSearchScreen(
         Column(Modifier.fillMaxSize().padding(padding)) {
             when {
                 suggestions.isNotEmpty() -> SuggestionList(suggestions, onNavigateToPost)
-                submitted.isBlank() -> SiteSearchPrompt(stringResource(R.string.cosplaytele_search_prompt))
+                submitted.isBlank() -> SiteSearchPrompt(
+    stringResource(R.string.cosplaytele_search_prompt),
+    site = SiteType.COSPLAYTELE,
+    query = query,
+    onPick = { query = it; submit() },
+)
                 else -> CosplayteleCardGrid(
                     state = state,
                     onRetry = { viewModel.refresh() },

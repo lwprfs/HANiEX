@@ -132,6 +132,11 @@ import com.yenaly.han1meviewer.ui.component.VideoCardItem
 import com.yenaly.han1meviewer.ui.screen.rememberCardResponsiveWidth
 import com.yenaly.han1meviewer.logic.model.HanimeInfo
 import com.yenaly.han1meviewer.R
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video.VideoTabItem
+import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video.VideoTabKind
+import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video.VideoTabsContent
 import com.yenaly.han1meviewer.ui.component.player.createSitePlayer
 
 private const val PLAYER_TAG = "JavGuruPlayer"
@@ -514,9 +519,69 @@ fun JavGuruVideoScreen(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun JavGuruVideoContent(
+    info: JavGuruDetail,
+    listState: androidx.compose.foundation.lazy.LazyListState,
+    selectedServer: Int,
+    streamState: JavGuruStreamState,
+    playerState: JavGuruPlayerState,
+    videoCode: String,
+    viewModel: JavGuruVideoViewModel,
+    onNavigateToVideo: (String) -> Unit,
+    onNavigateToList: (String, String, String) -> Unit,
+    subtitleCount: Int,
+    subtitlesVisible: Boolean,
+    onToggleSubtitles: (Boolean) -> Unit,
+    onSubtitleDownloaded: (Uri) -> Unit,
+    onPickSubtitleFile: () -> Unit,
+    onRemoveSubtitle: () -> Unit,
+) {
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    val commentsState by viewModel.comments.collectAsStateWithLifecycle()
+    val commentCount = maxOf(commentsState.comments.count, commentsState.comments.items.size)
+    val tabs = remember(commentCount) {
+        listOf(
+            VideoTabItem(VideoTabKind.INTRODUCTION, R.string.introduction),
+            VideoTabItem(
+                VideoTabKind.COMMENT,
+                R.string.comment,
+                badgeCount = commentCount.coerceIn(0, 999),
+            ),
+        )
+    }
+    VideoTabsContent(
+        tabs = tabs,
+        selectedTabIndex = selectedTab,
+        onSelectedTabChange = { selectedTab = it },
+    ) { page ->
+        if (page == 0) {
+            JavGuruVideoDetailsPage(
+                info = info,
+                listState = listState,
+                selectedServer = selectedServer,
+                streamState = streamState,
+                playerState = playerState,
+                videoCode = videoCode,
+                viewModel = viewModel,
+                onNavigateToVideo = onNavigateToVideo,
+                onNavigateToList = onNavigateToList,
+                subtitleCount = subtitleCount,
+                subtitlesVisible = subtitlesVisible,
+                onToggleSubtitles = onToggleSubtitles,
+                onSubtitleDownloaded = onSubtitleDownloaded,
+                onPickSubtitleFile = onPickSubtitleFile,
+                onRemoveSubtitle = onRemoveSubtitle,
+            )
+        } else {
+            JavGuruCommentsPage(viewModel = viewModel)
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun JavGuruVideoDetailsPage(
     info: JavGuruDetail,
     listState: androidx.compose.foundation.lazy.LazyListState,
     selectedServer: Int,
@@ -715,10 +780,6 @@ private fun JavGuruVideoContent(
                     }
                 }
             }
-        }
-
-        item(key = "comments") {
-            JavGuruCommentsSection(viewModel = viewModel)
         }
     }
 }

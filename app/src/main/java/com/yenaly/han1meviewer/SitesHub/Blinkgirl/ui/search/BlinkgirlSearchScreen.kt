@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Blinkgirl.ui.search
 
+import com.yenaly.han1meviewer.SiteType
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -69,6 +70,7 @@ fun BlinkgirlSearchScreen(
     Scaffold(
         topBar = {
             SiteSearchAppBar(
+                historySite = SiteType.BLINKGIRL,
                 query = query,
                 onQueryChange = { query = it },
                 onSubmit = { submitted = query.trim() },
@@ -80,7 +82,12 @@ fun BlinkgirlSearchScreen(
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             if (submitted.isBlank()) {
-                SiteSearchPrompt(stringResource(R.string.blinkgirl_search_prompt))
+                SiteSearchPrompt(
+    stringResource(R.string.blinkgirl_search_prompt),
+    site = SiteType.BLINKGIRL,
+    query = query,
+    onPick = { query = it; submitted = it.trim() },
+)
             } else {
                 state.heading?.let {
                     Text(

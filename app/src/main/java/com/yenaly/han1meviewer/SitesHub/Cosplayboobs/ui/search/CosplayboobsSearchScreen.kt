@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Cosplayboobs.ui.search
 
+import com.yenaly.han1meviewer.SiteType
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -105,6 +106,7 @@ fun CosplayboobsSearchScreen(
     Scaffold(
         topBar = {
             SiteSearchAppBar(
+                historySite = SiteType.COSPLAYBOOBS,
                 query = query,
                 onQueryChange = { query = it },
                 onSubmit = { submit() },
@@ -117,7 +119,12 @@ fun CosplayboobsSearchScreen(
         Column(Modifier.fillMaxSize().padding(padding)) {
             when {
                 suggestions.isNotEmpty() -> SuggestionList(suggestions, onNavigateToPost)
-                submitted.isBlank() -> SiteSearchPrompt(stringResource(R.string.cosplayboobs_search_prompt))
+                submitted.isBlank() -> SiteSearchPrompt(
+    stringResource(R.string.cosplayboobs_search_prompt),
+    site = SiteType.COSPLAYBOOBS,
+    query = query,
+    onPick = { query = it; submit() },
+)
                 else -> CosplayboobsCardGrid(
                     state = state,
                     onRetry = { viewModel.refresh() },

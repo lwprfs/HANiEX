@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Coser.ui.search
 
+import com.yenaly.han1meviewer.SiteType
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -96,6 +97,7 @@ fun CoserSearchScreen(
     Scaffold(
         topBar = {
             SiteSearchAppBar(
+                historySite = SiteType.COSER,
                 query = query,
                 onQueryChange = { query = it },
                 onSubmit = { submit() },
@@ -107,7 +109,12 @@ fun CoserSearchScreen(
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             when {
-                submitted.isBlank() -> SiteSearchPrompt(stringResource(R.string.coser_search_prompt))
+                submitted.isBlank() -> SiteSearchPrompt(
+    stringResource(R.string.coser_search_prompt),
+    site = SiteType.COSER,
+    query = query,
+    onPick = { query = it; submit() },
+)
                 else -> CoserCardGrid(
                     header = { CoserFilterHeader(filters = filters, onChange = { filters = it }) },
                     state = state,

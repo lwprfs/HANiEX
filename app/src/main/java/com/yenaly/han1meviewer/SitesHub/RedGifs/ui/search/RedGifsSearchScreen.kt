@@ -1,5 +1,8 @@
 package com.yenaly.han1meviewer.SitesHub.RedGifs.ui.search
 
+import com.yenaly.han1meviewer.ui.component.SiteSearchPrompt
+import com.yenaly.han1meviewer.ui.component.SiteSearchAppBar
+import com.yenaly.han1meviewer.SiteType
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -77,38 +80,30 @@ fun RedGifsSearchScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            SiteTopAppBar(
-                title = {
-                    TextField(
-                        value = input,
-                        onValueChange = { input = it },
-                        singleLine = true,
-                        placeholder = { Text(stringResource(R.string.redgifs_search_hint)) },
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                        keyboardActions = KeyboardActions(onSearch = {
-                            submitted = input.trim()
-                            keyboard?.hide()
-                        }),
-                        colors = TextFieldDefaults.colors(
-                            focusedContainerColor = Color.Transparent,
-                            unfocusedContainerColor = Color.Transparent,
-                            focusedIndicatorColor = Color.Transparent,
-                            unfocusedIndicatorColor = Color.Transparent,
-                        ),
-                        modifier = Modifier.fillMaxWidth().focusRequester(focus),
-                    )
+            SiteSearchAppBar(
+                query = input,
+                onQueryChange = { input = it },
+                onSubmit = {
+                    submitted = input.trim()
+                    keyboard?.hide()
                 },
-                navigationIcon = { SiteBackButton(onClick = onBack) },
+                onBack = onBack,
+                hint = stringResource(R.string.redgifs_search_hint),
+                focusRequester = focus,
+                historySite = SiteType.REDGIFS,
             )
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             if (submitted.isEmpty()) {
-                Text(
+                SiteSearchPrompt(
                     stringResource(R.string.redgifs_search_prompt),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(16.dp),
+                    site = SiteType.REDGIFS,
+                    query = input,
+                    onPick = {
+                        input = it
+                        submitted = it.trim()
+                    },
                 )
             } else {
                 SiteChipRow(

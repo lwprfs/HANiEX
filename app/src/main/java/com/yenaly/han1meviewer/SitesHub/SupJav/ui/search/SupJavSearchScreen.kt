@@ -104,6 +104,7 @@ fun SupJavSearchScreen(
     Scaffold(
         topBar = {
             SiteSearchAppBar(
+                historySite = SiteType.SUPJAV,
                 query = query,
                 onQueryChange = { query = it },
                 onSubmit = { submitted = query.trim() },
@@ -126,7 +127,12 @@ fun SupJavSearchScreen(
                 )
             }
             if (submitted.isBlank()) {
-                SiteSearchPrompt(stringResource(R.string.supjav_search_prompt))
+                SiteSearchPrompt(
+    stringResource(R.string.supjav_search_prompt),
+    site = SiteType.SUPJAV,
+    query = query,
+    onPick = { query = it; submitted = it.trim() },
+)
             } else if (crossActive && !(state.items.isEmpty() && state.isLoading)) {
                 CrossSiteResultsGrid(
                     ownSite = SiteType.SUPJAV,

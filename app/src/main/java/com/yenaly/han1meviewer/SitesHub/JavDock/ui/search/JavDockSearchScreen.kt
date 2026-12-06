@@ -87,6 +87,7 @@ fun JavDockSearchScreen(
     Scaffold(
         topBar = {
             SiteSearchAppBar(
+                historySite = SiteType.JAVDOCK,
                 query = query,
                 onQueryChange = { query = it },
                 onSubmit = { submitted = query.trim() },
@@ -111,7 +112,12 @@ fun JavDockSearchScreen(
                 )
             }
             if (submitted.isBlank()) {
-                SiteSearchPrompt(stringResource(R.string.javdock_search_prompt))
+                SiteSearchPrompt(
+    stringResource(R.string.javdock_search_prompt),
+    site = SiteType.JAVDOCK,
+    query = query,
+    onPick = { query = it; submitted = it.trim() },
+)
             } else if (crossActive && !(videoState.items.isEmpty() && videoState.isLoading)) {
                 CrossSiteResultsGrid(
                     ownSite = SiteType.JAVDOCK,

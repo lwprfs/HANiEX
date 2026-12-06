@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.XXXTube.ui.search
 
+import com.yenaly.han1meviewer.SiteType
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -78,6 +79,7 @@ fun XXXTubeSearchScreen(
     Scaffold(
         topBar = {
             SiteSearchAppBar(
+                historySite = SiteType.XXXTUBE,
                 query = query,
                 onQueryChange = { query = it },
                 onSubmit = { submitted = query.trim() },
@@ -108,7 +110,12 @@ fun XXXTubeSearchScreen(
                 )
             }
             when {
-                submitted.isBlank() -> SiteSearchPrompt(stringResource(R.string.xxxtube_search_prompt))
+                submitted.isBlank() -> SiteSearchPrompt(
+    stringResource(R.string.xxxtube_search_prompt),
+    site = SiteType.XXXTUBE,
+    query = query,
+    onPick = { query = it; submitted = it.trim() },
+)
                 type == XXXTubeConstants.SearchType.VIDEOS -> XXXTubeVideoGrid(
                     state = videoState,
                     onRetry = { videoViewModel.refresh() },

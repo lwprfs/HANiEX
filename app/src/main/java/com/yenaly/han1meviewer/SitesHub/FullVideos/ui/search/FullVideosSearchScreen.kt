@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.FullVideos.ui.search
 
+import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Column
@@ -71,6 +72,7 @@ fun FullVideosSearchScreen(
     Scaffold(
         topBar = {
             SiteSearchAppBar(
+                historySite = SiteType.FULLVIDEOS,
                 query = query,
                 onQueryChange = { query = it },
                 onSubmit = { submitted = query.trim() },
@@ -84,7 +86,12 @@ fun FullVideosSearchScreen(
             .fillMaxSize()
             .padding(padding)) {
             if (submitted.isBlank()) {
-                SiteSearchPrompt(stringResource(R.string.fullvideos_search_prompt))
+                SiteSearchPrompt(
+    stringResource(R.string.fullvideos_search_prompt),
+    site = SiteType.FULLVIDEOS,
+    query = query,
+    onPick = { query = it; submitted = it.trim() },
+)
             } else {
                 FullVideosVideoGrid(
                     state = state,

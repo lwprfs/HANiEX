@@ -2,6 +2,8 @@ package com.yenaly.han1meviewer.SitesHub.RouVideo.ui.search
 
 import com.yenaly.han1meviewer.ui.component.ColorfulTagChip
 import com.yenaly.han1meviewer.SiteType
+import com.yenaly.han1meviewer.ui.component.SiteRecentSearches
+import com.yenaly.han1meviewer.ui.component.siteHasRecentSearches
 import com.yenaly.han1meviewer.ui.screen.SiteSearchSettings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -104,6 +106,8 @@ fun RouVideoSearchScreen(
         if (initialQuery.isNullOrBlank() && initialTag.isNullOrBlank()) focus.requestFocus()
     }
 
+    var searchFocused by remember { mutableStateOf(false) }
+
     fun submit() {
         submitted = query.trim()
         keyboard?.hide()
@@ -117,12 +121,14 @@ fun RouVideoSearchScreen(
     Scaffold(
         topBar = {
             SiteSearchAppBar(
+                historySite = SiteType.ROUVIDEO,
                 query = query,
                 onQueryChange = { query = it },
                 onSubmit = { submit() },
                 onBack = onBack,
                 hint = stringResource(R.string.rouvideo_search_hint),
                 focusRequester = focus,
+                onFocusChanged = { searchFocused = it },
             )
         },
     ) { padding ->
@@ -138,7 +144,17 @@ fun RouVideoSearchScreen(
                 label = { if (it.isEmpty()) allLabel else RouVideoTagLabels.label(it) },
                 onSelect = { tagFilter = it },
             )
-            if (!inResultMode) {
+            if (!inResultMode && searchFocused && siteHasRecentSearches(SiteType.ROUVIDEO, query)) {
+                SiteRecentSearches(
+                    site = SiteType.ROUVIDEO,
+                    query = query,
+                    onPick = { word ->
+                        query = word
+                        submitted = word.trim()
+                        keyboard?.hide()
+                    },
+                )
+            } else if (!inResultMode) {
                 SearchLanding(
                     onKeyword = { word ->
                         query = word

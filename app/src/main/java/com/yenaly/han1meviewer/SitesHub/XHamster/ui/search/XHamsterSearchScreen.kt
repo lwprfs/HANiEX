@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.XHamster.ui.search
 
+import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Column
@@ -81,6 +82,7 @@ fun XHamsterSearchScreen(
     Scaffold(
         topBar = {
             SiteSearchAppBar(
+                historySite = SiteType.XHAMSTER,
                 query = query,
                 onQueryChange = { query = it },
                 onSubmit = { submitted = query.trim() },
@@ -110,7 +112,12 @@ fun XHamsterSearchScreen(
             )
             val encoded = java.net.URLEncoder.encode(submitted, "UTF-8")
             if (submitted.isBlank()) {
-                SiteSearchPrompt(stringResource(R.string.xhamster_search_prompt))
+                SiteSearchPrompt(
+    stringResource(R.string.xhamster_search_prompt),
+    site = SiteType.XHAMSTER,
+    query = query,
+    onPick = { query = it; submitted = it.trim() },
+)
                 Column(Modifier.padding(horizontal = 12.dp)) { XHamsterDiscoverStrips(discover) }
             } else when (scope) {
                 "photos" -> XHamsterPhotoSearchResults(

@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.StrawberryFields.ui.search
 
+import com.yenaly.han1meviewer.SiteType
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -77,6 +78,7 @@ fun StrawberryFieldsSearchScreen(
     Scaffold(
         topBar = {
             SiteSearchAppBar(
+                historySite = SiteType.STRAWBERRYFIELDS,
                 query = query,
                 onQueryChange = { query = it },
                 onSubmit = { submit() },
@@ -95,7 +97,12 @@ fun StrawberryFieldsSearchScreen(
                 key = { it.key },
             )
             if (submitted.isBlank()) {
-                SiteSearchPrompt(stringResource(R.string.strawberryfields_search_prompt))
+                SiteSearchPrompt(
+    stringResource(R.string.strawberryfields_search_prompt),
+    site = SiteType.STRAWBERRYFIELDS,
+    query = query,
+    onPick = { query = it; submit() },
+)
             } else {
                 StrawberryFieldsCardGrid(
                     state = state,

@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.LeakGallery.ui.search
 
+import com.yenaly.han1meviewer.SiteType
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -66,6 +67,7 @@ fun LeakGallerySearchScreen(
     Scaffold(
         topBar = {
             SiteSearchAppBar(
+                historySite = SiteType.LEAKGALLERY,
                 query = query,
                 onQueryChange = { query = it },
                 onSubmit = { submit() },
@@ -85,7 +87,12 @@ fun LeakGallerySearchScreen(
                 horizontalPadding = 12.dp,
             )
             when {
-                submitted.isBlank() -> SiteSearchPrompt(stringResource(R.string.leakgallery_search_prompt))
+                submitted.isBlank() -> SiteSearchPrompt(
+    stringResource(R.string.leakgallery_search_prompt),
+    site = SiteType.LEAKGALLERY,
+    query = query,
+    onPick = { query = it; submit() },
+)
                 else -> LeakGalleryCardGrid(
                     state = state,
                     onRetry = { viewModel.refresh() },

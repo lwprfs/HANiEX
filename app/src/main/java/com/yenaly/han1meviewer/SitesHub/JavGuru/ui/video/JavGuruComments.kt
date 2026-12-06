@@ -26,14 +26,32 @@ import com.yenaly.han1meviewer.SitesHub.JavGuru.data.model.JavGuruComment
 import com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote.JavGuruRepo
 import com.yenaly.han1meviewer.ui.component.SiteCommentCard
 import com.yenaly.han1meviewer.ui.component.SiteCommentComposer
-import com.yenaly.han1meviewer.ui.component.SiteVideoSectionHeader
+import com.yenaly.han1meviewer.ui.component.SiteEmptyContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.painterResource
 
 @Composable
-internal fun JavGuruCommentsSection(viewModel: JavGuruVideoViewModel) {
+internal fun JavGuruCommentsPage(viewModel: JavGuruVideoViewModel) {
     val state by viewModel.comments.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var replyTo by remember { mutableStateOf<JavGuruComment?>(null) }
     var pendingText by remember { mutableStateOf<String?>(null) }
+    var showComposer by remember { mutableStateOf(false) }
+    val listState = rememberLazyListState()
 
     LaunchedEffect(state.message) {
         val message = state.message ?: return@LaunchedEffect
@@ -44,6 +62,7 @@ internal fun JavGuruCommentsSection(viewModel: JavGuruVideoViewModel) {
     fun send(name: String, email: String, text: String) {
         viewModel.postComment(name, email, text, replyTo)
         replyTo = null
+        showComposer = false
     }
 
     pendingText?.let { text ->
@@ -58,39 +77,74 @@ internal fun JavGuruCommentsSection(viewModel: JavGuruVideoViewModel) {
         )
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        SiteVideoSectionHeader(
-            title = stringResource(R.string.xhamster_comments_title, state.comments.count.toString()),
-        )
-        SiteCommentComposer(
-            replyingTo = replyTo?.author,
-            sending = state.posting,
-            enabled = true,
-            onCancelReply = { replyTo = null },
-            onSend = { text ->
-                val name = JavGuruSettings.commentName.trim()
-                if (name.isBlank()) pendingText = text
-                else send(name, JavGuruSettings.commentEmail.trim(), text)
-            },
-        )
-        if (state.comments.items.isEmpty()) {
-            Text(
-                text = stringResource(R.string.xh_no_comments),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+    val composerVisible = showComposer || replyTo != null
+
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                if (state.comments.items.isEmpty()) {
+                    SiteEmptyContent(hint = stringResource(R.string.comment_not_found))
+                } else {
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(
+                            start = 8.dp,
+                            top = 8.dp,
+                            end = 8.dp,
+                            bottom = 88.dp,
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        items(state.comments.items, key = { it.id }) { comment ->
+                            SiteCommentCard(
+                                author = comment.author,
+                                avatarUrl = null,
+                                text = comment.text,
+                                dateText = comment.date.takeIf { it.isNotBlank() },
+                                isReply = comment.depth > 1,
+                                replyToName = comment.replyTo.takeIf { it.isNotBlank() },
+                                onReply = if (JavGuruRepo.canReplyTo(comment)) {
+                                    { replyTo = comment }
+                                } else null,
+                            )
+                        }
+                    }
+                }
+            }
+            if (composerVisible) {
+                SiteCommentComposer(
+                    replyingTo = replyTo?.author,
+                    sending = state.posting,
+                    enabled = true,
+                    onCancelReply = {
+                        replyTo = null
+                        showComposer = false
+                    },
+                    onSend = { text ->
+                        val name = JavGuruSettings.commentName.trim()
+                        if (name.isBlank()) pendingText = text
+                        else send(name, JavGuruSettings.commentEmail.trim(), text)
+                    },
+                    modifier = Modifier.imePadding(),
+                )
+            }
         }
-        state.comments.items.forEach { comment ->
-            SiteCommentCard(
-                author = comment.author,
-                avatarUrl = null,
-                text = comment.text,
-                dateText = comment.date.takeIf { it.isNotBlank() },
-                isReply = comment.depth > 1,
-                replyToName = comment.replyTo.takeIf { it.isNotBlank() },
-                onReply = if (JavGuruRepo.canReplyTo(comment)) {
-                    { replyTo = comment }
-                } else null,
+        AnimatedVisibility(
+            visible = !composerVisible,
+            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+            enter = fadeIn() + slideInVertically { it / 2 },
+            exit = fadeOut() + slideOutVertically { it / 2 },
+        ) {
+            ExtendedFloatingActionButton(
+                text = { Text(stringResource(R.string.comment)) },
+                icon = {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_baseline_reply_24),
+                        contentDescription = null,
+                    )
+                },
+                onClick = { showComposer = true },
             )
         }
     }

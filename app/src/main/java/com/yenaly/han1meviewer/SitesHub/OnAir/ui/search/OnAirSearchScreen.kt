@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.OnAir.ui.search
 
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import com.yenaly.han1meviewer.ui.component.SiteSearchAppBar
 import androidx.compose.ui.res.stringResource
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.ui.component.SiteLoadingContent
@@ -124,7 +128,6 @@ fun OnAirSearchScreen(
     }
 
     var showFilterSheet by rememberSaveable { mutableStateOf(false) }
-    var showHistorySheet by rememberSaveable { mutableStateOf(false) }
     var history by remember { mutableStateOf(OnAirSearchHistoryRepo.load()) }
 
     fun runSearch() {
@@ -181,43 +184,20 @@ fun OnAirSearchScreen(
         )
     }
 
-    if (showHistorySheet) {
-        SearchHistorySheet(
-            history = history,
-            onPick = { entry ->
-                viewModel.applyFiltersFromHistory(entry)
-                showHistorySheet = false
-                runSearch()
-            },
-            onDelete = { entry ->
-                OnAirSearchHistoryRepo.remove(entry)
-                history = OnAirSearchHistoryRepo.load()
-            },
-            onClear = {
-                OnAirSearchHistoryRepo.clear()
-                history = emptyList()
-            },
-            onDismiss = { showHistorySheet = false },
-        )
-    }
-
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
     ) {
-        SearchTopBar(
+        SiteSearchAppBar(
             query = query,
             onQueryChange = viewModel::setQuery,
+            onSubmit = { runSearch() },
             onBack = onBack,
-            onClear = { viewModel.reset() },
-            onSearch = { runSearch() },
-            onOpenFilters = { showFilterSheet = true },
-            onOpenHistory = { showHistorySheet = true },
+            hint = stringResource(R.string.onair_search_onair_2),
             focusRequester = focusRequester,
+            onOpenAdvanced = { showFilterSheet = true },
         )
-
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
         val filterChips = buildList {
             val currentTag = tagFilter
@@ -319,12 +299,33 @@ fun OnAirSearchScreen(
 
         when {
             !hasSearched -> {
+                val typed = query.trim()
+                val shown = if (typed.isEmpty()) history
+                else history.filter { it.query.contains(typed, ignoreCase = true) }
+                if (shown.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
                         text = stringResource(R.string.onair_type_to_search_or_tap_filters),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(32.dp),
+                    )
+                }
+                } else {
+                    RecentSearchesList(
+                        history = shown,
+                        onPick = { entry ->
+                            viewModel.applyFiltersFromHistory(entry)
+                            runSearch()
+                        },
+                        onDelete = { entry ->
+                            OnAirSearchHistoryRepo.remove(entry)
+                            history = OnAirSearchHistoryRepo.load()
+                        },
+                        onClear = {
+                            OnAirSearchHistoryRepo.clear()
+                            history = emptyList()
+                        },
                     )
                 }
             }
@@ -373,108 +374,6 @@ fun OnAirSearchScreen(
                         }
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SearchTopBar(
-    query: String,
-    onQueryChange: (String) -> Unit,
-    onBack: () -> Unit,
-    onClear: () -> Unit,
-    onSearch: () -> Unit,
-    onOpenFilters: () -> Unit,
-    onOpenHistory: () -> Unit,
-    focusRequester: FocusRequester,
-) {
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 2.dp,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(horizontal = 4.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(onClick = onBack) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.back),
-                    tint = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(48.dp)
-                    .clip(RoundedCornerShape(28.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .focusRequester(focusRequester),
-            ) {
-                BasicTextField(
-                    value = query,
-                    onValueChange = onQueryChange,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 16.dp),
-                    singleLine = true,
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(
-                        color = MaterialTheme.colorScheme.onSurface,
-                    ),
-                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = { onSearch() }),
-                    decorationBox = { inner ->
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.CenterStart,
-                        ) {
-                            if (query.isEmpty()) {
-                                Text(
-                                    text = stringResource(R.string.onair_search_onair_2),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            inner()
-                        }
-                    },
-                )
-            }
-            if (query.isNotEmpty()) {
-                IconButton(onClick = onClear) {
-                    Icon(
-                        imageVector = Icons.Default.Clear,
-                        contentDescription = stringResource(R.string.site_clear),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            IconButton(onClick = onSearch) {
-                Icon(
-                    imageVector = Icons.Default.Search,
-                    contentDescription = stringResource(R.string.search),
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            }
-            IconButton(onClick = onOpenFilters) {
-                Icon(
-                    imageVector = Icons.Default.FilterList,
-                    contentDescription = stringResource(R.string.onair_filters),
-                    tint = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-            IconButton(onClick = onOpenHistory) {
-                Icon(
-                    imageVector = Icons.Filled.Search,
-                    contentDescription = stringResource(R.string.site_history),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
         }
     }
@@ -594,92 +493,82 @@ private fun FilterSection(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SearchHistorySheet(
+private fun RecentSearchesList(
     history: List<OnAirSearchHistoryEntry>,
     onPick: (OnAirSearchHistoryEntry) -> Unit,
     onDelete: (OnAirSearchHistoryEntry) -> Unit,
     onClear: () -> Unit,
-    onDismiss: () -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
+    ) {
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+                .padding(start = 16.dp, end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = stringResource(R.string.recent_searches),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f),
-                )
-                TextButton(onClick = onClear, enabled = history.isNotEmpty()) {
-                    Text(stringResource(R.string.site_clear))
-                }
+            Text(
+                text = stringResource(R.string.recent_searches),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = onClear) {
+                Text(stringResource(R.string.site_clear))
             }
-
-            if (history.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.onair_no_recent_searches),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 12.dp),
+        }
+        history.forEach { entry ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onPick(entry) }
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+            ) {
+                Icon(
+                    Icons.Default.Search,
+                    null,
+                    Modifier.size(18.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-            } else {
-                history.forEach { entry ->
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .clickable { onPick(entry) },
-                        color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = entry.query.ifBlank { entry.tag ?: stringResource(R.string.onair_filters) },
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                val subtitle = buildList {
-                                    if (entry.field != OnAirConstants.SEARCH_FIELD_TITLE) add("field=${entry.field}")
-                                    if (entry.length != OnAirConstants.LENGTH_ANY) add("len=${entry.length}")
-                                    if (entry.date != OnAirConstants.DATE_ANY) add("date=${entry.date}")
-                                    if (entry.sort != OnAirConstants.SORT_NEWEST) add("sort=${entry.sort}")
-                                    if (entry.tag != null) add("tag=${entry.tag}")
-                                }.joinToString(" · ")
-                                if (subtitle.isNotBlank()) {
-                                    Text(
-                                        text = subtitle,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                            }
-                            IconButton(onClick = { onDelete(entry) }) {
-                                Icon(
-                                    imageVector = Icons.Default.Clear,
-                                    contentDescription = stringResource(R.string.remove),
-                                )
-                            }
-                        }
+                Spacer(Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = entry.query.ifBlank { entry.tag ?: stringResource(R.string.onair_filters) },
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    val subtitle = listOfNotNull(
+                        entry.tag?.takeIf { entry.query.isNotBlank() },
+                    ).joinToString(" · ")
+                    if (subtitle.isNotBlank()) {
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
+                IconButton(
+                    onClick = { onDelete(entry) },
+                    modifier = Modifier.size(32.dp),
+                ) {
+                    Icon(
+                        Icons.Default.Close,
+                        stringResource(R.string.delete),
+                        Modifier.size(18.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
-            Spacer(Modifier.height(16.dp))
         }
     }
 }

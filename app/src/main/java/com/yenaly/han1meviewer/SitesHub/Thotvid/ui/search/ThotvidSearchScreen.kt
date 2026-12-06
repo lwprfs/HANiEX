@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Thotvid.ui.search
 
+import com.yenaly.han1meviewer.SiteType
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -54,6 +55,7 @@ fun ThotvidSearchScreen(
     Scaffold(
         topBar = {
             SiteSearchAppBar(
+                historySite = SiteType.THOTVID,
                 query = query,
                 onQueryChange = { query = it },
                 onSubmit = { submitted = query.trim() },
@@ -69,7 +71,12 @@ fun ThotvidSearchScreen(
                 .padding(padding)
         ) {
             if (submitted.isBlank()) {
-                SiteSearchPrompt(stringResource(R.string.thotvid_search_prompt))
+                SiteSearchPrompt(
+    stringResource(R.string.thotvid_search_prompt),
+    site = SiteType.THOTVID,
+    query = query,
+    onPick = { query = it; submitted = it.trim() },
+)
             } else {
                 ThotvidVideoGrid(
                     state = videoState,

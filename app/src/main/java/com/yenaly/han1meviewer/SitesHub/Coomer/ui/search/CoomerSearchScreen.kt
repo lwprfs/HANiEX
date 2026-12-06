@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Coomer.ui.search
 
+import com.yenaly.han1meviewer.SiteType
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -66,6 +67,7 @@ fun CoomerSearchScreen(
     Scaffold(
         topBar = {
             SiteSearchAppBar(
+                historySite = SiteType.COOMER,
                 query = query,
                 onQueryChange = { query = it },
                 onSubmit = { submit() },
@@ -85,7 +87,12 @@ fun CoomerSearchScreen(
                 horizontalPadding = 12.dp,
             )
             when {
-                submitted.isBlank() -> SiteSearchPrompt(stringResource(R.string.coomer_search_prompt))
+                submitted.isBlank() -> SiteSearchPrompt(
+    stringResource(R.string.coomer_search_prompt),
+    site = SiteType.COOMER,
+    query = query,
+    onPick = { query = it; submit() },
+)
                 else -> CoomerCardGrid(
                     state = state,
                     onRetry = { viewModel.refresh() },

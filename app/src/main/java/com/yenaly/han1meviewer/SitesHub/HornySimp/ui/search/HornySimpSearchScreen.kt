@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.HornySimp.ui.search
 
+import com.yenaly.han1meviewer.SiteType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -109,6 +110,7 @@ fun HornySimpSearchScreen(
     Scaffold(
         topBar = {
             SiteSearchAppBar(
+                historySite = SiteType.HORNYSIMP,
                 query = query,
                 onQueryChange = {
                     query = it
@@ -142,7 +144,12 @@ fun HornySimpSearchScreen(
                     emptyHint = stringResource(R.string.hornysimp_no_results),
                 )
 
-                !showSuggestions -> SiteSearchPrompt(stringResource(R.string.hornysimp_search_prompt))
+                !showSuggestions -> SiteSearchPrompt(
+    stringResource(R.string.hornysimp_search_prompt),
+    site = SiteType.HORNYSIMP,
+    query = query,
+    onPick = { submit(it) },
+)
             }
             if (showSuggestions) {
                 HornySimpSuggestionPanel(

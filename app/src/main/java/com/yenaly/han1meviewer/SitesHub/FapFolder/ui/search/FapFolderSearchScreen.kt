@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.FapFolder.ui.search
 
+import androidx.compose.ui.focus.FocusRequester
+import com.yenaly.han1meviewer.ui.component.SiteSearchAppBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -90,6 +92,7 @@ fun FapFolderSearchScreen(
     val listState = rememberLazyListState()
     val keyboard = LocalSoftwareKeyboardController.current
     var queryText by remember { mutableStateOf(initialQuery ?: "") }
+    val searchFocus = remember { FocusRequester() }
 
     LaunchedEffect(initialQuery, initialHashtag, initialTab) {
         viewModel.initialise(initialQuery, initialHashtag, initialTab)
@@ -142,89 +145,18 @@ fun FapFolderSearchScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            Surface(
-                color = MaterialTheme.colorScheme.surface,
-                shadowElevation = 2.dp,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .statusBarsPadding()
-                        .padding(horizontal = 4.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.back),
-                            tint = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp)
-                            .clip(RoundedCornerShape(28.dp))
-                            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-                    ) {
-                        BasicTextField(
-                            value = queryText,
-                            onValueChange = {
-                                queryText = it
-                                viewModel.setQuery(it)
-                            },
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(horizontal = 16.dp),
-                            singleLine = true,
-                            textStyle = MaterialTheme.typography.bodyLarge.copy(
-                                color = MaterialTheme.colorScheme.onSurface,
-                            ),
-                            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                            keyboardActions = KeyboardActions(onSearch = { submit() }),
-                            decorationBox = { inner ->
-                                Box(
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentAlignment = Alignment.CenterStart,
-                                ) {
-                                    if (queryText.isEmpty()) {
-                                        Text(
-                                            text = stringResource(R.string.fap_search_posts_users_or_hashtags),
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                    }
-                                    inner()
-                                }
-                            },
-                        )
-                    }
-                    if (queryText.isNotBlank()) {
-                        IconButton(onClick = {
-                            queryText = ""
-                            viewModel.setQuery("")
-                            viewModel.hideAutocomplete()
-                        }) {
-                            Icon(
-                                imageVector = Icons.Default.Clear,
-                                contentDescription = stringResource(R.string.site_clear),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                    IconButton(onClick = { submit() }) {
-                        Icon(
-                            imageVector = Icons.Default.Search,
-                            contentDescription = stringResource(R.string.search),
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                }
-            }
+            SiteSearchAppBar(
+                query = queryText,
+                onQueryChange = {
+                    queryText = it
+                    viewModel.setQuery(it)
+                    if (it.isBlank()) viewModel.hideAutocomplete()
+                },
+                onSubmit = { submit() },
+                onBack = onBack,
+                hint = stringResource(R.string.fap_search_posts_users_or_hashtags),
+                focusRequester = searchFocus,
+            )
         },
     ) { paddingValues ->
         Column(

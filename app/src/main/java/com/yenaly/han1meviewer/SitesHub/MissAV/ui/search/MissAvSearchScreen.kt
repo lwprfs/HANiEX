@@ -3,6 +3,7 @@ package com.yenaly.han1meviewer.SitesHub.MissAV.ui.search
 import androidx.compose.ui.res.stringResource
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.ui.component.SiteErrorContent
+import com.yenaly.han1meviewer.ui.component.SiteSearchAppBar
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -112,8 +113,6 @@ private data class ActiveChip(
 
 private enum class AdvancedPicker { Genre, Sort, Filter }
 
-private enum class SortFilterPicker { Genre, Sort, Filter }
-
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun MissAvSearchScreen(
@@ -134,7 +133,6 @@ fun MissAvSearchScreen(
     val hasMorePages by viewModel.hasMorePages.collectAsStateWithLifecycle()
 
     var showGenreSheet by rememberSaveable { mutableStateOf(false) }
-    var showSortFilterDialog by rememberSaveable { mutableStateOf(false) }
     var recentHistory by remember { mutableStateOf(MissAvSearchHistoryRepo.load()) }
 
     val context = LocalContext.current
@@ -146,9 +144,17 @@ fun MissAvSearchScreen(
     val crossEnabled = activeOthers.isNotEmpty()
     var crossRetry by remember { mutableIntStateOf(0) }
     var submittedQuery by remember {
-        mutableStateOf(if (viewModel.hasSearched.value) viewModel.searchQuery.value.trim() else "")
+        mutableStateOf(if (viewModel.hasSearched.value) viewModel.submittedQuery else "")
     }
     val crossActive = crossEnabled && hasSearched && CrossSiteSearch.looksLikeJavCode(submittedQuery)
+    // The text differs from the search that is on screen: show suggestions instead of the old
+    // results until the user actually presses search.
+    val isEditing = hasSearched && searchQuery.trim() != submittedQuery
+    val typedHistory = remember(recentHistory, searchQuery) {
+        val typed = searchQuery.trim()
+        if (typed.isEmpty()) recentHistory
+        else recentHistory.filter { it.query.contains(typed, ignoreCase = true) }
+    }
 
     val gridState = rememberLazyGridState()
     val coroutineScope = rememberCoroutineScope()
@@ -167,6 +173,12 @@ fun MissAvSearchScreen(
         )
         recentHistory = MissAvSearchHistoryRepo.load()
         viewModel.performSearch(resetPage = true)
+    }
+
+    LaunchedEffect(Unit) {
+        if (initialQuery.isNullOrEmpty() && !viewModel.hasSearched.value) {
+            focusRequester.requestFocus()
+        }
     }
 
     val shouldLoadMore by remember {
@@ -219,13 +231,6 @@ fun MissAvSearchScreen(
         }
     }
 
-    fun clearEverything() {
-        viewModel.resetSearch()
-        recentHistory = MissAvSearchHistoryRepo.load()
-        coroutineScope.launch { gridState.scrollToItem(0) }
-        focusRequester.requestFocus()
-    }
-
     if (showGenreSheet) {
         GenreSearchSheet(
             initialGenre = selectedGenre,
@@ -259,28 +264,13 @@ fun MissAvSearchScreen(
         )
     }
 
-    if (showSortFilterDialog) {
-        SortFilterDialog(
-            initialGenre = selectedGenre,
-            initialSort = selectedSort,
-            initialFilter = selectedFilter,
-            onApply = { genre, sort, filter ->
-                viewModel.setGenre(genre)
-                viewModel.setSort(sort)
-                viewModel.setFilter(filter)
-                showSortFilterDialog = false
-                runSearch()
-            },
-            onDismiss = { showSortFilterDialog = false },
-        )
-    }
-
     val activeChips = buildList<ActiveChip> {
         selectedGenre?.let { key ->
             val label = MissAvOptions.genreLabel(key) ?: key
             add(
                 ActiveChip(stringResource(R.string.site_genre_2, label)) {
                     viewModel.setGenre(null)
+                    viewModel.setSearchQuery(submittedQuery)
                     runSearch()
                 }
             )
@@ -290,6 +280,7 @@ fun MissAvSearchScreen(
             add(
                 ActiveChip(stringResource(R.string.site_sort_3, label)) {
                     viewModel.setSort(null)
+                    viewModel.setSearchQuery(submittedQuery)
                     runSearch()
                 }
             )
@@ -299,6 +290,7 @@ fun MissAvSearchScreen(
             add(
                 ActiveChip(stringResource(R.string.missav_filter, label)) {
                     viewModel.setFilter(null)
+                    viewModel.setSearchQuery(submittedQuery)
                     runSearch()
                 }
             )
@@ -315,19 +307,15 @@ fun MissAvSearchScreen(
             .background(MaterialTheme.colorScheme.background)
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            SearchTopBar(
+            SiteSearchAppBar(
                 query = searchQuery,
                 onQueryChange = viewModel::setSearchQuery,
+                onSubmit = { runSearch() },
                 onBack = onBack,
-                onClear = { clearEverything() },
-                onSearch = { runSearch() },
-                onOpenGenre = { showGenreSheet = true },
-                onOpenSortFilter = { showSortFilterDialog = true },
-                showGenreButton = !hasSearched,
+                hint = stringResource(R.string.search_video_hint),
                 focusRequester = focusRequester,
+                onOpenAdvanced = { showGenreSheet = true },
             )
-
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
             if (queryIsCode) {
                 CrossSiteSelector(
@@ -391,16 +379,16 @@ fun MissAvSearchScreen(
                 isRefreshing = false,
                 onRefresh = {
                     coroutineScope.launch { gridState.scrollToItem(0) }
-                    viewModel.performSearch(resetPage = true)
+                    viewModel.refreshSearch()
                 },
                 state = refreshState,
                 modifier = Modifier.fillMaxSize(),
             ) {
                 Box(modifier = Modifier.fillMaxSize()) {
                     when {
-                        !hasSearched -> {
+                        !hasSearched || isEditing -> {
                             LandingPage(
-                                recentHistory = recentHistory,
+                                recentHistory = typedHistory,
                                 onHistoryPick = { entry ->
                                     viewModel.setSearchQuery(entry.query)
                                     viewModel.setSort(entry.sort)
@@ -492,7 +480,7 @@ fun MissAvSearchScreen(
                                         SiteErrorContent(
                                             message = state.throwable.message
                                                 ?: stringResource(R.string.site_failed_to_load_results),
-                                            onRetry = { viewModel.performSearch(resetPage = true) },
+                                            onRetry = { viewModel.refreshSearch() },
                                         )
                                     } else {
                                         Column {
@@ -505,7 +493,9 @@ fun MissAvSearchScreen(
                                             Text(
                                                 text = stringResource(R.string.missav_failed_to_load_more, state.throwable.message.orEmpty()),
                                                 color = MaterialTheme.colorScheme.error,
-                                                modifier = Modifier.padding(16.dp),
+                                                modifier = Modifier
+                                                    .clickable { viewModel.loadNextPage(force = true) }
+                                                    .padding(16.dp),
                                             )
                                         }
                                     }
@@ -530,116 +520,6 @@ fun MissAvSearchScreen(
                         }
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SearchTopBar(
-    query: String,
-    onQueryChange: (String) -> Unit,
-    onBack: () -> Unit,
-    onClear: () -> Unit,
-    onSearch: () -> Unit,
-    onOpenGenre: () -> Unit,
-    onOpenSortFilter: () -> Unit,
-    showGenreButton: Boolean,
-    focusRequester: FocusRequester,
-) {
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 2.dp,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(horizontal = 4.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(onClick = onBack) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.back),
-                    tint = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(48.dp)
-                    .clip(RoundedCornerShape(28.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .focusRequester(focusRequester),
-            ) {
-                BasicTextField(
-                    value = query,
-                    onValueChange = onQueryChange,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 16.dp),
-                    singleLine = true,
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(
-                        color = MaterialTheme.colorScheme.onSurface,
-                    ),
-                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = { onSearch() }),
-                    decorationBox = { inner ->
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.CenterStart,
-                        ) {
-                            if (query.isEmpty()) {
-                                Text(
-                                    text = stringResource(R.string.search_video_hint),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            inner()
-                        }
-                    },
-                )
-            }
-
-            if (query.isNotEmpty()) {
-                IconButton(onClick = onClear) {
-                    Icon(
-                        imageVector = Icons.Default.Clear,
-                        contentDescription = stringResource(R.string.site_clear),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-
-            IconButton(onClick = onSearch) {
-                Icon(
-                    imageVector = Icons.Default.Search,
-                    contentDescription = stringResource(R.string.search),
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            }
-
-            if (showGenreButton) {
-                IconButton(onClick = onOpenGenre) {
-                    Icon(
-                        imageVector = Icons.Default.Category,
-                        contentDescription = stringResource(R.string.missav_advanced_search_genre),
-                        tint = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-            }
-
-            IconButton(onClick = onOpenSortFilter) {
-                Icon(
-                    imageVector = Icons.Default.FilterList,
-                    contentDescription = stringResource(R.string.site_sort_filter),
-                    tint = MaterialTheme.colorScheme.onSurface,
-                )
             }
         }
     }
@@ -865,129 +745,6 @@ private fun GenreSearchSheet(
             }
         }
     }
-}
-
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
-@Composable
-private fun SortFilterDialog(
-    initialGenre: String?,
-    initialSort: String?,
-    initialFilter: String?,
-    onApply: (String?, String?, String?) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    var genre by remember { mutableStateOf(initialGenre) }
-    var sort by remember { mutableStateOf(initialSort) }
-    var filter by remember { mutableStateOf(initialFilter) }
-    var activePicker by remember { mutableStateOf<SortFilterPicker?>(null) }
-
-    when (activePicker) {
-        SortFilterPicker.Genre -> GenrePickerDialog(
-            initialGenre = genre,
-            onDismiss = { activePicker = null },
-            onApply = {
-                genre = it
-                activePicker = null
-            },
-        )
-
-        SortFilterPicker.Sort -> SimplePickerDialog(
-            title = stringResource(R.string.site_sort_2),
-            options = MissAvOptions.sortOptions,
-            selectedKey = sort,
-            onSelect = { sort = it },
-            onDismiss = { activePicker = null },
-        )
-
-        SortFilterPicker.Filter -> SimplePickerDialog(
-            title = stringResource(R.string.site_filter),
-            options = MissAvOptions.filterOptions,
-            selectedKey = filter,
-            onSelect = { filter = it },
-            onDismiss = { activePicker = null },
-        )
-
-        null -> Unit
-    }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.site_sort_filter)) },
-        text = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 440.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    maxItemsInEachRow = 2,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    AdvancedChip(
-                        title = if (genre != null) {
-                            stringResource(R.string.site_genre_2, MissAvOptions.genreLabel(genre) ?: genre.orEmpty())
-                        } else stringResource(R.string.site_genre),
-                        checked = genre != null,
-                        modifier = Modifier.weight(1f),
-                        onLongClick = if (genre != null) {
-                            { genre = null }
-                        } else null,
-                        onClick = { activePicker = SortFilterPicker.Genre },
-                    )
-                    AdvancedChip(
-                        title = if (sort != null) {
-                            stringResource(R.string.site_sort_3, MissAvOptions.displayName(MissAvGroup.SORT, sort) ?: sort.orEmpty())
-                        } else stringResource(R.string.site_sort_2),
-                        checked = sort != null,
-                        modifier = Modifier.weight(1f),
-                        onLongClick = if (sort != null) {
-                            { sort = null }
-                        } else null,
-                        onClick = { activePicker = SortFilterPicker.Sort },
-                    )
-                    AdvancedChip(
-                        title = if (filter != null) {
-                            stringResource(R.string.missav_filter, MissAvOptions.displayName(MissAvGroup.FILTER, filter) ?: filter.orEmpty())
-                        } else stringResource(R.string.site_filter),
-                        checked = filter != null,
-                        modifier = Modifier.weight(1f),
-                        onLongClick = if (filter != null) {
-                            { filter = null }
-                        } else null,
-                        onClick = { activePicker = SortFilterPicker.Filter },
-                    )
-                    Spacer(modifier = Modifier.weight(1f))
-                }
-
-                Text(
-                    text = stringResource(R.string.missav_long_press_a_chip_to_clear),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        },
-        confirmButton = {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = {
-                    genre = null
-                    sort = null
-                    filter = null
-                    onApply(null, null, null)
-                }) {
-                    Text(stringResource(R.string.reset))
-                }
-                TextButton(onClick = { onApply(genre, sort, filter) }) {
-                    Text(stringResource(R.string.site_apply))
-                }
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
-        },
-    )
 }
 
 @Composable
