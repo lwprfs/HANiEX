@@ -43,7 +43,8 @@ object JavGuruRepo {
 
     suspend fun detail(code: String): Result<JavGuruDetail> = runCatching {
         withContext(Dispatchers.Default) {
-            val html = fetchHtml(JavGuruConstants.videoUrl(code))
+            val html = runCatching { fetchHtml(JavGuruConstants.videoUrl(code)) }
+                .getOrElse { fetchHtml("${JavGuruConstants.BASE_URL}/?p=$code") }
             JavGuruParser.parseDetail(html, code)
                 ?: throw IOException("Could not read video page")
         }

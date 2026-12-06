@@ -62,7 +62,23 @@ object JavGuruParser {
                 itemType = HanimeInfo.NORMAL,
             )
         }.distinctBy { it.videoCode }
-        return JavGuruListPage(items = items, hasNext = false)
+        if (items.isNotEmpty()) return JavGuruListPage(items = items, hasNext = false)
+        // The rank page was never captured: fall back to the normal card layout,
+        // then to any post link that wraps an image.
+        val cards = parseListPage(html).items
+        if (cards.isNotEmpty()) return JavGuruListPage(items = cards, hasNext = false)
+        val scope = doc.selectFirst("main#main") ?: doc
+        val generic = scope.select("a[href]").mapNotNull { a ->
+            val img = a.selectFirst("img") ?: return@mapNotNull null
+            val code = extractCode(a.absUrl("href")) ?: return@mapNotNull null
+            HanimeInfo(
+                title = img.attr("alt").ifBlank { a.attr("title") }.ifBlank { a.text() }.trim(),
+                coverUrl = imageUrl(img),
+                videoCode = code,
+                itemType = HanimeInfo.NORMAL,
+            )
+        }.distinctBy { it.videoCode }
+        return JavGuruListPage(items = generic, hasNext = false)
     }
 
     private fun imageUrl(img: Element?): String {
@@ -98,7 +114,8 @@ object JavGuruParser {
         val type = segments[0]
         if (type !in JavGuruConstants.ENTITY_TYPES) return null
         val raw = segments[1]
-        val group = runCatching { URLDecoder.decode(raw, "UTF-8") }.getOrDefault(raw)
+        val group = runCatching { URLDecoder.decode(raw.replace("+", "%2B"), "UTF-8") }
+            .getOrDefault(raw)
         val title = a.text().trim().ifBlank { group }
         return JavGuruLink(title, type, group)
     }

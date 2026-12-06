@@ -30,13 +30,12 @@ object JavGuruConstants {
         Section("jav", "JAV", "/category/jav"),
         Section("subs", "English Subbed", "/category/english-subbed"),
         Section("decensored", "Decensored", "/category/decensored"),
-        Section("uncensored", "Uncensored", "/category/jav-uncensored"),
         Section("amateur", "Amateur", "/category/amateur"),
         Section("fc2", "FC2", "/category/fc2"),
         Section("4k", "4K", "/category/4k"),
         Section("1080p", "1080p", "/category/1080p"),
         Section("idol", "Idol", "/category/idol"),
-        Section("vr", "VR", "/category/vr-av"),
+        Section("hd", "HD", "/category/hd"),
     )
 
     data class Sort(val key: String, val title: String, val query: String)
@@ -49,6 +48,9 @@ object JavGuruConstants {
         Sort("likes-monthly", "Likes (month)", "orderby=likes-monthly&order=DESC"),
         Sort("comments", "Comments", "orderby=comment_count&order=DESC"),
         Sort("release", "Release date", "orderby=rdate&order=DESC"),
+        Sort("date", "Post date", "orderby=date&order=DESC"),
+        Sort("trending", "Trending", "orderby=likes-today&order=DESC"),
+        Sort("dislikes", "Dislikes", "orderby=dislikes&order=DESC"),
     )
 
     val ENTITY_TYPES = setOf(

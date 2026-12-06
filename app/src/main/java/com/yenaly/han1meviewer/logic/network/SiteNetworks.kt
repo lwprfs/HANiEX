@@ -303,7 +303,7 @@ object SiteNetworks {
             siteType = SiteType.JAVGURU,
             displayName = "JavGuru",
             catalogKey = null,
-            defaultUrls = { listOf("https://www.javguru.com") },
+            defaultUrls = { listOf("https://jav.guru") },
             trailingSlash = false,
             cloudflareFronted = true,
         ),

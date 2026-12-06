@@ -39,6 +39,10 @@ internal object SiteNetworkLogic {
         ) {
             raw = s.getString(LAST_HANIME_DOMAIN, null)
         }
+        if (site == SiteType.JAVGURU && raw != null) {
+            val host = raw.toHttpUrlOrNull()?.host?.lowercase()
+            if (host == "javguru.com" || host == "www.javguru.com") raw = null
+        }
         return if (raw.isNullOrBlank()) profile.defaultBaseUrl else profile.normalizeBase(raw)
     }
 
