@@ -17,7 +17,6 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.io.ByteArrayInputStream
 import java.util.concurrent.atomic.AtomicBoolean
 
-/** A playlist URL the hidden WebView requested, plus the Referer the page itself sent. */
 data class SniffedStream(val url: String, val referer: String?)
 
 object JavDockWebSniffer {
@@ -25,7 +24,6 @@ object JavDockWebSniffer {
     private const val TAG = "JavDockSniffer"
     private const val TIMEOUT_MS = 15_000L
 
-    /** If a playlist was seen but failed validation, wait this long for a better one. */
     private const val FALLBACK_GRACE_MS = 3_000L
     private const val MUTE_INTERVAL_MS = 250L
 
@@ -55,12 +53,6 @@ object JavDockWebSniffer {
         "application/octet-stream", null, 403, "Blocked", emptyMap(), ByteArrayInputStream(ByteArray(0)),
     )
 
-    /**
-     * Loads [playerUrl] in a hidden WebView and returns the first playlist for which [accept]
-     * returns true. The WebView is silenced and has its media traffic blocked, so nothing is ever
-     * played (or heard) while we sniff. If no playlist passes [accept] we fall back to the first
-     * playlist the page itself loaded, since the page's own player managed to use it.
-     */
     @SuppressLint("SetJavaScriptEnabled")
     suspend fun sniff(
         playerUrl: String,
@@ -71,7 +63,6 @@ object JavDockWebSniffer {
         val seen = java.util.Collections.synchronizedSet(HashSet<String>())
         val playlistSeen = AtomicBoolean(false)
         val active = AtomicBoolean(true)
-        // Playlist URLs the WebView itself got an HTTP error for (e.g. a dead mirror's 403).
         val failed = java.util.Collections.synchronizedSet(HashSet<String>())
         var webView: WebView? = null
         var fallback: SniffedStream? = null
@@ -107,7 +98,6 @@ object JavDockWebSniffer {
                                 }
                                 return null
                             }
-                            // We only need the playlist URL: never let the page download media.
                             if (!request.isForMainFrame && (playlistSeen.get() || isSegment(url))) {
                                 return blocked()
                             }
@@ -156,8 +146,6 @@ object JavDockWebSniffer {
                     result
                 }
             }
-            // Only trust an unvalidated playlist if the page's own player did not get an error for it;
-            // otherwise this mirror is dead and the caller should move on to the next one.
             return strict ?: fallback?.takeIf { it.url !in failed }?.also {
                 Log.w(TAG, "using unvalidated playlist: ${it.url.substringBefore('?')}")
             }
