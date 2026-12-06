@@ -141,8 +141,11 @@ class JavGuruVideoViewModel : ViewModel() {
                 _streamState.value = JavGuruStreamState.Success
                 return@launch
             }
-            _streamState.value =
-                JavGuruStreamState.Failed(applicationContext.getString(R.string.javguru_err_no_link))
+            val reason = JavGuruStreamResolver.lastError
+            _streamState.value = JavGuruStreamState.Failed(
+                applicationContext.getString(R.string.javguru_err_no_link) +
+                    if (reason.isNotBlank()) "\n$reason" else ""
+            )
         }
     }
 

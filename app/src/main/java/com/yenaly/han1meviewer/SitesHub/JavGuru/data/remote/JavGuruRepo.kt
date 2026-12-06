@@ -2,6 +2,7 @@ package com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote
 
 import com.yenaly.han1meviewer.SitesHub.JavGuru.common.JavGuruConstants
 import com.yenaly.han1meviewer.SitesHub.JavGuru.data.model.JavGuruDetail
+import com.yenaly.han1meviewer.SitesHub.JavGuru.data.model.JavGuruIndexPage
 import com.yenaly.han1meviewer.SitesHub.JavGuru.data.model.JavGuruListPage
 import com.yenaly.han1meviewer.SitesHub.JavGuru.data.parser.JavGuruParser
 import kotlinx.coroutines.Dispatchers
@@ -34,6 +35,12 @@ object JavGuruRepo {
                 }
             }
         }
+
+    suspend fun index(path: String, page: Int): Result<JavGuruIndexPage> = runCatching {
+        withContext(Dispatchers.Default) {
+            JavGuruParser.parseIndexPage(fetchHtml(JavGuruConstants.listUrl(path, page)))
+        }
+    }
 
     suspend fun search(query: String, page: Int): Result<JavGuruListPage> = runCatching {
         withContext(Dispatchers.Default) {

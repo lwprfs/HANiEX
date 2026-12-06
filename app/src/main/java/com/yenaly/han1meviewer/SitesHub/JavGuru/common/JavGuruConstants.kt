@@ -53,6 +53,38 @@ object JavGuruConstants {
         Sort("dislikes", "Dislikes", "orderby=dislikes&order=DESC"),
     )
 
+    data class Choice(val key: String, val title: String, val query: String)
+
+    val GENRES: List<Choice> = listOf(
+        Choice("all", "All genres", ""),
+        Choice("decensored", "Decensored", "genre=decensored"),
+        Choice("4k", "4K", "genre=4k"),
+    )
+
+    val CASTS: List<Choice> = listOf(
+        Choice("all", "Any cast", ""),
+        Choice("single", "Single", "cast=single"),
+        Choice("multi", "Multi", "cast=multi"),
+    )
+
+    data class Index(val key: String, val title: String, val path: String, val type: String)
+
+    val INDEXES: List<Index> = listOf(
+        Index("tags-top", "Tags", "/jav-tags-list", "tag"),
+        Index("tags-all", "All tags", "/tags", "tag"),
+        Index("actress", "Actresses", "/jav-actress-list", "actress"),
+        Index("actor", "Actors", "/jav-actors", "actor"),
+        Index("studio", "Labels", "/jav-studio-list", "studio"),
+        Index("maker", "Makers", "/jav-makers-list", "maker"),
+        Index("series", "Series", "/jav-series", "series"),
+    )
+
+    fun joinQuery(vararg parts: String): String =
+        parts.filter { it.isNotBlank() }.joinToString("&")
+
+    fun slugify(text: String): String = text.trim().lowercase()
+        .replace(Regex("[^a-z0-9]+"), "-").trim('-')
+
     val ENTITY_TYPES = setOf(
         "actress", "actor", "maker", "studio", "director", "tag", "category", "series",
     )

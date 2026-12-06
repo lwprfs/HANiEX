@@ -8,6 +8,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.unit.dp
+import com.yenaly.han1meviewer.ui.component.SiteChipRow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -29,12 +36,52 @@ fun JavGuruListScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    LaunchedEffect(type, group) {
-        viewModel.setSource(
-            JavGuruSource.Listing(
-                if (type == "path") group else JavGuruConstants.entityPath(type, group)
-            )
-        )
+    var genreKey by rememberSaveable { mutableStateOf(JavGuruConstants.GENRES.first().key) }
+    var castKey by rememberSaveable { mutableStateOf(JavGuruConstants.CASTS.first().key) }
+    var sortKey by rememberSaveable { mutableStateOf(JavGuruConstants.SORTS.first().key) }
+    val genre = JavGuruConstants.GENRES.first { it.key == genreKey }
+    val cast = JavGuruConstants.CASTS.first { it.key == castKey }
+    val sort = JavGuruConstants.SORTS.first { it.key == sortKey }
+    // Plain sections ("path" routes such as the rank page) keep their own fixed layout.
+    val filterable = !(type == "path" && !group.startsWith("/category/"))
+
+    val headerContent: (@Composable () -> Unit)? = if (filterable) {
+        @Composable {
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            SiteChipRow(
+                                options = JavGuruConstants.GENRES,
+                                selected = genre,
+                                label = { it.title },
+                                onSelect = { genreKey = it.key },
+                                key = { it.key },
+                                horizontalPadding = 0.dp,
+                            )
+                            SiteChipRow(
+                                options = JavGuruConstants.CASTS,
+                                selected = cast,
+                                label = { it.title },
+                                onSelect = { castKey = it.key },
+                                key = { it.key },
+                                horizontalPadding = 0.dp,
+                            )
+                            SiteChipRow(
+                                options = JavGuruConstants.SORTS,
+                                selected = sort,
+                                label = { it.title },
+                                onSelect = { sortKey = it.key },
+                                key = { it.key },
+                                horizontalPadding = 0.dp,
+                            )
+                        }
+                    }
+    } else null
+
+    LaunchedEffect(type, group, genreKey, castKey, sortKey) {
+        val path = if (type == "path") group else JavGuruConstants.entityPath(type, group)
+        val query = if (filterable) {
+            JavGuruConstants.joinQuery(genre.query, cast.query, sort.query)
+        } else ""
+        viewModel.setSource(JavGuruSource.Listing(path, query))
     }
 
     Scaffold(
@@ -57,6 +104,7 @@ fun JavGuruListScreen(
                 modifier = Modifier.fillMaxSize(),
             ) {
                 JavGuruVideoGrid(
+                    header = headerContent,
                     state = state,
                     gridState = gridState,
                     onRetry = { viewModel.refresh() },

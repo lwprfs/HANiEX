@@ -20,6 +20,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.SiteType
+import com.yenaly.han1meviewer.SitesHub.JavGuru.ui.browse.JavGuruIndexScreen
 import com.yenaly.han1meviewer.SitesHub.JavGuru.ui.history.JavGuruHistoryScreen
 import com.yenaly.han1meviewer.SitesHub.JavGuru.ui.home.JavGuruHomeScreen
 import com.yenaly.han1meviewer.SitesHub.JavGuru.ui.home.JavGuruListScreen
@@ -47,6 +48,9 @@ data class JavGuruVideoRoute(val videoCode: String, val resumePosition: Long = 0
 
 @Serializable
 data class JavGuruListRoute(val title: String, val type: String, val group: String) : NavKey
+
+@Serializable
+data class JavGuruIndexRoute(val title: String, val path: String, val type: String) : NavKey
 
 @Serializable
 object JavGuruHistoryRoute : NavKey
@@ -126,6 +130,19 @@ fun JavGuruNavHost(
                 onBack = { navigator.goBack() },
                 onNavigateToVideo = { code ->
                     navigator.navigateSafely(JavGuruVideoRoute(code))
+                },
+            )
+        }
+
+        screen<JavGuruIndexRoute> {
+            val route = it
+            JavGuruIndexScreen(
+                title = route.title,
+                path = route.path,
+                type = route.type,
+                onBack = { navigator.goBack() },
+                onOpenEntity = { title, type, group ->
+                    navigator.navigateSafely(JavGuruListRoute(title, type, group))
                 },
             )
         }

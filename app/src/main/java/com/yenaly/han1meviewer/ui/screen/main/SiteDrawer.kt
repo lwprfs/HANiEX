@@ -63,6 +63,7 @@ import com.yenaly.han1meviewer.SitesHub.JavMost.ui.navigation.JavMostListRoute
 import com.yenaly.han1meviewer.SitesHub.JavMost.ui.navigation.JavMostSearchRoute
 import com.yenaly.han1meviewer.SitesHub.JavGuru.common.JavGuruConstants
 import com.yenaly.han1meviewer.SitesHub.JavGuru.ui.navigation.JavGuruHistoryRoute
+import com.yenaly.han1meviewer.SitesHub.JavGuru.ui.navigation.JavGuruIndexRoute
 import com.yenaly.han1meviewer.SitesHub.JavGuru.ui.navigation.JavGuruListRoute
 import com.yenaly.han1meviewer.SitesHub.JavGuru.ui.navigation.JavGuruSearchRoute
 import com.yenaly.han1meviewer.SitesHub.SupJav.ui.navigation.SupJavHistoryRoute
@@ -589,6 +590,8 @@ fun siteDrawerSections(context: Context, site: SiteType, loggedIn: Boolean): Lis
                     entry(str(R.string.search), R.drawable.ic_baseline_search_24, JavGuruSearchRoute()),
                 ) + JavGuruConstants.SECTIONS.drop(1).map {
                     entry(it.title, R.drawable.baseline_grid_24, JavGuruListRoute(it.title, "path", it.path))
+                } + JavGuruConstants.INDEXES.map {
+                    entry(it.title, R.drawable.baseline_grid_24, JavGuruIndexRoute(it.title, it.path, it.type))
                 },
             ),
             SiteDrawerSection(

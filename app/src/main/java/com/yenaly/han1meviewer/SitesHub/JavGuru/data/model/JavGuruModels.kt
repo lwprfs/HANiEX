@@ -7,6 +7,18 @@ data class JavGuruListPage(
     val hasNext: Boolean,
 )
 
+data class JavGuruEntity(
+    val title: String,
+    val type: String,
+    val group: String,
+    val count: String = "",
+)
+
+data class JavGuruIndexPage(
+    val items: List<JavGuruEntity>,
+    val hasNext: Boolean,
+)
+
 data class JavGuruLink(val title: String, val type: String, val group: String)
 
 data class JavGuruServer(val name: String, val iframeUrl: String)

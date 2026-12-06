@@ -27,7 +27,11 @@ object JavGuruStreamResolver {
         """\}\('(.*)',\s*(\d+),\s*(\d+),\s*'(.*?)'\.split\('\|'\)""",
         RegexOption.DOT_MATCHES_ALL,
     )
-    private val FILE_REGEX = Regex("""file\s*:\s*["'](https?:[^"']+)["']""")
+    private val FILE_REGEX = Regex("""["']?file["']?\s*:\s*["'](https?:[^"']+)["']""")
+    private val SOURCES_ARRAY_REGEX = Regex("""sources\s*:\s*\[\s*["'](https?:[^"']+)["']""")
+    private val SOURCE_TAG_REGEX = Regex("""<source[^>]+src=["'](https?:[^"']+)["']""")
+    private val IFRAME_SRC_REGEX = Regex("""<iframe[^>]+src=["']([^"']+)["']""", RegexOption.IGNORE_CASE)
+    private val META_REFRESH_REGEX = Regex("""http-equiv=["']refresh["'][^>]*url=([^"'>\s]+)""", RegexOption.IGNORE_CASE)
     private val HLS_KEY_REGEX = Regex("""["']?hls\d*["']?\s*:\s*["'](https?:[^"']+)["']""")
     private val HLS_REL_REGEX = Regex("""["']?hls\d*["']?\s*:\s*["'](/[^"']+)["']""")
     private val M3U8_REGEX = Regex("""https?:(?:\\?/){2}[^"'\s<>\\]+(?:\\?/)?[^"'\s<>]*?\.m3u8[^"'\s<>]*""")
@@ -45,21 +49,38 @@ object JavGuruStreamResolver {
     private val RESOLUTION_REGEX = Regex("""RESOLUTION=(\d+)x(\d+)""")
     private val BANDWIDTH_REGEX = Regex("""BANDWIDTH=(\d+)""")
 
+    @Volatile
+    var lastError: String = ""
+        private set
+
+    private fun fail(message: String) {
+        lastError = message
+        Log.w(TAG, message)
+    }
+
     private val siteReferer: String get() = JavGuruConstants.BASE_URL + "/"
 
     suspend fun resolve(detail: JavGuruDetail, server: JavGuruServer): List<JavGuruStream> =
         withContext(Dispatchers.IO) {
+            lastError = ""
             val hosterUrl = resolveHosterUrl(server.iframeUrl, detail.pageUrl)
             if (hosterUrl == null) {
-                Log.w(TAG, "No hoster URL for server ${server.name}")
+                fail("${server.name}: no hoster redirect")
                 return@withContext emptyList()
             }
             val host = hosterUrl.toHttpUrlOrNull()?.host.orEmpty().lowercase()
             Log.d(TAG, "server=${server.name} host=$host")
             val label = server.name
             val single = runCatching { resolveHoster(hosterUrl, host, label) }
-                .onFailure { Log.e(TAG, "hoster failed: $host", it) }
-                .getOrNull() ?: return@withContext emptyList()
+                .onFailure {
+                    Log.e(TAG, "hoster failed: $host", it)
+                    fail("${server.name} ($host): ${it.message ?: it.javaClass.simpleName}")
+                }
+                .getOrNull()
+            if (single == null) {
+                if (lastError.isBlank()) fail("${server.name} ($host): no playable link found")
+                return@withContext emptyList()
+            }
             orderByPreference(expandHls(single))
         }
 
@@ -67,44 +88,80 @@ object JavGuruStreamResolver {
         val parsed = iframeUrl.toHttpUrlOrNull() ?: return null
         val ownHost = JavGuruConstants.BASE_URL.toHttpUrlOrNull()?.host
 
-        fun accept(location: String?, from: String): String? {
-            if (location.isNullOrBlank()) return null
-            val abs = from.toHttpUrlOrNull()?.resolve(location)?.toString() ?: return null
-            val host = abs.toHttpUrlOrNull()?.host ?: return null
-            return abs.takeUnless { host == ownHost }
+        fun external(url: String?): String? {
+            val u = url ?: return null
+            val host = u.toHttpUrlOrNull()?.host ?: return null
+            return if (host == ownHost) null else u
         }
 
+        // 1) token param (xd/td/ed/cd/hd/od ...) -> "<first letter>r=<token reversed>"
         val tokenParam = parsed.queryParameterNames.firstOrNull { it.length == 2 && it[1] == 'd' }
         val token = tokenParam?.let { parsed.queryParameter(it) }.orEmpty()
         if (tokenParam != null && token.isNotBlank()) {
             val url = "${iframeUrl.substringBefore('?')}?${tokenParam[0]}r=${token.reversed()}"
-            accept(redirectLocation(url, iframeUrl), url)?.let { return it }
+            followToExternal(url, iframeUrl, ownHost)?.let { return it }
         }
 
-        return runCatching {
-            val html = fetch(iframeUrl, pageUrl)
-            val doc = Jsoup.parse(html, iframeUrl)
-            val script = doc.select("script").map { it.data() }.firstOrNull { "cfg" in it && "cid" in it }
-                ?: return null
-            val cid = CID_REGEX.find(script)?.groupValues?.get(1) ?: return null
-            val rawBase = BASE_REGEX.find(script)?.groupValues?.get(1) ?: return null
-            val base = parsed.resolve(rawBase)?.toString() ?: rawBase
-            val rtype = RTYPE_REGEX.find(script)?.groupValues?.get(1) ?: "x"
-            val keys = KEYS_REGEX.find(script)?.groupValues?.get(1)
-                ?.split(",")
-                ?.map { it.trim().removeSurrounding("'").removeSurrounding("\"") }
-                ?: return null
-            val element = doc.getElementById(cid) ?: return null
-            val fullToken = keys.joinToString("") { element.attr(it) }
-            if (fullToken.isBlank()) return null
-            val url = "$base?${rtype}r=${fullToken.reversed()}"
-            accept(redirectLocation(url, iframeUrl), url)
-        }.onFailure { Log.e(TAG, "cfg scrape failed", it) }.getOrNull()
+        // 2) cfg-script on the iframe page (token assembled from element attributes)
+        val html = runCatching { fetch(iframeUrl, pageUrl) }
+            .onFailure { fail("iframe page: ${it.message}") }
+            .getOrNull() ?: return null
+        val doc = Jsoup.parse(html, iframeUrl)
+        runCatching {
+            val script = doc.select("script").map { it.data() }
+                .firstOrNull { "cfg" in it && "cid" in it }
+            if (script != null) {
+                val cid = CID_REGEX.find(script)?.groupValues?.get(1)
+                val rawBase = BASE_REGEX.find(script)?.groupValues?.get(1)
+                val keys = KEYS_REGEX.find(script)?.groupValues?.get(1)
+                    ?.split(",")
+                    ?.map { it.trim().removeSurrounding("'").removeSurrounding("\"") }
+                val element = cid?.let { doc.getElementById(it) }
+                if (cid != null && rawBase != null && keys != null && element != null) {
+                    val base = parsed.resolve(rawBase)?.toString() ?: rawBase
+                    val rtype = RTYPE_REGEX.find(script)?.groupValues?.get(1) ?: "x"
+                    val fullToken = keys.joinToString("") { element.attr(it) }
+                    if (fullToken.isNotBlank()) {
+                        val url = "$base?${rtype}r=${fullToken.reversed()}"
+                        followToExternal(url, iframeUrl, ownHost)?.let { return it }
+                    }
+                }
+            }
+        }.onFailure { Log.e(TAG, "cfg scrape failed", it) }
+
+        // 3) the page itself points somewhere (iframe / meta refresh / location)
+        val candidates = listOfNotNull(
+            IFRAME_SRC_REGEX.find(html)?.groupValues?.get(1),
+            META_REFRESH_REGEX.find(html)?.groupValues?.get(1),
+            JS_REDIRECT_REGEX.find(html)?.groupValues?.get(1),
+        )
+        for (c in candidates) {
+            val abs = parsed.resolve(c.replace("&amp;", "&"))?.toString()
+            external(abs)?.let { return it }
+            abs?.let { followToExternal(it, iframeUrl, ownHost)?.let { r -> return r } }
+        }
+        return null
+    }
+
+    private fun followToExternal(startUrl: String, referer: String, ownHost: String?): String? {
+        var url = startUrl
+        repeat(6) {
+            val location = redirectLocation(url, referer) ?: return null
+            val abs = url.toHttpUrlOrNull()?.resolve(location)?.toString() ?: return null
+            val host = abs.toHttpUrlOrNull()?.host ?: return null
+            if (host != ownHost) return abs
+            url = abs
+        }
+        return null
     }
 
     private fun redirectLocation(url: String, referer: String): String? = runCatching {
         val request = Request.Builder().url(url).header("Referer", referer).build()
-        JavGuruNetwork.noRedirectClient.newCall(request).execute().use { it.header("location") }
+        JavGuruNetwork.noRedirectClient.newCall(request).execute().use { resp ->
+            val loc = resp.header("location")
+            if (loc == null) Log.w(TAG, "no Location header (HTTP ${resp.code}) for ${url.substringBefore('?')}")
+            loc
+        }
     }.onFailure { Log.w(TAG, "redirect lookup failed", it) }.getOrNull()
 
     private fun resolveHoster(url: String, host: String, label: String): JavGuruStream? = when {
@@ -143,23 +200,39 @@ object JavGuruStreamResolver {
 
     private fun unescape(url: String): String = url.replace("\\/", "/").replace("\\u0026", "&")
 
+    private fun findStream(script: String, origin: String): String? =
+        (FILE_REGEX.find(script)?.groupValues?.get(1)
+            ?: SOURCES_ARRAY_REGEX.find(script)?.groupValues?.get(1)
+            ?: HLS_KEY_REGEX.find(script)?.groupValues?.get(1)
+            ?: HLS_REL_REGEX.find(script)?.groupValues?.get(1)?.let { origin + it }
+            ?: M3U8_REGEX.find(script)?.value
+            ?: SOURCE_TAG_REGEX.find(script)?.groupValues?.get(1)
+            ?: MP4_REGEX.find(script)?.value)
+            ?.let(::unescape)
+
     private fun generic(
         embedUrl: String,
         label: String,
         pageReferer: String,
         streamReferer: String,
+        depth: Int = 0,
     ): JavGuruStream? {
         val clean = embedUrl.substringBefore('#')
         val origin = originOf(clean) ?: return null
         val html = fetch(clean, pageReferer)
         val script = unpack(html) ?: html
-        val url = (FILE_REGEX.find(script)?.groupValues?.get(1)
-            ?: HLS_KEY_REGEX.find(script)?.groupValues?.get(1)
-            ?: HLS_REL_REGEX.find(script)?.groupValues?.get(1)?.let { origin + it }
-            ?: M3U8_REGEX.find(script)?.value
-            ?: MP4_REGEX.find(script)?.value)
-            ?.let(::unescape) ?: return null
-        return JavGuruStream(url, label, streamReferer)
+        val url = findStream(script, origin) ?: findStream(html, origin)
+        if (url != null) return JavGuruStream(url, label, streamReferer)
+        if (depth < 2) {
+            val inner = IFRAME_SRC_REGEX.find(html)?.groupValues?.get(1)
+                ?.replace("&amp;", "&")
+                ?.let { clean.toHttpUrlOrNull()?.resolve(it)?.toString() }
+            if (inner != null && inner.toHttpUrlOrNull()?.host != origin.toHttpUrlOrNull()?.host) {
+                return generic(inner, label, clean, streamReferer, depth + 1)
+            }
+        }
+        fail("${label} (${origin.toHttpUrlOrNull()?.host}): no stream in page")
+        return null
     }
 
     private fun maxstream(embedUrl: String, label: String): JavGuruStream? {

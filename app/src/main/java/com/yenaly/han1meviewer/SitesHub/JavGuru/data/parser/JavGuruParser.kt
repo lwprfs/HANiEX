@@ -3,6 +3,8 @@ package com.yenaly.han1meviewer.SitesHub.JavGuru.data.parser
 import android.util.Base64
 import com.yenaly.han1meviewer.SitesHub.JavGuru.common.JavGuruConstants
 import com.yenaly.han1meviewer.SitesHub.JavGuru.data.model.JavGuruDetail
+import com.yenaly.han1meviewer.SitesHub.JavGuru.data.model.JavGuruEntity
+import com.yenaly.han1meviewer.SitesHub.JavGuru.data.model.JavGuruIndexPage
 import com.yenaly.han1meviewer.SitesHub.JavGuru.data.model.JavGuruLink
 import com.yenaly.han1meviewer.SitesHub.JavGuru.data.model.JavGuruListPage
 import com.yenaly.han1meviewer.SitesHub.JavGuru.data.model.JavGuruServer
@@ -118,6 +120,30 @@ object JavGuruParser {
             .getOrDefault(raw)
         val title = a.text().trim().ifBlank { group }
         return JavGuruLink(title, type, group)
+    }
+
+    private val COUNT_REGEX = Regex("""(\d[\d,]*)""")
+
+    fun parseIndexPage(html: String): JavGuruIndexPage {
+        val doc = Jsoup.parse(html, JavGuruConstants.BASE_URL)
+        val scope = doc.selectFirst("main#main") ?: doc.selectFirst("main") ?: doc
+        val seen = HashSet<String>()
+        val items = scope.select("a[href]").mapNotNull { a ->
+            val link = linkFor(a) ?: return@mapNotNull null
+            if (!seen.add(link.type + "/" + link.group)) return@mapNotNull null
+            val name = (a.selectFirst(".actrees-name, .tagname")?.text()
+                ?: a.ownText().ifBlank { a.text() }
+                    .replace(Regex("""\(\d[\d,]*\)\s*$"""), "")).trim()
+            if (name.isBlank()) return@mapNotNull null
+            val countSource = a.selectFirst(".tagg")?.text()
+                ?: a.select("span").lastOrNull { COUNT_REGEX.containsMatchIn(it.text()) }?.text()
+                ?: a.parent()?.takeIf { it.tagName() == "li" }?.ownText()
+                ?: ""
+            val count = COUNT_REGEX.find(countSource)?.groupValues?.get(1).orEmpty()
+            JavGuruEntity(title = name, type = link.type, group = link.group, count = count)
+        }
+        val hasNext = doc.selectFirst("a.next.page-numbers, a.nextpostslink") != null
+        return JavGuruIndexPage(items = items, hasNext = hasNext && items.isNotEmpty())
     }
 
     private fun decodeIframe(raw: String): String? = runCatching {

@@ -11,4 +11,8 @@ object JavGuruNetwork : SiteNetwork<JavGuruService>(
     cookieKey = "javguru",
     cloudflareCookies = JavGuruCloudflareCookieManager,
     cloudflareInterceptor = { JavGuruCloudflareInterceptor(it) },
+    defaultHeaders = mapOf(
+        "Accept" to "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language" to "en-US,en;q=0.9",
+    ),
 )

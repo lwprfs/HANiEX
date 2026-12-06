@@ -46,8 +46,15 @@ internal object SiteNetworkLogic {
         return if (raw.isNullOrBlank()) profile.defaultBaseUrl else profile.normalizeBase(raw)
     }
 
+    private fun isWrongJavGuruHost(site: SiteType, url: String?): Boolean {
+        if (site != SiteType.JAVGURU) return false
+        val host = url?.trim()?.toHttpUrlOrNull()?.host?.lowercase() ?: return false
+        return host == "javguru.com" || host.endsWith(".javguru.com")
+    }
+
     fun useCustomMirror(s: SettingsSnapshot, site: SiteType): Boolean =
-        s.getBoolean(key(SettingsPreferenceKeys.USE_CUSTOM_MIRROR_SITE, site), false)
+        s.getBoolean(key(SettingsPreferenceKeys.USE_CUSTOM_MIRROR_SITE, site), false) &&
+            !isWrongJavGuruHost(site, s.getString(key(SettingsPreferenceKeys.CUSTOM_MIRROR_SITE, site), ""))
 
     fun customMirror(s: SettingsSnapshot, site: SiteType): String =
         s.getString(key(SettingsPreferenceKeys.CUSTOM_MIRROR_SITE, site), "").orEmpty()

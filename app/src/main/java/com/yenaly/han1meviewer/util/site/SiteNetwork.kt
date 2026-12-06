@@ -20,6 +20,7 @@ open class SiteNetwork<S : Any>(
     private val cloudflareCookies: CloudflareCookieStore? = null,
     private val cloudflareInterceptor: ((Context) -> CloudflareChallengeInterceptor)? = null,
     private val defaultStreamReferer: () -> String = { baseUrlProvider() + "/" },
+    private val defaultHeaders: Map<String, String> = emptyMap(),
 ) {
 
     @Volatile private var _service: S? = null
@@ -72,6 +73,15 @@ open class SiteNetwork<S : Any>(
             .followRedirects(true)
             .followSslRedirects(true)
             .addInterceptor(UserAgentInterceptor)
+            .apply {
+                if (defaultHeaders.isNotEmpty()) addInterceptor { chain ->
+                    val rb = chain.request().newBuilder()
+                    defaultHeaders.forEach { (k, v) ->
+                        if (chain.request().header(k) == null) rb.header(k, v)
+                    }
+                    chain.proceed(rb.build())
+                }
+            }
             .addInterceptor(UrlLoggingInterceptor())
             .cookieJar(cookieJar())
         cloudflareInterceptor?.let { builder.addInterceptor(it(applicationContext)) }
