@@ -28,7 +28,7 @@ import com.yenaly.han1meviewer.ui.component.CrossSiteHit
 import com.yenaly.han1meviewer.ui.component.CrossSiteResultsGrid
 import com.yenaly.han1meviewer.ui.component.CrossSiteSearch
 import com.yenaly.han1meviewer.ui.component.CrossSiteState
-import com.yenaly.han1meviewer.ui.component.CrossSiteToggle
+import com.yenaly.han1meviewer.ui.component.CrossSiteSelector
 import com.yenaly.han1meviewer.ui.component.SiteSearchAppBar
 import com.yenaly.han1meviewer.ui.component.SiteSearchPrompt
 import com.yenaly.han1meviewer.ui.navigation.PendingVideoOpen
@@ -47,21 +47,24 @@ fun JavDockSearchScreen(
     val focus = remember { FocusRequester() }
 
     val context = LocalContext.current
-    var crossEnabled by remember { mutableStateOf(false) }
+    var crossSelected by remember { mutableStateOf(setOf(SiteType.JAVDOCK)) }
     var crossStates by remember { mutableStateOf<Map<SiteType, CrossSiteState>>(emptyMap()) }
     var crossRetry by remember { mutableIntStateOf(0) }
     val otherSites = remember { CrossSiteSearch.otherSites(SiteType.JAVDOCK) }
+    val allSites = remember { CrossSiteSearch.searchableWith(SiteType.JAVDOCK) }
+    val activeOthers = otherSites.filter { it in crossSelected }
+    val crossEnabled = activeOthers.isNotEmpty()
     val queryIsCode = CrossSiteSearch.looksLikeJavCode(query)
     val crossActive = crossEnabled && CrossSiteSearch.looksLikeJavCode(submitted)
 
-    LaunchedEffect(queryIsCode) { if (!queryIsCode) crossEnabled = false }
+    LaunchedEffect(queryIsCode) { if (!queryIsCode) crossSelected = setOf(SiteType.JAVDOCK) }
 
-    LaunchedEffect(crossEnabled, submitted, crossRetry) {
+    LaunchedEffect(activeOthers, submitted, crossRetry) {
         if (!crossEnabled || !CrossSiteSearch.looksLikeJavCode(submitted)) {
             crossStates = emptyMap()
             return@LaunchedEffect
         }
-        CrossSiteSearch.searchAll(context, otherSites, submitted) { site, st ->
+        CrossSiteSearch.searchAll(context, activeOthers, submitted) { site, st ->
             crossStates = crossStates + (site to st)
         }
     }
@@ -99,11 +102,12 @@ fun JavDockSearchScreen(
                 .padding(padding)
         ) {
             if (queryIsCode) {
-                CrossSiteToggle(
-                    otherSites = otherSites,
-                    enabled = crossEnabled,
+                CrossSiteSelector(
+                    own = SiteType.JAVDOCK,
+                    sites = allSites,
+                    selected = crossSelected,
                     states = crossStates,
-                    onToggle = { crossEnabled = it },
+                    onChange = { crossSelected = it },
                 )
             }
             if (submitted.isBlank()) {
@@ -114,7 +118,8 @@ fun JavDockSearchScreen(
                     ownHits = videoState.items.map {
                         CrossSiteHit(SiteType.JAVDOCK, it.title, it.coverUrl, it.videoCode)
                     },
-                    otherSites = otherSites,
+                    otherSites = activeOthers,
+                    ownSelected = SiteType.JAVDOCK in crossSelected,
                     otherStates = crossStates,
                     isLoadingMore = videoState.isLoadingMore,
                     onReachEnd = { videoViewModel.loadMore() },

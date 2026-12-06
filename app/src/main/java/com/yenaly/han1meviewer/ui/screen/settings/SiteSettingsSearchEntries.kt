@@ -176,6 +176,12 @@ private fun siteScreenContents(site: SiteType, rowKey: String): IntArray = when 
         R.string.javdock_home_sections, R.string.javdock_troubleshooting,
         R.string.javdock_reset_defaults,
     )
+    SiteType.JAVGURU -> intArrayOf(
+        R.string.javguru_pref_quality, R.string.javguru_auto_fallback,
+        R.string.javguru_subtitles, R.string.javguru_subtitle_language,
+        R.string.javguru_subtitle_translate, R.string.javguru_troubleshooting,
+        R.string.javguru_reset_defaults,
+    )
     SiteType.SUPJAV -> intArrayOf(
         R.string.supjav_pref_quality, R.string.supjav_auto_fallback, R.string.supjav_servers,
         R.string.supjav_site_language, R.string.supjav_subtitles,

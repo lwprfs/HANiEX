@@ -46,6 +46,7 @@ object SiteCheckIn {
         SiteType.JAVMOST -> "javmost"
         SiteType.PERVERZIJA -> "perverzija"
         SiteType.JAVDOCK -> "javdock"
+        SiteType.JAVGURU -> "javguru"
         SiteType.COOMER -> "coomer"
         SiteType.LEAKGALLERY -> "leakgallery"
         SiteType.WUMAOBI -> "wumaobi"
@@ -83,6 +84,7 @@ object SiteCheckIn {
             "javmost" -> SiteType.JAVMOST
             "perverzija" -> SiteType.PERVERZIJA
             "javdock" -> SiteType.JAVDOCK
+            "javguru" -> SiteType.JAVGURU
             "coomer" -> SiteType.COOMER
             "leakgallery" -> SiteType.LEAKGALLERY
             "wumaobi" -> SiteType.WUMAOBI
@@ -423,6 +425,18 @@ object SiteCheckIn {
                         releaseDate = 0L,
                         watchDate = it.watchDate,
                         videoCode = dishCode(SiteType.JAVDOCK, it.videoCode),
+                    )
+                }
+        }
+        runCatching {
+            com.yenaly.han1meviewer.SitesHub.JavGuru.data.local.JavGuruDatabase.getInstance(context)
+                .javGuruHistoryDao().getPage(limit, 0).forEach {
+                    result += WatchHistoryEntity(
+                        coverUrl = it.coverUrl,
+                        title = it.title,
+                        releaseDate = 0L,
+                        watchDate = it.watchDate,
+                        videoCode = dishCode(SiteType.JAVGURU, it.videoCode),
                     )
                 }
         }

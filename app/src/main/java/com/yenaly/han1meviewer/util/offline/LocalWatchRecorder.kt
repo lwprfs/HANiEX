@@ -20,6 +20,7 @@ import com.yenaly.han1meviewer.SitesHub.SupJav.data.repository.SupJavHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.JavMost.data.repository.JavMostHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.PerverZija.data.repository.PerverZijaHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.JavDock.data.repository.JavDockHistoryRepo
+import com.yenaly.han1meviewer.SitesHub.JavGuru.data.repository.JavGuruHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.data.repository.WumaobiHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.XHamster.data.repository.XHamsterHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.XXXTube.data.repository.XXXTubeHistoryRepo
@@ -200,6 +201,11 @@ object LocalWatchRecorder {
             SiteType.JAVDOCK -> {
                 JavDockHistoryRepo.init(application)
                 JavDockHistoryRepo.upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
+            }
+
+            SiteType.JAVGURU -> {
+                JavGuruHistoryRepo.init(application)
+                JavGuruHistoryRepo.upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
             }
 
             SiteType.COOMER -> {

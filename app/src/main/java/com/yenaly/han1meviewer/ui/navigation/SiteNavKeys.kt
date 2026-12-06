@@ -79,6 +79,9 @@ import com.yenaly.han1meviewer.SitesHub.PerverZija.ui.navigation.PerverZijaVideo
 import com.yenaly.han1meviewer.SitesHub.JavDock.ui.navigation.JavDockHomeRoute
 import com.yenaly.han1meviewer.SitesHub.JavDock.ui.navigation.JavDockSearchRoute
 import com.yenaly.han1meviewer.SitesHub.JavDock.ui.navigation.JavDockVideoRoute
+import com.yenaly.han1meviewer.SitesHub.JavGuru.ui.navigation.JavGuruHomeRoute
+import com.yenaly.han1meviewer.SitesHub.JavGuru.ui.navigation.JavGuruSearchRoute
+import com.yenaly.han1meviewer.SitesHub.JavGuru.ui.navigation.JavGuruVideoRoute
 import com.yenaly.han1meviewer.SitesHub.Thotvid.ui.navigation.ThotvidSearchRoute
 import com.yenaly.han1meviewer.SitesHub.Thotvid.ui.navigation.ThotvidVideoRoute
 import com.yenaly.han1meviewer.ui.navigation.main.HomeRoute
@@ -114,6 +117,7 @@ fun siteHomeKey(site: SiteType): NavKey = when (site) {
     SiteType.JAVMOST -> JavMostHomeRoute
     SiteType.PERVERZIJA -> PerverZijaHomeRoute
     SiteType.JAVDOCK -> JavDockHomeRoute
+    SiteType.JAVGURU -> JavGuruHomeRoute
     SiteType.COOMER -> CoomerHomeRoute
     SiteType.LEAKGALLERY -> LeakGalleryHomeRoute
     SiteType.WUMAOBI -> WumaobiHomeRoute
@@ -181,6 +185,7 @@ fun siteVideoKey(
     SiteType.JAVMOST -> JavMostVideoRoute(videoCode = videoCode, resumePosition = resumePosition)
     SiteType.PERVERZIJA -> PerverZijaVideoRoute(videoCode = videoCode, resumePosition = resumePosition)
     SiteType.JAVDOCK -> JavDockVideoRoute(videoCode = videoCode, resumePosition = resumePosition)
+    SiteType.JAVGURU -> JavGuruVideoRoute(videoCode = videoCode, resumePosition = resumePosition)
     SiteType.COOMER -> CoomerPostRoute(slug = videoCode, resumePosition = resumePosition)
     SiteType.LEAKGALLERY -> LeakGalleryPostRoute(slug = videoCode, resumePosition = resumePosition)
     SiteType.WUMAOBI -> WumaobiVideoRoute(videoCode = videoCode, resumePosition = resumePosition)
@@ -211,6 +216,7 @@ fun siteSearchKey(site: SiteType, query: String?): NavKey = when (site) {
     SiteType.JAVMOST -> JavMostSearchRoute(query = query)
     SiteType.PERVERZIJA -> PerverZijaSearchRoute(query = query)
     SiteType.JAVDOCK -> JavDockSearchRoute(query = query)
+    SiteType.JAVGURU -> JavGuruSearchRoute(query = query)
     SiteType.COOMER -> CoomerSearchRoute(query = query)
     SiteType.LEAKGALLERY -> LeakGallerySearchRoute(query = query)
     SiteType.WUMAOBI -> WumaobiSearchRoute(query = query)

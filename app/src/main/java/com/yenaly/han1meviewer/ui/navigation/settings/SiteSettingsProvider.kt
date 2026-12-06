@@ -63,6 +63,7 @@ import com.yenaly.han1meviewer.SitesHub.XHamster.ui.navigation.XHamsterSettingsR
 import com.yenaly.han1meviewer.SitesHub.XXXTube.ui.navigation.XXXTubeSettingsRoute
 import com.yenaly.han1meviewer.SitesHub.Thotvid.ui.navigation.ThotvidSettingsRoute
 import com.yenaly.han1meviewer.SitesHub.JavMost.ui.navigation.JavMostSettingsRoute
+import com.yenaly.han1meviewer.SitesHub.JavGuru.ui.navigation.JavGuruSettingsRoute
 import com.yenaly.han1meviewer.ui.component.CardPlaylistPrefs
 import com.yenaly.han1meviewer.ui.component.player.SitePlayerSettings
 import com.yenaly.han1meviewer.ui.component.social.SiteSocialStyle
@@ -134,6 +135,7 @@ fun siteMainRows(site: SiteType): List<SiteSettingsRow> {
         SiteType.JAVMOST -> playback(R.string.javmost_settings_playback_title, R.string.javmost_settings_playback_summary, JavMostSettingsRoute)
         SiteType.PERVERZIJA -> playback(R.string.perverzija_settings_playback_title, R.string.perverzija_settings_playback_summary, com.yenaly.han1meviewer.SitesHub.PerverZija.ui.navigation.PerverZijaSettingsRoute)
         SiteType.JAVDOCK -> playback(R.string.javdock_settings_playback_title, R.string.javdock_settings_playback_summary, com.yenaly.han1meviewer.SitesHub.JavDock.ui.navigation.JavDockSettingsRoute)
+        SiteType.JAVGURU -> playback(R.string.javguru_settings_playback_title, R.string.javguru_settings_playback_summary, JavGuruSettingsRoute)
         SiteType.COOMER -> playback(R.string.coomer_settings_title, R.string.coomer_settings_summary, CoomerSettingsRoute)
         SiteType.LEAKGALLERY -> playback(R.string.leakgallery_settings_title, R.string.leakgallery_settings_summary, LeakGallerySettingsRoute)
 
@@ -269,6 +271,9 @@ private fun siteResetAction(site: SiteType): (suspend () -> Unit)? = when (site)
     }
     SiteType.JAVDOCK -> {
         { com.yenaly.han1meviewer.SitesHub.JavDock.common.JavDockSettings.resetToDefaults() }
+    }
+    SiteType.JAVGURU -> {
+        { com.yenaly.han1meviewer.SitesHub.JavGuru.common.JavGuruSettings.resetToDefaults() }
     }
     else -> null
 }

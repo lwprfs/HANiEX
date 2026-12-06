@@ -97,7 +97,7 @@ import com.yenaly.han1meviewer.ui.component.CrossSiteHit
 import com.yenaly.han1meviewer.ui.component.CrossSiteResultsGrid
 import com.yenaly.han1meviewer.ui.component.CrossSiteSearch
 import com.yenaly.han1meviewer.ui.component.CrossSiteState
-import com.yenaly.han1meviewer.ui.component.CrossSiteToggle
+import com.yenaly.han1meviewer.ui.component.CrossSiteSelector
 import com.yenaly.han1meviewer.ui.navigation.PendingVideoOpen
 import com.yenaly.han1meviewer.SitesHub.MissAV.viewmodel.MissAvViewModel
 import com.yenaly.han1meviewer.logic.model.HanimeInfo
@@ -138,9 +138,12 @@ fun MissAvSearchScreen(
     var recentHistory by remember { mutableStateOf(MissAvSearchHistoryRepo.load()) }
 
     val context = LocalContext.current
-    var crossEnabled by remember { mutableStateOf(false) }
+    var crossSelected by remember { mutableStateOf(setOf(SiteType.MISSAV)) }
     var crossStates by remember { mutableStateOf<Map<SiteType, CrossSiteState>>(emptyMap()) }
     val otherSites = remember { CrossSiteSearch.otherSites(SiteType.MISSAV) }
+    val allSites = remember { CrossSiteSearch.searchableWith(SiteType.MISSAV) }
+    val activeOthers = otherSites.filter { it in crossSelected }
+    val crossEnabled = activeOthers.isNotEmpty()
     var crossRetry by remember { mutableIntStateOf(0) }
     var submittedQuery by remember {
         mutableStateOf(if (viewModel.hasSearched.value) viewModel.searchQuery.value.trim() else "")
@@ -204,14 +207,14 @@ fun MissAvSearchScreen(
 
     val queryIsCode = CrossSiteSearch.looksLikeJavCode(searchQuery)
 
-    LaunchedEffect(queryIsCode) { if (!queryIsCode) crossEnabled = false }
+    LaunchedEffect(queryIsCode) { if (!queryIsCode) crossSelected = setOf(SiteType.MISSAV) }
 
-    LaunchedEffect(crossEnabled, hasSearched, submittedQuery, crossRetry) {
+    LaunchedEffect(activeOthers, hasSearched, submittedQuery, crossRetry) {
         if (!crossEnabled || !hasSearched || !CrossSiteSearch.looksLikeJavCode(submittedQuery)) {
             crossStates = emptyMap()
             return@LaunchedEffect
         }
-        CrossSiteSearch.searchAll(context, otherSites, submittedQuery) { site, st ->
+        CrossSiteSearch.searchAll(context, activeOthers, submittedQuery) { site, st ->
             crossStates = crossStates + (site to st)
         }
     }
@@ -327,11 +330,12 @@ fun MissAvSearchScreen(
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
             if (queryIsCode) {
-                CrossSiteToggle(
-                    otherSites = otherSites,
-                    enabled = crossEnabled,
+                CrossSiteSelector(
+                    own = SiteType.MISSAV,
+                    sites = allSites,
+                    selected = crossSelected,
                     states = crossStates,
-                    onToggle = { crossEnabled = it },
+                    onChange = { crossSelected = it },
                 )
             }
 
@@ -422,7 +426,8 @@ fun MissAvSearchScreen(
                                 ownHits = allVideos.map {
                                     CrossSiteHit(SiteType.MISSAV, it.title, it.coverUrl, it.videoCode, "/en/${it.videoCode}")
                                 },
-                                otherSites = otherSites,
+                                otherSites = activeOthers,
+                                ownSelected = SiteType.MISSAV in crossSelected,
                                 otherStates = crossStates,
                                 isLoadingMore = isLoadingMore,
 

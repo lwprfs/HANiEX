@@ -106,6 +106,7 @@ private fun rebuildAllNetworks() {
     runCatching { com.yenaly.han1meviewer.SitesHub.JavMost.data.remote.JavMostNetwork.rebuildNetwork() }
     runCatching { com.yenaly.han1meviewer.SitesHub.PerverZija.data.remote.PerverZijaNetwork.rebuildNetwork() }
     runCatching { com.yenaly.han1meviewer.SitesHub.JavDock.data.remote.JavDockNetwork.rebuildNetwork() }
+    runCatching { com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote.JavGuruNetwork.rebuildNetwork() }
 }
 
 @SuppressLint("LocalContextGetResourceValueCall")

@@ -34,6 +34,7 @@ object SitePlayerSettings {
         SiteType.JAVMOST,
         SiteType.PERVERZIJA,
         SiteType.JAVDOCK,
+        SiteType.JAVGURU,
         SiteType.WUMAOBI,
         SiteType.COOMER,
         SiteType.LEAKGALLERY,
@@ -65,6 +66,7 @@ object SitePlayerSettings {
         SiteType.JAVMOST -> "JavMost"
         SiteType.PERVERZIJA -> "PerverZija"
         SiteType.JAVDOCK -> "JavDock"
+        SiteType.JAVGURU -> "JavGuru"
         SiteType.WUMAOBI -> "Wumaobi"
         SiteType.COOMER -> "Coomer"
         SiteType.LEAKGALLERY -> "LeakGallery"

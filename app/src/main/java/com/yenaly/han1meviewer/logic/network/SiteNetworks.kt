@@ -300,6 +300,14 @@ object SiteNetworks {
             cloudflareFronted = true,
         ),
         SiteNetworkProfile(
+            siteType = SiteType.JAVGURU,
+            displayName = "JavGuru",
+            catalogKey = null,
+            defaultUrls = { listOf("https://www.javguru.com") },
+            trailingSlash = false,
+            cloudflareFronted = true,
+        ),
+        SiteNetworkProfile(
             siteType = SiteType.COOMER,
             displayName = "Coomer",
             catalogKey = null,

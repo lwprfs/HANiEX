@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.JavDock.data.remote
 
+import android.util.Base64
 import android.util.Log
 import com.yenaly.han1meviewer.SitesHub.JavDock.common.JavDockConstants
 import com.yenaly.han1meviewer.SitesHub.JavDock.data.model.JavDockDetail
@@ -81,13 +82,32 @@ object JavDockStreamResolver {
         withContext(Dispatchers.IO) {
             val origin = originOf(playerUrl) ?: return@withContext emptyList()
             val referer = "$origin/"
-            val master = runCatching { findInPage(playerUrl, JavDockConstants.BASE_URL + "/") }
+
+            // Some servers are dead (their playlist answers 403), so every candidate is verified
+            // before it is accepted: the caller then moves on to the next server.
+            val fromPage = runCatching { findAllInPage(playerUrl, JavDockConstants.BASE_URL + "/") }
                 .onFailure { Log.w(TAG, "page scan failed: $playerUrl", it) }
-                .getOrNull()
-                ?: JavDockWebSniffer.sniff(playerUrl, JavDockConstants.BASE_URL + "/")
-                ?: return@withContext emptyList()
-            Log.d(TAG, "playlist for ${detail.code}: ${master.substringBefore('?')}")
-            expandHls(JavDockStream(master, "Auto", referer))
+                .getOrDefault(emptyList())
+            var master: String? = null
+            var masterText: String? = null
+            for (candidate in fromPage) {
+                val text = fetchPlaylist(candidate, referer)
+                if (text != null) {
+                    master = candidate
+                    masterText = text
+                    break
+                }
+                Log.w(TAG, "playlist rejected: ${candidate.substringBefore('?')}")
+            }
+            // Only watch the player's traffic when the page itself gave no link at all.
+            if (master == null && fromPage.isEmpty()) {
+                master = JavDockWebSniffer.sniff(playerUrl, JavDockConstants.BASE_URL + "/") { url ->
+                    fetchPlaylist(url, referer)?.also { masterText = it } != null
+                }
+            }
+            val found = master ?: return@withContext emptyList()
+            Log.d(TAG, "playlist for ${detail.code}: ${found.substringBefore('?')}")
+            expandHls(JavDockStream(found, "Auto", referer), masterText)
         }
 
     private fun decodeUrl(postId: String, encoded: String): String? =
@@ -106,30 +126,56 @@ object JavDockStreamResolver {
         JavDockNetwork.sharedOkHttpClient.newCall(request).execute().close()
     }
 
-    private fun findInPage(playerUrl: String, referer: String): String? {
+    private val BASE64_BLOB = Regex("""["']([A-Za-z0-9+/_-]{24,}={0,2})["']""")
+
+    /** Every HLS playlist link in the player page, in page order: plain, escaped or base64. */
+    private fun findAllInPage(playerUrl: String, referer: String): List<String> {
         val request = Request.Builder().url(playerUrl).header("Referer", referer).build()
         val html = JavDockNetwork.sharedOkHttpClient.newCall(request).execute().use { resp ->
             if (!resp.isSuccessful) error("HTTP ${resp.code}")
             resp.body.string()
         }
-        return M3U8_REGEX.find(html)?.value?.replace("\\/", "/")?.replace("\\u0026", "&")
+        val urls = LinkedHashSet<String>()
+        M3U8_REGEX.findAll(html).forEach {
+            urls += it.value.replace("\\/", "/").replace("\\u0026", "&").replace("&amp;", "&")
+        }
+        if (urls.isEmpty()) {
+            // The link may be hidden in a base64 blob (the player script calls atob on it).
+            BASE64_BLOB.findAll(html).forEach { m ->
+                val blob = m.groupValues[1]
+                for (variant in listOf(blob, blob.reversed())) {
+                    val plain = runCatching {
+                        String(Base64.decode(variant, Base64.URL_SAFE or Base64.DEFAULT), Charsets.UTF_8)
+                    }.getOrNull() ?: continue
+                    M3U8_REGEX.find(plain)?.let {
+                        urls += it.value.replace("\\/", "/").replace("&amp;", "&")
+                    }
+                }
+            }
+        }
+        return urls.map { if (it.startsWith("//")) "https:$it" else it }
     }
+
+    /** The playlist text when [url] really serves an HLS playlist, otherwise null. */
+    private fun fetchPlaylist(url: String, referer: String): String? = runCatching {
+        val request = Request.Builder()
+            .url(url)
+            .header("Referer", referer)
+            .header("Origin", referer.trimEnd('/'))
+            .build()
+        JavDockNetwork.streamClient.newCall(request).execute().use { resp ->
+            if (!resp.isSuccessful) return@use null
+            resp.body.string().takeIf { it.trimStart().startsWith("#EXTM3U") }
+        }
+    }.onFailure { Log.w(TAG, "playlist fetch failed: ${url.substringBefore('?')}", it) }.getOrNull()
 
     private fun originOf(url: String): String? =
         url.toHttpUrlOrNull()?.let { "${it.scheme}://${it.host}" }
 
-    private fun expandHls(stream: JavDockStream): List<JavDockStream> {
+    private fun expandHls(stream: JavDockStream, preloaded: String?): List<JavDockStream> {
         val single = listOf(stream)
         return runCatching {
-            val request = Request.Builder()
-                .url(stream.url)
-                .header("Referer", stream.referer)
-                .header("Origin", stream.referer.trimEnd('/'))
-                .build()
-            val text = JavDockNetwork.streamClient.newCall(request).execute().use { resp ->
-                if (!resp.isSuccessful) error("HTTP ${resp.code}")
-                resp.body.string()
-            }
+            val text = preloaded ?: return single
             if (!text.contains("#EXT-X-STREAM-INF")) return single
             val base = URI(stream.url)
             val lines = text.lines()

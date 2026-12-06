@@ -338,6 +338,7 @@ object DatabaseRepo {
             SiteType.JAVMOST -> "JavMost"
             SiteType.PERVERZIJA -> "PerverZija"
             SiteType.JAVDOCK -> "JavDock"
+            SiteType.JAVGURU -> "JavGuru"
             SiteType.COOMER -> "Coomer"
             SiteType.LEAKGALLERY -> "LeakGallery"
             SiteType.WUMAOBI -> "Wumaobi"

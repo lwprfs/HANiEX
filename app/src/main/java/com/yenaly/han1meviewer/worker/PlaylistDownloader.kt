@@ -397,6 +397,26 @@ object PlaylistDownloader {
                 video(found.url, found.label, detail.title, detail.coverUrl)
             }
 
+            SiteType.JAVGURU -> {
+                val detail = com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote.JavGuruRepo
+                    .detail(code).getOrThrow()
+                for (server in detail.servers) {
+                    val stream = try {
+                        com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote.JavGuruStreamResolver
+                            .resolve(detail, server).firstOrNull()
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Log.w(TAG, "server ${server.name} failed", e)
+                        null
+                    } ?: continue
+                    com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote.JavGuruNetwork
+                        .rememberStreamReferer(code, stream.referer)
+                    return video(stream.url, stream.label, detail.title, detail.coverUrl)
+                }
+                noVideo()
+            }
+
             SiteType.SUPJAV -> {
                 val settings = com.yenaly.han1meviewer.SitesHub.SupJav.common.SupJavSettings
                 val supported = com.yenaly.han1meviewer.SitesHub.SupJav.common.SupJavConstants

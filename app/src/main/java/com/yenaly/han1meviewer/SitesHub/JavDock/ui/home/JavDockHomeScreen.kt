@@ -2,14 +2,10 @@ package com.yenaly.han1meviewer.SitesHub.JavDock.ui.home
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Business
-import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.People
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -59,28 +55,11 @@ fun JavDockHomeScreen(
                 hint = stringResource(R.string.javdock_search_hint),
                 onSearchClick = { onNavigateToSearch(null) },
                 action = {
-                    Row {
-                        SiteBarIconButton(
-                            imageVector = Icons.Default.People,
-                            contentDescription = stringResource(R.string.javdock_pornstars),
-                            onClick = { onNavigateToEntities(JavDockConstants.EntityKind.PORNSTARS) },
-                        )
-                        SiteBarIconButton(
-                            imageVector = Icons.Default.Business,
-                            contentDescription = stringResource(R.string.javdock_studios),
-                            onClick = { onNavigateToEntities(JavDockConstants.EntityKind.STUDIOS) },
-                        )
-                        SiteBarIconButton(
-                            imageVector = Icons.Default.Category,
-                            contentDescription = stringResource(R.string.javdock_categories),
-                            onClick = { onNavigateToEntities(JavDockConstants.EntityKind.CATEGORIES) },
-                        )
-                        SiteBarIconButton(
-                            imageVector = Icons.Default.History,
-                            contentDescription = stringResource(R.string.watch_history),
-                            onClick = onNavigateToHistory,
-                        )
-                    }
+                    SiteBarIconButton(
+                        imageVector = Icons.Default.History,
+                        contentDescription = stringResource(R.string.watch_history),
+                        onClick = onNavigateToHistory,
+                    )
                 },
             )
         },

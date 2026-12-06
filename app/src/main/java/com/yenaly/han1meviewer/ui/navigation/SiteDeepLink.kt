@@ -14,6 +14,7 @@ import com.yenaly.han1meviewer.SitesHub.HornySimp.common.HornySimpConstants
 import com.yenaly.han1meviewer.SitesHub.JavMost.common.JavMostConstants
 import com.yenaly.han1meviewer.SitesHub.PerverZija.common.PerverZijaConstants
 import com.yenaly.han1meviewer.SitesHub.JavDock.common.JavDockConstants
+import com.yenaly.han1meviewer.SitesHub.JavGuru.common.JavGuruConstants
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.common.LeakGalleryConstants
 import com.yenaly.han1meviewer.SitesHub.StrawberryFields.common.StrawberryFieldsConstants
 import com.yenaly.han1meviewer.SitesHub.Thotvid.common.ThotvidConstants
@@ -220,6 +221,15 @@ object SiteDeepLink {
 
                     else -> null
                 }
+            }
+
+            SiteType.JAVGURU -> when {
+                segs.isEmpty() -> url.keyword("s")?.let { Target.Search(it) }
+                segs[0].all(Char::isDigit) ->
+                    JavGuruConstants.parseVideoReference(url.rehost(JavGuruConstants.HOSTNAME))
+                        ?.let { Target.Video(it) }
+
+                else -> null
             }
 
             SiteType.COOMER -> when {

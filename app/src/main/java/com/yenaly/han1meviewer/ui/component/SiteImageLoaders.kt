@@ -51,6 +51,7 @@ object SiteImageLoaders {
         SiteType.JAVMOST -> com.yenaly.han1meviewer.SitesHub.JavMost.common.JavMostImageLoader.get(context)
         SiteType.PERVERZIJA -> com.yenaly.han1meviewer.SitesHub.PerverZija.common.PerverZijaImageLoader.get(context)
         SiteType.JAVDOCK -> com.yenaly.han1meviewer.SitesHub.JavDock.common.JavDockImageLoader.get(context)
+        SiteType.JAVGURU -> com.yenaly.han1meviewer.SitesHub.JavGuru.common.JavGuruImageLoader.get(context)
         SiteType.WUMAOBI -> com.yenaly.han1meviewer.SitesHub.Wumaobi.common.WumaobiImageLoader.get(context)
         else -> null
     }

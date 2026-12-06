@@ -79,6 +79,12 @@
             android:launchMode="singleTask"/>
 
         <activity
+            android:name=".SitesHub.JavGuru.cloudflare.JavGuruCloudflareActivity"
+            android:theme="@style/Theme.Hanime"
+            android:exported="false"
+            android:launchMode="singleTask"/>
+
+        <activity
             android:name=".SitesHub.JavMost.cloudflare.JavMostCloudflareActivity"
             android:theme="@style/Theme.Hanime"
             android:exported="false"
@@ -485,6 +491,9 @@
                 <!-- JavDock -->
                 <data android:host="javdock.com" />
                 <data android:host="*.javdock.com" />
+                <!-- JavGuru -->
+                <data android:host="jav.guru" />
+                <data android:host="*.jav.guru" />
                 <!-- Coomer -->
                 <data android:host="coomerfans.com" />
                 <data android:host="*.coomerfans.com" />

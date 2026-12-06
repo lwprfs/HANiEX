@@ -61,6 +61,8 @@ import com.yenaly.han1meviewer.SitesHub.PerverZija.data.local.PerverZijaDatabase
 import com.yenaly.han1meviewer.SitesHub.PerverZija.data.local.PerverZijaHistoryEntity
 import com.yenaly.han1meviewer.SitesHub.JavDock.data.local.JavDockDatabase
 import com.yenaly.han1meviewer.SitesHub.JavDock.data.local.JavDockHistoryEntity
+import com.yenaly.han1meviewer.SitesHub.JavGuru.data.local.JavGuruDatabase
+import com.yenaly.han1meviewer.SitesHub.JavGuru.data.local.JavGuruHistoryEntity
 import com.yenaly.han1meviewer.logic.local.LocalPlaylist
 import com.yenaly.han1meviewer.logic.local.LocalPlaylistStore
 import com.yenaly.han1meviewer.logic.dao.CheckInRecordDatabase
@@ -133,6 +135,7 @@ object BackupManager {
         JAVMOST_HISTORY(R.string.backup_section_javmost_history, Group.DATA),
         PERVERZIJA_HISTORY(R.string.backup_section_perverzija_history, Group.DATA),
         JAVDOCK_HISTORY(R.string.backup_section_javdock_history, Group.DATA),
+        JAVGURU_HISTORY(R.string.backup_section_javguru_history, Group.DATA),
         COOMER_HISTORY(R.string.backup_section_coomer_history, Group.DATA),
         LEAKGALLERY_HISTORY(R.string.backup_section_leakgallery_history, Group.DATA),
         LOCAL_PLAYLISTS(R.string.backup_section_local_playlists, Group.DATA),
@@ -205,6 +208,7 @@ object BackupManager {
         val javMostHistories: List<JavMostHistoryEntity>? = null,
         val perverZijaHistories: List<PerverZijaHistoryEntity>? = null,
         val javDockHistories: List<JavDockHistoryEntity>? = null,
+        val javGuruHistories: List<JavGuruHistoryEntity>? = null,
         val coomerHistories: List<CoomerHistoryEntity>? = null,
         val leakgalleryHistories: List<LeakGalleryHistoryEntity>? = null,
         val localPlaylists: List<LocalPlaylist>? = null,
@@ -301,6 +305,7 @@ object BackupManager {
         if (backup.xxxTubeHistories != null) add(Section.XXXTUBE_HISTORY)
         if (backup.thotvidHistories != null) add(Section.THOTVID_HISTORY)
         if (backup.javMostHistories != null) add(Section.JAVMOST_HISTORY)
+        if (backup.javGuruHistories != null) add(Section.JAVGURU_HISTORY)
         if (backup.coomerHistories != null) add(Section.COOMER_HISTORY)
         if (backup.leakgalleryHistories != null) add(Section.LEAKGALLERY_HISTORY)
         if (backup.localPlaylists != null) add(Section.LOCAL_PLAYLISTS)
@@ -511,6 +516,11 @@ object BackupManager {
                 deleteAll(); insertAll(it)
             }
         }
+        backup.javGuruHistories?.takeIf { Section.JAVGURU_HISTORY in sections }?.let {
+            JavGuruDatabase.getInstance(context).javGuruHistoryDao().apply {
+                deleteAll(); insertAll(it)
+            }
+        }
         backup.localPlaylists?.takeIf { Section.LOCAL_PLAYLISTS in sections }?.let {
             LocalPlaylistStore.replaceAll(it)
         }
@@ -647,6 +657,8 @@ object BackupManager {
                 PerverZijaDatabase.getInstance(context).perverZijaHistoryDao().getAllHistorySync() else null,
             javDockHistories = if (Section.JAVDOCK_HISTORY in sections)
                 JavDockDatabase.getInstance(context).javDockHistoryDao().getAllHistorySync() else null,
+            javGuruHistories = if (Section.JAVGURU_HISTORY in sections)
+                JavGuruDatabase.getInstance(context).javGuruHistoryDao().getAllHistorySync() else null,
             localPlaylists = if (Section.LOCAL_PLAYLISTS in sections)
                 LocalPlaylistStore.playlists.value else null,
         )

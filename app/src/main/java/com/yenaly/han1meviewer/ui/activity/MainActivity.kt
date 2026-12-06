@@ -99,6 +99,7 @@ import com.yenaly.han1meviewer.SitesHub.Thotvid.data.remote.ThotvidNetwork
 import com.yenaly.han1meviewer.SitesHub.JavMost.data.remote.JavMostNetwork
 import com.yenaly.han1meviewer.SitesHub.PerverZija.data.remote.PerverZijaNetwork
 import com.yenaly.han1meviewer.SitesHub.JavDock.data.remote.JavDockNetwork
+import com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote.JavGuruNetwork
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.remote.FapFolderNetwork
 import com.yenaly.han1meviewer.SitesHub.SupJav.data.remote.SupJavNetwork
 import com.yenaly.han1meviewer.SitesHub.RouVideo.data.remote.RouVideoNetwork
@@ -544,6 +545,9 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
             }
             SiteType.JAVDOCK -> {
                 JavDockNetwork.rebuildNetwork()
+            }
+            SiteType.JAVGURU -> {
+                JavGuruNetwork.rebuildNetwork()
             }
 
             SiteType.WUMAOBI -> {

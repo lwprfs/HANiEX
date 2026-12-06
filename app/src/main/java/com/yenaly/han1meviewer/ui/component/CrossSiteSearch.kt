@@ -45,6 +45,8 @@ import com.yenaly.han1meviewer.SitesHub.JavMost.data.remote.JavMostRepo
 import com.yenaly.han1meviewer.SitesHub.JavDock.common.JavDockConstants
 import com.yenaly.han1meviewer.SitesHub.JavDock.common.JavDockImageLoader
 import com.yenaly.han1meviewer.SitesHub.JavDock.data.remote.JavDockRepo
+import com.yenaly.han1meviewer.SitesHub.JavGuru.common.JavGuruImageLoader
+import com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote.JavGuruRepo
 import com.yenaly.han1meviewer.SitesHub.SupJav.common.SupJavImageLoader
 import com.yenaly.han1meviewer.SitesHub.SupJav.data.remote.SupJavRepo
 import com.yenaly.han1meviewer.logic.exception.CloudFlareBlockedException
@@ -89,11 +91,15 @@ object CrossSiteSearch {
         return "${m.groupValues[1].uppercase()}-${m.groupValues[2]}"
     }
 
-    private val SEARCHABLE = listOf(SiteType.MISSAV, SiteType.SUPJAV, SiteType.JAVMOST, SiteType.JAVDOCK)
+    private val SEARCHABLE = listOf(SiteType.MISSAV, SiteType.SUPJAV, SiteType.JAVMOST, SiteType.JAVDOCK, SiteType.JAVGURU)
 
     /** All sites that can be searched alongside [site]. Empty if [site] is not a multisite host. */
     fun otherSites(site: SiteType): List<SiteType> =
         if (site in SEARCHABLE) SEARCHABLE.filter { it != site } else emptyList()
+
+    /** Every searchable site, [site] included, so the person can pick any subset. */
+    fun searchableWith(site: SiteType): List<SiteType> =
+        if (site in SEARCHABLE) SEARCHABLE else emptyList()
 
     /**
      * Searches every site in [targets] in parallel and reports each result as soon as it is ready.
@@ -129,6 +135,7 @@ object CrossSiteSearch {
 
     private const val SUPJAV_TIMEOUT_MS = 150_000L
     private const val JAVMOST_TIMEOUT_MS = 60_000L
+    private const val JAVGURU_TIMEOUT_MS = 60_000L
     private const val JAVDOCK_TIMEOUT_MS = 60_000L
     private const val MISSAV_PROBE_TIMEOUT_MS = 15_000L
 
@@ -142,6 +149,8 @@ object CrossSiteSearch {
                 SiteType.MISSAV -> searchMissAv(context, code)
                 SiteType.JAVMOST -> withTimeoutOrNull(JAVMOST_TIMEOUT_MS) { searchJavMost(code) }
                     ?: CrossSiteState.Error("JavMost took too long to answer")
+                SiteType.JAVGURU -> withTimeoutOrNull(JAVGURU_TIMEOUT_MS) { searchJavGuru(code) }
+                    ?: CrossSiteState.Error("JavGuru took too long to answer")
 
                 SiteType.JAVDOCK -> withTimeoutOrNull(JAVDOCK_TIMEOUT_MS) { searchJavDock(code) }
                     ?: CrossSiteState.Error("JavDock took too long to answer")
@@ -179,6 +188,18 @@ object CrossSiteSearch {
                 )
             },
             onFailure = { CrossSiteState.Error(it.message ?: "JavMost is not reachable") },
+        )
+
+    private suspend fun searchJavGuru(code: String): CrossSiteState =
+        JavGuruRepo.search(code, 1).fold(
+            onSuccess = { page ->
+                CrossSiteState.Done(
+                    page.items
+                        .filter { matches(code, it.title, it.videoCode) }
+                        .map { CrossSiteHit(SiteType.JAVGURU, it.title, it.coverUrl, it.videoCode) }
+                )
+            },
+            onFailure = { CrossSiteState.Error(it.message ?: "JavGuru is not reachable") },
         )
 
     private suspend fun searchJavDock(code: String): CrossSiteState =
@@ -313,15 +334,85 @@ fun CrossSiteToggle(
     }
 }
 
+/**
+ * Site picker for multisite search: an "All" chip plus one chip per site. Any subset can be
+ * chosen (one site, several, or all at once); at least one site always stays selected.
+ */
+@Composable
+fun CrossSiteSelector(
+    own: SiteType,
+    sites: List<SiteType>,
+    selected: Set<SiteType>,
+    states: Map<SiteType, CrossSiteState>,
+    onChange: (Set<SiteType>) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val allSelected = selected.containsAll(sites)
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+            text = stringResource(R.string.cross_search_on),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 12.dp, top = 6.dp),
+        )
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            item(key = "all") {
+                FilterChip(
+                    selected = allSelected,
+                    onClick = { onChange(if (allSelected) setOf(own) else sites.toSet()) },
+                    label = { Text(stringResource(R.string.cross_all_sites)) },
+                    leadingIcon = if (allSelected) {
+                        { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                    } else null,
+                )
+            }
+            items(sites, key = { "site_$it" }) { site ->
+                val isOn = site in selected
+                val state = states[site]
+                val loading = isOn && site != own && state is CrossSiteState.Loading
+                val count = (state as? CrossSiteState.Done)?.hits?.size
+                FilterChip(
+                    selected = isOn,
+                    onClick = {
+                        val next = if (isOn) selected - site else selected + site
+                        if (next.isNotEmpty()) onChange(next)
+                    },
+                    label = {
+                        Text(
+                            CrossSiteNavigator.siteLabel(site) +
+                                if (isOn && site != own && count != null) " ($count)" else ""
+                        )
+                    },
+                    leadingIcon = when {
+                        loading -> {
+                            { CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp) }
+                        }
+
+                        isOn -> {
+                            { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                        }
+
+                        else -> null
+                    },
+                )
+            }
+        }
+    }
+}
+
 private fun imageLoaderFor(context: Context, site: SiteType): ImageLoader? = when (site) {
     SiteType.SUPJAV -> SupJavImageLoader.get(context)
     SiteType.JAVMOST -> JavMostImageLoader.get(context)
     SiteType.JAVDOCK -> JavDockImageLoader.get(context)
+    SiteType.JAVGURU -> JavGuruImageLoader.get(context)
     else -> null
 }
 
 private fun aspectFor(site: SiteType): Float =
-    if (site == SiteType.SUPJAV || site == SiteType.JAVMOST) 320f / 216f else 16f / 9f
+    if (site == SiteType.SUPJAV || site == SiteType.JAVMOST || site == SiteType.JAVGURU) 320f / 216f else 16f / 9f
 
 private val CARD_WIDTH = 170.dp
 
@@ -339,6 +430,7 @@ fun CrossSiteResultsGrid(
     onOpen: (CrossSiteHit) -> Unit,
     onRetryOther: () -> Unit,
     modifier: Modifier = Modifier,
+    ownSelected: Boolean = true,
 ) {
     val context = LocalContext.current
 
@@ -376,7 +468,7 @@ fun CrossSiteResultsGrid(
         }
     }
     LaunchedEffect(ownRowState, ownHits.size) {
-        snapshotFlow { nearEnd }.distinctUntilChanged().filter { it }.collect { onReachEnd() }
+        snapshotFlow { nearEnd }.distinctUntilChanged().filter { it && ownSelected }.collect { onReachEnd() }
     }
 
     LazyColumn(
@@ -384,14 +476,16 @@ fun CrossSiteResultsGrid(
         contentPadding = PaddingValues(vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item(key = "own") {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SiteHeader("${CrossSiteNavigator.siteLabel(ownSite)} (${ownHits.size})")
-                HitRow(
-                    hits = ownHits,
-                    rowState = ownRowState,
-                    showSpinner = isLoadingMore,
-                )
+        if (ownSelected) {
+            item(key = "own") {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SiteHeader("${CrossSiteNavigator.siteLabel(ownSite)} (${ownHits.size})")
+                    HitRow(
+                        hits = ownHits,
+                        rowState = ownRowState,
+                        showSpinner = isLoadingMore,
+                    )
+                }
             }
         }
 

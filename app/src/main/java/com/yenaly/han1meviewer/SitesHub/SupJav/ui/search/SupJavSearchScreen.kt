@@ -38,7 +38,7 @@ import com.yenaly.han1meviewer.ui.component.CrossSiteHit
 import com.yenaly.han1meviewer.ui.component.CrossSiteResultsGrid
 import com.yenaly.han1meviewer.ui.component.CrossSiteSearch
 import com.yenaly.han1meviewer.ui.component.CrossSiteState
-import com.yenaly.han1meviewer.ui.component.CrossSiteToggle
+import com.yenaly.han1meviewer.ui.component.CrossSiteSelector
 import com.yenaly.han1meviewer.ui.navigation.PendingVideoOpen
 import com.yenaly.han1meviewer.SitesHub.SupJav.common.SupJavConstants
 import com.yenaly.han1meviewer.SitesHub.SupJav.ui.home.SupJavListViewModel
@@ -64,21 +64,24 @@ fun SupJavSearchScreen(
     val focus = remember { FocusRequester() }
 
     val context = LocalContext.current
-    var crossEnabled by remember { mutableStateOf(false) }
+    var crossSelected by remember { mutableStateOf(setOf(SiteType.SUPJAV)) }
     var crossStates by remember { mutableStateOf<Map<SiteType, CrossSiteState>>(emptyMap()) }
     val otherSites = remember { CrossSiteSearch.otherSites(SiteType.SUPJAV) }
+    val allSites = remember { CrossSiteSearch.searchableWith(SiteType.SUPJAV) }
+    val activeOthers = otherSites.filter { it in crossSelected }
+    val crossEnabled = activeOthers.isNotEmpty()
     var crossRetry by remember { mutableIntStateOf(0) }
     val queryIsCode = CrossSiteSearch.looksLikeJavCode(query)
     val crossActive = crossEnabled && CrossSiteSearch.looksLikeJavCode(submitted)
 
-    LaunchedEffect(queryIsCode) { if (!queryIsCode) crossEnabled = false }
+    LaunchedEffect(queryIsCode) { if (!queryIsCode) crossSelected = setOf(SiteType.SUPJAV) }
 
-    LaunchedEffect(crossEnabled, submitted, crossRetry) {
+    LaunchedEffect(activeOthers, submitted, crossRetry) {
         if (!crossEnabled || !CrossSiteSearch.looksLikeJavCode(submitted)) {
             crossStates = emptyMap()
             return@LaunchedEffect
         }
-        CrossSiteSearch.searchAll(context, otherSites, submitted) { site, st ->
+        CrossSiteSearch.searchAll(context, activeOthers, submitted) { site, st ->
             crossStates = crossStates + (site to st)
         }
     }
@@ -114,11 +117,12 @@ fun SupJavSearchScreen(
             .fillMaxSize()
             .padding(padding)) {
             if (queryIsCode) {
-                CrossSiteToggle(
-                    otherSites = otherSites,
-                    enabled = crossEnabled,
+                CrossSiteSelector(
+                    own = SiteType.SUPJAV,
+                    sites = allSites,
+                    selected = crossSelected,
                     states = crossStates,
-                    onToggle = { crossEnabled = it },
+                    onChange = { crossSelected = it },
                 )
             }
             if (submitted.isBlank()) {
@@ -129,7 +133,8 @@ fun SupJavSearchScreen(
                     ownHits = state.items.map {
                         CrossSiteHit(SiteType.SUPJAV, it.title, it.coverUrl, it.videoCode)
                     },
-                    otherSites = otherSites,
+                    otherSites = activeOthers,
+                    ownSelected = SiteType.SUPJAV in crossSelected,
                     otherStates = crossStates,
                     isLoadingMore = state.isLoadingMore,
                     onReachEnd = { viewModel.loadMore() },

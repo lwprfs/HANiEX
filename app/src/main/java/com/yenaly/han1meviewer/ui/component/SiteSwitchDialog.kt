@@ -274,6 +274,13 @@ val DefaultSiteSwitchOptions: List<SiteSwitchOption> = listOf(
         accentColor = Color(0xFF1E88E5),
     ),
     SiteSwitchOption(
+        name = "JavGuru",
+        description = applicationContext.getString(R.string.site_javguru_description),
+        siteType = SiteType.JAVGURU,
+        logoRes = R.drawable.s_switch_javguru,
+        accentColor = Color(0xFFC62828),
+    ),
+    SiteSwitchOption(
         name = "Wumaobi",
         description = applicationContext.getString(R.string.site_wumaobi_description),
         siteType = SiteType.WUMAOBI,
