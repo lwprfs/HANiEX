@@ -5,7 +5,10 @@ import androidx.core.content.edit
 import androidx.core.net.toUri
 import com.yenaly.han1meviewer.HanimeConstants.HANIME_URL
 import com.yenaly.han1meviewer.logic.network.SiteNetworkPrefs
+import com.yenaly.han1meviewer.di.CoreEntryPoint
 import com.yenaly.han1meviewer.logic.prefs.SettingsStore
+import javax.inject.Inject
+import javax.inject.Singleton
 import com.yenaly.han1meviewer.base.AppDisplayDensity
 import com.yenaly.han1meviewer.base.AppFontScale
 import com.yenaly.han1meviewer.logic.network.interceptor.SpeedLimitInterceptor
@@ -33,11 +36,13 @@ object HentaiMamaConstants {
     const val BASE_URL = "https://hentaimama.io"
 }
 
-object Preferences {
-    private const val USAGE_NOTICE_ACCEPTED = "usage_notice_accepted"
+@Singleton
+class Preferences @Inject constructor(
+    private val settingsStore: SettingsStore,
+) {
 
     val preferenceSp: SharedPreferences
-        get() = SettingsStore.sharedPreferences
+        get() = settingsStore.sharedPreferences
 
     private val packageFile get() = LegacyFilePrefs.packageFile()
 
@@ -54,7 +59,6 @@ object Preferences {
         get() = preferenceSp.getBoolean(USAGE_NOTICE_ACCEPTED, false)
         set(value) = preferenceSp.edit { putBoolean(USAGE_NOTICE_ACCEPTED, value) }
 
-    private const val LAST_HANDLED_CLIPBOARD = "last_handled_clipboard"
 
     var lastHandledClipboard: String
         get() = LegacyFilePrefs.getString(packageFile, LAST_HANDLED_CLIPBOARD, EMPTY_STRING)
@@ -80,7 +84,6 @@ object Preferences {
         }
     val cloudFlareCookieStateFlow = MutableStateFlow(cloudFlareCookie)
 
-    private const val UPDATE_NODE_ID = "update_node_id"
 
     var updateNodeId: String
         get() = LegacyFilePrefs.getString(packageFile, UPDATE_NODE_ID, EMPTY_STRING)
@@ -116,7 +119,6 @@ object Preferences {
         }
         set(value) = preferenceSp.edit { putString("site_type", value.name) }
 
-    private const val DISABLED_SITES = "disabled_sites"
 
     var disabledSites: Set<SiteType>
         get() = preferenceSp.getStringSet(DISABLED_SITES, emptySet()).orEmpty()
@@ -124,7 +126,6 @@ object Preferences {
             .toSet()
         set(value) = preferenceSp.edit { putStringSet(DISABLED_SITES, value.map { it.name }.toSet()) }
 
-    private const val CONFIRM_SITE_SWITCH = "confirm_site_switch"
 
     var confirmSiteSwitch: Boolean
         get() = preferenceSp.getBoolean(CONFIRM_SITE_SWITCH, true)
@@ -139,7 +140,6 @@ object Preferences {
         return true
     }
 
-    private const val PINNED_SITES = "pinned_sites"
 
     var pinnedSites: List<SiteType>
         get() = preferenceSp.getString(PINNED_SITES, null).orEmpty()
@@ -320,7 +320,7 @@ object Preferences {
         get() = preferenceSp.getString(SettingsPreferenceKeys.DEFAULT_VIDEO_QUALITY, "1080P") ?: "1080P"
 
     val showPlayedIndicator: Boolean
-        get() = SettingsStore.preferences.getBoolean(SettingsPreferenceKeys.SHOW_PLAYED_INDICATOR, true)
+        get() = settingsStore.preferences.getBoolean(SettingsPreferenceKeys.SHOW_PLAYED_INDICATOR, true)
 
     val watchedProgressThreshold: Int
         get() = preferenceSp.getInt(SettingsPreferenceKeys.WATCHED_PROGRESS_THRESHOLD, 90)
@@ -612,4 +612,438 @@ object Preferences {
             }
             return uuid
         }
+
+    /**
+     * Legacy static access for code that cannot be constructor-injected yet (composables and
+     * `object`s). All state lives in the Hilt singleton; remove once callers inject [Preferences].
+     */
+    companion object {
+        private const val USAGE_NOTICE_ACCEPTED = "usage_notice_accepted"
+        private const val LAST_HANDLED_CLIPBOARD = "last_handled_clipboard"
+        private const val UPDATE_NODE_ID = "update_node_id"
+        private const val DISABLED_SITES = "disabled_sites"
+        private const val CONFIRM_SITE_SWITCH = "confirm_site_switch"
+        private const val PINNED_SITES = "pinned_sites"
+
+        fun get(): Preferences = CoreEntryPoint.get(applicationContext).preferences()
+
+        val preferenceSp: SharedPreferences
+            get() = get().preferenceSp
+
+        var isAlreadyLogin: Boolean
+            get() = get().isAlreadyLogin
+            set(value) { get().isAlreadyLogin = value }
+
+        val loginStateFlow
+            get() = get().loginStateFlow
+
+        var usageNoticeAccepted: Boolean
+            get() = get().usageNoticeAccepted
+            set(value) { get().usageNoticeAccepted = value }
+
+        var lastHandledClipboard: String
+            get() = get().lastHandledClipboard
+            set(value) { get().lastHandledClipboard = value }
+
+        val savedUserId: String
+            get() = get().savedUserId
+
+        var loginCookie
+            get() = get().loginCookie
+            set(value) { get().loginCookie = value }
+
+        val loginCookieStateFlow
+            get() = get().loginCookieStateFlow
+
+        var cloudFlareCookie
+            get() = get().cloudFlareCookie
+            set(value) { get().cloudFlareCookie = value }
+
+        val cloudFlareCookieStateFlow
+            get() = get().cloudFlareCookieStateFlow
+
+        var updateNodeId: String
+            get() = get().updateNodeId
+            set(value) { get().updateNodeId = value }
+
+        var lastUpdatePopupTime
+            get() = get().lastUpdatePopupTime
+            set(value) { get().lastUpdatePopupTime = value }
+
+        val updatePopupIntervalDays
+            get() = get().updatePopupIntervalDays
+
+        val updateInstaller: String
+            get() = get().updateInstaller
+
+        val useCIUpdateChannel
+            get() = get().useCIUpdateChannel
+
+        @OptIn(ExperimentalTime::class)
+        val isUpdateDialogVisible: Boolean
+            get() = get().isUpdateDialogVisible
+
+        var siteType: SiteType
+            get() = get().siteType
+            set(value) { get().siteType = value }
+
+        var disabledSites: Set<SiteType>
+            get() = get().disabledSites
+            set(value) { get().disabledSites = value }
+
+        var confirmSiteSwitch: Boolean
+            get() = get().confirmSiteSwitch
+            set(value) { get().confirmSiteSwitch = value }
+
+        fun isSiteEnabled(site: SiteType): Boolean = get().isSiteEnabled(site)
+
+        fun setSiteEnabled(site: SiteType, enabled: Boolean): Boolean = get().setSiteEnabled(site, enabled)
+
+        var pinnedSites: List<SiteType>
+            get() = get().pinnedSites
+            set(value) { get().pinnedSites = value }
+
+        fun isSitePinned(site: SiteType): Boolean = get().isSitePinned(site)
+
+        fun pinSite(site: SiteType) = get().pinSite(site)
+
+        fun unpinSite(site: SiteType) = get().unpinSite(site)
+
+        val missAvBaseUrl: String
+            get() = get().missAvBaseUrl
+
+        var missAvLockQuality: Boolean
+            get() = get().missAvLockQuality
+            set(value) { get().missAvLockQuality = value }
+
+        var missAvSubtitleSource: String
+            get() = get().missAvSubtitleSource
+            set(value) { get().missAvSubtitleSource = value }
+
+        var missAvSubtitleCatLanguage: String
+            get() = get().missAvSubtitleCatLanguage
+            set(value) { get().missAvSubtitleCatLanguage = value }
+
+        var missAvSubtitleCatTranslate: Boolean
+            get() = get().missAvSubtitleCatTranslate
+            set(value) { get().missAvSubtitleCatTranslate = value }
+
+        var missAvPreferredQuality: String
+            get() = get().missAvPreferredQuality
+            set(value) { get().missAvPreferredQuality = value }
+
+        fun resetMissAvCustomization() = get().resetMissAvCustomization()
+
+        val hentaiMamaBaseUrl: String
+            get() = get().hentaiMamaBaseUrl
+
+        val fapFolderBaseUrl: String
+            get() = get().fapFolderBaseUrl
+
+        val supJavBaseUrl: String
+            get() = get().supJavBaseUrl
+
+        val rouVideoBaseUrl: String
+            get() = get().rouVideoBaseUrl
+
+        val xHamsterBaseUrl: String
+            get() = get().xHamsterBaseUrl
+
+        val buonduaBaseUrl: String
+            get() = get().buonduaBaseUrl
+
+        val blinkgirlBaseUrl: String
+            get() = get().blinkgirlBaseUrl
+
+        val cosplayteleBaseUrl: String
+            get() = get().cosplayteleBaseUrl
+
+        val cosplayboobsBaseUrl: String
+            get() = get().cosplayboobsBaseUrl
+
+        val strawberryFieldsBaseUrl: String
+            get() = get().strawberryFieldsBaseUrl
+
+        val coserBaseUrl: String
+            get() = get().coserBaseUrl
+
+        val coomerBaseUrl: String
+            get() = get().coomerBaseUrl
+
+        val leakgalleryBaseUrl: String
+            get() = get().leakgalleryBaseUrl
+
+        val fullVideosBaseUrl: String
+            get() = get().fullVideosBaseUrl
+
+        val wumaobiBaseUrl: String
+            get() = get().wumaobiBaseUrl
+
+        val fuckingSessionBaseUrl: String
+            get() = get().fuckingSessionBaseUrl
+
+        val hornySimpBaseUrl: String
+            get() = get().hornySimpBaseUrl
+
+        val redGifsBaseUrl: String
+            get() = get().redGifsBaseUrl
+
+        val xxxTubeBaseUrl: String
+            get() = get().xxxTubeBaseUrl
+
+        val thotvidBaseUrl: String
+            get() = get().thotvidBaseUrl
+
+        val javMostBaseUrl: String
+            get() = get().javMostBaseUrl
+
+        val perverZijaBaseUrl: String
+            get() = get().perverZijaBaseUrl
+
+        val javDockBaseUrl: String
+            get() = get().javDockBaseUrl
+
+        val javGuruBaseUrl: String
+            get() = get().javGuruBaseUrl
+
+        val javchuBaseUrl: String
+            get() = get().javchuBaseUrl
+
+        val onAirBaseUrl: String
+            get() = get().onAirBaseUrl
+
+        val strawberryBaseUrl: String
+            get() = get().strawberryBaseUrl
+
+        val allowPipMode: Boolean
+            get() = get().allowPipMode
+
+        val pinVideoToTop: Boolean
+            get() = get().pinVideoToTop
+
+        val pinchZoomFullscreen: Boolean
+            get() = get().pinchZoomFullscreen
+
+        val swipeUpFullscreen: Boolean
+            get() = get().swipeUpFullscreen
+
+        val switchPlayerKernel: String
+            get() = get().switchPlayerKernel
+
+        val showBottomProgress: Boolean
+            get() = get().showBottomProgress
+
+        val playerSpeed: Float
+            get() = get().playerSpeed
+
+        val slideSensitivity: Int
+            get() = get().slideSensitivity
+
+        val longPressSpeedTime: Float
+            get() = get().longPressSpeedTime
+
+        val videoLanguage: String
+            get() = get().videoLanguage
+
+        val videoQuality: String
+            get() = get().videoQuality
+
+        val showPlayedIndicator: Boolean
+            get() = get().showPlayedIndicator
+
+        val watchedProgressThreshold: Int
+            get() = get().watchedProgressThreshold
+
+        val autoPlayNext: Boolean
+            get() = get().autoPlayNext
+
+        val relatedVideoAsTab: Boolean
+            get() = get().relatedVideoAsTab
+
+        val searchPagination: Boolean
+            get() = get().searchPagination
+
+        val searchGridColumnsConfig: SearchGridColumnsConfig
+            get() = get().searchGridColumnsConfig
+
+        val videoGridColumnsConfig: SearchGridColumnsConfig
+            get() = get().videoGridColumnsConfig
+
+        val horizontalCardCountConfig: HorizontalCardCountConfig
+            get() = get().horizontalCardCountConfig
+
+        val fakeLauncherIcon: String
+            get() = get().fakeLauncherIcon
+
+        val isAvSite: Boolean
+            get() = get().isAvSite
+
+        val baseUrl: String
+            get() = get().baseUrl
+
+        val homeUrl: String
+            get() = get().homeUrl
+
+        val useCustomMirrorSite: Boolean
+            get() = get().useCustomMirrorSite
+
+        val customMirrorSite: String
+            get() = get().customMirrorSite
+
+        val appendCustomMirrorPath: Boolean
+            get() = get().appendCustomMirrorPath
+
+        val displayUrl: String
+            get() = get().displayUrl
+
+        val selectedBaseUrl: String
+            get() = get().selectedBaseUrl
+
+        val useBuiltInHosts: Boolean
+            get() = get().useBuiltInHosts
+
+        val useBackupMediaCdn: Boolean
+            get() = get().useBackupMediaCdn
+
+        val customHostsData: String
+            get() = get().customHostsData
+
+        val useDoH: Boolean
+            get() = get().useDoH
+
+        val dohPreset: String
+            get() = get().dohPreset
+
+        val dohCustomUrl: String
+            get() = get().dohCustomUrl
+
+        val dohBootstrapIps: String
+            get() = get().dohBootstrapIps
+
+        val dohTimeoutSeconds: Int
+            get() = get().dohTimeoutSeconds
+
+        val whenCountdownRemind: Int
+            get() = get().whenCountdownRemind
+
+        val showCommentWhenCountdown: Boolean
+            get() = get().showCommentWhenCountdown
+
+        val hKeyframesEnable: Boolean
+            get() = get().hKeyframesEnable
+
+        val sharedHKeyframesEnable: Boolean
+            get() = get().sharedHKeyframesEnable
+
+        val sharedHKeyframesUseFirst: Boolean
+            get() = get().sharedHKeyframesUseFirst
+
+        val proxyType: Int
+            get() = get().proxyType
+
+        val proxyIp: String
+            get() = get().proxyIp
+
+        val proxyPort: Int
+            get() = get().proxyPort
+
+        val isAnalyticsEnabled: Boolean
+            get() = get().isAnalyticsEnabled
+
+        val downloadCountLimit: Int
+            get() = get().downloadCountLimit
+
+        val collapseDownloadedGroup: Boolean
+            get() = get().collapseDownloadedGroup
+
+        var downloadAutoGroup: Boolean
+            get() = get().downloadAutoGroup
+            set(value) { get().downloadAutoGroup = value }
+
+        var downloadGroupNameFromSeriesName: Boolean
+            get() = get().downloadGroupNameFromSeriesName
+            set(value) { get().downloadGroupNameFromSeriesName = value }
+
+        var downloadGroupNameTraditional: Boolean
+            get() = get().downloadGroupNameTraditional
+            set(value) { get().downloadGroupNameTraditional = value }
+
+        val isUsePrivateStorage: Boolean
+            get() = get().isUsePrivateStorage
+
+        val safDownloadPath: String?
+            get() = get().safDownloadPath
+
+        val useDarkMode: String
+            get() = get().useDarkMode
+
+        val themeColor: String?
+            get() = get().themeColor
+
+        val pureBlackDarkMode: Boolean
+            get() = get().pureBlackDarkMode
+
+        val autoHideBottomNavBar: Boolean
+            get() = get().autoHideBottomNavBar
+
+        val allowResumePlayback: Boolean
+            get() = get().allowResumePlayback
+
+        val searchArtistIgnoreVideoType: Boolean
+            get() = get().searchArtistIgnoreVideoType
+
+        val disableMobileDataWarning: Boolean
+            get() = get().disableMobileDataWarning
+
+        val hideAppPreview: Boolean
+            get() = get().hideAppPreview
+
+        val downloadWifiOnly: Boolean
+            get() = get().downloadWifiOnly
+
+        val appFontScale: AppFontScale
+            get() = get().appFontScale
+
+        val ignoreSystemDisplaySize: Boolean
+            get() = get().ignoreSystemDisplaySize
+
+        val showExitConfirm: Boolean
+            get() = get().showExitConfirm
+
+        val mpvProfile: String
+            get() = get().mpvProfile
+
+        val enableGPUNextRenderer: Boolean
+            get() = get().enableGPUNextRenderer
+
+        val mpvInterpolation: Boolean
+            get() = get().mpvInterpolation
+
+        val mpvDeband: Boolean
+            get() = get().mpvDeband
+
+        val mpvFramedrop: Boolean
+            get() = get().mpvFramedrop
+
+        val mpvHwdec: String
+            get() = get().mpvHwdec
+
+        val mpvCacheSecs: Int
+            get() = get().mpvCacheSecs
+
+        val mpvTlsVerify: Boolean
+            get() = get().mpvTlsVerify
+
+        val mpvNetworkTimeout: Int
+            get() = get().mpvNetworkTimeout
+
+        val customMpvParams: String
+            get() = get().customMpvParams
+
+        val downloadSpeedLimit: Long
+            get() = get().downloadSpeedLimit
+
+        val missAvUuid: String
+            get() = get().missAvUuid
+    }
 }

@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.logic
 
+import com.yenaly.han1meviewer.di.ServicesEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import android.content.Context
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.logic.dao.CheckInRecordDatabase
@@ -17,10 +21,8 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
-object SiteCheckIn {
-
-    const val SEP = "\u001E"
-
+@Singleton
+class SiteCheckIn @Inject constructor() {
     private fun prefixOf(site: SiteType): String? = when (site) {
         SiteType.HANIME, SiteType.JAVCHU -> null
         SiteType.MISSAV -> "missav"
@@ -447,5 +449,36 @@ object SiteCheckIn {
         if (coverUrl.isBlank()) return
         CheckInRecordDatabase.getDatabase(context).sideDishDao()
             .insertAll(listOf(SideDishEntity(dishCode, title, coverUrl)))
+    }
+
+    /**
+     * Legacy static access for code that cannot be constructor-injected yet. All state lives in the
+     * Hilt singleton; remove once callers inject [SiteCheckIn] directly.
+     */
+    companion object {
+        const val SEP = "\u001E"
+
+        fun get(): SiteCheckIn = ServicesEntryPoint.get(applicationContext).siteCheckIn()
+
+        fun dishCode(site: SiteType, code: String): String = get().dishCode(site, code)
+
+        fun siteOfDishCode(dishCode: String): SiteType? = get().siteOfDishCode(dishCode)
+
+        fun rawCodeOfDishCode(dishCode: String): String = get().rawCodeOfDishCode(dishCode)
+
+        suspend fun todayCount(context: Context): Int = get().todayCount(context)
+
+        suspend fun quickCheckIn(
+            context: Context,
+            site: SiteType,
+            videoCode: String,
+            title: String,
+            coverUrl: String?,
+            feeling: String,
+        ) = get().quickCheckIn(context, site, videoCode, title, coverUrl, feeling)
+
+        suspend fun recentWatchedAllSites(context: Context, limit: Int): List<WatchHistoryEntity> = get().recentWatchedAllSites(context, limit)
+
+        suspend fun rememberCover(context: Context, dishCode: String, title: String, coverUrl: String) = get().rememberCover(context, dishCode, title, coverUrl)
     }
 }

@@ -1,19 +1,23 @@
 package com.yenaly.han1meviewer.ui.component
 
+import com.yenaly.han1meviewer.di.ServicesEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import com.yenaly.han1meviewer.ui.component.GlobalDialogs.dismiss
-import com.yenaly.han1meviewer.ui.component.GlobalDialogs.show
+import com.yenaly.han1meviewer.ui.component.GlobalDialogs.Companion.dismiss
+import com.yenaly.han1meviewer.ui.component.GlobalDialogs.Companion.show
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-object GlobalDialogs {
-
+@Singleton
+class GlobalDialogs @Inject constructor() {
     sealed interface Request {
         val title: String
     }
@@ -43,7 +47,9 @@ object GlobalDialogs {
     )
 
     private var nextId = 0L
+
     private val _queue = MutableStateFlow<List<QueuedRequest>>(emptyList())
+
     val queue: StateFlow<List<QueuedRequest>> = _queue.asStateFlow()
 
     fun show(request: Request): Long {
@@ -54,6 +60,21 @@ object GlobalDialogs {
 
     fun dismiss(id: Long) {
         _queue.value = _queue.value.filterNot { it.id == id }
+    }
+
+    /**
+     * Legacy static access for code that cannot be constructor-injected yet. All state lives in the
+     * Hilt singleton; remove once callers inject [GlobalDialogs] directly.
+     */
+    companion object {
+        fun get(): GlobalDialogs = ServicesEntryPoint.get(applicationContext).globalDialogs()
+
+        val queue: StateFlow<List<QueuedRequest>>
+            get() = get().queue
+
+        fun show(request: Request): Long = get().show(request)
+
+        fun dismiss(id: Long) = get().dismiss(id)
     }
 }
 

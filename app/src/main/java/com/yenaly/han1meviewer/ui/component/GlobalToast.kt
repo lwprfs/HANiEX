@@ -53,10 +53,12 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.graphics.drawable.toDrawable
-import com.yenaly.han1meviewer.ui.component.GlobalToasts.MAX_VISIBLE_COUNT
+import com.yenaly.han1meviewer.di.MainDispatcher
+import com.yenaly.han1meviewer.di.ServicesEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.ui.preview.ComponentPreview
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
@@ -64,9 +66,21 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlin.time.Duration.Companion.milliseconds
 
-object GlobalToasts {
+private const val MAX_VISIBLE_COUNT = 3
+
+/**
+ * Hilt singleton. The companion keeps the legacy `GlobalToasts.show(...)` call shape alive for
+ * composables and `object`s that cannot be injected yet; remove it once callers inject
+ * [GlobalToasts].
+ */
+@Singleton
+class GlobalToasts @Inject constructor(
+    @MainDispatcher mainDispatcher: CoroutineDispatcher,
+) {
 
     enum class ToastLevel {
         INFO, SUCCESS, WARNING, ERROR
@@ -93,9 +107,7 @@ object GlobalToasts {
         val position: ToastPosition = ToastPosition.BOTTOM,
     )
 
-    private const val MAX_VISIBLE_COUNT = 3
-
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val scope = CoroutineScope(SupervisorJob() + mainDispatcher)
     private val dismissJobs = mutableMapOf<Long, Job>()
     private var nextId = 0L
 
@@ -160,6 +172,24 @@ object GlobalToasts {
             dismiss(id)
             dismissJobs.remove(id)
         }
+    }
+
+    companion object {
+        fun get(): GlobalToasts = ServicesEntryPoint.get(applicationContext).globalToasts()
+
+        val toasts: StateFlow<List<Toast>> get() = get().toasts
+
+        fun show(
+            message: String,
+            level: ToastLevel = ToastLevel.INFO,
+            durationMillis: Long = ToastDuration.NORMAL.millis,
+            icon: (@Composable () -> Unit)? = null,
+            position: ToastPosition = ToastPosition.BOTTOM,
+        ) = get().show(message, level, durationMillis, icon, position)
+
+        fun dismiss(id: Long) = get().dismiss(id)
+
+        fun dismissAll() = get().dismissAll()
     }
 }
 

@@ -3,7 +3,6 @@ package com.yenaly.han1meviewer.di
 import android.content.Context
 import android.content.SharedPreferences
 import com.yenaly.han1meviewer.logic.prefs.SettingsAccess
-import com.yenaly.han1meviewer.logic.prefs.SettingsSnapshot
 import com.yenaly.han1meviewer.logic.prefs.SettingsStore
 import dagger.Module
 import dagger.Provides
@@ -34,25 +33,11 @@ object AppModule {
     @Singleton
     fun provideDefaultSharedPreferences(
         @ApplicationContext context: Context,
-    ): SharedPreferences = SettingsStore.sharedPreferencesFor(context)
+        settingsStore: SettingsStore,
+    ): SharedPreferences = settingsStore.sharedPreferencesFor(context)
 
     @Provides
     @Singleton
-    fun provideSettingsAccess(): SettingsAccess = SettingsStore.preferences
-}
-
-@dagger.hilt.EntryPoint
-@InstallIn(SingletonComponent::class)
-interface SettingsEntryPoint {
-    fun sharedPreferences(): SharedPreferences
-    fun settingsAccess(): SettingsAccess
-
-    companion object {
-        fun get(context: Context): SettingsEntryPoint =
-            dagger.hilt.android.EntryPointAccessors.fromApplication(
-                context.applicationContext, SettingsEntryPoint::class.java
-            )
-
-        fun snapshot(): SettingsSnapshot = SettingsStore.snapshot
-    }
+    fun provideSettingsAccess(settingsStore: SettingsStore): SettingsAccess =
+        settingsStore.preferences
 }

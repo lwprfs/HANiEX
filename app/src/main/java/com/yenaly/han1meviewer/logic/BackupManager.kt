@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.logic
 
+import com.yenaly.han1meviewer.di.ServicesEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import android.content.Context
 import android.net.Uri
 import androidx.core.content.edit
@@ -97,9 +101,8 @@ class BackupInvalidException(
     enum class Reason { UNREADABLE, NOT_A_BACKUP, EMPTY, NEWER_VERSION }
 }
 
-object BackupManager {
-    private const val BACKUP_VERSION = 1
-
+@Singleton
+class BackupManager @Inject constructor() {
     private val json = Json {
         ignoreUnknownKeys = true
         prettyPrint = true
@@ -151,9 +154,6 @@ object BackupManager {
         enum class Group { DATA, COOKIES }
     }
 
-    private const val KEY_ONAIR_COOKIES = "onair_cookies_raw"
-    private const val KEY_STRAWBERRY_COOKIES = "strawberry_cookies_raw"
-
     private fun cookieSectionOfKey(key: String): Section? = when {
         key == com.yenaly.han1meviewer.LOGIN_COOKIE ||
                 key == com.yenaly.han1meviewer.CLOUDFLARE_COOKIE -> Section.COOKIES_HANIME
@@ -168,6 +168,7 @@ object BackupManager {
     }
 
     @Serializable
+
     private data class BackupData(
         val version: Int = BACKUP_VERSION,
         val appVersionCode: Int = BuildConfig.VERSION_CODE,
@@ -215,6 +216,7 @@ object BackupManager {
     )
 
     @Serializable
+
     private sealed interface PreferenceValue {
         @Serializable
         data class BooleanValue(val value: Boolean) : PreferenceValue
@@ -674,6 +676,7 @@ object BackupManager {
     }
 
     @Suppress("UNCHECKED_CAST")
+
     private fun Any?.toPreferenceValue(): PreferenceValue? {
         return when (this) {
             is Boolean -> PreferenceValue.BooleanValue(this)
@@ -702,5 +705,32 @@ object BackupManager {
                 }
             }
         return copy(sideDishes = normalized)
+    }
+
+    /**
+     * Legacy static access for code that cannot be constructor-injected yet. All state lives in the
+     * Hilt singleton; remove once callers inject [BackupManager] directly.
+     */
+    companion object {
+        private const val BACKUP_VERSION = 1
+        private const val KEY_ONAIR_COOKIES = "onair_cookies_raw"
+        private const val KEY_STRAWBERRY_COOKIES = "strawberry_cookies_raw"
+
+        fun get(): BackupManager = ServicesEntryPoint.get(applicationContext).backupManager()
+
+        suspend fun exportTo(
+            context: Context,
+            uri: Uri,
+            sections: Set<Section> = Section.entries.toSet(),
+        ) = get().exportTo(context, uri, sections)
+
+        suspend fun inspect(context: Context, uri: Uri): BackupInfo = get().inspect(context, uri)
+
+        suspend fun importFrom(
+            context: Context,
+            uri: Uri,
+            sections: Set<Section> = Section.entries.toSet(),
+            settingsKeyFilter: ((String) -> Boolean)? = null,
+        ) = get().importFrom(context, uri, sections, settingsKeyFilter)
     }
 }

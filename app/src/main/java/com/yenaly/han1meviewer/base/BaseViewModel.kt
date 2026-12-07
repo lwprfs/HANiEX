@@ -2,7 +2,6 @@ package com.yenaly.han1meviewer.base
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
-import com.yenaly.han1meviewer.util.unsafeLazy
 
 open class BaseViewModel(
     @JvmField protected val application: Application
@@ -16,11 +15,9 @@ open class BaseViewModel(
 
     fun <VM : BaseViewModel> requireParent(): VM = parent() ?: error("Parent not found")
 
-    inline fun <reified VM : BaseViewModel> sub() = sub(VM::class.java)
-
-    fun <VM : BaseViewModel> sub(clazz: Class<VM>): Lazy<VM> = unsafeLazy {
-        clazz.getConstructor(Application::class.java).newInstance(application).also {
-            it.parent = this
-        }
-    }
+    /**
+     * Registers an injected child ViewModel under this one. Children are created by Hilt (via
+     * `Provider`) and handed to [adopt]; the old reflective `sub()` bypassed Hilt.
+     */
+    protected fun <VM : BaseViewModel> adopt(child: VM): VM = child.also { it.parent = this }
 }

@@ -3,8 +3,8 @@ package com.yenaly.han1meviewer
 import android.webkit.CookieManager
 import androidx.core.content.edit
 import androidx.core.text.parseAsHtml
-import com.yenaly.han1meviewer.Preferences.isAlreadyLogin
-import com.yenaly.han1meviewer.Preferences.loginCookie
+import com.yenaly.han1meviewer.Preferences.Companion.isAlreadyLogin
+import com.yenaly.han1meviewer.Preferences.Companion.loginCookie
 import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.network.HCookieJar
 import com.yenaly.han1meviewer.util.CookieString
 import kotlinx.serialization.json.Json

@@ -1,10 +1,13 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.logic
 
+import com.yenaly.han1meviewer.di.ServicesEntryPoint
+import javax.inject.Inject
+import javax.inject.Singleton
 import android.util.Log
 import com.yenaly.han1meviewer.EMPTY_STRING
 import com.yenaly.han1meviewer.NEW_ANIME_PREVIEW_GENRE
 import com.yenaly.han1meviewer.Preferences
-import com.yenaly.han1meviewer.Preferences.isAlreadyLogin
+import com.yenaly.han1meviewer.Preferences.Companion.isAlreadyLogin
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.logic.exception.CloudFlareBlockedException
 import com.yenaly.han1meviewer.logic.exception.HanimeNotFoundException
@@ -41,8 +44,8 @@ import retrofit2.Response
 import java.io.File
 import javax.net.ssl.SSLHandshakeException
 
-object NetworkRepo {
-
+@Singleton
+class NetworkRepo @Inject constructor() {
     fun getHomePage() = websiteIOFlow(
         source = "home_page",
         request = { HanimeNetwork.hanimeService.getHomePage(Preferences.homeUrl) },
@@ -554,6 +557,7 @@ object NetworkRepo {
     }.flowOn(Dispatchers.IO)
 
     /** 账号修改接口：302 跳转即成功；若带回了页面，按解析结果判断有无错误。 */
+
     private fun accountActionResult(body: String): WebsiteState<Unit> =
         if (body.isBlank()) {
             WebsiteState.Success(Unit)
@@ -623,34 +627,6 @@ object NetworkRepo {
         emit(VideoLoadingState.Error(handleException(e)))
     }.flowOn(Dispatchers.IO)
 
-    internal fun Response<ResponseBody>.throwRequestException(): Nothing {
-        val body = errorBody()?.string()
-        when (val code = code()) {
-            403 -> if (!body.isNullOrBlank()) {
-                when {
-                    "you have been blocked" in body ->
-                        throw IPBlockedException(getString(R.string.cloudflare_ip_block_warning))
-
-                    "Just a moment" in body ->
-                        throw CloudFlareBlockedException(getString(R.string.cloudflare_network_mismatch))
-
-                    else ->
-                        throw HanimeNotFoundException(getString(R.string.video_might_not_exist))
-                }
-            } else throw IllegalStateException("$code ${message()}")
-
-            500 -> throw HanimeNotFoundException(getString(R.string.video_might_not_exist))
-
-            404 -> if (!isAlreadyLogin) {
-                throw IllegalStateException(getString(R.string.not_logged_in_currently))
-            } else {
-                throw IllegalStateException("$code ${message()}")
-            }
-
-            else -> throw IllegalStateException("$code ${message()}")
-        }
-    }
-
     internal fun handleException(e: Throwable): Throwable {
         return when (e) {
             is CancellationException -> throw e
@@ -672,4 +648,206 @@ object NetworkRepo {
     }
 
     private fun getString(resId: Int) = applicationContext.getString(resId)
+
+    /**
+     * Legacy static access for code that cannot be constructor-injected yet. All state lives in the
+     * Hilt singleton; remove once callers inject [NetworkRepo] directly.
+     */
+    companion object {
+        internal fun Response<ResponseBody>.throwRequestException(): Nothing {
+            val body = errorBody()?.string()
+            when (val code = code()) {
+                403 -> if (!body.isNullOrBlank()) {
+                    when {
+                        "you have been blocked" in body ->
+                            throw IPBlockedException(getString(R.string.cloudflare_ip_block_warning))
+    
+                        "Just a moment" in body ->
+                            throw CloudFlareBlockedException(getString(R.string.cloudflare_network_mismatch))
+    
+                        else ->
+                            throw HanimeNotFoundException(getString(R.string.video_might_not_exist))
+                    }
+                } else throw IllegalStateException("$code ${message()}")
+    
+                500 -> throw HanimeNotFoundException(getString(R.string.video_might_not_exist))
+    
+                404 -> if (!isAlreadyLogin) {
+                    throw IllegalStateException(getString(R.string.not_logged_in_currently))
+                } else {
+                    throw IllegalStateException("$code ${message()}")
+                }
+    
+                else -> throw IllegalStateException("$code ${message()}")
+            }
+        }
+
+        fun get(): NetworkRepo = ServicesEntryPoint.get(applicationContext).networkRepo()
+
+        fun getHomePage() = get().getHomePage()
+
+        fun getHanimeSearchResult(
+            page: Int, query: String?, genre: String?,
+            sort: String?, broad: Boolean, date: String?,
+            duration: String?, tags: Set<String>, brands: Set<String>,
+        ) = get().getHanimeSearchResult(page, query, genre, sort, broad, date, duration, tags, brands)
+
+        fun getHanimeVideo(videoCode: String) = get().getHanimeVideo(videoCode)
+
+        fun getHanimePreview(date: String) = get().getHanimePreview(date)
+
+        fun getHanimePreviewFromSearch() = get().getHanimePreviewFromSearch()
+
+        fun getMySubscriptions(page: Int) = get().getMySubscriptions(page)
+
+        fun getMyListItems(userId: String, listType: Any, page: Int) = get().getMyListItems(userId, listType, page)
+
+        fun getMyPlayListItems(page: Int = 1, listCode: String = "0") = get().getMyPlayListItems(page, listCode)
+
+        fun getOnlineWatchHistories(
+            userId: String,
+            sort: OnlineWatchHistorySort,
+            page: Int,
+        ) = get().getOnlineWatchHistories(userId, sort, page)
+
+        fun getUserAccountPage(userId: String) = get().getUserAccountPage(userId)
+
+        fun getUploadedVideos(
+            userId: String,
+            sort: CreatorSort,
+            page: Int,
+        ) = get().getUploadedVideos(userId, sort, page)
+
+        fun getUploadingVideos(
+            userId: String,
+            sort: CreatorSort,
+            page: Int,
+        ) = get().getUploadingVideos(userId, sort, page)
+
+        fun updateUserAccountProfile(
+            userId: String,
+            csrfToken: String?,
+            name: String,
+        ) = get().updateUserAccountProfile(userId, csrfToken, name)
+
+        fun updateUserAccountPassword(
+            userId: String,
+            csrfToken: String?,
+            oldPassword: String,
+            newPassword: String,
+            newPasswordConfirm: String,
+        ) = get().updateUserAccountPassword(userId, csrfToken, oldPassword, newPassword, newPasswordConfirm)
+
+        fun updateUserAccountAvatar(
+            userId: String,
+            csrfToken: String?,
+            avatarFile: File,
+        ) = get().updateUserAccountAvatar(userId, csrfToken, avatarFile)
+
+        fun deleteOnlineWatchHistory(
+            videoCode: String,
+            position: Int,
+            csrfToken: String?,
+        ) = get().deleteOnlineWatchHistory(videoCode, position, csrfToken)
+
+        fun deleteMyListItems(
+            itemId: String,
+            position: Int,
+            token: String?,
+        ) = get().deleteMyListItems(itemId, position, token)
+
+        fun getPlaylists(page: Int, userId: String) = get().getPlaylists(page, userId)
+
+        fun addToMyFavVideo(
+            videoCode: String,
+            likeStatus: Boolean,
+            currentUserId: String?,
+            token: String?,
+        ) = get().addToMyFavVideo(videoCode, likeStatus, currentUserId, token)
+
+        fun rateVideo(
+            videoCode: String,
+            isPositive: Boolean,
+            likeStatus: Boolean,
+            unlikeStatus: Boolean,
+            likesCount: Int,
+            unlikesCount: Int,
+            currentUserId: String?,
+            token: String?,
+        ) = get().rateVideo(videoCode, isPositive, likeStatus, unlikeStatus, likesCount, unlikesCount, currentUserId, token)
+
+        fun createPlaylist(
+            videoCode: String,
+            title: String,
+            description: String,
+            csrfToken: String?,
+        ) = get().createPlaylist(videoCode, title, description, csrfToken)
+
+        fun addToMyList(
+            listCode: String,
+            videoCode: String,
+            isChecked: Boolean,
+            csrfToken: String?,
+        ) = get().addToMyList(listCode, videoCode, isChecked, csrfToken)
+
+        fun modifyPlaylist(
+            listCode: String,
+            title: String,
+            description: String,
+            delete: Boolean,
+            csrfToken: String?,
+        ) = get().modifyPlaylist(listCode, title, description, delete, csrfToken)
+
+        fun getComments(type: String, code: String, offset: Int? = null) = get().getComments(type, code, offset)
+
+        fun getCommentReply(commentId: String) = get().getCommentReply(commentId)
+
+        fun postComment(
+            csrfToken: String?,
+            currentUserId: String,
+            targetUserId: String,
+            type: String,
+            text: String,
+        ) = get().postComment(csrfToken, currentUserId, targetUserId, type, text)
+
+        fun postCommentReply(
+            csrfToken: String?,
+            replyCommentId: String,
+            text: String,
+        ) = get().postCommentReply(csrfToken, replyCommentId, text)
+
+        fun likeComment(
+            csrfToken: String?,
+            commentPlace: CommentPlace,
+            foreignId: String?,
+            isPositive: Boolean,
+            commentLikesCount: Int,
+            commentLikesSum: Int,
+            likeCommentStatus: Boolean,
+            unlikeCommentStatus: Boolean,
+            commentPosition: Int, comment: VideoComments.VideoComment,
+        ) = get().likeComment(csrfToken, commentPlace, foreignId, isPositive, commentLikesCount, commentLikesSum, likeCommentStatus, unlikeCommentStatus, commentPosition, comment)
+
+        fun reportComment(
+            csrfToken: String?,
+            reason: String,
+            currentUserId: String?,
+            redirectUrl: String,
+            reportableType: String?,
+            reportableId: String?
+        ) = get().reportComment(csrfToken, reason, currentUserId, redirectUrl, reportableType, reportableId)
+
+        fun subscribeArtist(
+            csrfToken: String?,
+            userId: String,
+            artistId: String,
+            status: Boolean,
+        ) = get().subscribeArtist(csrfToken, userId, artistId, status)
+
+        fun getLatestVersion(forceCheck: Boolean = true) = get().getLatestVersion(forceCheck)
+
+        fun login(email: String, password: String) = get().login(email, password)
+
+        internal fun handleException(e: Throwable): Throwable = get().handleException(e)
+    }
 }

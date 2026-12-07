@@ -2,8 +2,8 @@ package com.yenaly.han1meviewer.SitesHub.Hanime1.logic
 
 import android.util.Log
 import com.yenaly.han1meviewer.EMPTY_STRING
-import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.NetworkRepo.handleException
-import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.NetworkRepo.throwRequestException
+import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.NetworkRepo.Companion.handleException
+import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.NetworkRepo.Companion.throwRequestException
 import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.network.HanimeNetwork
 import com.yenaly.han1meviewer.logic.state.WebsiteState
 import kotlinx.coroutines.Dispatchers

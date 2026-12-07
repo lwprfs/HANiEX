@@ -4,12 +4,18 @@ import android.app.Application
 import com.yenaly.han1meviewer.base.BaseViewModel
 import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.viewmodel.mylist.FavSubViewModel
 import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.viewmodel.mylist.WatchLaterSubViewModel
+import com.yenaly.han1meviewer.util.unsafeLazy
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import javax.inject.Provider
 
 @HiltViewModel
-class MyListViewModel @Inject constructor(application: Application) : BaseViewModel(application) {
+class MyListViewModel @Inject constructor(
+    application: Application,
+    watchLaterProvider: Provider<WatchLaterSubViewModel>,
+    favProvider: Provider<FavSubViewModel>,
+) : BaseViewModel(application) {
 
-    val watchLater by sub<WatchLaterSubViewModel>()
-    val fav by sub<FavSubViewModel>()
+    val watchLater by unsafeLazy { adopt(watchLaterProvider.get()) }
+    val fav by unsafeLazy { adopt(favProvider.get()) }
 }

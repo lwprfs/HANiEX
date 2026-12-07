@@ -5,9 +5,14 @@ import com.yenaly.han1meviewer.util.logId
 import android.util.Log
 import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.SiteType
-import com.yenaly.han1meviewer.logic.dao.DownloadDatabase
-import com.yenaly.han1meviewer.logic.dao.HistoryDatabase
-import com.yenaly.han1meviewer.logic.dao.MiscellanyDatabase
+import android.content.Context
+import com.yenaly.han1meviewer.di.ServicesEntryPoint
+import com.yenaly.han1meviewer.logic.dao.DownloadGroupDao
+import com.yenaly.han1meviewer.logic.dao.HKeyframeDao
+import com.yenaly.han1meviewer.logic.dao.HanimeAdvancedSearchHistoryDao
+import com.yenaly.han1meviewer.logic.dao.SearchHistoryDao
+import com.yenaly.han1meviewer.logic.dao.WatchHistoryDao
+import com.yenaly.han1meviewer.logic.dao.download.HanimeDownloadDao
 import com.yenaly.han1meviewer.logic.entity.HKeyframeEntity
 import com.yenaly.han1meviewer.logic.entity.HKeyframeHeader
 import com.yenaly.han1meviewer.logic.entity.HKeyframeType
@@ -17,7 +22,6 @@ import com.yenaly.han1meviewer.logic.entity.WatchHistoryEntity
 import com.yenaly.han1meviewer.logic.entity.download.DownloadGroupEntity
 import com.yenaly.han1meviewer.logic.entity.download.HanimeDownloadEntity
 import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.model.SearchOption
-import com.yenaly.han1meviewer.util.applicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flow
@@ -26,20 +30,60 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromStream
+import com.yenaly.han1meviewer.util.applicationContext
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.FileNotFoundException
+import javax.inject.Inject
+import javax.inject.Singleton
 
-object DatabaseRepo {
+private const val SITE_GROUP_ID_PREFIX = "download_site_group_id_"
+private const val SITE_GROUPS_MIGRATED = "download_site_groups_migrated_v1"
 
-    object HKeyframe {
-        private val hKeyframeDao = MiscellanyDatabase.instance.hKeyframeDao
+fun Set<SearchOption>.toDbString(): String =
+    mapNotNull { it.searchKey }.joinToString(",")
 
+fun String.toSearchOptionSet(): Set<SearchOption> =
+    if (isBlank()) emptySet()
+    else split(",").map { SearchOption(searchKey = it) }.toSet()
+
+/**
+ * Hilt singleton facade over the Room DAOs. The companion keeps the legacy
+ * `DatabaseRepo.WatchHistory.xxx` call shape alive for code that cannot be injected yet
+ * (composables and `object`s); remove it once every caller injects [DatabaseRepo].
+ */
+@Singleton
+class DatabaseRepo @Inject constructor(
+    @ApplicationContext context: Context,
+    preferences: Preferences,
+    siteCheckIn: SiteCheckIn,
+    hKeyframeDao: HKeyframeDao,
+    searchHistoryDao: SearchHistoryDao,
+    advancedSearchDao: HanimeAdvancedSearchHistoryDao,
+    watchHistoryDao: WatchHistoryDao,
+    hanimeDownloadDao: HanimeDownloadDao,
+    downloadGroupDao: DownloadGroupDao,
+) {
+
+    val hKeyframe = HKeyframeRepo(context, preferences, hKeyframeDao)
+    val searchHistory = SearchHistoryRepo(searchHistoryDao)
+    val advancedSearch = AdvancedSearchRepo(advancedSearchDao)
+    val watchHistory = WatchHistoryRepo(watchHistoryDao)
+    val hanimeDownload = HanimeDownloadRepo(
+        preferences, siteCheckIn, hanimeDownloadDao, downloadGroupDao,
+    )
+
+    class HKeyframeRepo(
+        private val context: Context,
+        private val preferences: Preferences,
+        private val hKeyframeDao: HKeyframeDao,
+    ) {
         fun loadAll(keyword: String? = null) =
             if (keyword != null) hKeyframeDao.loadAll(keyword)
             else hKeyframeDao.loadAll()
 
         @OptIn(ExperimentalSerializationApi::class)
         fun loadAllShared(): Flow<List<HKeyframeType>> = flow {
-            val res = applicationContext.assets.let { assets ->
+            val res = context.assets.let { assets ->
                 assets.list("h_keyframes")?.asSequence()
                     ?.filter { it.endsWith(".json") }
                     ?.mapNotNull { fileName ->
@@ -69,12 +113,12 @@ object DatabaseRepo {
 
         @OptIn(ExperimentalSerializationApi::class)
         fun observe(videoCode: String): Flow<HKeyframeEntity?> {
-            if (Preferences.sharedHKeyframesEnable) {
+            if (preferences.sharedHKeyframesEnable) {
                 return flow t@{
                     val find = hKeyframeDao.findBy(videoCode)
-                    if (find == null || Preferences.sharedHKeyframesUseFirst) {
+                    if (find == null || preferences.sharedHKeyframesUseFirst) {
                         runCatching {
-                            applicationContext.assets
+                            context.assets
                                 .open("h_keyframes/$videoCode.json")
                                 .use { inputStream ->
                                     val entity = Json.decodeFromStream<HKeyframeEntity>(inputStream)
@@ -124,11 +168,12 @@ object DatabaseRepo {
             videoCode: String,
             keyframe: HKeyframeEntity.Keyframe,
         ) = hKeyframeDao.removeKeyframe(videoCode, keyframe)
+    
     }
 
-    object SearchHistory {
-        private val searchHistoryDao = HistoryDatabase.instance.searchHistory
-
+    class SearchHistoryRepo(
+        private val searchHistoryDao: SearchHistoryDao,
+    ) {
         @JvmOverloads
         fun loadAll(keyword: String? = null) =
             if (keyword.isNullOrBlank()) searchHistoryDao.loadAll()
@@ -142,11 +187,12 @@ object DatabaseRepo {
 
         suspend fun deleteByKeyword(query: String) =
             searchHistoryDao.deleteByKeyword(query)
+    
     }
 
-    object HanimeAdvancedSearchRepo {
-        private val dao = HistoryDatabase.instance.hanimeAdvancedSearchHistory
-
+    class AdvancedSearchRepo(
+        private val dao: HanimeAdvancedSearchHistoryDao,
+    ) {
         suspend fun saveSearch(
             query: String?,
             genre: String?,
@@ -172,16 +218,12 @@ object DatabaseRepo {
 
         fun getSearchHistories(limit: Int = 20) = dao.loadHistories(limit)
         suspend fun deleteHistory(id: Long) = dao.deleteHistory(id)
-        fun Set<SearchOption>.toDbString(): String =
-            mapNotNull { it.searchKey }.joinToString(",")
-        fun String.toSearchOptionSet(): Set<SearchOption> =
-            if (isBlank()) emptySet()
-            else split(",").map { SearchOption(searchKey = it) }.toSet()
+    
     }
 
-    object WatchHistory {
-        private val watchHistoryDao = HistoryDatabase.instance.watchHistory
-
+    class WatchHistoryRepo(
+        private val watchHistoryDao: WatchHistoryDao,
+    ) {
         fun loadAll() =
             watchHistoryDao.loadAll()
 
@@ -208,11 +250,15 @@ object DatabaseRepo {
 
         suspend fun markWatched(videoCode: String) =
             watchHistoryDao.markWatched(videoCode)
+    
     }
 
-    object HanimeDownload {
-        private val hanimeDownloadDao = DownloadDatabase.instance.hanimeDownloadDao
-        private val downloadGroupDao = DownloadDatabase.instance.downloadGroupDao
+    class HanimeDownloadRepo(
+        private val preferences: Preferences,
+        private val siteCheckIn: SiteCheckIn,
+        private val hanimeDownloadDao: HanimeDownloadDao,
+        private val downloadGroupDao: DownloadGroupDao,
+    ) {
         fun loadAllDownloadingHanime() =
             hanimeDownloadDao.loadAllDownloadingHanime()
 
@@ -310,9 +356,6 @@ object DatabaseRepo {
 
         private val siteGroupMutex = Mutex()
 
-        private const val SITE_GROUP_ID_PREFIX = "download_site_group_id_"
-        private const val SITE_GROUPS_MIGRATED = "download_site_groups_migrated_v1"
-
         fun siteGroupName(site: SiteType): String = when (site) {
             SiteType.HANIME, SiteType.JAVCHU -> "Hanime1"
             SiteType.MISSAV -> "MissAV"
@@ -345,11 +388,11 @@ object DatabaseRepo {
         }
 
         fun siteOfVideoCode(videoCode: String): SiteType =
-            SiteCheckIn.siteOfDishCode(videoCode) ?: SiteType.HANIME
+            siteCheckIn.siteOfDishCode(videoCode) ?: SiteType.HANIME
 
         suspend fun siteGroupId(site: SiteType): Int = siteGroupMutex.withLock {
             val key = SITE_GROUP_ID_PREFIX + (if (site == SiteType.JAVCHU) SiteType.HANIME else site).name
-            val sp = Preferences.preferenceSp
+            val sp = preferences.preferenceSp
             val saved = sp.getInt(key, -1)
             if (saved > 0 && downloadGroupDao.getGroupById(saved) != null) return@withLock saved
             val name = siteGroupName(site)
@@ -362,7 +405,7 @@ object DatabaseRepo {
             siteGroupId(siteOfVideoCode(videoCode))
 
         suspend fun migrateToSiteGroupsOnce() {
-            val sp = Preferences.preferenceSp
+            val sp = preferences.preferenceSp
             if (sp.getBoolean(SITE_GROUPS_MIGRATED, false)) return
             downloadGroupDao.insertDefaultGroup()
             SiteType.entries.filter { it != SiteType.JAVCHU }.forEach { siteGroupId(it) }
@@ -375,5 +418,16 @@ object DatabaseRepo {
                 }
             sp.edit().putBoolean(SITE_GROUPS_MIGRATED, true).apply()
         }
+    
+    }
+
+    companion object {
+        fun get(): DatabaseRepo = ServicesEntryPoint.get(applicationContext).databaseRepo()
+
+        val HKeyframe: HKeyframeRepo get() = get().hKeyframe
+        val SearchHistory: SearchHistoryRepo get() = get().searchHistory
+        val HanimeAdvancedSearchRepo: AdvancedSearchRepo get() = get().advancedSearch
+        val WatchHistory: WatchHistoryRepo get() = get().watchHistory
+        val HanimeDownload: HanimeDownloadRepo get() = get().hanimeDownload
     }
 }

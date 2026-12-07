@@ -11,7 +11,7 @@ import android.webkit.WebViewClient
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import com.yenaly.han1meviewer.Preferences.cloudFlareCookie
+import com.yenaly.han1meviewer.Preferences.Companion.cloudFlareCookie
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.USER_AGENT
 import com.yenaly.han1meviewer.base.BaseActivity

@@ -30,8 +30,11 @@ import com.yenaly.han1meviewer.util.DownloadFailureStore
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CancellationException
 import com.yenaly.han1meviewer.util.runSuspendCatching
+import com.yenaly.han1meviewer.di.IoDispatcher
+import com.yenaly.han1meviewer.di.ServicesEntryPoint
 import com.yenaly.han1meviewer.util.applicationContext
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -40,13 +43,28 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.UUID
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.concurrent.atomic.AtomicBoolean
+import javax.inject.Inject
+import javax.inject.Singleton
 
-object HanimeDownloadManagerV2 {
+private const val TAG = "HanimeDownloadManager"
+private const val USER_PAUSED_KEY = "download_user_paused"
 
-    private const val TAG = "HanimeDownloadManager"
-
-    const val MAX_CONCURRENT_DOWNLOAD_DEF = 2
+/**
+ * Hilt singleton. The companion keeps the legacy `HanimeDownloadManagerV2.addTask(...)` call
+ * shape alive for composables, receivers and `object`s that cannot be injected yet; remove it
+ * once callers inject [HanimeDownloadManagerV2].
+ */
+@Singleton
+class HanimeDownloadManagerV2 @Inject constructor(
+    @ApplicationContext private val appContext: Context,
+    @IoDispatcher ioDispatcher: CoroutineDispatcher,
+    private val preferences: Preferences,
+    private val databaseRepo: DatabaseRepo,
+    private val downloadDatabase: DownloadDatabase,
+    private val globalToasts: GlobalToasts,
+) {
 
     private sealed class DownloadMsg {
 
@@ -101,9 +119,9 @@ object HanimeDownloadManagerV2 {
             downloadChannel.trySend(DownloadMsg.Pump)
         }
 
-    private val workManager = WorkManager.getInstance(applicationContext)
+    private val workManager = WorkManager.getInstance(appContext)
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val scope = CoroutineScope(SupervisorJob() + ioDispatcher)
 
     private val slots = linkedMapOf<String, Slot>()
     private val waitingQueue = ArrayDeque<HanimeDownloadWorker.Args>()
@@ -114,21 +132,19 @@ object HanimeDownloadManagerV2 {
     @Volatile
     private var lastWaitingToast = 0L
 
-    private const val USER_PAUSED_KEY = "download_user_paused"
-
     private fun userPaused(): Set<String> =
-        Preferences.preferenceSp.getStringSet(USER_PAUSED_KEY, null).orEmpty().toSet()
+        preferences.preferenceSp.getStringSet(USER_PAUSED_KEY, null).orEmpty().toSet()
 
     private fun setUserPaused(code: String, paused: Boolean) {
         val current = userPaused()
         val updated = if (paused) current + code else current - code
         if (updated != current) {
-            Preferences.preferenceSp.edit().putStringSet(USER_PAUSED_KEY, updated).apply()
+            preferences.preferenceSp.edit().putStringSet(USER_PAUSED_KEY, updated).apply()
         }
     }
 
     private suspend fun isHeldByUser(code: String): Boolean {
-        val entity = DatabaseRepo.HanimeDownload.find(code)
+        val entity = databaseRepo.hanimeDownload.find(code)
         if (entity == null || entity.state == DownloadState.Finished) {
             setUserPaused(code, false)
             return false
@@ -139,7 +155,7 @@ object HanimeDownloadManagerV2 {
     private val initialized = AtomicBoolean(false)
 
     init {
-        maxConcurrentDownloadCount = Preferences.downloadCountLimit
+        maxConcurrentDownloadCount = preferences.downloadCountLimit
 
         scope.launch {
             for (msg in downloadChannel) {
@@ -177,35 +193,35 @@ object HanimeDownloadManagerV2 {
         }
     }
 
-    private fun scheduleBlocked() = !DownloadSchedule.isAllowed(applicationContext)
+    private fun scheduleBlocked() = !DownloadSchedule.isAllowed(appContext)
 
     private suspend fun onScheduleSettings() {
         if (scheduleBlocked()) {
             slots.values.filter { it.exit == Exit.NONE }.toList().forEach { slot ->
                 slot.exit = Exit.REQUEUE
-                DatabaseRepo.HanimeDownload.markQueued(slot.args.videoCode)
+                databaseRepo.hanimeDownload.markQueued(slot.args.videoCode)
                 cancelWork(slot.args)
             }
         } else {
             pump()
         }
-        DownloadSchedule.arm(applicationContext)
+        DownloadSchedule.arm(appContext)
     }
 
     private fun showWaitingForSchedule() {
-        val text = DownloadSchedule.waitingText(applicationContext) ?: return
+        val text = DownloadSchedule.waitingText(appContext) ?: return
         val now = System.currentTimeMillis()
         if (now - lastWaitingToast < 10_000L) return
         lastWaitingToast = now
         scope.launch(Dispatchers.Main) {
-            GlobalToasts.show(text, level = GlobalToasts.ToastLevel.INFO)
+            globalToasts.show(text, level = GlobalToasts.ToastLevel.INFO)
         }
-        DownloadSchedule.arm(applicationContext)
+        DownloadSchedule.arm(appContext)
     }
 
     private fun cancelRetry(code: String) {
         retryJobs.remove(code)?.cancel()
-        DownloadRetry.clear(applicationContext, code)
+        DownloadRetry.clear(appContext, code)
     }
 
     private fun armRetry(args: HanimeDownloadWorker.Args, delayMillis: Long) {
@@ -214,17 +230,17 @@ object HanimeDownloadManagerV2 {
             delay(delayMillis)
             downloadChannel.send(DownloadMsg.AutoRetry(args))
         }
-        DownloadRetry.armWake(applicationContext, delayMillis)
+        DownloadRetry.armWake(appContext, delayMillis)
     }
 
     private fun scheduleRetry(args: HanimeDownloadWorker.Args) {
         val code = args.videoCode
-        val failure = DownloadFailureStore.get(applicationContext, code) ?: return
-        if (!DownloadRetry.willRetry(applicationContext, code, failure)) return
-        val attempt = DownloadRetry.get(applicationContext, code).attempts + 1
+        val failure = DownloadFailureStore.get(appContext, code) ?: return
+        if (!DownloadRetry.willRetry(appContext, code, failure)) return
+        val attempt = DownloadRetry.get(appContext, code).attempts + 1
         val wait = DownloadRetry.delayFor(attempt)
         DownloadRetry.put(
-            applicationContext, code,
+            appContext, code,
             DownloadRetry.State(attempt, System.currentTimeMillis() + wait),
         )
         armRetry(args, wait)
@@ -233,14 +249,14 @@ object HanimeDownloadManagerV2 {
     private suspend fun onAutoRetry(args: HanimeDownloadWorker.Args) {
         val code = args.videoCode
         retryJobs.remove(code)
-        val entity = DatabaseRepo.HanimeDownload.find(code, args.quality.orEmpty())
-            ?: DatabaseRepo.HanimeDownload.find(code)
+        val entity = databaseRepo.hanimeDownload.find(code, args.quality.orEmpty())
+            ?: databaseRepo.hanimeDownload.find(code)
         if (entity == null || entity.state != DownloadState.Failed ||
             code in userPaused() || DownloadRetry.maxAttempts <= 0
         ) return
-        val state = DownloadRetry.get(applicationContext, code)
+        val state = DownloadRetry.get(appContext, code)
         if (state.nextAt == 0L || state.nextAt > System.currentTimeMillis() + 1_000L) return
-        DownloadRetry.put(applicationContext, code, state.copy(nextAt = 0L))
+        DownloadRetry.put(appContext, code, state.copy(nextAt = 0L))
         if (code in slots || waitingQueue.any { it.videoCode == code }) return
         if (hasFreeSlot()) {
             start(args, redownload = false)
@@ -259,23 +275,23 @@ object HanimeDownloadManagerV2 {
             slot.exit = Exit.DELETE
             cancelWork(slot.args)
         }
-        DownloadNotificationActions.cancelPaused(applicationContext, code)
+        DownloadNotificationActions.cancelPaused(appContext, code)
     }
 
     private fun isOnUnmeteredNetwork(): Boolean {
-        val cm = applicationContext.getSystemService(ConnectivityManager::class.java) ?: return true
+        val cm = appContext.getSystemService(ConnectivityManager::class.java) ?: return true
         val network = cm.activeNetwork ?: return false
         val caps = cm.getNetworkCapabilities(network) ?: return false
         return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
     }
 
-    private fun waitingForWifi() = Preferences.downloadWifiOnly && !isOnUnmeteredNetwork()
+    private fun waitingForWifi() = preferences.downloadWifiOnly && !isOnUnmeteredNetwork()
 
     private val networkCallbackRegistered = AtomicBoolean(false)
 
     private fun registerNetworkCallback() {
         if (!networkCallbackRegistered.compareAndSet(false, true)) return
-        val cm = applicationContext.getSystemService(ConnectivityManager::class.java) ?: return
+        val cm = appContext.getSystemService(ConnectivityManager::class.java) ?: return
         runCatching {
             cm.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
                 override fun onAvailable(network: Network) {
@@ -297,15 +313,15 @@ object HanimeDownloadManagerV2 {
         val waiting = waitingForWifi()
         slots.values.filter { it.exit == Exit.NONE }.forEach { slot ->
             val code = slot.args.videoCode
-            if (waiting) DatabaseRepo.HanimeDownload.markQueued(code)
-            else DatabaseRepo.HanimeDownload.markDownloading(code)
+            if (waiting) databaseRepo.hanimeDownload.markQueued(code)
+            else databaseRepo.hanimeDownload.markDownloading(code)
         }
     }
 
     private suspend fun onWifiPolicyChanged() {
         slots.values.filter { it.exit == Exit.NONE }.toList().forEach { slot ->
             slot.exit = Exit.REQUEUE
-            DatabaseRepo.HanimeDownload.markQueued(slot.args.videoCode)
+            databaseRepo.hanimeDownload.markQueued(slot.args.videoCode)
             cancelWork(slot.args)
         }
     }
@@ -324,11 +340,11 @@ object HanimeDownloadManagerV2 {
         if (msg.redownload) {
             setUserPaused(code, false)
         } else if (isHeldByUser(code)) {
-            DatabaseRepo.HanimeDownload.markPaused(code)
+            databaseRepo.hanimeDownload.markPaused(code)
             if (!msg.restore) {
                 scope.launch(Dispatchers.Main) {
-                    GlobalToasts.show(
-                        applicationContext.getString(R.string.download_still_paused),
+                    globalToasts.show(
+                        appContext.getString(R.string.download_still_paused),
                         level = GlobalToasts.ToastLevel.INFO,
                     )
                 }
@@ -369,7 +385,7 @@ object HanimeDownloadManagerV2 {
         val args = msg.args
         val code = args.videoCode
         setUserPaused(code, false)
-        DownloadNotificationActions.cancelPaused(applicationContext, code)
+        DownloadNotificationActions.cancelPaused(appContext, code)
         cancelRetry(code)
         if (scheduleBlocked()) showWaitingForSchedule()
 
@@ -421,9 +437,9 @@ object HanimeDownloadManagerV2 {
             cancelWork(args)
         }
 
-        DatabaseRepo.HanimeDownload.markPaused(code)
+        databaseRepo.hanimeDownload.markPaused(code)
         DownloadNotificationActions.showPaused(
-            applicationContext, code, args.quality, args.hanimeName
+            appContext, code, args.quality, args.hanimeName
         )
     }
 
@@ -434,7 +450,7 @@ object HanimeDownloadManagerV2 {
         waitingQueue.removeAll { it.videoCode == code }
         redownloadPending -= code
         slots[code]?.exit = Exit.DELETE
-        DownloadNotificationActions.cancelPaused(applicationContext, code)
+        DownloadNotificationActions.cancelPaused(appContext, code)
 
         startWork(args, delete = true)
     }
@@ -446,19 +462,19 @@ object HanimeDownloadManagerV2 {
         Log.d(TAG, "finished ${msg.videoCode.logId()}, exit=${slot.exit}")
 
         when (slot.exit) {
-            Exit.PAUSE -> DatabaseRepo.HanimeDownload.markPaused(msg.videoCode)
+            Exit.PAUSE -> databaseRepo.hanimeDownload.markPaused(msg.videoCode)
 
             Exit.REQUEUE -> {
                 waitingQueue.addLast(slot.args)
-                DatabaseRepo.HanimeDownload.markQueued(msg.videoCode)
+                databaseRepo.hanimeDownload.markQueued(msg.videoCode)
             }
 
             Exit.DELETE -> Unit
 
             Exit.NONE -> {
 
-                val entity = DatabaseRepo.HanimeDownload.find(msg.videoCode, slot.args.quality.orEmpty())
-                    ?: DatabaseRepo.HanimeDownload.find(msg.videoCode)
+                val entity = databaseRepo.hanimeDownload.find(msg.videoCode, slot.args.quality.orEmpty())
+                    ?: databaseRepo.hanimeDownload.find(msg.videoCode)
                 val unfinished = entity != null &&
                         (entity.state == DownloadState.Downloading || entity.state == DownloadState.Queued)
                 if (entity?.state == DownloadState.Failed) {
@@ -467,12 +483,12 @@ object HanimeDownloadManagerV2 {
                     cancelRetry(msg.videoCode)
                 } else if (unfinished && scheduleBlocked()) {
                     waitingQueue.addLast(slot.args)
-                    DatabaseRepo.HanimeDownload.markQueued(msg.videoCode)
-                    DownloadSchedule.arm(applicationContext)
+                    databaseRepo.hanimeDownload.markQueued(msg.videoCode)
+                    DownloadSchedule.arm(appContext)
                 } else if (unfinished) {
-                    DatabaseRepo.HanimeDownload.markPaused(msg.videoCode)
+                    databaseRepo.hanimeDownload.markPaused(msg.videoCode)
                     DownloadNotificationActions.showPaused(
-                        applicationContext, msg.videoCode,
+                        appContext, msg.videoCode,
                         slot.args.quality, slot.args.hanimeName
                     )
                 }
@@ -498,12 +514,12 @@ object HanimeDownloadManagerV2 {
 
                 if (waitingForWifi()) {
 
-                    if (DatabaseRepo.HanimeDownload.find(args.videoCode, args.quality.orEmpty()) == null) {
+                    if (databaseRepo.hanimeDownload.find(args.videoCode, args.quality.orEmpty()) == null) {
                         awaitWorkCompletion(startWork(args, redownload = redownload, waiting = true))
                     }
-                    DatabaseRepo.HanimeDownload.markQueued(args.videoCode)
+                    databaseRepo.hanimeDownload.markQueued(args.videoCode)
                 } else {
-                    DatabaseRepo.HanimeDownload.markDownloading(args.videoCode)
+                    databaseRepo.hanimeDownload.markDownloading(args.videoCode)
                 }
 
                 if (slot.exit != Exit.NONE) return@launch
@@ -545,10 +561,10 @@ object HanimeDownloadManagerV2 {
         Log.d(TAG, "init")
         registerNetworkCallback()
         cancelStrayWork()
-        val pending = DownloadDatabase.instance.hanimeDownloadDao.loadAllDownloadingHanimeOnce()
+        val pending = downloadDatabase.hanimeDownloadDao.loadAllDownloadingHanimeOnce()
 
         pending.filter { it.state == DownloadState.Failed }.forEach { entity ->
-            val retry = DownloadRetry.get(applicationContext, entity.videoCode)
+            val retry = DownloadRetry.get(appContext, entity.videoCode)
             if (retry.nextAt > 0L) {
                 val wait = (retry.nextAt - System.currentTimeMillis()).coerceAtLeast(0L)
                 scope.launch {
@@ -593,12 +609,12 @@ object HanimeDownloadManagerV2 {
                 addAction(Intent.ACTION_TIMEZONE_CHANGED)
             }
             ContextCompat.registerReceiver(
-                applicationContext, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED
+                appContext, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED
             )
         }.onFailure { Log.e(TAG, "schedule receiver failed", it) }
         scope.launch {
             var blocked = scheduleBlocked()
-            if (blocked) DownloadSchedule.arm(applicationContext)
+            if (blocked) DownloadSchedule.arm(appContext)
             while (true) {
                 delay(20_000L)
                 val now = scheduleBlocked()
@@ -676,7 +692,7 @@ object HanimeDownloadManagerV2 {
     ): UUID = HanimeDownloadWorker.build(
         constraintsRequired = !delete,
 
-        unmeteredOnly = Preferences.downloadWifiOnly && !waiting && !delete,
+        unmeteredOnly = preferences.downloadWifiOnly && !waiting && !delete,
     ) {
         setInputData(
             workDataOf(
@@ -711,12 +727,12 @@ object HanimeDownloadManagerV2 {
     }
 
     private suspend fun markQueued(args: HanimeDownloadWorker.Args, redownload: Boolean) {
-        val entity = DatabaseRepo.HanimeDownload.find(args.videoCode, args.quality.orEmpty())
+        val entity = databaseRepo.hanimeDownload.find(args.videoCode, args.quality.orEmpty())
         if (entity == null) {
             Log.d(TAG, "入库占位 work 已入队（waiting=true）：videoCode=${args.videoCode.logId()}")
             startWork(args, redownload = redownload, waiting = true)
         } else {
-            DatabaseRepo.HanimeDownload.markQueued(args.videoCode)
+            databaseRepo.hanimeDownload.markQueued(args.videoCode)
         }
     }
 
@@ -724,5 +740,40 @@ object HanimeDownloadManagerV2 {
         workManager.getWorkInfoByIdFlow(workId).first { info ->
             info == null || info.state.isFinished
         }
+    }
+
+    companion object {
+        const val MAX_CONCURRENT_DOWNLOAD_DEF = 2
+
+        fun get(): HanimeDownloadManagerV2 =
+            ServicesEntryPoint.get(applicationContext).downloadManager()
+
+        var maxConcurrentDownloadCount: Int
+            get() = get().maxConcurrentDownloadCount
+            set(value) { get().maxConcurrentDownloadCount = value }
+
+        suspend fun init() = get().init()
+
+        fun onScheduleChanged() = get().onScheduleChanged()
+
+        suspend fun forget(videoCode: String) = get().forget(videoCode)
+
+        fun addTask(
+            args: HanimeDownloadWorker.Args,
+            redownload: Boolean = false,
+            waiting: Boolean = false,
+        ) = get().addTask(args, redownload, waiting)
+
+        fun resumeTask(entity: HanimeDownloadEntity) = get().resumeTask(entity)
+
+        fun resumeAll(entities: List<HanimeDownloadEntity>) = get().resumeAll(entities)
+
+        fun stopTask(entity: HanimeDownloadEntity) = get().stopTask(entity)
+
+        fun pauseAll(entities: List<HanimeDownloadEntity>) = get().pauseAll(entities)
+
+        fun onWifiOnlyChanged() = get().onWifiOnlyChanged()
+
+        fun deleteTask(entity: HanimeDownloadEntity) = get().deleteTask(entity)
     }
 }

@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.util
 
+import com.yenaly.han1meviewer.di.ServicesEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import android.os.Bundle
 import android.util.Log
 import com.google.firebase.Firebase
@@ -19,12 +23,8 @@ import com.yenaly.han1meviewer.logic.exception.ParseException
 import com.yenaly.han1meviewer.logic.network.HProxySelector
 import javax.net.ssl.SSLHandshakeException
 
-object HAnalytics {
-
-    private const val TAG = "HAnalytics"
-
-    private const val MAX_PARAM_VALUE_LENGTH = 100
-
+@Singleton
+class HAnalytics @Inject constructor() {
     fun logEvent(name: String, vararg params: Pair<String, Any?>) {
         try {
             val bundle = Bundle()
@@ -146,4 +146,29 @@ object HAnalytics {
         else -> "unknown"
     }
 
+    /**
+     * Legacy static access for code that cannot be constructor-injected yet. All state lives in the
+     * Hilt singleton; remove once callers inject [HAnalytics] directly.
+     */
+    companion object {
+        private const val TAG = "HAnalytics"
+        private const val MAX_PARAM_VALUE_LENGTH = 100
+
+        fun get(): HAnalytics = ServicesEntryPoint.get(applicationContext).hAnalytics()
+
+        fun logEvent(name: String, vararg params: Pair<String, Any?>) = get().logEvent(name, *params)
+
+        fun logScreenView(screenName: String, screenClassName: String) = get().logScreenView(screenName, screenClassName)
+
+        fun logError(
+            eventName: String,
+            source: String,
+            throwable: Throwable?,
+            vararg params: Pair<String, Any?>,
+        ) = get().logError(eventName, source, throwable, *params)
+
+        fun logNetworkError(source: String, throwable: Throwable) = get().logNetworkError(source, throwable)
+
+        fun updateNetworkContextKeys() = get().updateNetworkContextKeys()
+    }
 }

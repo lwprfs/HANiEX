@@ -4,7 +4,11 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
 import androidx.preference.PreferenceManager
+import com.yenaly.han1meviewer.di.CoreEntryPoint
 import com.yenaly.han1meviewer.util.applicationContext as appContextHolder
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -13,13 +17,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 
-object SettingsStore {
-
-    private const val TAG = "SettingsStore"
-
-    const val STARTUP_TIMEOUT_MS = 150L
-
-    private const val SEED_FROM_DATASTORE = true
+@Singleton
+class SettingsStore @Inject constructor(
+    @ApplicationContext private val appContext: Context,
+) {
 
     enum class Source { DATASTORE, SHARED_PREFERENCES }
 
@@ -72,7 +73,7 @@ object SettingsStore {
 
     private fun ensureCore(context: Context? = null): SettingsStoreCore =
         core ?: synchronized(this) {
-            core ?: build(context?.applicationContext ?: context ?: appContextHolder).also { core = it }
+            core ?: build(context?.applicationContext ?: context ?: appContext).also { core = it }
         }
 
     private fun build(context: Context): SettingsStoreCore {
@@ -140,5 +141,39 @@ object SettingsStore {
         }
 
         override fun readAll(): Map<String, *> = prefs.all
+    }
+
+    /**
+     * Legacy static access for code that cannot be constructor-injected yet (`Preferences`,
+     * `AppLocale`, per-site settings objects). All state lives in the Hilt singleton; remove once
+     * callers inject [SettingsStore].
+     */
+    companion object {
+        private const val TAG = "SettingsStore"
+
+        const val STARTUP_TIMEOUT_MS = 150L
+
+        private const val SEED_FROM_DATASTORE = true
+
+        fun get(context: Context? = null): SettingsStore =
+            CoreEntryPoint.get(context?.applicationContext ?: appContextHolder).settingsStore()
+
+        val startupReport: StartupReport? get() = get().startupReport
+
+        val preferences: SettingsAccess get() = get().preferences
+
+        val sharedPreferences: SharedPreferences get() = get().sharedPreferences
+
+        fun sharedPreferencesFor(context: Context): SharedPreferences =
+            get(context).sharedPreferencesFor(context)
+
+        val snapshot: SettingsSnapshot get() = get().snapshot
+
+        val flow: StateFlow<SettingsSnapshot> get() = get().flow
+
+        fun init(context: Context) = get(context).init(context)
+
+        fun write(commit: Boolean = false, block: SettingsEditor.() -> Unit) =
+            get().write(commit, block)
     }
 }

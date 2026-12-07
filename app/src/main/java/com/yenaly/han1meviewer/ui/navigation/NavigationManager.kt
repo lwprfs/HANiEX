@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.ui.navigation
 
+import com.yenaly.han1meviewer.di.ServicesEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -8,19 +12,14 @@ import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.util.logId
 
-object NavigationManager {
-
-    private const val TAG = "NavigationManager"
-
-    private const val SWITCH_HOME_DELAY_MS = 300L
-    private const val PENDING_OPEN_POLL_MS = 150L
-    private const val PENDING_OPEN_MAX_ATTEMPTS = 240
-
+@Singleton
+class NavigationManager @Inject constructor() {
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private var currentNavigator: Navigator? = null
 
     private var navigatorSite: SiteType? = null
+
     private var currentSiteType: SiteType? = null
 
     private var pendingToken = 0L
@@ -172,5 +171,45 @@ object NavigationManager {
     private fun isAtHome(site: SiteType): Boolean {
         if (navigatorSite != site) return false
         return currentNavigator?.isAt(siteHomeKey(site)) == true
+    }
+
+    /**
+     * Legacy static access for code that cannot be constructor-injected yet. All state lives in the
+     * Hilt singleton; remove once callers inject [NavigationManager] directly.
+     */
+    companion object {
+        private const val TAG = "NavigationManager"
+        private const val SWITCH_HOME_DELAY_MS = 300L
+        private const val PENDING_OPEN_POLL_MS = 150L
+        private const val PENDING_OPEN_MAX_ATTEMPTS = 240
+
+        fun get(): NavigationManager = ServicesEntryPoint.get(applicationContext).navigationManager()
+
+        fun initializeNavigator(navigator: Navigator, siteType: SiteType) = get().initializeNavigator(navigator, siteType)
+
+        fun getCurrentSiteType(): SiteType = get().getCurrentSiteType()
+
+        fun getNavigator(): Navigator? = get().getNavigator()
+
+        fun navigateToVideo(
+            videoCode: String,
+            path: String? = null,
+            resumePosition: Long = 0L,
+            autoPlay: Boolean = false,
+        ) = get().navigateToVideo(videoCode, path, resumePosition, autoPlay)
+
+        fun navigateToRoute(key: NavKey) = get().navigateToRoute(key)
+
+        fun navigateToSearch(query: String? = null) = get().navigateToSearch(query)
+
+        fun navigateToHome() = get().navigateToHome()
+
+        fun navigateBack() = get().navigateBack()
+
+        fun clearBackStack() = get().clearBackStack()
+
+        fun switchSite(newSiteType: SiteType, thenOpen: PendingVideoOpen? = null) = get().switchSite(newSiteType, thenOpen)
+
+        fun navigateOnSite(site: SiteType, key: NavKey) = get().navigateOnSite(site, key)
     }
 }
