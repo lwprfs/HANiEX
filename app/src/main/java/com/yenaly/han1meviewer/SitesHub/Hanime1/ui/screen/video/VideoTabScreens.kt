@@ -62,6 +62,7 @@ fun RenderVideoIntroductionContent(
     onRequestOpenOfficialDownloadPage: () -> Unit,
     onRequestOpenDownloadPermissionSettings: () -> Unit,
     onOpenWebPage: () -> Unit,
+    onOpenExternalPlayer: () -> Unit,
     onOpenOriginalComic: (String) -> Unit,
     onOpenShare: (String, String) -> Unit,
     onCopyText: (String) -> Unit,
@@ -122,6 +123,7 @@ fun RenderVideoIntroductionContent(
                 }
             },
             onOpenWebPage = onOpenWebPage,
+            onOpenExternalPlayer = onOpenExternalPlayer,
             onOpenOriginalComic = video?.originalComic
                 ?.takeIf { it.isNotBlank() }
                 ?.let { comicLink -> { onOpenOriginalComic(comicLink) } },

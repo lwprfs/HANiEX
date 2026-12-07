@@ -1,5 +1,8 @@
 package com.yenaly.han1meviewer.ui.screen.main
 
+import com.yenaly.han1meviewer.ui.navigation.settings.SettingsPreferenceKeys
+import androidx.compose.runtime.DisposableEffect
+import android.content.SharedPreferences
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Subscriptions
 import com.yenaly.han1meviewer.ui.navigation.site.SiteLibraryRoute
@@ -211,12 +214,26 @@ fun MainActivityContent(
             }
         }
 
+        // 底部导航栏随滚动收起的开关（设置 → 外观）；监听 SharedPreferences 以便设置页改动后即时生效
+        var autoHideBottomNavBar by remember { mutableStateOf(Preferences.autoHideBottomNavBar) }
+        DisposableEffect(Unit) {
+            val sp = Preferences.preferenceSp
+            val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                if (key == SettingsPreferenceKeys.AUTO_HIDE_BOTTOM_NAV_BAR) {
+                    autoHideBottomNavBar = Preferences.autoHideBottomNavBar
+                }
+            }
+            sp.registerOnSharedPreferenceChangeListener(listener)
+            onDispose { sp.unregisterOnSharedPreferenceChangeListener(listener) }
+        }
+
         MainActivityScaffold(
             selectedDestination = selectedTopLevelDestination,
             showNavigationSuite = if (isHanimeFamilySite) currentMainDestination.showNavigationSuite
             else (!SiteChromeVisibility.navigationSuiteSuppressed &&
                     (isAtSiteHome || atSubscription || atLibrary || atProfile)),
             siteItems = siteNavItems,
+            autoHideBottomNavBar = autoHideBottomNavBar,
             snackbarHostState = snackbarHostState,
             onDestinationSelected = { destination ->
                 if (isHanimeFamilySite) {

@@ -169,6 +169,7 @@ fun VideoIntroductionScreen(
     onShare: () -> Unit,
     onCopyShareText: () -> Unit,
     onOpenWebPage: () -> Unit,
+    onOpenExternalPlayer: () -> Unit,
     onOpenOriginalComic: (() -> Unit)?,
     onCopyText: (String) -> Unit,
     onShowAllPlaylist: (() -> Unit)?,
@@ -215,6 +216,7 @@ fun VideoIntroductionScreen(
                 onShare = onShare,
                 onCopyShareText = onCopyShareText,
                 onOpenWebPage = onOpenWebPage,
+                onOpenExternalPlayer = onOpenExternalPlayer,
                 onOpenOriginalComic = onOpenOriginalComic,
                 onCopyText = onCopyText,
                 onShowAllPlaylist = onShowAllPlaylist,
@@ -272,6 +274,7 @@ private fun VideoIntroductionContent(
     onShare: () -> Unit,
     onCopyShareText: () -> Unit,
     onOpenWebPage: () -> Unit,
+    onOpenExternalPlayer: () -> Unit,
     onOpenOriginalComic: (() -> Unit)?,
     onCopyText: (String) -> Unit,
     onShowAllPlaylist: (() -> Unit)?,
@@ -428,6 +431,7 @@ private fun VideoIntroductionContent(
                     onShare = onShare,
                     onCopyShareText = onCopyShareText,
                     onOpenWebPage = onOpenWebPage,
+                    onOpenExternalPlayer = onOpenExternalPlayer,
                 )
             }
         }
@@ -1478,6 +1482,7 @@ private fun ActionSection(
     onShare: () -> Unit,
     onCopyShareText: () -> Unit,
     onOpenWebPage: () -> Unit,
+    onOpenExternalPlayer: () -> Unit,
 ) {
     Row(
         modifier = Modifier
@@ -1518,6 +1523,11 @@ private fun ActionSection(
             label = stringResource(R.string.share),
             onClick = onShare,
             onLongClick = onCopyShareText,
+        )
+        VideoActionButton(
+            iconRes = R.drawable.ic_ext_link,
+            label = stringResource(R.string.ext_player),
+            onClick = onOpenExternalPlayer,
         )
         VideoActionButton(
             iconRes = R.drawable.ic_baseline_language_24,
@@ -1739,6 +1749,7 @@ private fun VideoIntroductionScreenPreview() {
             onShare = {},
             onCopyShareText = {},
             onOpenWebPage = {},
+            onOpenExternalPlayer = {},
             onOpenOriginalComic = {},
             onCopyText = {},
             onShowAllPlaylist = {},
@@ -1780,6 +1791,7 @@ private fun VideoIntroductionScreenLoadingPreview() {
             onShare = {},
             onCopyShareText = {},
             onOpenWebPage = {},
+            onOpenExternalPlayer = {},
             onOpenOriginalComic = null,
             onCopyText = {},
             onShowAllPlaylist = null,
@@ -1821,6 +1833,7 @@ private fun VideoIntroductionScreenErrorPreview() {
             onShare = {},
             onCopyShareText = {},
             onOpenWebPage = {},
+            onOpenExternalPlayer = {},
             onOpenOriginalComic = null,
             onCopyText = {},
             onShowAllPlaylist = null,

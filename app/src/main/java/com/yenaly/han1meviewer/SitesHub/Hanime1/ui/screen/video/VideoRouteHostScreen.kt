@@ -119,6 +119,7 @@ import com.yenaly.han1meviewer.ui.player.PlayerState
 import com.yenaly.han1meviewer.ui.player.kernel.KernelType
 import com.yenaly.han1meviewer.ui.player.surface.rememberMovablePlayerSurface
 import com.yenaly.han1meviewer.ui.player.video.HanimeVideoPlayer
+import com.yenaly.han1meviewer.ui.player.video.PlayerVersionOption
 import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.viewmodel.CommentViewModel
 import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.viewmodel.VideoViewModel
 import com.yenaly.han1meviewer.util.OrientationManager
@@ -652,6 +653,23 @@ fun VideoRouteHostScreen(
         }
     }
 
+    val hanimeVideo by viewModel.hanimeVideoFlow.collectAsStateWithLifecycle()
+
+    // 同影片版本切换（通常版 / 全裸版…）：模型里的 videoUrls 是唯一事实来源，
+    // 播放器跟随换源（保留进度）。首次加载时它与 setMedia 拿到的映射相同，
+    // switchVideoUrls 内部判等后直接返回，不会重复起播。
+    LaunchedEffect(controller, hanimeVideo?.videoUrls) {
+        hanimeVideo?.videoUrls?.let(controller::switchVideoUrls)
+    }
+
+    /** 版本切换入口数据（仅多版本影片非空）；顺序与 [HanimeVideo.versions] 一致。 */
+    val versionOptions = hanimeVideo?.versions.orEmpty().map {
+        PlayerVersionOption(title = it.title, durationText = it.durationText)
+    }
+    val currentVersionIndex =
+        hanimeVideo?.versions.orEmpty().indexOfFirst { it.key == hanimeVideo?.currentVersionKey }
+            .coerceAtLeast(0)
+
     val actions = remember(activity, scope, viewModel, genres) {
         VideoRouteActions(
             context = activity,
@@ -668,6 +686,7 @@ fun VideoRouteHostScreen(
             onPendingDownloadPromptChange = { pendingDownloadPrompt = it },
             getCheckedQuality = { checkedQuality },
             setCheckedQuality = { checkedQuality = it },
+            getCurrentVideoUrl = { controller.currentVideoUrl },
             onStoragePermissionDenied = { activity.navigator.goBack() },
             onRequestUnsubscribeConfirm = { artist -> unsubscribeArtist = artist },
             onRequestDownloadPermissionSettings = { showDownloadPermissionDialog = true },
@@ -719,6 +738,11 @@ fun VideoRouteHostScreen(
                 if (fullscreen) exitFullscreen() else enterFullscreen()
             },
             onNoVideoUrl = { currentOnNoVideoUrl() },
+            versionOptions = versionOptions,
+            currentVersionIndex = currentVersionIndex,
+            onSwitchVersion = { index ->
+                hanimeVideo?.versions?.getOrNull(index)?.let { viewModel.switchVersion(it.key) }
+            },
             onPrevious = previousDownload?.let { prev -> { openDownloaded(prev) } },
             onNext = nextDownload?.let { next -> { openDownloaded(next) } },
             onAddHKeyframeAt = { positionMs ->
@@ -1255,6 +1279,7 @@ private fun VideoTabsHost(
         onRequestOpenOfficialDownloadPage = actions::openOfficialDownloadPage,
         onRequestOpenDownloadPermissionSettings = onDownloadPermissionDialogRequest,
         onOpenWebPage = actions::openVideoWebPage,
+        onOpenExternalPlayer = actions::openVideoInExternalPlayer,
         onOpenOriginalComic = actions::openOriginalComic,
         onOpenShare = { content, title ->
             ShareCompat.IntentBuilder(activity)

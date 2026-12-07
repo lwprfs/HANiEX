@@ -2,6 +2,7 @@ package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video
 
 import com.yenaly.han1meviewer.util.logId
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
@@ -52,6 +53,12 @@ class VideoRouteActions(
     private val onPendingDownloadPromptChange: (DownloadPromptState?) -> Unit,
     private val getCheckedQuality: () -> String?,
     private val setCheckedQuality: (String?) -> Unit,
+    /**
+     * 播放器当前清晰度的直链（外部播放器用）。
+     *
+     * 取的是用户正在看的清晰度/版本，而不是下载时选中的那一档；播放器未就绪时为 null。
+     */
+    private val getCurrentVideoUrl: () -> String?,
     private val onStoragePermissionDenied: () -> Unit,
     private val onRequestUnsubscribeConfirm: (HanimeVideo.Artist) -> Unit,
     private val onRequestDownloadPermissionSettings: () -> Unit,
@@ -161,6 +168,37 @@ class VideoRouteActions(
 
     fun openVideoWebPage() {
         context.browse(getHanimeVideoLink(viewModel.videoCode))
+    }
+
+    /**
+     * 用外部播放器打开当前播放源的视频直链。
+     *
+     * 直链在点击时才读取：用户可能刚切换过清晰度或版本，控制器里的当前源才是要交出去的
+     * 那一个。用系统选择器而不是直接 startActivity，避免「外部播放器」被默认交给浏览器；
+     * 设备上没有任何能处理视频的应用时给个提示，不做静默失败。
+     */
+    fun openVideoInExternalPlayer() {
+        val url = getCurrentVideoUrl()
+        if (url.isNullOrBlank()) {
+            GlobalToasts.show(
+                context.getString(R.string.no_video_links_found),
+                level = GlobalToasts.ToastLevel.WARNING,
+            )
+            return
+        }
+        val view = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(url.toUri(), "video/*")
+        }
+        try {
+            context.startActivity(
+                Intent.createChooser(view, context.getString(R.string.ext_player))
+            )
+        } catch (_: ActivityNotFoundException) {
+            GlobalToasts.show(
+                context.getString(R.string.action_not_support),
+                level = GlobalToasts.ToastLevel.WARNING,
+            )
+        }
     }
 
     fun openOfficialDownloadPage() {

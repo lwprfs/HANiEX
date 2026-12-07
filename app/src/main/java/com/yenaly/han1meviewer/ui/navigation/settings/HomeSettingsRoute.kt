@@ -300,6 +300,12 @@ fun SettingsCategoryRouteScreen(
                 refreshKey++
             }
         },
+        onAutoHideBottomNavBarChange = { enabled ->
+            if (enabled != Preferences.autoHideBottomNavBar) {
+                saveBoolean(SettingsPreferenceKeys.AUTO_HIDE_BOTTOM_NAV_BAR, enabled)
+                refreshKey++
+            }
+        },
         onHomeCategoryPreferencesChange = { order, hiddenKeys ->
             saveHomeCategoryPreferences(order, hiddenKeys)
             refreshKey++

@@ -17,6 +17,7 @@ import com.yenaly.han1meviewer.SitesHub.OnAir.data.parser.OnAirWatchParser
 import com.yenaly.han1meviewer.logic.state.PageLoadingState
 import com.yenaly.han1meviewer.logic.state.VideoLoadingState
 import com.yenaly.han1meviewer.logic.state.WebsiteState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flow
@@ -47,6 +48,8 @@ object OnAirNetworkRepo {
                 }
                 lastError = e
             } catch (e: Exception) {
+                // 取消不是网络错误，直接抛出，不上报 / 不重试
+                if (e is CancellationException) throw e
                 lastError = e
             }
             Log.w(TAG, "Attempt ${attempt + 1}/$MAX_RETRY_COUNT failed: ${lastError.message}")
@@ -107,6 +110,8 @@ object OnAirNetworkRepo {
             result.currentUsername?.let(OnAirProfileCache::setCurrentUsername)
             emit(WebsiteState.Success(result))
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "getHomePage failed", e)
             emit(WebsiteState.Error(e))
         }
@@ -140,6 +145,8 @@ object OnAirNetworkRepo {
             }
             emit(result)
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "getHomePagePaged failed", e)
             emit(PageLoadingState.Error(e))
         }
@@ -182,6 +189,8 @@ object OnAirNetworkRepo {
             }
             emit(result)
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "searchVideos failed", e)
             emit(PageLoadingState.Error(e))
         }
@@ -226,6 +235,8 @@ object OnAirNetworkRepo {
             }
             emit(result)
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "getTagPage failed", e)
             emit(PageLoadingState.Error(e))
         }
@@ -253,6 +264,8 @@ object OnAirNetworkRepo {
             }
             emit(result)
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "getTagsPage failed", e)
             emit(PageLoadingState.Error(e))
         }
@@ -279,6 +292,8 @@ object OnAirNetworkRepo {
             }
             emit(result)
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "getPicturesPage failed", e)
             emit(PageLoadingState.Error(e))
         }
@@ -295,6 +310,8 @@ object OnAirNetworkRepo {
             }
             emit(WebsiteState.Success(result))
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "getAnnouncements failed", e)
             emit(WebsiteState.Error(e))
         }
@@ -368,6 +385,8 @@ object OnAirNetworkRepo {
             }
             emit(result)
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "getVideoDetail failed", e)
             emit(VideoLoadingState.Error(e))
         }
@@ -392,6 +411,8 @@ object OnAirNetworkRepo {
                 OnAirWatchParser.parseStreamFromPage(html, OnAirNetwork.baseUrl, quality)
             }
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "fetchStreamUrlForQuality failed for $quality", e)
             null
         }
@@ -422,6 +443,8 @@ object OnAirNetworkRepo {
             }
             emit(result)
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "getUserProfile failed", e)
             emit(VideoLoadingState.Error(e))
         }

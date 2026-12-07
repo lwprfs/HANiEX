@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.ui.screen.settings
 
+import com.yenaly.han1meviewer.HanimeResolution
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -54,6 +55,7 @@ fun HomeSettingsScreen(
     onHideAppPreviewChange: (Boolean) -> Unit,
     onThemeColorChange: (String) -> Unit,
     onPureBlackDarkModeChange: (Boolean) -> Unit,
+    onAutoHideBottomNavBarChange: (Boolean) -> Unit,
     onHomeCategoryPreferencesChange: (List<String>, Set<String>) -> Unit,
     onOpenPlayerSettings: () -> Unit,
     onOpenUnifiedHistory: () -> Unit = {},
@@ -97,7 +99,7 @@ fun HomeSettingsScreen(
     ChoiceDialog(
         visible = activeDialog == HomeSettingsChoiceDialog.VideoQuality,
         title = stringResource(R.string.default_video_quilty),
-        options = listOf("480P" to "480P", "720P" to "720P", "1080P" to "1080P"),
+        options = HanimeResolution.QUALITY_OPTIONS.map { it to it },
         selectedValue = state.defaultVideoQuality,
         onDismiss = { activeDialog = null },
         onSelect = {
@@ -255,6 +257,7 @@ fun HomeSettingsScreen(
                     onEditVideoGrid = { showVideoGridColumnsDialog = true },
                     onOpenDialog = { activeDialog = it },
                     onPureBlackDarkModeChange = onPureBlackDarkModeChange,
+                    onAutoHideBottomNavBarChange = onAutoHideBottomNavBarChange,
                     onShowExitConfirmChange = onShowExitConfirmChange,
                     onDisablePredictiveBackChange = onDisablePredictiveBackChange,
                     onIgnoreSystemDisplaySizeChange = onIgnoreSystemDisplaySizeChange,

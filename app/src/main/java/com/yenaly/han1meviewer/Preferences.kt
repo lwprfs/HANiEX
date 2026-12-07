@@ -532,6 +532,9 @@ object Preferences {
         get() = preferenceSp.getString(SettingsPreferenceKeys.THEME_COLOR, null)
     val pureBlackDarkMode: Boolean
         get() = preferenceSp.getBoolean(SettingsPreferenceKeys.PURE_BLACK_DARK_MODE, false)
+    /** 手机版面下底部导航栏是否随滚动收起；关闭后始终显示（与上游一致，默认关闭）。 */
+    val autoHideBottomNavBar: Boolean
+        get() = preferenceSp.getBoolean(SettingsPreferenceKeys.AUTO_HIDE_BOTTOM_NAV_BAR, false)
     val allowResumePlayback: Boolean
         get() = preferenceSp.getBoolean(SettingsPreferenceKeys.ALLOW_RESUME_PLAYBACK,true)
 

@@ -47,9 +47,9 @@ data class HKeyframeEntity(
     @Serializable
     data class Keyframe(
 
-        val position: Long,
+        val position: Long = 0,
 
-        val prompt: String?,
+        val prompt: String? = null,
     )
 
     class KeyframeTypeConverter {

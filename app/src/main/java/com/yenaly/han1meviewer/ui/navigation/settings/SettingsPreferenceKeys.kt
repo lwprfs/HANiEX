@@ -17,6 +17,7 @@ object SettingsPreferenceKeys {
     const val APP_LANGUAGE = "app_language"
     const val THEME_COLOR = "theme_color"
     const val PURE_BLACK_DARK_MODE = "pure_black_dark_mode"
+    const val AUTO_HIDE_BOTTOM_NAV_BAR = "auto_hide_bottom_nav_bar"
     const val ALLOW_RESUME_PLAYBACK = "allow_resume_playback"
     const val ALLOW_PIP_MODE = "allow_pip_mode"
     const val PIN_VIDEO_TO_TOP = "pin_video_to_top"

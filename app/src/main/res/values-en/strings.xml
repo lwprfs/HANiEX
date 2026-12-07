@@ -952,6 +952,9 @@ Recommendations are as follows:\n
     <string name="theme_color_high_contrast">High Contrast</string>
     <string name="pure_black_dark_mode">Pure Black (OLED)</string>
     <string name="pure_black_dark_mode_summary">Use a pure black background in dark theme to save power on OLED screens</string>
+    <string name="auto_hide_bottom_nav_bar">Auto-hide bottom navigation bar</string>
+    <string name="auto_hide_bottom_nav_bar_summary">When off, the bottom navigation bar stays visible and no longer hides while scrolling (phone layout only)</string>
+    <string name="video_version">Version</string>
     <string name="restart_needed">You need to restart the program, otherwise it won\'t work!</string>
     <string name="played">Watched</string>
     <string name="local">Local</string>

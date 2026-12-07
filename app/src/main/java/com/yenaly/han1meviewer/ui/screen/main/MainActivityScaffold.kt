@@ -69,6 +69,7 @@ private fun MainActivityScaffoldInner(
     snackbarHostState: SnackbarHostState,
     onDestinationSelected: (MainTopLevelDestination) -> Boolean,
     siteItems: List<SiteNavItem>? = null,
+    autoHideBottomNavBar: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val navEntries: List<SiteNavItem> = siteItems ?: MainTopLevelDestination.entries.map { d ->
@@ -98,11 +99,12 @@ private fun MainActivityScaffoldInner(
             bottomBarVisible = true
         }
     }
-    LaunchedEffect(isBottomNavigation) {
+    LaunchedEffect(isBottomNavigation, autoHideBottomNavBar) {
         bottomBarVisible = true
     }
 
-    val navigationVisible = showNavigationSuite && (!isBottomNavigation || bottomBarVisible)
+    val navigationVisible = showNavigationSuite &&
+        (!isBottomNavigation || !autoHideBottomNavBar || bottomBarVisible)
     val navigationSuiteState = rememberNavigationSuiteScaffoldState()
     LaunchedEffect(navigationVisible) {
         navigationSuiteState.snapTo(
@@ -135,12 +137,14 @@ private fun MainActivityScaffoldInner(
     val hideThreshold = with(density) { 4.dp.toPx() }
     val currentShowNavigationSuite by rememberUpdatedState(showNavigationSuite)
     val currentBottomNavigation by rememberUpdatedState(isBottomNavigation)
+    val currentAutoHideBottomNavBar by rememberUpdatedState(autoHideBottomNavBar)
     val nestedScrollConnection = remember {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
                 if (source != NestedScrollSource.UserInput ||
                     !currentBottomNavigation ||
-                    !currentShowNavigationSuite
+                    !currentShowNavigationSuite ||
+                    !currentAutoHideBottomNavBar
                 ) {
                     return Offset.Zero
                 }
@@ -325,6 +329,7 @@ fun MainActivityScaffold(
     snackbarHostState: SnackbarHostState,
     onDestinationSelected: (MainTopLevelDestination) -> Boolean,
     siteItems: List<SiteNavItem>? = null,
+    autoHideBottomNavBar: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     MainActivityScaffoldInner(
@@ -333,6 +338,7 @@ fun MainActivityScaffold(
         snackbarHostState = snackbarHostState,
         onDestinationSelected = onDestinationSelected,
         siteItems = siteItems,
+        autoHideBottomNavBar = autoHideBottomNavBar,
         content = content,
     )
 }

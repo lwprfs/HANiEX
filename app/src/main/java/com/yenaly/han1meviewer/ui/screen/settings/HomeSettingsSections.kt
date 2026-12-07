@@ -34,6 +34,7 @@ internal fun AnimatedLazyListScope.appearanceSettings(
     onEditVideoGrid: () -> Unit,
     onOpenDialog: (HomeSettingsChoiceDialog) -> Unit,
     onPureBlackDarkModeChange: (Boolean) -> Unit,
+    onAutoHideBottomNavBarChange: (Boolean) -> Unit,
     onShowExitConfirmChange: (Boolean) -> Unit,
     onDisablePredictiveBackChange: (Boolean) -> Unit,
     onIgnoreSystemDisplaySizeChange: (Boolean) -> Unit,
@@ -62,6 +63,15 @@ internal fun AnimatedLazyListScope.appearanceSettings(
                 checked = state.pureBlackDarkMode,
                 iconRes = R.drawable.ic_baseline_contrast_24,
                 onCheckedChange = onPureBlackDarkModeChange,
+            )
+        }
+        item {
+            SettingSwitchItem(
+                title = stringResource(R.string.auto_hide_bottom_nav_bar),
+                summary = stringResource(R.string.auto_hide_bottom_nav_bar_summary),
+                checked = state.autoHideBottomNavBar,
+                iconRes = R.drawable.baseline_bottom_nav_bar_24,
+                onCheckedChange = onAutoHideBottomNavBarChange,
             )
         }
 

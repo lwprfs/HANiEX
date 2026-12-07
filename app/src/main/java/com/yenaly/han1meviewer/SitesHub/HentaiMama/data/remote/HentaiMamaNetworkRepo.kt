@@ -26,6 +26,7 @@ import com.yenaly.han1meviewer.logic.model.HanimeInfo
 import com.yenaly.han1meviewer.logic.state.PageLoadingState
 import com.yenaly.han1meviewer.logic.state.VideoLoadingState
 import com.yenaly.han1meviewer.logic.state.WebsiteState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flow
@@ -62,6 +63,8 @@ object HentaiMamaNetworkRepo {
             try {
                 return operation()
             } catch (e: Exception) {
+                // 取消不是网络错误，直接抛出，不上报 / 不重试
+                if (e is CancellationException) throw e
                 lastError = e
                 Log.w(TAG, "Attempt ${attempt + 1}/$maxRetries failed: ${e.message}")
                 if (attempt < maxRetries - 1) {
@@ -117,6 +120,8 @@ object HentaiMamaNetworkRepo {
             }
             emit(result)
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "getHomePage error", e)
             emit(WebsiteState.Error(e))
         }
@@ -179,6 +184,8 @@ object HentaiMamaNetworkRepo {
                 }
             }
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "getCategoryVideos failed for '${category.key}'", e)
             emptyList()
         }
@@ -206,6 +213,8 @@ object HentaiMamaNetworkRepo {
             }
             emit(result)
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "getLatestVideos error", e)
             emit(PageLoadingState.Error(e))
         }
@@ -259,6 +268,8 @@ object HentaiMamaNetworkRepo {
             }
             emit(result)
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "searchVideos failed", e)
             emit(PageLoadingState.Error(e))
         }
@@ -291,6 +302,8 @@ object HentaiMamaNetworkRepo {
             }
             emit(result)
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "searchSeriesCards failed", e)
             emit(emptyList<SeriesCard>())
         }
@@ -339,6 +352,8 @@ object HentaiMamaNetworkRepo {
             }
             emit(result)
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "searchGenreVideos failed", e)
             emit(PageLoadingState.Error(e))
         }
@@ -390,6 +405,8 @@ object HentaiMamaNetworkRepo {
             }
             emit(result)
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "filterVideos error", e)
             emit(PageLoadingState.Error(e))
         }
@@ -442,6 +459,8 @@ object HentaiMamaNetworkRepo {
             }
             emit(result)
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "filterSeriesCards failed", e)
             emit(emptyList<SeriesCard>())
         }
@@ -482,6 +501,8 @@ object HentaiMamaNetworkRepo {
                 )
             }
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "fetchGenrePage failed for ${slug.logId()}", e)
             null
         }
@@ -527,6 +548,8 @@ object HentaiMamaNetworkRepo {
             }
             emit(result)
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "getGenrePageFlow failed", e)
             emit(VideoLoadingState.Error(e))
         }
@@ -548,6 +571,8 @@ object HentaiMamaNetworkRepo {
                 HentaiMamaGenreParser.parse(body = body, baseUrl = nextUrl, slug = slug)
             }
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "fetchGenreNextPage failed", e)
             null
         }
@@ -578,6 +603,8 @@ object HentaiMamaNetworkRepo {
             }
             emit(result)
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "getVideoDetail failed", e)
             emit(VideoLoadingState.Error(e))
         }
@@ -608,6 +635,8 @@ object HentaiMamaNetworkRepo {
             }
             emit(result)
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "getSeriesDetail failed", e)
             emit(VideoLoadingState.Error(e))
         }
@@ -662,6 +691,8 @@ object HentaiMamaNetworkRepo {
                 else HentaiMamaSeriesCardParser.parseAzBar(Jsoup.parse(body, full))
             }
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "getAzBar failed", e)
             emptyList()
         }
@@ -710,6 +741,8 @@ object HentaiMamaNetworkRepo {
                 cards
             }
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "fetchAdvanceSearch failed", e)
             emptyList()
         }

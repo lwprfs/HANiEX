@@ -47,6 +47,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
@@ -278,8 +279,12 @@ class VideoViewModel(application: Application) : BaseViewModel(application) {
                             type = "video/mp4"
                         )
                         VideoLoadingState.Success(
-                            state.info.copy(videoUrls = resolution.toResolutionLinkMap())
-                                .withLocalizedLabels()
+                            // 本地檔案只有下載時選中的那一個版本，不展示版本切換入口
+                            state.info.copy(
+                                videoUrls = resolution.toResolutionLinkMap(),
+                                versions = emptyList(),
+                                currentVersionKey = null,
+                            ).withLocalizedLabels()
                         )
                     }
 
@@ -296,6 +301,30 @@ class VideoViewModel(application: Application) : BaseViewModel(application) {
                 }
             }
         }
+    }
+
+    /**
+     * 切換同一影片的版本（例如「通常版 / 全裸版」，站點 `#variation-switcher-bar`）。
+     *
+     * 只把 [HanimeVideo.videoUrls] 換成該版本的連結映射：頁面監聽到變化後讓播放器換源
+     * （保留進度），下載也隨之取得當前版本的連結。其餘頁面資料不變，
+     * 因此不經 [hanimeVideoStateFlow] 重發，避免頁面把它當成重新載入而重置播放器。
+     */
+    fun switchVersion(key: String) {
+        val fromKey = _hanimeVideoFlow.value?.currentVersionKey ?: return
+        if (fromKey == key) return
+        val switched = _hanimeVideoFlow.updateAndGet { current ->
+            val version = current?.versions?.firstOrNull { it.key == key }
+                ?: return@updateAndGet current
+            current.copy(videoUrls = version.videoUrls, currentVersionKey = key)
+        }
+        if (switched?.currentVersionKey != key) return
+        HAnalytics.logEvent(
+            FirebaseConstants.EVENT_VIDEO_VERSION_SWITCH,
+            FirebaseConstants.PARAM_VIDEO_CODE to videoCode,
+            FirebaseConstants.PARAM_FROM_VIDEO_VERSION to fromKey,
+            FirebaseConstants.PARAM_VIDEO_VERSION to key,
+        )
     }
 
     fun restoreFromCacheIfExists(code: String): Boolean {

@@ -12,7 +12,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalView
 import com.yenaly.han1meviewer.ui.player.PlayerDefaults
@@ -83,9 +82,12 @@ fun Modifier.playerGestures(
         }
         .pointerInput(enabled, dragEnabled, sensitivity, swipeUpFullscreenEnabled) {
             if (!enabled || !dragEnabled) return@pointerInput
-            val threshold = PlayerDefaults.GESTURE_THRESHOLD.toFloat()
+            val threshold = maxOf(
+                PlayerDefaults.GESTURE_THRESHOLD.toFloat(),
+                viewConfiguration.touchSlop,
+            )
             awaitEachGesture {
-                val down = awaitFirstDown(pass = PointerEventPass.Initial)
+                val down = awaitFirstDown()
                 val downX = down.position.x
                 val downY = down.position.y
 
@@ -103,6 +105,7 @@ fun Modifier.playerGestures(
 
                 var targetPositionValid = false
 
+                try {
                 while (true) {
                     val event = awaitPointerEvent()
                     val change = event.changes.firstOrNull { it.id == down.id } ?: break
@@ -209,11 +212,12 @@ fun Modifier.playerGestures(
                     }
                 }
 
-                if (dragging) {
-                    if (horizontal && targetPositionValid) {
-                        currentOnSeekTo(targetPosition)
-                    }
-                    currentOnIndicator(null)
+                if (dragging && horizontal && targetPositionValid) {
+                    currentOnSeekTo(targetPosition)
+                }
+                } finally {
+                    // 手势被取消/中断时也要清掉指示器，避免残留
+                    if (dragging) currentOnIndicator(null)
                 }
             }
         }

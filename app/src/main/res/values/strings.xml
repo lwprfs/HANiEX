@@ -991,6 +991,9 @@
     <string name="theme_color_high_contrast">高對比</string>
     <string name="pure_black_dark_mode">純黑模式 (OLED)</string>
     <string name="pure_black_dark_mode_summary">深色主題下使用純黑背景，OLED 螢幕更省電</string>
+    <string name="auto_hide_bottom_nav_bar">自動隱藏底部導航列</string>
+    <string name="auto_hide_bottom_nav_bar_summary">關閉後，底部導航列始終顯示，不再隨滑動收起（僅手機版面生效）</string>
+    <string name="video_version">版本</string>
     <string name="restart_needed">需要重啟程序，否則不起作用！</string>
     <string name="played">已觀看</string>
     <string name="local">本地</string>

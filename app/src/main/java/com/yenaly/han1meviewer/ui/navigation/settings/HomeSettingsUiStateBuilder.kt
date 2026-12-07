@@ -95,6 +95,7 @@ internal fun buildHomeSettingsUiState(
         themeColorKey = Preferences.themeColor ?: ThemeColorPreset.DEFAULT.key,
         themeColorName = context.getString(ThemeColorPreset.fromKey(Preferences.themeColor).displayNameRes),
         pureBlackDarkMode = Preferences.pureBlackDarkMode,
+        autoHideBottomNavBar = Preferences.autoHideBottomNavBar,
         searchGridColumnsSummary = listOf(
             searchGridColumnsConfig.compactColumns,
             searchGridColumnsConfig.mediumColumns,

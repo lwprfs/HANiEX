@@ -29,6 +29,7 @@ import com.yenaly.han1meviewer.SitesHub.Strawberry.data.parser.StrawberryWatchPa
 import com.yenaly.han1meviewer.logic.state.PageLoadingState
 import com.yenaly.han1meviewer.logic.state.VideoLoadingState
 import com.yenaly.han1meviewer.logic.state.WebsiteState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flow
@@ -59,6 +60,8 @@ object StrawberryNetworkRepo {
                 }
                 lastError = e
             } catch (e: Exception) {
+                // 取消不是网络错误，直接抛出，不上报 / 不重试
+                if (e is CancellationException) throw e
                 lastError = e
             }
             Log.w(TAG, "Attempt ${attempt + 1}/$MAX_RETRY_COUNT failed: ${lastError.message}")
@@ -114,6 +117,8 @@ object StrawberryNetworkRepo {
             result.currentUsername?.let(StrawberryProfileCache::setCurrentUsername)
             emit(WebsiteState.Success(result))
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "getHomePage failed", e)
             emit(WebsiteState.Error(e))
         }
@@ -142,6 +147,8 @@ object StrawberryNetworkRepo {
             }
             emit(result)
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "getHomePagePaged failed", e)
             emit(PageLoadingState.Error(e))
         }
@@ -194,6 +201,8 @@ object StrawberryNetworkRepo {
             }
             emit(result)
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "searchVideos failed", e)
             emit(PageLoadingState.Error(e))
         }
@@ -233,6 +242,8 @@ object StrawberryNetworkRepo {
             }
             emit(result)
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "getTagPage failed", e)
             emit(PageLoadingState.Error(e))
         }
@@ -260,6 +271,8 @@ object StrawberryNetworkRepo {
             }
             emit(result)
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "getTagsPage failed", e)
             emit(PageLoadingState.Error(e))
         }
@@ -286,6 +299,8 @@ object StrawberryNetworkRepo {
             }
             emit(result)
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "getPicturesPage failed", e)
             emit(PageLoadingState.Error(e))
         }
@@ -302,6 +317,8 @@ object StrawberryNetworkRepo {
             }
             emit(WebsiteState.Success(result))
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "getAnnouncements failed", e)
             emit(WebsiteState.Error(e))
         }
@@ -393,6 +410,8 @@ object StrawberryNetworkRepo {
             }
             emit(result)
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "getVideoDetail failed", e)
             emit(VideoLoadingState.Error(e))
         }
@@ -417,6 +436,8 @@ object StrawberryNetworkRepo {
                 StrawberryWatchParser.parseStreamFromPage(html, StrawberryNetwork.baseUrl, quality)
             }
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "fetchStreamUrlForQuality failed for $quality", e)
             null
         }
@@ -447,6 +468,8 @@ object StrawberryNetworkRepo {
             }
             emit(result)
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "getUserProfile failed", e)
             emit(VideoLoadingState.Error(e))
         }
@@ -491,6 +514,8 @@ object StrawberryNetworkRepo {
             }
             emit(result)
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "getListing($path) failed", e)
             emit(PageLoadingState.Error(e))
         }
@@ -505,6 +530,8 @@ object StrawberryNetworkRepo {
             }
             emit(WebsiteState.Success(result))
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "getCategories failed", e)
             emit(WebsiteState.Error(e))
         }
@@ -525,6 +552,8 @@ object StrawberryNetworkRepo {
             }
             emit(WebsiteState.Success(result))
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "getInfoPage($path) failed", e)
             emit(WebsiteState.Error(e))
         }
@@ -543,6 +572,8 @@ object StrawberryNetworkRepo {
             }
             emit(WebsiteState.Success(result))
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "getFormPage($path) failed", e)
             emit(WebsiteState.Error(e))
         }

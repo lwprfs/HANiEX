@@ -59,6 +59,7 @@ internal val SettingsSearchIndex: List<SettingsSearchEntry> = listOf(
     SettingsSearchEntry(SettingsCategory.Appearance, R.string.dark_theme),
     SettingsSearchEntry(SettingsCategory.Appearance, R.string.theme_color),
     SettingsSearchEntry(SettingsCategory.Appearance, R.string.pure_black_dark_mode, R.string.pure_black_dark_mode_summary),
+    SettingsSearchEntry(SettingsCategory.Appearance, R.string.auto_hide_bottom_nav_bar, R.string.auto_hide_bottom_nav_bar_summary),
     SettingsSearchEntry(SettingsCategory.Appearance, R.string.app_font_scale, R.string.app_font_scale_summary),
     SettingsSearchEntry(SettingsCategory.Appearance, R.string.ignore_system_display_size, R.string.ignore_system_display_size_summary),
     SettingsSearchEntry(SettingsCategory.Appearance, R.string.site_video_grid_columns, R.string.hub_video_grid_columns_desc),

@@ -1,5 +1,8 @@
 package com.yenaly.han1meviewer.ui.player.video
 
+import androidx.compose.foundation.layout.PaddingValues
+import kotlinx.coroutines.flow.first
+import androidx.compose.runtime.snapshotFlow
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -94,6 +97,9 @@ fun HanimeVideoPlayer(
     onGoHome: () -> Unit,
     onToggleFullscreen: () -> Unit,
     onNoVideoUrl: () -> Unit,
+    versionOptions: List<PlayerVersionOption> = emptyList(),
+    currentVersionIndex: Int = 0,
+    onSwitchVersion: (Int) -> Unit = {},
     onAddHKeyframeAt: (positionMs: Long) -> Unit,
     onEditKeyframe: (HKeyframeEntity.Keyframe) -> Unit,
     onDeleteKeyframe: (HKeyframeEntity.Keyframe) -> Unit,
@@ -201,20 +207,41 @@ fun HanimeVideoPlayer(
         }
     }
 
-    LaunchedEffect(resumeVisible) {
-        if (resumeVisible) {
-            delay(5_000.milliseconds)
-            resumeVisible = false
+    // 非全屏下不可能处于手势锁定状态（锁定按钮只在全屏出现），退出全屏时自动解锁
+    LaunchedEffect(isFullscreen, uiState.isGestureLocked) {
+        if (!isFullscreen && uiState.isGestureLocked) {
+            controller.setGestureLocked(false)
         }
+    }
+
+    LaunchedEffect(resumeVisible) {
+        if (!resumeVisible) return@LaunchedEffect
+        // 等播放真正稳定后再开始 5 秒倒计时，避免缓冲期间按钮提前消失
+        val settledState = snapshotFlow { uiState.state }.first {
+            it == PlayerState.PLAYING ||
+                it == PlayerState.COMPLETED ||
+                it == PlayerState.ERROR
+        }
+        if (settledState == PlayerState.PLAYING) {
+            delay(5_000.milliseconds)
+        }
+        resumeVisible = false
     }
 
     val controlsVisible = showControls && !uiState.isGestureLocked
 
     val duration = progress.durationMs.takeIf { it > 0 } ?: uiState.durationMs
-    val sliderValue = if (duration > 0) {
+    val sliderValue = if (sliderDragging) {
+        sliderDragValue.coerceIn(0f, 1f)
+    } else if (duration > 0) {
         progress.positionMs.toFloat() / duration
     } else {
         0f
+    }
+    val sliderPositionMs = if (sliderDragging && duration > 0) {
+        (sliderDragValue * duration).toLong()
+    } else {
+        progress.positionMs
     }
     val speedLabel = if (uiState.speedIndex == PlayerDefaults.DEF_SPEED_INDEX) {
         stringResource(R.string.speed)
@@ -412,6 +439,7 @@ fun HanimeVideoPlayer(
         PlayerCenterArea(
             state = if (videoInfoLoading) PlayerState.PREPARING else uiState.state,
             controlsVisible = controlsVisible,
+            gestureLocked = uiState.isGestureLocked,
             onPlayClick = {
                 when {
 
@@ -512,11 +540,12 @@ fun HanimeVideoPlayer(
             exit = fadeOut() + slideOutVertically { it },
         ) {
             PlayerBottomBar(
-                currentTime = PlayerUtils.stringForTime(progress.positionMs),
+                currentTime = PlayerUtils.stringForTime(sliderPositionMs),
                 totalTime = PlayerUtils.stringForTime(duration),
                 progress = sliderValue,
                 buffered = progress.bufferedPercent / 100f,
                 isLooping = uiState.isLooping,
+                versionTitle = versionOptions.getOrNull(currentVersionIndex)?.title,
                 qualityLabel = uiState.qualities.getOrNull(uiState.currentQualityIndex)
                     ?: stringResource(R.string.clarity),
                 isFullscreen = isFullscreen,
@@ -525,12 +554,13 @@ fun HanimeVideoPlayer(
                     showControls = true
                     sliderDragValue = fraction
                 },
-                onProgressChangeFinished = {
+                onProgressChangeFinished = { fraction ->
                     sliderDragging = false
                     if (duration > 0) {
-                        controller.seekTo((sliderDragValue * duration).toLong())
+                        controller.seekTo((fraction.coerceIn(0f, 1f) * duration).toLong())
                     }
                 },
+                onProgressDragCancelled = { sliderDragging = false },
                 onToggleLooping = {
                     controller.setLooping(!uiState.isLooping)
                     GlobalToasts.show(
@@ -543,6 +573,9 @@ fun HanimeVideoPlayer(
                             GlobalToasts.ToastLevel.SUCCESS
                         },
                     )
+                },
+                onVersionClick = { coords ->
+                    openBubble(PlayerSheetType.Version, coords, preferAbove = true)
                 },
                 onQualityClick = { coords ->
                     openBubble(PlayerSheetType.Quality, coords, preferAbove = true)
@@ -565,10 +598,12 @@ fun HanimeVideoPlayer(
         }
 
         AnimatedVisibility(
-            visible = resumeVisible,
+            visible = resumeVisible &&
+                controlsVisible &&
+                uiState.state != PlayerState.COMPLETED,
             modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 92.dp),
+                .align(Alignment.BottomStart)
+                .padding(start = 16.dp, bottom = 92.dp),
         ) {
             ElevatedButton(
                 onClick = {
@@ -576,6 +611,7 @@ fun HanimeVideoPlayer(
                     controller.restartFromBeginning()
                 },
                 shape = RoundedCornerShape(50),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
             ) {
                 Text(stringResource(R.string.start_from_beginning))
             }
@@ -596,6 +632,7 @@ fun HanimeVideoPlayer(
                 PlayerSheetType.Speed -> PlayerDefaults.speedArray.size
                 PlayerSheetType.Quality -> uiState.qualities.size.coerceAtLeast(1)
                 PlayerSheetType.SuperResolution -> 3
+                PlayerSheetType.Version -> versionOptions.size.coerceAtLeast(1)
                 else -> 1
             }
             PlayerBubblePopup(
@@ -622,6 +659,15 @@ fun HanimeVideoPlayer(
                         onSelect = { index ->
                             controller.switchQuality(index)
                             bubble = null
+                        },
+                    )
+
+                    PlayerSheetType.Version -> VersionBubble(
+                        options = versionOptions,
+                        currentIndex = currentVersionIndex,
+                        onSelect = { index ->
+                            bubble = null
+                            if (index != currentVersionIndex) onSwitchVersion(index)
                         },
                     )
 
@@ -668,6 +714,7 @@ fun HanimeVideoPlayer(
 private fun PlayerCenterArea(
     state: PlayerState,
     controlsVisible: Boolean,
+    gestureLocked: Boolean,
     onPlayClick: () -> Unit,
     onPauseClick: () -> Unit,
     onRetry: () -> Unit,
@@ -687,29 +734,31 @@ private fun PlayerCenterArea(
             PlayerState.PAUSED,
             PlayerState.COMPLETED,
             PlayerState.IDLE -> {
-                FilledIconButton(
-                    onClick = onPlayClick,
-                    modifier = Modifier.size(84.dp),
-                    colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.92f)
-                    ),
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.PlayArrow,
-                        contentDescription = null,
-                        modifier = Modifier.size(48.dp),
-                    )
-                }
-                if (state == PlayerState.COMPLETED) {
-                    Text(
-                        text = stringResource(R.string.player_replay),
-                        color = Color.White.copy(alpha = 0.8f),
-                        style = MaterialTheme.typography.labelMedium,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .padding(bottom = 12.dp),
-                    )
+                if (!gestureLocked) {
+                    FilledIconButton(
+                        onClick = onPlayClick,
+                        modifier = Modifier.size(84.dp),
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.92f)
+                        ),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.PlayArrow,
+                            contentDescription = null,
+                            modifier = Modifier.size(48.dp),
+                        )
+                    }
+                    if (state == PlayerState.COMPLETED) {
+                        Text(
+                            text = stringResource(R.string.player_replay),
+                            color = Color.White.copy(alpha = 0.8f),
+                            style = MaterialTheme.typography.labelMedium,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(bottom = 12.dp),
+                        )
+                    }
                 }
             }
 

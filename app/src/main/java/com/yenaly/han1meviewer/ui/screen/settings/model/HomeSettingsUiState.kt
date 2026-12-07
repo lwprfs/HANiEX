@@ -42,6 +42,7 @@ data class HomeSettingsUiState(
     val themeColorKey: String,
     val themeColorName: String,
     val pureBlackDarkMode: Boolean,
+    val autoHideBottomNavBar: Boolean,
     val searchGridColumnsSummary: String,
     val searchGridColumnsConfig: SearchGridColumnsConfig,
     val videoGridColumnsSummary: String,

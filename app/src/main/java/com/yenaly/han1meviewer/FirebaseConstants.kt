@@ -14,6 +14,8 @@ object FirebaseConstants {
 
     const val EVENT_VIDEO_QUALITY_SWITCH = "video_quality_switch"
 
+    const val EVENT_VIDEO_VERSION_SWITCH = "video_version_switch"
+
     const val EVENT_VIDEO_PIP = "video_pip"
 
     const val EVENT_COMMENT_POST = "comment_post"
@@ -51,6 +53,10 @@ object FirebaseConstants {
     const val PARAM_QUALITY = "quality"
 
     const val PARAM_FROM_QUALITY = "from_quality"
+
+    const val PARAM_VIDEO_VERSION = "video_version"
+
+    const val PARAM_FROM_VIDEO_VERSION = "from_video_version"
 
     const val PARAM_METHOD = "method"
 

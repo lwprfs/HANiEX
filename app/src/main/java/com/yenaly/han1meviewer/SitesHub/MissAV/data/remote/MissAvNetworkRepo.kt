@@ -8,6 +8,7 @@ import com.yenaly.han1meviewer.logic.model.HanimeInfo
 import com.yenaly.han1meviewer.logic.state.PageLoadingState
 import com.yenaly.han1meviewer.logic.state.VideoLoadingState
 import com.yenaly.han1meviewer.logic.state.WebsiteState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flow
@@ -49,6 +50,8 @@ object MissAvNetworkRepo {
             try {
                 return operation()
             } catch (e: Exception) {
+                // 取消不是网络错误，直接抛出，不上报 / 不重试
+                if (e is CancellationException) throw e
                 lastException = e
                 Log.w(TAG, "Attempt ${attempt + 1}/$maxRetries failed: ${e.message}")
                 if (attempt < maxRetries - 1) {
@@ -113,6 +116,8 @@ object MissAvNetworkRepo {
             )
             emit(result)
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "Home page error", e)
             val errorState = when (e) {
                 is CloudFlareBlockedException -> WebsiteState.Error(e)
@@ -154,6 +159,8 @@ object MissAvNetworkRepo {
             )
             emit(result)
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "Popular videos error", e)
             emit(PageLoadingState.Error(e))
         }
@@ -191,6 +198,8 @@ object MissAvNetworkRepo {
                 }
             )
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "Genre videos error", e)
             emptyList()
         }
@@ -222,6 +231,8 @@ object MissAvNetworkRepo {
             )
             emit(result)
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "Genre videos error", e)
             emit(PageLoadingState.Error(e))
         }
@@ -253,6 +264,8 @@ object MissAvNetworkRepo {
             )
             emit(result)
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "Latest videos error", e)
             emit(PageLoadingState.Error(e))
         }
@@ -317,6 +330,8 @@ object MissAvNetworkRepo {
             )
             emit(result)
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "Search videos error", e)
             when (e) {
                 is CloudFlareBlockedException -> emit(PageLoadingState.Error(e))
@@ -355,6 +370,8 @@ object MissAvNetworkRepo {
             )
             emit(result)
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "Video detail error", e)
             when (e) {
                 is CloudFlareBlockedException -> emit(VideoLoadingState.Error(e))
@@ -399,6 +416,8 @@ object MissAvNetworkRepo {
             )
             emit(result)
         } catch (e: Exception) {
+            // 取消不是网络错误，直接抛出，不上报 / 不重试
+            if (e is CancellationException) throw e
             Log.e(TAG, "Related videos error", e)
             emit(WebsiteState.Error(e))
         }
@@ -474,6 +493,8 @@ object MissAvApiHelper {
 
         "$data&frontend_sign=$hexString"
     } catch (e: Exception) {
+        // 取消不是网络错误，直接抛出，不上报 / 不重试
+        if (e is CancellationException) throw e
         Log.e(TAG, "HMAC signature generation failed", e)
         data
     }
