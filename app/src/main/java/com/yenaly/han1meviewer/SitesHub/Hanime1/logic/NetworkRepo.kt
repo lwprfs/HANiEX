@@ -187,16 +187,8 @@ object NetworkRepo {
             )
         },
         permittedSuccessCode = intArrayOf(302),
-    ) {
-        if (it.isBlank()) {
-            WebsiteState.Success(Unit)
-        } else {
-            when (val result = Parser.userAccountPage(it)) {
-                is WebsiteState.Error -> WebsiteState.Error(result.throwable)
-                else -> WebsiteState.Success(Unit)
-            }
-        }
-    }
+        action = ::accountActionResult,
+    )
 
     fun updateUserAccountPassword(
         userId: String,
@@ -216,16 +208,8 @@ object NetworkRepo {
             )
         },
         permittedSuccessCode = intArrayOf(302),
-    ) {
-        if (it.isBlank()) {
-            WebsiteState.Success(Unit)
-        } else {
-            when (val result = Parser.userAccountPage(it)) {
-                is WebsiteState.Error -> WebsiteState.Error(result.throwable)
-                else -> WebsiteState.Success(Unit)
-            }
-        }
-    }
+        action = ::accountActionResult,
+    )
 
     fun updateUserAccountAvatar(
         userId: String,
@@ -249,16 +233,8 @@ object NetworkRepo {
             )
         },
         permittedSuccessCode = intArrayOf(302),
-    ) {
-        if (it.isBlank()) {
-            WebsiteState.Success(Unit)
-        } else {
-            when (val result = Parser.userAccountPage(it)) {
-                is WebsiteState.Error -> WebsiteState.Error(result.throwable)
-                else -> WebsiteState.Success(Unit)
-            }
-        }
-    }
+        action = ::accountActionResult,
+    )
 
     fun deleteOnlineWatchHistory(
         videoCode: String,
@@ -576,6 +552,17 @@ object NetworkRepo {
         HAnalytics.logNetworkError("login", e)
         emit(WebsiteState.Error(handleException(e)))
     }.flowOn(Dispatchers.IO)
+
+    /** 账号修改接口：302 跳转即成功；若带回了页面，按解析结果判断有无错误。 */
+    private fun accountActionResult(body: String): WebsiteState<Unit> =
+        if (body.isBlank()) {
+            WebsiteState.Success(Unit)
+        } else {
+            when (val result = Parser.userAccountPage(body)) {
+                is WebsiteState.Error -> WebsiteState.Error(result.throwable)
+                else -> WebsiteState.Success(Unit)
+            }
+        }
 
     private fun <T> websiteIOFlow(
         source: String,
