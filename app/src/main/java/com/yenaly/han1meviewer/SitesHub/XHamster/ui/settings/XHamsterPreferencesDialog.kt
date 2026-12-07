@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.XHamster.ui.settings
 
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -213,9 +215,8 @@ private fun OptionPickerDialog(
         text = {
             Column {
                 OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    singleLine = true,
+                    state = rememberSyncedTextFieldState(query, { query = it }),
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     placeholder = { Text("Search") },
                     modifier = Modifier.fillMaxWidth(),
                 )

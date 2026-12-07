@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.login
 
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import android.webkit.WebView
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -94,16 +95,14 @@ fun LoginDialog(
         text = {
             Column {
                 OutlinedTextField(
-                    value = username,
-                    onValueChange = { username = it },
+                    state = rememberSyncedTextFieldState(username, { username = it }),
                     label = { Text(stringResource(R.string.email)) },
                     modifier = Modifier.fillMaxWidth(),
                     enabled = !isLoggingIn,
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(
-                    value = password,
-                    onValueChange = { password = it },
+                    state = rememberSyncedTextFieldState(password, { password = it }),
                     label = { Text(stringResource(R.string.password)) },
                     modifier = Modifier.fillMaxWidth(),
                     enabled = !isLoggingIn,

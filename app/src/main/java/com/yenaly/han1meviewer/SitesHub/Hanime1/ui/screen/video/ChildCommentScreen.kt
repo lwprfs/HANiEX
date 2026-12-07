@@ -30,7 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -83,7 +82,7 @@ fun ChildCommentScreen(
     val maxScreenWidth = containerSize.width.dp
 
     var replyingComment by remember { mutableStateOf<VideoComments.VideoComment?>(null) }
-    var replyText by remember { mutableStateOf(TextFieldValue("")) }
+    var replyText by remember { mutableStateOf("") }
     var reportComment by remember { mutableStateOf<VideoComments.VideoComment?>(null) }
     var selectedReasonIndex by remember { mutableIntStateOf(-1) }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -134,7 +133,7 @@ fun ChildCommentScreen(
 
     BackHandler(enabled = replyingComment != null) {
         replyingComment = null
-        replyText = TextFieldValue("")
+        replyText = ""
     }
 
     LaunchedEffect(replyingComment) {
@@ -159,13 +158,13 @@ fun ChildCommentScreen(
                         replyingComment?.let { target ->
                             val prefix = "@${target.username}"
                             val contentLength =
-                                replyText.text.trim().removePrefix(prefix).trimStart().length
+                                replyText.trim().removePrefix(prefix).trimStart().length
                             if (contentLength < 5) {
                                 scope.launch { snackbarHostState.showSnackbar(commentTooShortText) }
                             } else {
-                                onReply(target, replyText.text)
+                                onReply(target, replyText)
                                 replyingComment = null
-                                replyText = TextFieldValue("")
+                                replyText = ""
                             }
                         }
                     },
@@ -239,7 +238,7 @@ fun ChildCommentScreen(
                                     scope.launch { snackbarHostState.showSnackbar(loginFirstText) }
                                 } else {
                                     replyingComment = comment
-                                    replyText = TextFieldValue("@${comment.username} ")
+                                    replyText = "@${comment.username} "
                                 }
                             },
                             onThumbUp = {

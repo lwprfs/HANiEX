@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.JavGuru.ui.browse
 
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,7 +26,6 @@ import coil3.compose.AsyncImage
 import com.yenaly.han1meviewer.SitesHub.JavGuru.common.JavGuruImageLoader
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -184,17 +185,16 @@ fun JavGuruIndexScreen(
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
-                singleLine = true,
+                state = rememberSyncedTextFieldState(query, { query = it }),
+                lineLimits = TextFieldLineLimits.SingleLine,
                 label = { Text("Filter $title") },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = {
+                onKeyboardAction = {
                     val q = query.trim()
                     if (q.isNotEmpty() && filtered.isEmpty()) {
                         onOpenEntity(q, type, JavGuruConstants.slugify(q))
                     }
-                }),
+                },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
             )
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {

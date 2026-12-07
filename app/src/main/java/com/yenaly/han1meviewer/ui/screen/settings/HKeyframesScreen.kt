@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.ui.screen.settings
 
+import com.yenaly.han1meviewer.ui.component.text.digitsOnlyTransformation
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -293,14 +295,12 @@ private fun EditEntityDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
-                    value = title,
-                    onValueChange = { title = it },
+                    state = rememberSyncedTextFieldState(title, { title = it }),
                     label = { Text(stringResource(R.string.title)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
-                    value = entity.videoCode,
-                    onValueChange = {},
+                    state = rememberSyncedTextFieldState(entity.videoCode, {}),
                     readOnly = true,
                     label = { Text(stringResource(R.string.video_code)) },
                     modifier = Modifier.fillMaxWidth(),
@@ -334,14 +334,13 @@ private fun EditKeyframeDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
-                    value = positionText,
-                    onValueChange = { positionText = it.filter(Char::isDigit) },
+                    state = rememberSyncedTextFieldState(positionText, { positionText = it }),
+                    inputTransformation = digitsOnlyTransformation(),
                     label = { Text(stringResource(R.string.position_ms)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
-                    value = prompt,
-                    onValueChange = { prompt = it },
+                    state = rememberSyncedTextFieldState(prompt, { prompt = it }),
                     label = { Text(stringResource(R.string.prompt)) },
                     modifier = Modifier.fillMaxWidth(),
                 )

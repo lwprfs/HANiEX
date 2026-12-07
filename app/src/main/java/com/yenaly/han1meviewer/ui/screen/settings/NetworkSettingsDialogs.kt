@@ -1,5 +1,8 @@
 package com.yenaly.han1meviewer.ui.screen.settings
 
+import com.yenaly.han1meviewer.ui.component.text.digitsOnlyTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -104,15 +107,14 @@ internal fun ProxyDialog(
                 val editable =
                     selectedType == ProxyTypeOption.Http || selectedType == ProxyTypeOption.Socks
                 OutlinedTextField(
-                    value = ip,
-                    onValueChange = { ip = it },
+                    state = rememberSyncedTextFieldState(ip, { ip = it }),
                     enabled = editable,
                     label = { Text(stringResource(R.string.host_or_ipv4)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
-                    value = portText,
-                    onValueChange = { portText = it.filter(Char::isDigit).take(5) },
+                    state = rememberSyncedTextFieldState(portText, { portText = it }),
+                    inputTransformation = digitsOnlyTransformation(5),
                     enabled = editable,
                     label = { Text(stringResource(R.string.port)) },
                     modifier = Modifier.fillMaxWidth(),
@@ -300,28 +302,26 @@ internal fun DohDialog(
                 )
 
                 OutlinedTextField(
-                    value = customValue,
-                    onValueChange = { customValue = it },
+                    state = rememberSyncedTextFieldState(customValue, { customValue = it }),
                     label = { Text(stringResource(R.string.doh_custom_url)) },
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                 )
 
                 OutlinedTextField(
-                    value = bootstrapValue,
-                    onValueChange = { bootstrapValue = it },
+                    state = rememberSyncedTextFieldState(bootstrapValue, { bootstrapValue = it }),
                     label = { Text(stringResource(R.string.doh_bootstrap_ips)) },
                     modifier = Modifier.fillMaxWidth(),
                     supportingText = { Text(stringResource(R.string.doh_bootstrap_ips_summary)) },
                 )
 
                 OutlinedTextField(
-                    value = timeoutValue,
-                    onValueChange = { timeoutValue = it.filter(Char::isDigit).take(2) },
+                    state = rememberSyncedTextFieldState(timeoutValue, { timeoutValue = it }),
+                    inputTransformation = digitsOnlyTransformation(2),
                     label = { Text(stringResource(R.string.doh_timeout_seconds)) },
                     modifier = Modifier.fillMaxWidth(),
                     supportingText = { Text(stringResource(R.string.doh_timeout_seconds_summary)) },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                 )
             }
         },
@@ -360,12 +360,10 @@ internal fun CustomHostsDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
-                    value = text,
-                    onValueChange = { text = it },
+                    state = rememberSyncedTextFieldState(text, { text = it }),
                     label = { Text(stringResource(R.string.host_or_ipv4)) },
                     modifier = Modifier.fillMaxWidth(),
-                    minLines = 2,
-                    maxLines = 6,
+                    lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 2, maxHeightInLines = 6),
                     supportingText = { Text(stringResource(R.string.custom_hosts_format_ext)) },
                 )
             }
@@ -421,11 +419,10 @@ internal fun CustomMirrorSiteDialog(
                 }
 
                 OutlinedTextField(
-                    value = text,
-                    onValueChange = { text = it },
+                    state = rememberSyncedTextFieldState(text, { text = it }),
                     label = { Text(stringResource(R.string.custom_mirror_site)) },
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     supportingText = { Text(stringResource(R.string.custom_mirror_site_hint)) },
                 )
 

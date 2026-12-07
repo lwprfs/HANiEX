@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.ui.screen.library.offline
 
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -321,11 +323,10 @@ fun OfflineMediaScreen(kind: OfflineKind, onBack: () -> Unit) {
             }
             AnimatedVisibility(visible = showSearch && pager.currentPage == 1 && !selecting) {
                 OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
+                    state = rememberSyncedTextFieldState(query, { query = it }),
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                     placeholder = { Text(stringResource(R.string.offl_search_hint)) },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     trailingIcon = {
                         if (query.isNotEmpty()) {
                             IconButton(onClick = { query = "" }) {

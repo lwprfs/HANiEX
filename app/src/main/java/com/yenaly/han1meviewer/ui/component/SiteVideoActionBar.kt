@@ -1,5 +1,8 @@
 package com.yenaly.han1meviewer.ui.component
 
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rejectOverLengthTransformation
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -255,11 +258,11 @@ private fun SiteQuickCheckInDialog(
         title = { Text(title, maxLines = 2) },
         text = {
             OutlinedTextField(
-                value = feeling,
-                onValueChange = { if (it.length <= 200) feeling = it },
+                state = rememberSyncedTextFieldState(feeling, { feeling = it }),
+                inputTransformation = rejectOverLengthTransformation(200),
                 modifier = Modifier.fillMaxWidth(),
                 placeholder = { Text(stringResource(R.string.dialog_feeling_hint)) },
-                minLines = 3,
+                lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3),
                 supportingText = { Text("${feeling.length}/200") },
             )
         },

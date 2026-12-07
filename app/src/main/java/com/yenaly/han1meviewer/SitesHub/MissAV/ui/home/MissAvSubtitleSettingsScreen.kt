@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.MissAV.ui.home
 
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.ui.component.SettingHintText
 import com.yenaly.han1meviewer.ui.component.SettingNavigationItem
@@ -342,9 +344,8 @@ private fun LanguageDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    singleLine = true,
+                    state = rememberSyncedTextFieldState(query, { query = it }),
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     placeholder = { Text(stringResource(R.string.missav_subtitle_search_language)) },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                     modifier = Modifier.fillMaxWidth(),

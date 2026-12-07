@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home.download
 
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
@@ -139,16 +140,15 @@ fun CreateGroupDialog(
                     HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
                 }
                 OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
+                    state = rememberSyncedTextFieldState(name, { name = it }),
                     label = { Text(stringResource(R.string.new_group_name)) },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     modifier = Modifier.fillMaxWidth(),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = {
+                    onKeyboardAction = {
                         val trimmed = name.trim()
                         if (trimmed.isNotBlank()) onConfirm(trimmed)
-                    }),
+                    },
                 )
 
                 Row(
@@ -199,10 +199,9 @@ fun GroupRenameDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
+                    state = rememberSyncedTextFieldState(name, { name = it }),
                     label = { Text(stringResource(R.string.new_group_name)) },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),

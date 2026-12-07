@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.XHamster.ui.account
 
+import androidx.compose.material3.OutlinedSecureTextField
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,7 +33,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SitesHub.XHamster.data.model.XHamsterLink
@@ -140,22 +143,19 @@ fun XHamsterAccountScreen(
                 ) { Text(stringResource(R.string.xhamster_logout)) }
             } else {
                 OutlinedTextField(
-                    value = username,
-                    onValueChange = { username = it },
+                    state = rememberSyncedTextFieldState(username, { username = it }),
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     enabled = !busy,
                     label = { Text(stringResource(R.string.xhamster_username)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 )
-                OutlinedTextField(
-                    value = password,
-                    onValueChange = { password = it },
+                OutlinedSecureTextField(
+                    state = rememberSyncedTextFieldState(password, { password = it }),
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
                     enabled = !busy,
                     label = { Text(stringResource(R.string.xhamster_password)) },
-                    visualTransformation = PasswordVisualTransformation(),
+                    textObfuscationMode = TextObfuscationMode.Hidden,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 )
                 if (error != null) {

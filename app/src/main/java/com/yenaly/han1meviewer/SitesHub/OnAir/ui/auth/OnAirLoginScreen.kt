@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.OnAir.ui.auth
 
+import com.yenaly.han1meviewer.ui.component.text.digitsOnlyTransformation
+import androidx.compose.material3.OutlinedSecureTextField
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import androidx.compose.ui.res.stringResource
 import com.yenaly.han1meviewer.ui.component.SiteBackButton
 import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
@@ -15,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -45,7 +49,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.SitesHub.OnAir.data.remote.OnAirAuthRepo
@@ -158,23 +161,20 @@ fun OnAirLoginScreen(
             )
 
             OutlinedTextField(
-                value = username,
-                onValueChange = { username = it },
+                state = rememberSyncedTextFieldState(username, { username = it }),
                 label = { Text(stringResource(R.string.username)) },
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 enabled = !submitting,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
             )
 
-            OutlinedTextField(
-                value = password,
-                onValueChange = { password = it },
+            OutlinedSecureTextField(
+                state = rememberSyncedTextFieldState(password, { password = it }),
                 label = { Text(stringResource(R.string.password)) },
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
                 enabled = !submitting,
-                visualTransformation = PasswordVisualTransformation(),
+                textObfuscationMode = TextObfuscationMode.Hidden,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Password,
                     imeAction = ImeAction.Next,
@@ -218,17 +218,17 @@ fun OnAirLoginScreen(
             }
 
             OutlinedTextField(
-                value = captchaAnswer,
-                onValueChange = { captchaAnswer = it.filter(Char::isDigit) },
+                state = rememberSyncedTextFieldState(captchaAnswer, { captchaAnswer = it }),
+                inputTransformation = digitsOnlyTransformation(),
                 label = { Text(stringResource(R.string.onair_captcha_answer)) },
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 enabled = !submitting,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Number,
                     imeAction = ImeAction.Done,
                 ),
-                keyboardActions = KeyboardActions(onDone = { doLogin() }),
+                onKeyboardAction = { doLogin() },
             )
 
             errorMessage?.let {

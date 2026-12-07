@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.ui.navigation.settings
 
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import android.content.Context
 import android.util.Base64
 import androidx.compose.material.icons.Icons
@@ -149,8 +150,7 @@ private fun ImportSharedHKeyframeDialog(
         title = { Text(stringResource(R.string.h_keyframes_import_shared)) },
         text = {
             OutlinedTextField(
-                value = content,
-                onValueChange = { content = it },
+                state = rememberSyncedTextFieldState(content, { content = it }),
                 label = { Text(stringResource(R.string.h_keyframes_import_shared_hint)) },
             )
         },

@@ -1,4 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.MissAV.ui.components
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -143,14 +145,13 @@ fun MissAvGenreSheet(
             Spacer(Modifier.height(8.dp))
 
             OutlinedTextField(
-                value = query,
-                onValueChange = {
+                state = rememberSyncedTextFieldState(query, {
                     query = it
 
                     if (it.isNotBlank()) currentGroup = null
-                },
+                }),
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 placeholder = { Text(stringResource(R.string.site_search_genres)) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 trailingIcon = {

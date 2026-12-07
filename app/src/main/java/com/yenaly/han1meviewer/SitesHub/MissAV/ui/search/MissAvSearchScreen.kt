@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.MissAV.ui.search
 
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import androidx.compose.ui.res.stringResource
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.ui.component.SiteErrorContent
@@ -36,7 +38,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -771,10 +772,9 @@ private fun SimplePickerDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
+                    state = rememberSyncedTextFieldState(query, { query = it }),
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     placeholder = { Text(stringResource(R.string.missav_search, title.lowercase())) },
                     leadingIcon = {
                         Icon(Icons.Default.Search, contentDescription = null)
@@ -871,10 +871,9 @@ private fun GenrePickerDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
+                    state = rememberSyncedTextFieldState(query, { query = it }),
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     placeholder = { Text(stringResource(R.string.site_search_genres)) },
                     leadingIcon = {
                         Icon(Icons.Default.Search, contentDescription = null)

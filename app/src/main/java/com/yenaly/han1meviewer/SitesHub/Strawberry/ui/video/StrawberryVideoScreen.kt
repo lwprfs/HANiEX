@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Strawberry.ui.video
 
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import com.yenaly.han1meviewer.ui.component.tagColorsFor
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.StarBorder
@@ -715,8 +716,7 @@ private fun StrawberryComments(
         }
         if (detail.commentForm != null) {
             androidx.compose.material3.OutlinedTextField(
-                value = text,
-                onValueChange = { text = it },
+                state = rememberSyncedTextFieldState(text, { text = it }),
                 label = { Text(stringResource(R.string.strawberry_add_comment)) },
                 modifier = Modifier
                     .fillMaxWidth()

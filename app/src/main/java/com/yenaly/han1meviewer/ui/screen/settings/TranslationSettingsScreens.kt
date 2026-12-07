@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.ui.screen.settings
 
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -382,11 +384,9 @@ private fun EditTranslationDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 OutlinedTextField(
-                    value = text,
-                    onValueChange = { text = it },
+                    state = rememberSyncedTextFieldState(text, { text = it }),
                     label = { Text(stringResource(R.string.rouvideo_tr_edit_translation)) },
-                    minLines = if (entry.kind.long) 4 else 2,
-                    maxLines = 8,
+                    lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = if (entry.kind.long) 4 else 2, maxHeightInLines = 8),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

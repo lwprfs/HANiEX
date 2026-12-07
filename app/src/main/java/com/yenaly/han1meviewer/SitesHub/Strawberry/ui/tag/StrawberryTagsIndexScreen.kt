@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Strawberry.ui.tag
 
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import com.yenaly.han1meviewer.ui.component.rememberTermPins
 import com.yenaly.han1meviewer.ui.component.PinnedBadge
 import androidx.compose.foundation.combinedClickable
@@ -24,7 +26,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -168,15 +169,14 @@ fun StrawberryTagsIndexScreen(
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                 ) {
                     BasicTextField(
-                        value = query,
-                        onValueChange = { query = it },
-                        singleLine = true,
+                        state = rememberSyncedTextFieldState(query, { query = it }),
+                        lineLimits = TextFieldLineLimits.SingleLine,
                         textStyle = MaterialTheme.typography.bodyLarge.copy(
                             color = MaterialTheme.colorScheme.onSurface,
                         ),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                        keyboardActions = KeyboardActions(onSearch = { load(1, replace = true) }),
-                        decorationBox = { inner ->
+                        onKeyboardAction = { load(1, replace = true) },
+                        decorator = { inner ->
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
                                     imageVector = Icons.Default.Search,

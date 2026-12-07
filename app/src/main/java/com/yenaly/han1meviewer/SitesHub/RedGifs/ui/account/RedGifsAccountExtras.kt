@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.RedGifs.ui.account
 
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -75,19 +77,19 @@ fun RedGifsEditProfileScreen(onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             OutlinedTextField(
-                value = name, onValueChange = { name = it },
+                state = rememberSyncedTextFieldState(name, { name = it }),
                 label = { Text(stringResource(R.string.redgifs_profile_name)) },
-                singleLine = true, modifier = Modifier.fillMaxWidth(),
+                lineLimits = TextFieldLineLimits.SingleLine, modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
-                value = description, onValueChange = { description = it },
+                state = rememberSyncedTextFieldState(description, { description = it }),
                 label = { Text(stringResource(R.string.redgifs_profile_bio)) },
-                minLines = 3, modifier = Modifier.fillMaxWidth(),
+                lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3), modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
-                value = website, onValueChange = { website = it },
+                state = rememberSyncedTextFieldState(website, { website = it }),
                 label = { Text(stringResource(R.string.redgifs_profile_website)) },
-                singleLine = true, modifier = Modifier.fillMaxWidth(),
+                lineLimits = TextFieldLineLimits.SingleLine, modifier = Modifier.fillMaxWidth(),
             )
             Button(
                 enabled = loaded && !saving,
@@ -158,11 +160,11 @@ fun RedGifsCollectionsScreen(onBack: () -> Unit) {
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
-                        value = newName, onValueChange = { newName = it },
-                        label = { Text(stringResource(R.string.redgifs_profile_name)) }, singleLine = true,
+                        state = rememberSyncedTextFieldState(newName, { newName = it }),
+                        label = { Text(stringResource(R.string.redgifs_profile_name)) }, lineLimits = TextFieldLineLimits.SingleLine,
                     )
                     OutlinedTextField(
-                        value = newDescription, onValueChange = { newDescription = it },
+                        state = rememberSyncedTextFieldState(newDescription, { newDescription = it }),
                         label = { Text(stringResource(R.string.redgifs_profile_bio)) },
                     )
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.OnAir.ui.github
 
+import androidx.compose.material3.OutlinedSecureTextField
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -39,7 +43,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SitesHub.OnAir.github.GithubDownloaderRepo
@@ -132,9 +135,9 @@ fun GithubDownloaderScreen(onBack: () -> Unit) {
             )
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
-                    value = manualLink, onValueChange = { manualLink = it },
+                    state = rememberSyncedTextFieldState(manualLink, { manualLink = it }),
                     label = { Text("Add a video link or id") },
-                    singleLine = true, modifier = Modifier.weight(1f),
+                    lineLimits = TextFieldLineLimits.SingleLine, modifier = Modifier.weight(1f),
                 )
                 OutlinedButton(onClick = {
                     val id = GithubDownloaderStore.extractId(manualLink)
@@ -161,9 +164,9 @@ fun GithubDownloaderScreen(onBack: () -> Unit) {
             }
             if (handEdit) {
                 OutlinedTextField(
-                    value = draft, onValueChange = { draft = it },
+                    state = rememberSyncedTextFieldState(draft, { draft = it }),
                     label = { Text("One link per line") },
-                    minLines = 4, maxLines = 12, modifier = Modifier.fillMaxWidth(),
+                    lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 4, maxHeightInLines = 12), modifier = Modifier.fillMaxWidth(),
                 )
                 Button(modifier = Modifier.fillMaxWidth(), onClick = {
                     val dropped = GithubDownloaderStore.setLinksFromText(draft)
@@ -204,32 +207,31 @@ fun GithubDownloaderScreen(onBack: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 OutlinedTextField(
-                    value = repoUrl, onValueChange = { repoUrl = it },
+                    state = rememberSyncedTextFieldState(repoUrl, { repoUrl = it }),
                     label = { Text("Repo link (https://github.com/owner/repo)") },
-                    singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    lineLimits = TextFieldLineLimits.SingleLine, modifier = Modifier.fillMaxWidth(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                 )
                 OutlinedTextField(
-                    value = branch, onValueChange = { branch = it },
+                    state = rememberSyncedTextFieldState(branch, { branch = it }),
                     label = { Text("Branch (leave empty for the default branch)") },
-                    singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    lineLimits = TextFieldLineLimits.SingleLine, modifier = Modifier.fillMaxWidth(),
                 )
-                OutlinedTextField(
-                    value = token, onValueChange = { token = it },
-                    label = { Text("GitHub token (Contents: read & write)") },
-                    singleLine = true, modifier = Modifier.fillMaxWidth(),
-                    visualTransformation = PasswordVisualTransformation(),
+                OutlinedSecureTextField(
+                    state = rememberSyncedTextFieldState(token, { token = it }),
+                    label = { Text("GitHub token (Contents: read & write)") }, modifier = Modifier.fillMaxWidth(),
+                    textObfuscationMode = TextObfuscationMode.Hidden,
                     supportingText = { Text("Stored only on this device. Needed to push.") },
                 )
                 OutlinedTextField(
-                    value = authorName, onValueChange = { authorName = it },
+                    state = rememberSyncedTextFieldState(authorName, { authorName = it }),
                     label = { Text("Commit author name (optional)") },
-                    singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    lineLimits = TextFieldLineLimits.SingleLine, modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
-                    value = authorEmail, onValueChange = { authorEmail = it },
+                    state = rememberSyncedTextFieldState(authorEmail, { authorEmail = it }),
                     label = { Text("Commit author email (optional)") },
-                    singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    lineLimits = TextFieldLineLimits.SingleLine, modifier = Modifier.fillMaxWidth(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 )
                 Button(
@@ -278,10 +280,10 @@ fun GithubDownloaderScreen(onBack: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 OutlinedTextField(
-                    value = note, onValueChange = { note = it },
+                    state = rememberSyncedTextFieldState(note, { note = it }),
                     label = { Text("Commit note (optional)") },
                     supportingText = { Text("The commit message always starts with ${GithubDownloaderStore.COMMIT_TAG}") },
-                    singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    lineLimits = TextFieldLineLimits.SingleLine, modifier = Modifier.fillMaxWidth(),
                 )
                 Button(
                     enabled = !busy && queued.isNotEmpty(),

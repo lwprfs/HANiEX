@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.ui.screen.settings
 
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -217,8 +218,7 @@ private fun CustomParamsDialog(
         title = { Text(stringResource(R.string.custom_parameters_title)) },
         text = {
             OutlinedTextField(
-                value = text.value,
-                onValueChange = { text.value = it },
+                state = rememberSyncedTextFieldState(text.value, { text.value = it }),
                 label = { Text(stringResource(R.string.custom_parameters_example)) },
                 modifier = Modifier.fillMaxWidth(),
             )

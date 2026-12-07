@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video
 
+import com.yenaly.han1meviewer.ui.component.text.NoNewlineTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rejectOverLengthTransformation
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import com.yenaly.han1meviewer.ui.component.PlaylistDownloadButton
 import com.yenaly.han1meviewer.worker.PlaylistSources
 import com.yenaly.han1meviewer.SiteType
@@ -695,14 +699,14 @@ private fun DownloadConfirmDialog(
                             onExpandedChange = { groupNameExpanded = it },
                         ) {
                             OutlinedTextField(
-                                value = groupName,
-                                onValueChange = { value ->
-                                    groupName = value.replace("\n", "")
+                                state = rememberSyncedTextFieldState(groupName, {
+                                    groupName = it
                                     groupNameEdited = true
                                     groupNameExpanded = true
-                                },
+                                }),
+                                inputTransformation = NoNewlineTransformation,
                                 label = { Text(stringResource(R.string.group_name)) },
-                                maxLines = GROUP_NAME_MAX_LINES,
+                                lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = GROUP_NAME_MAX_LINES),
                                 trailingIcon = {
                                     if (groupName.isNotEmpty()) {
                                         IconButton(
@@ -881,15 +885,11 @@ private fun QuickCheckInDialog(
         title = { Text(video.title) },
         text = {
             OutlinedTextField(
-                value = feeling,
-                onValueChange = {
-                    if (it.length <= 200) {
-                        feeling = it
-                    }
-                },
+                state = rememberSyncedTextFieldState(feeling, { feeling = it }),
+                inputTransformation = rejectOverLengthTransformation(200),
                 modifier = Modifier.fillMaxWidth(),
                 placeholder = { Text(stringResource(R.string.dialog_feeling_hint)) },
-                minLines = 3,
+                lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3),
                 supportingText = {
                     Text("${feeling.length}/200")
                 },

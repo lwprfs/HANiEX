@@ -1,9 +1,11 @@
 package com.yenaly.han1meviewer.SitesHub.OnAir.ui.home
 
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.digitsOnlyTransformation
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -97,12 +99,12 @@ private fun OnAirPageJumpDialog(
         title = { Text(stringResource(R.string.onair_go_to_page)) },
         text = {
             OutlinedTextField(
-                value = text,
-                onValueChange = { v ->
-                    text = v.filter { it.isDigit() }.take(6)
+                state = rememberSyncedTextFieldState(text, {
+                    text = it
                     invalid = false
-                },
-                singleLine = true,
+                }),
+                inputTransformation = digitsOnlyTransformation(6),
+                lineLimits = TextFieldLineLimits.SingleLine,
                 label = { Text(stringResource(R.string.onair_page_number)) },
                 isError = invalid,
                 supportingText = {
@@ -119,7 +121,7 @@ private fun OnAirPageJumpDialog(
                     keyboardType = KeyboardType.Number,
                     imeAction = ImeAction.Go,
                 ),
-                keyboardActions = KeyboardActions(onGo = { submit() }),
+                onKeyboardAction = { submit() },
             )
         },
         confirmButton = {

@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.HornySimp.ui.home
 
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import com.yenaly.han1meviewer.ui.component.rememberTermPins
 import com.yenaly.han1meviewer.ui.component.PinnedBadge
 import androidx.compose.foundation.combinedClickable
@@ -20,7 +22,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
@@ -118,9 +119,8 @@ fun HornySimpModelsScreen(
         }
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             OutlinedTextField(
-                value = input,
-                onValueChange = { input = it },
-                singleLine = true,
+                state = rememberSyncedTextFieldState(input, { input = it }),
+                lineLimits = TextFieldLineLimits.SingleLine,
                 shape = RoundedCornerShape(28.dp),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -135,10 +135,10 @@ fun HornySimpModelsScreen(
                     }
                 },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = {
+                onKeyboardAction = {
                     letter = ""
                     query = input.trim()
-                }),
+                },
             )
             SiteChipRow(
                 options = HornySimpConstants.MODEL_LETTERS,

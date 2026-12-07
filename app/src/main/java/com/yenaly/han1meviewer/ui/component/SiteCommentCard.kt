@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.ui.component
 
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import android.text.format.DateUtils
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -227,11 +229,10 @@ fun SiteCommentComposer(
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
-                    value = text,
-                    onValueChange = { text = it },
+                    state = rememberSyncedTextFieldState(text, { text = it }),
                     placeholder = { Text(stringResource(R.string.xh_comment_hint)) },
                     enabled = enabled && !sending,
-                    maxLines = 4,
+                    lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 4),
                     shape = RoundedCornerShape(24.dp),
                     modifier = Modifier
                         .weight(1f)

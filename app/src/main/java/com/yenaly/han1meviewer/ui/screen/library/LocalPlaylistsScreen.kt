@@ -2,6 +2,8 @@
 
 package com.yenaly.han1meviewer.ui.screen.library
 
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import com.yenaly.han1meviewer.ui.component.PlaylistDownloadButton
 import com.yenaly.han1meviewer.worker.PlaylistDownloader
 import androidx.compose.foundation.clickable
@@ -472,7 +474,7 @@ private fun NameDialog(initial: String?, onDismiss: () -> Unit, onConfirm: (Stri
         title = { Text(stringResource(if (initial == null) R.string.local_playlist_create else R.string.local_playlist_rename)) },
         text = {
             OutlinedTextField(
-                value = text, onValueChange = { text = it }, singleLine = true,
+                state = rememberSyncedTextFieldState(text, { text = it }), lineLimits = TextFieldLineLimits.SingleLine,
                 placeholder = { Text(stringResource(R.string.local_playlist_name)) },
             )
         },

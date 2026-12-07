@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Strawberry.ui.chat
 
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import androidx.compose.ui.res.stringResource
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.ui.component.SiteBackButton
@@ -28,7 +30,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -260,14 +261,13 @@ private fun ChatComposer(
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
-                value = draft,
-                onValueChange = onDraftChange,
+                state = rememberSyncedTextFieldState(draft, onDraftChange),
                 modifier = Modifier.weight(1f),
                 placeholder = { Text(stringResource(R.string.strawberry_say_something)) },
-                maxLines = 4,
+                lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 4),
                 enabled = !isSending,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                keyboardActions = KeyboardActions(onSend = { onSend() }),
+                onKeyboardAction = { onSend() },
             )
             Spacer(Modifier.width(8.dp))
             IconButton(

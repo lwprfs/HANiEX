@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.RedGifs.ui.settings
 
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -121,8 +122,7 @@ fun RedGifsSettingsScreen(onBack: () -> Unit) {
                     )
                 }
                 OutlinedTextField(
-                    value = blocked,
-                    onValueChange = { blocked = it },
+                    state = rememberSyncedTextFieldState(blocked, { blocked = it }),
                     label = { Text(stringResource(R.string.redgifs_pref_blocked_tags)) },
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                 )

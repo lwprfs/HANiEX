@@ -1,5 +1,8 @@
 package com.yenaly.han1meviewer.SitesHub.Strawberry.ui.account
 
+import androidx.compose.material3.OutlinedSecureTextField
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,7 +26,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryNetworkRepo
@@ -60,31 +62,25 @@ fun StrawberryPasswordScreen(onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             val keyboard = KeyboardOptions(keyboardType = KeyboardType.Password)
-            OutlinedTextField(
-                value = old,
-                onValueChange = { old = it },
+            OutlinedSecureTextField(
+                state = rememberSyncedTextFieldState(old, { old = it }),
                 label = { Text(stringResource(R.string.strawberry_old_password)) },
-                visualTransformation = PasswordVisualTransformation(),
+                textObfuscationMode = TextObfuscationMode.Hidden,
                 keyboardOptions = keyboard,
-                singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
-            OutlinedTextField(
-                value = new,
-                onValueChange = { new = it },
+            OutlinedSecureTextField(
+                state = rememberSyncedTextFieldState(new, { new = it }),
                 label = { Text(stringResource(R.string.strawberry_new_password)) },
-                visualTransformation = PasswordVisualTransformation(),
+                textObfuscationMode = TextObfuscationMode.Hidden,
                 keyboardOptions = keyboard,
-                singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
-            OutlinedTextField(
-                value = confirm,
-                onValueChange = { confirm = it },
+            OutlinedSecureTextField(
+                state = rememberSyncedTextFieldState(confirm, { confirm = it }),
                 label = { Text(stringResource(R.string.strawberry_confirm_password)) },
-                visualTransformation = PasswordVisualTransformation(),
+                textObfuscationMode = TextObfuscationMode.Hidden,
                 keyboardOptions = keyboard,
-                singleLine = true,
                 isError = mismatch,
                 supportingText = if (mismatch) ({ Text(mismatchText) }) else null,
                 modifier = Modifier.fillMaxWidth(),

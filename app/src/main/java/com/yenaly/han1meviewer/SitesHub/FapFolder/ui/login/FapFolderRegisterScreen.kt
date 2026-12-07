@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.FapFolder.ui.login
 
+import androidx.compose.material3.OutlinedSecureTextField
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
@@ -16,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -51,8 +54,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.yenaly.han1meviewer.SitesHub.FapFolder.common.FapFolderConstants
@@ -194,44 +195,35 @@ fun FapFolderRegisterScreen(
             }
 
             OutlinedTextField(
-                value = username,
-                onValueChange = { username = it; errorMessage = null },
+                state = rememberSyncedTextFieldState(username, { username = it; errorMessage = null }),
                 label = { Text(stringResource(R.string.username)) },
                 supportingText = { Text(stringResource(R.string.fap_letters_numbers_and_periods_only)) },
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 enabled = !isSubmitting,
             )
             OutlinedTextField(
-                value = email,
-                onValueChange = { email = it; errorMessage = null },
+                state = rememberSyncedTextFieldState(email, { email = it; errorMessage = null }),
                 label = { Text(stringResource(R.string.fap_email_specify_carefully)) },
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 enabled = !isSubmitting,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             )
             OutlinedTextField(
-                value = email2,
-                onValueChange = { email2 = it; errorMessage = null },
+                state = rememberSyncedTextFieldState(email2, { email2 = it; errorMessage = null }),
                 label = { Text(stringResource(R.string.fap_repeat_email)) },
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 enabled = !isSubmitting,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             )
-            OutlinedTextField(
-                value = password,
-                onValueChange = { password = it; errorMessage = null },
+            OutlinedSecureTextField(
+                state = rememberSyncedTextFieldState(password, { password = it; errorMessage = null }),
                 label = { Text(stringResource(R.string.password)) },
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
                 enabled = !isSubmitting,
-                visualTransformation = if (passwordVisible) {
-                    VisualTransformation.None
-                } else {
-                    PasswordVisualTransformation()
-                },
+                textObfuscationMode = if (passwordVisible) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
                 trailingIcon = {
                     IconButton(onClick = { passwordVisible = !passwordVisible }) {
                         Icon(
@@ -248,7 +240,7 @@ fun FapFolderRegisterScreen(
                     keyboardType = KeyboardType.Password,
                     imeAction = ImeAction.Done,
                 ),
-                keyboardActions = KeyboardActions(onDone = { keyboard?.hide() }),
+                onKeyboardAction = { keyboard?.hide() },
             )
 
             Row(

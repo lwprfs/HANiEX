@@ -51,7 +51,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -112,8 +111,8 @@ fun CommentScreen(
     var replyingComment by remember { mutableStateOf<VideoComments.VideoComment?>(null) }
     var reportComment by remember { mutableStateOf<VideoComments.VideoComment?>(null) }
     var showCommentBar by rememberSaveable { mutableStateOf(false) }
-    var replyText by remember { mutableStateOf(TextFieldValue("")) }
-    var composeText by remember { mutableStateOf(TextFieldValue("")) }
+    var replyText by remember { mutableStateOf("") }
+    var composeText by remember { mutableStateOf("") }
     var selectedReasonIndex by remember { mutableIntStateOf(-1) }
     var latestReportMessage by remember { mutableStateOf<String?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -163,9 +162,9 @@ fun CommentScreen(
 
     BackHandler(enabled = replyingComment != null || showCommentBar) {
         replyingComment = null
-        replyText = TextFieldValue("")
+        replyText = ""
         showCommentBar = false
-        composeText = TextFieldValue("")
+        composeText = ""
     }
 
     if (showSortSheet) {
@@ -382,13 +381,13 @@ fun CommentScreen(
                         text = replyText,
                         onTextChange = { replyText = it },
                         onSend = {
-                            val text = replyText.text.trim()
+                            val text = replyText.trim()
                             if (text.length < 5) {
                                 scope.launch { snackbarHostState.showSnackbar(commentTooShortText) }
                             } else {
-                                replyingComment?.let { onReply(it, replyText.text) }
+                                replyingComment?.let { onReply(it, replyText) }
                                 replyingComment = null
-                                replyText = TextFieldValue("")
+                                replyText = ""
                             }
                         },
                         placeholder = stringResource(R.string.comment),
@@ -398,13 +397,13 @@ fun CommentScreen(
                         text = composeText,
                         onTextChange = { composeText = it },
                         onSend = {
-                            val text = composeText.text.trim()
+                            val text = composeText.trim()
                             if (text.length < 5) {
                                 scope.launch { snackbarHostState.showSnackbar(commentTooShortText) }
                             } else {
                                 onComposeComment(text)
                                 showCommentBar = false
-                                composeText = TextFieldValue("")
+                                composeText = ""
                             }
                         },
                         placeholder = stringResource(R.string.comment),

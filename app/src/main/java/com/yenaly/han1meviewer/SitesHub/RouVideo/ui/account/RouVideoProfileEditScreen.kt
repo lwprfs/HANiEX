@@ -1,5 +1,8 @@
 package com.yenaly.han1meviewer.SitesHub.RouVideo.ui.account
 
+import com.yenaly.han1meviewer.ui.component.text.rejectOverLengthTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -79,20 +82,22 @@ fun RouVideoProfileEditScreen(onBack: () -> Unit) {
             }
 
             OutlinedTextField(
-                value = name,
-                onValueChange = { if (it.length <= 40) { name = it; error = null } },
+                state = rememberSyncedTextFieldState(name, {
+                    name = it
+                    error = null
+                }),
+                inputTransformation = rejectOverLengthTransformation(40),
                 label = { Text(stringResource(R.string.rouvideo_profile_display_name)) },
                 supportingText = { Text(stringResource(R.string.rouvideo_profile_name_hint)) },
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 enabled = !saving && !saved,
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
-                value = user?.email.orEmpty(),
-                onValueChange = {},
+                state = rememberSyncedTextFieldState(user?.email.orEmpty(), {}),
                 label = { Text(stringResource(R.string.rouvideo_profile_email)) },
                 supportingText = { Text(stringResource(R.string.rouvideo_profile_email_hint)) },
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 enabled = false,
                 modifier = Modifier.fillMaxWidth(),
             )

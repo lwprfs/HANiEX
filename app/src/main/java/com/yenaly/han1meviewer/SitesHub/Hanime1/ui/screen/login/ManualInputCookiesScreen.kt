@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.login
 
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,14 +67,12 @@ private fun ScanCookieContent(
 
         Column(modifier = Modifier.padding(16.dp)) {
             OutlinedTextField(
-                value = scannedText.value,
-                onValueChange = { scannedText.value = it },
+                state = rememberSyncedTextFieldState(scannedText.value, { scannedText.value = it }),
                 label = { Text(stringResource(R.string.cookies_label)) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 100.dp, max = 300.dp),
-                maxLines = 20,
-                singleLine = false,
+                lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 20),
             )
             Spacer(modifier = Modifier.height(8.dp))
             Button(

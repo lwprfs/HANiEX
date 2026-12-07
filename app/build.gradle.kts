@@ -18,11 +18,12 @@ plugins {
     alias(libs.plugins.com.google.firebase.firebase.pref)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.com.mikepenz.aboutlibraries)
-    id("com.github.ben-manes.versions") version "0.54.0"
+    id("io.github.ben-manes.versions") version "0.67.0"
 }
 
 android {
     compileSdk = property("compile.sdk")?.toString()?.toIntOrNull()
+    compileSdkMinor = property("compile.sdk.minor")?.toString()?.toIntOrNull()
 
     val commitSha = if (isRelease) lastCommitSha else "b8eace8"
 
@@ -193,7 +194,7 @@ dependencies {
     // PredictiveBackSanitizer overrides NavigationEventInput.onHasEnabledBackHandlersChanged and
     // uses LocalNavigationEventDispatcherOwner; both need navigationevent >= 1.2.0-alpha04, newer
     // than the version older navigation artifacts pulled in transitively.
-    implementation("androidx.navigationevent:navigationevent-compose:1.2.0")
+    implementation(libs.androidx.navigationevent.compose)
     implementation(libs.androidx.material.icons.core)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)

@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home.dailycheckin
 
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -275,11 +277,10 @@ fun AddCheckInForm(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 OutlinedTextField(
-                    value = sideDishInput,
-                    onValueChange = { sideDishInput = it },
+                    state = rememberSyncedTextFieldState(sideDishInput, { sideDishInput = it }),
                     modifier = Modifier.weight(1f),
                     placeholder = { Text(stringResource(R.string.dialog_sidedish_hint)) },
-                    singleLine = true
+                    lineLimits = TextFieldLineLimits.SingleLine
                 )
                 Button(
                     onClick = {
@@ -328,13 +329,12 @@ fun AddCheckInForm(
             modifier = Modifier.padding(bottom = 4.dp)
         )
         OutlinedTextField(
-            value = feeling,
-            onValueChange = { feeling = it },
+            state = rememberSyncedTextFieldState(feeling, { feeling = it }),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(80.dp),
             placeholder = { Text(stringResource(R.string.dialog_feeling_hint)) },
-            maxLines = 3
+            lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 3)
         )
 
         Spacer(modifier = Modifier.height(12.dp))

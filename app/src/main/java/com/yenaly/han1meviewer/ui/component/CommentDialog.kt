@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.ui.component
 
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,7 +33,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.R
@@ -39,8 +40,8 @@ import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.model.ReportReason
 
 @Composable
 internal fun CommentReplyBar(
-    text: TextFieldValue,
-    onTextChange: (TextFieldValue) -> Unit,
+    text: String,
+    onTextChange: (String) -> Unit,
     onSend: () -> Unit,
     placeholder: String,
     modifier: Modifier = Modifier,
@@ -72,16 +73,14 @@ internal fun CommentReplyBar(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 OutlinedTextField(
-                    value = text,
-                    onValueChange = onTextChange,
+                    state = rememberSyncedTextFieldState(text, onTextChange),
                     placeholder = { Text(placeholder) },
                     modifier = Modifier
                         .weight(1f)
                         .focusRequester(focusRequester)
                         .padding(start = 14.dp),
                     textStyle = MaterialTheme.typography.bodyLarge,
-                    minLines = 1,
-                    maxLines = 5,
+                    lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 1, maxHeightInLines = 5),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = MaterialTheme.colorScheme.surfaceContainerLowest,
                         unfocusedBorderColor = MaterialTheme.colorScheme.surfaceContainerLowest,
@@ -188,7 +187,7 @@ internal fun CommentReportDialog(
 @Composable
 fun CommentReplyBarPreview() {
     CommentReplyBar(
-        text = TextFieldValue("文本"),
+        text = "文本",
         onTextChange = { },
         onSend = { },
         placeholder = "这是hint",

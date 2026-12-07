@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Strawberry.ui.settings
 
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import androidx.compose.ui.res.stringResource
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.ui.component.SiteBackButton
@@ -422,11 +424,10 @@ fun StrawberryCookieSettingsScreen(
             }
 
             OutlinedTextField(
-                value = cookieInput,
-                onValueChange = {
+                state = rememberSyncedTextFieldState(cookieInput, {
                     cookieInput = it
                     inputDirty = it != liveCookies
-                },
+                }),
                 label = { Text(stringResource(R.string.site_cookies)) },
                 placeholder = { Text(stringResource(R.string.site_paste_cookies_here)) },
                 modifier = Modifier
@@ -435,8 +436,7 @@ fun StrawberryCookieSettingsScreen(
                 textStyle = MaterialTheme.typography.bodySmall.copy(
                     fontFamily = FontFamily.Monospace,
                 ),
-                singleLine = false,
-                maxLines = 20,
+                lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 20),
             )
 
             Row(

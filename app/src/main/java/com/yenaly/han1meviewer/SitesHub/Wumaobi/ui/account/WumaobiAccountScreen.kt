@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.Wumaobi.ui.account
 
+import androidx.compose.material3.OutlinedSecureTextField
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yenaly.han1meviewer.R
@@ -145,27 +148,23 @@ private fun SignInForm() {
             style = MaterialTheme.typography.titleLarge,
         )
         OutlinedTextField(
-            value = userName,
-            onValueChange = { userName = it },
+            state = rememberSyncedTextFieldState(userName, { userName = it }),
             label = { Text(stringResource(R.string.wumaobi_account_username)) },
-            singleLine = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
             modifier = Modifier.fillMaxWidth(),
         )
-        OutlinedTextField(
-            value = password,
-            onValueChange = { password = it },
+        OutlinedSecureTextField(
+            state = rememberSyncedTextFieldState(password, { password = it }),
             label = { Text(stringResource(R.string.wumaobi_account_password)) },
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
+            textObfuscationMode = TextObfuscationMode.Hidden,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             modifier = Modifier.fillMaxWidth(),
         )
         if (registerMode) {
             OutlinedTextField(
-                value = mail,
-                onValueChange = { mail = it },
+                state = rememberSyncedTextFieldState(mail, { mail = it }),
                 label = { Text(stringResource(R.string.wumaobi_account_mail_optional)) },
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 modifier = Modifier.fillMaxWidth(),
             )

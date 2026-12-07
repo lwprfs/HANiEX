@@ -1,4 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.MissAV.ui.home
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import androidx.compose.ui.res.stringResource
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.ui.component.SettingActionItem
@@ -358,10 +360,9 @@ private fun EditField(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         OutlinedTextField(
-            value = value,
-            onValueChange = onValueChange,
+            state = rememberSyncedTextFieldState(value, onValueChange),
             label = { Text(label) },
-            singleLine = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
             modifier = Modifier.fillMaxWidth(),
         )
         if (supportingText != null) {

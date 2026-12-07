@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.ui.screen.library.offline
 
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -288,9 +290,8 @@ fun GroupNameDialog(
         title = { Text(title) },
         text = {
             OutlinedTextField(
-                value = text,
-                onValueChange = { text = it },
-                singleLine = true,
+                state = rememberSyncedTextFieldState(text, { text = it }),
+                lineLimits = TextFieldLineLimits.SingleLine,
                 label = { Text(stringResource(R.string.offl_group_name_hint)) },
             )
         },

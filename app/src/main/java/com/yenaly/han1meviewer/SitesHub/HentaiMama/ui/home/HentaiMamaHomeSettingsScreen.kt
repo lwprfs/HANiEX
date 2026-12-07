@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.home
 
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import com.yenaly.han1meviewer.ui.component.SettingActionItem
 import com.yenaly.han1meviewer.ui.component.SettingHintText
 import androidx.compose.ui.res.stringResource
@@ -368,10 +370,9 @@ private fun EditField(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         OutlinedTextField(
-            value = value,
-            onValueChange = onValueChange,
+            state = rememberSyncedTextFieldState(value, onValueChange),
             label = { Text(label) },
-            singleLine = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
             modifier = Modifier.fillMaxWidth(),
         )
         if (supportingText != null) {

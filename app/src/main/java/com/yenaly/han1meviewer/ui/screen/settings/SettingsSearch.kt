@@ -1,12 +1,13 @@
 package com.yenaly.han1meviewer.ui.screen.settings
 
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import com.yenaly.han1meviewer.ui.navigation.settings.StorageRoute
 import com.yenaly.han1meviewer.ui.navigation.settings.LogViewerRoute
 import android.annotation.SuppressLint
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
@@ -186,10 +187,9 @@ internal fun SettingsSearchField(
 ) {
     val focusManager = LocalFocusManager.current
     OutlinedTextField(
-        value = query,
-        onValueChange = onQueryChange,
+        state = rememberSyncedTextFieldState(query, onQueryChange),
         modifier = modifier.fillMaxWidth(),
-        singleLine = true,
+        lineLimits = TextFieldLineLimits.SingleLine,
         shape = RoundedCornerShape(28.dp),
         placeholder = { Text(stringResource(R.string.settings_search_hint)) },
         leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
@@ -204,7 +204,7 @@ internal fun SettingsSearchField(
             }
         },
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+        onKeyboardAction = { focusManager.clearFocus() },
     )
 }
 

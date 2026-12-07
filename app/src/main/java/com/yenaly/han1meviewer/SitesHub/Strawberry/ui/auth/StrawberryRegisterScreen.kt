@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.Strawberry.ui.auth
 
+import androidx.compose.material3.OutlinedSecureTextField
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import androidx.compose.ui.res.stringResource
 import com.yenaly.han1meviewer.ui.component.SiteBackButton
 import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
@@ -42,7 +46,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryAuthRepo
 import com.yenaly.han1meviewer.R
@@ -165,40 +168,35 @@ fun StrawberryRegisterScreen(
             )
 
             OutlinedTextField(
-                value = username,
-                onValueChange = { username = it },
+                state = rememberSyncedTextFieldState(username, { username = it }),
                 label = { Text(stringResource(R.string.username)) },
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 enabled = !submitting,
                 isError = usernameError != null,
                 supportingText = usernameError?.let { { Text(it) } },
             )
 
-            OutlinedTextField(
-                value = password,
-                onValueChange = { password = it },
+            OutlinedSecureTextField(
+                state = rememberSyncedTextFieldState(password, { password = it }),
                 label = { Text(stringResource(R.string.password)) },
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
                 enabled = !submitting,
-                visualTransformation = PasswordVisualTransformation(),
+                textObfuscationMode = TextObfuscationMode.Hidden,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Password,
                     imeAction = ImeAction.Next,
                 ),
             )
 
-            OutlinedTextField(
-                value = confirm,
-                onValueChange = { confirm = it },
+            OutlinedSecureTextField(
+                state = rememberSyncedTextFieldState(confirm, { confirm = it }),
                 label = { Text(stringResource(R.string.strawberry_confirm_password)) },
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
                 enabled = !submitting,
                 isError = passwordError != null,
                 supportingText = passwordError?.let { { Text(it) } },
-                visualTransformation = PasswordVisualTransformation(),
+                textObfuscationMode = TextObfuscationMode.Hidden,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Password,
                     imeAction = ImeAction.Next,
@@ -239,11 +237,10 @@ fun StrawberryRegisterScreen(
                 }
 
                 OutlinedTextField(
-                    value = captchaAnswer,
-                    onValueChange = { captchaAnswer = it },
+                    state = rememberSyncedTextFieldState(captchaAnswer, { captchaAnswer = it }),
                     label = { Text(stringResource(R.string.strawberry_captcha_answer)) },
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     enabled = !submitting,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Ascii,

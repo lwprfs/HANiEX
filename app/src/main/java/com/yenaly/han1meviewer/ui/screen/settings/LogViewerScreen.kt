@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.ui.screen.settings
 
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -223,9 +225,8 @@ fun LogViewerScreen() {
                 },
             )
             OutlinedTextField(
-                value = include,
-                onValueChange = { include = it },
-                singleLine = true,
+                state = rememberSyncedTextFieldState(include, { include = it }),
+                lineLimits = TextFieldLineLimits.SingleLine,
                 shape = RoundedCornerShape(28.dp),
                 placeholder = { Text(stringResource(R.string.logv_search)) },
                 leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
@@ -259,9 +260,8 @@ fun LogViewerScreen() {
             AnimatedVisibility(advanced) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
-                        value = exclude,
-                        onValueChange = { exclude = it },
-                        singleLine = true,
+                        state = rememberSyncedTextFieldState(exclude, { exclude = it }),
+                        lineLimits = TextFieldLineLimits.SingleLine,
                         shape = RoundedCornerShape(16.dp),
                         label = { Text(stringResource(R.string.logv_exclude)) },
                         modifier = Modifier.fillMaxWidth(),

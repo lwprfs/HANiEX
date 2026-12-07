@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.RedGifs.ui.account
 
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.graphics.Color as AndroidColor
@@ -372,10 +374,9 @@ private fun CookieDialog(onDismiss: () -> Unit, onLoggedIn: () -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.redgifs_cookie_hint), style = MaterialTheme.typography.bodyMedium)
                 OutlinedTextField(
-                    value = text,
-                    onValueChange = { text = it },
+                    state = rememberSyncedTextFieldState(text, { text = it }),
                     label = { Text(stringResource(R.string.redgifs_cookie_field)) },
-                    minLines = 3,
+                    lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3),
                     enabled = !busy,
                     modifier = Modifier.fillMaxWidth(),
                 )

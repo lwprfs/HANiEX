@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.XHamster.ui.library
 
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import com.yenaly.han1meviewer.ui.component.PlaylistDownloadButton
 import com.yenaly.han1meviewer.worker.PlaylistSources
 import androidx.compose.foundation.clickable
@@ -368,7 +370,7 @@ private fun PlaylistNameDialog(initial: String?, onDismiss: () -> Unit, onConfir
         title = { Text(stringResource(if (initial == null) R.string.xhamster_playlist_create else R.string.xhamster_playlist_rename)) },
         text = {
             OutlinedTextField(
-                value = text, onValueChange = { text = it }, singleLine = true,
+                state = rememberSyncedTextFieldState(text, { text = it }), lineLimits = TextFieldLineLimits.SingleLine,
                 placeholder = { Text(stringResource(R.string.xhamster_playlist_name)) },
             )
         },

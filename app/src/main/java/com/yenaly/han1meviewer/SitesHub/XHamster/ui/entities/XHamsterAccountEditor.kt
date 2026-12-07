@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.XHamster.ui.entities
 
+import androidx.compose.material3.OutlinedSecureTextField
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -41,7 +45,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.R
@@ -79,8 +82,7 @@ private fun ChoiceField(
     val shown = choices.firstOrNull { it.value == value }?.label ?: value.orEmpty()
     Box(Modifier.fillMaxWidth()) {
         OutlinedTextField(
-            value = shown,
-            onValueChange = {},
+            state = rememberSyncedTextFieldState(shown, {}),
             readOnly = true,
             enabled = false,
             label = { Text(label) },
@@ -211,28 +213,28 @@ fun XHamsterAccountEditor(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             OutlinedTextField(
-                                value = username, onValueChange = { username = it },
+                                state = rememberSyncedTextFieldState(username, { username = it }),
                                 label = { Text(stringResource(R.string.xh_acc_username)) },
-                                enabled = !p.usernameLocked, singleLine = true,
+                                enabled = !p.usernameLocked, lineLimits = TextFieldLineLimits.SingleLine,
                                 supportingText = if (p.usernameLocked) {
                                     { Text(stringResource(R.string.xh_acc_username_locked)) }
                                 } else null,
                                 modifier = Modifier.fillMaxWidth(),
                             )
                             OutlinedTextField(
-                                value = fullName, onValueChange = { fullName = it },
+                                state = rememberSyncedTextFieldState(fullName, { fullName = it }),
                                 label = { Text(stringResource(R.string.xh_acc_full_name)) },
-                                singleLine = true, modifier = Modifier.fillMaxWidth(),
+                                lineLimits = TextFieldLineLimits.SingleLine, modifier = Modifier.fillMaxWidth(),
                             )
                             OutlinedTextField(
-                                value = city, onValueChange = { city = it },
+                                state = rememberSyncedTextFieldState(city, { city = it }),
                                 label = { Text(stringResource(R.string.xh_acc_city)) },
-                                singleLine = true, modifier = Modifier.fillMaxWidth(),
+                                lineLimits = TextFieldLineLimits.SingleLine, modifier = Modifier.fillMaxWidth(),
                             )
                             OutlinedTextField(
-                                value = occupation, onValueChange = { occupation = it },
+                                state = rememberSyncedTextFieldState(occupation, { occupation = it }),
                                 label = { Text(stringResource(R.string.xh_acc_occupation)) },
-                                singleLine = true, modifier = Modifier.fillMaxWidth(),
+                                lineLimits = TextFieldLineLimits.SingleLine, modifier = Modifier.fillMaxWidth(),
                             )
                             if (p.genderChoices.isNotEmpty()) ChoiceField(
                                 stringResource(R.string.xh_acc_gender), p.genderChoices, gender,
@@ -293,24 +295,21 @@ fun XHamsterAccountEditor(
                     }
 
                     SectionCard(stringResource(R.string.xh_acc_password_title)) {
-                        OutlinedTextField(
-                            value = currentPassword, onValueChange = { currentPassword = it },
-                            label = { Text(stringResource(R.string.xh_acc_current_password)) },
-                            singleLine = true, visualTransformation = PasswordVisualTransformation(),
+                        OutlinedSecureTextField(
+                            state = rememberSyncedTextFieldState(currentPassword, { currentPassword = it }),
+                            label = { Text(stringResource(R.string.xh_acc_current_password)) }, textObfuscationMode = TextObfuscationMode.Hidden,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                             modifier = Modifier.fillMaxWidth(),
                         )
-                        OutlinedTextField(
-                            value = newPassword, onValueChange = { newPassword = it },
-                            label = { Text(stringResource(R.string.xh_acc_new_password)) },
-                            singleLine = true, visualTransformation = PasswordVisualTransformation(),
+                        OutlinedSecureTextField(
+                            state = rememberSyncedTextFieldState(newPassword, { newPassword = it }),
+                            label = { Text(stringResource(R.string.xh_acc_new_password)) }, textObfuscationMode = TextObfuscationMode.Hidden,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                             modifier = Modifier.fillMaxWidth(),
                         )
-                        OutlinedTextField(
-                            value = confirmPassword, onValueChange = { confirmPassword = it },
-                            label = { Text(stringResource(R.string.xh_acc_confirm_password)) },
-                            singleLine = true, visualTransformation = PasswordVisualTransformation(),
+                        OutlinedSecureTextField(
+                            state = rememberSyncedTextFieldState(confirmPassword, { confirmPassword = it }),
+                            label = { Text(stringResource(R.string.xh_acc_confirm_password)) }, textObfuscationMode = TextObfuscationMode.Hidden,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                             modifier = Modifier.fillMaxWidth(),
                         )

@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.RouVideo.ui.categories
 
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import com.yenaly.han1meviewer.ui.component.rememberTermPins
 import com.yenaly.han1meviewer.ui.component.TermPins
 import com.yenaly.han1meviewer.ui.component.PinnedBadge
@@ -154,10 +156,9 @@ fun RouVideoCategoriesScreen(
                 ) {
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         OutlinedTextField(
-                            value = filter,
-                            onValueChange = { filter = it },
+                            state = rememberSyncedTextFieldState(filter, { filter = it }),
                             modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
+                            lineLimits = TextFieldLineLimits.SingleLine,
                             placeholder = { Text(stringResource(R.string.rouvideo_filter_tags)) },
                             trailingIcon = {
                                 if (filter.isNotEmpty()) {

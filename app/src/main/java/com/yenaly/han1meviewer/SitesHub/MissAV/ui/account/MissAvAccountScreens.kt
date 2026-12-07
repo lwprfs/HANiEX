@@ -2,6 +2,10 @@
 
 package com.yenaly.han1meviewer.SitesHub.MissAV.ui.account
 
+import androidx.compose.material3.OutlinedSecureTextField
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import com.yenaly.han1meviewer.ui.component.PlaylistDownloadButton
 import com.yenaly.han1meviewer.worker.PlaylistSources
 import com.yenaly.han1meviewer.ui.screen.site.SiteHubEntry
@@ -86,8 +90,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -236,16 +238,15 @@ fun MissAvLoginScreen(
         ) {
             Icon(Icons.Default.AccountCircle, null, Modifier.size(72.dp).align(Alignment.CenterHorizontally), tint = MaterialTheme.colorScheme.primary)
             OutlinedTextField(
-                value = login, onValueChange = { login = it; viewModel.clearLoginError() },
+                state = rememberSyncedTextFieldState(login, { login = it; viewModel.clearLoginError() }),
                 label = { Text(stringResource(R.string.missav_acc_login_field)) },
-                singleLine = true, modifier = Modifier.fillMaxWidth(),
+                lineLimits = TextFieldLineLimits.SingleLine, modifier = Modifier.fillMaxWidth(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             )
-            OutlinedTextField(
-                value = password, onValueChange = { password = it; viewModel.clearLoginError() },
-                label = { Text(stringResource(R.string.missav_acc_password)) },
-                singleLine = true, modifier = Modifier.fillMaxWidth(),
-                visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+            OutlinedSecureTextField(
+                state = rememberSyncedTextFieldState(password, { password = it; viewModel.clearLoginError() }),
+                label = { Text(stringResource(R.string.missav_acc_password)) }, modifier = Modifier.fillMaxWidth(),
+                textObfuscationMode = if (showPassword) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 trailingIcon = {
                     IconButton(onClick = { showPassword = !showPassword }) {
@@ -502,9 +503,9 @@ fun MissAvCreatePlaylistScreen(
         Box(Modifier.fillMaxSize().padding(padding)) {
             if (user == null) LoginRequired(onLogin) else Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 OutlinedTextField(
-                    value = name, onValueChange = { name = it },
+                    state = rememberSyncedTextFieldState(name, { name = it }),
                     label = { Text(stringResource(R.string.missav_acc_playlist_name)) },
-                    singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    lineLimits = TextFieldLineLimits.SingleLine, modifier = Modifier.fillMaxWidth(),
                 )
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 Button(

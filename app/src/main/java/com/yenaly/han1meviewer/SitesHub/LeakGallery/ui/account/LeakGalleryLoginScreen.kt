@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.LeakGallery.ui.account
 
+import androidx.compose.material3.OutlinedSecureTextField
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,7 +34,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.data.model.LeakGalleryLoginResult
@@ -204,8 +207,7 @@ fun LeakGalleryLoginScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 OutlinedTextField(
-                    value = code,
-                    onValueChange = { code = it },
+                    state = rememberSyncedTextFieldState(code, { code = it }),
                     label = {
                         Text(
                             stringResource(
@@ -213,7 +215,7 @@ fun LeakGalleryLoginScreen(
                             ),
                         )
                     },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = if (useRecovery) KeyboardType.Text else KeyboardType.Number,
                     ),
@@ -254,8 +256,7 @@ fun LeakGalleryLoginScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             OutlinedTextField(
-                value = username,
-                onValueChange = { username = it },
+                state = rememberSyncedTextFieldState(username, { username = it }),
                 label = {
                     Text(
                         stringResource(
@@ -263,35 +264,30 @@ fun LeakGalleryLoginScreen(
                         ),
                     )
                 },
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 modifier = Modifier.fillMaxWidth(),
             )
             if (register) {
                 OutlinedTextField(
-                    value = email,
-                    onValueChange = { email = it },
+                    state = rememberSyncedTextFieldState(email, { email = it }),
                     label = { Text(stringResource(R.string.leakgallery_email)) },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-            OutlinedTextField(
-                value = password,
-                onValueChange = { password = it },
+            OutlinedSecureTextField(
+                state = rememberSyncedTextFieldState(password, { password = it }),
                 label = { Text(stringResource(R.string.leakgallery_password)) },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
+                textObfuscationMode = TextObfuscationMode.Hidden,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 modifier = Modifier.fillMaxWidth(),
             )
             if (register) {
-                OutlinedTextField(
-                    value = confirm,
-                    onValueChange = { confirm = it },
+                OutlinedSecureTextField(
+                    state = rememberSyncedTextFieldState(confirm, { confirm = it }),
                     label = { Text(stringResource(R.string.leakgallery_confirm_password)) },
-                    singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
+                    textObfuscationMode = TextObfuscationMode.Hidden,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -385,10 +381,9 @@ private fun ForgotPasswordDialog(initialEmail: String, onDismiss: () -> Unit) {
                 } else {
                     Text(stringResource(R.string.leakgallery_forgot_hint))
                     OutlinedTextField(
-                        value = email,
-                        onValueChange = { email = it; invalid = false },
+                        state = rememberSyncedTextFieldState(email, { email = it; invalid = false }),
                         label = { Text(stringResource(R.string.leakgallery_email)) },
-                        singleLine = true,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                         isError = invalid,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                         modifier = Modifier.fillMaxWidth(),

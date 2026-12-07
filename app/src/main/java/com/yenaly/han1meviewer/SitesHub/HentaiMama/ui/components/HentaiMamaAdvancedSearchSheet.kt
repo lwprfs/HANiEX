@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.components
 
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -418,12 +420,11 @@ private fun GenreGroupPickerDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
+                    state = rememberSyncedTextFieldState(query, { query = it }),
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(50)),
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     shape = RoundedCornerShape(50),
                     placeholder = { Text(stringResource(R.string.site_search_genres)) },
                     leadingIcon = {
@@ -741,12 +742,11 @@ private fun AdvancedChoiceDialog(
             ) {
                 if (searchable) {
                     OutlinedTextField(
-                        value = query,
-                        onValueChange = { query = it },
+                        state = rememberSyncedTextFieldState(query, { query = it }),
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(50)),
-                        singleLine = true,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                         shape = RoundedCornerShape(50),
                         placeholder = { Text(stringResource(R.string.hm_search)) },
                     )

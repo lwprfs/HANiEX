@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Wumaobi.ui.favorites
 
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -109,10 +111,9 @@ fun WumaobiFavoritesScreen(
             title = { Text(stringResource(R.string.wumaobi_fav_create)) },
             text = {
                 OutlinedTextField(
-                    value = newName,
-                    onValueChange = { newName = it },
+                    state = rememberSyncedTextFieldState(newName, { newName = it }),
                     label = { Text(stringResource(R.string.wumaobi_fav_collection_name)) },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                 )
             },
             confirmButton = {

@@ -1,5 +1,8 @@
 package com.yenaly.han1meviewer.SitesHub.JavGuru.ui.video
 
+import com.yenaly.han1meviewer.ui.component.text.truncateTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -166,16 +169,15 @@ private fun JavGuruCommentNameDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it.take(50) },
-                    singleLine = true,
+                    state = rememberSyncedTextFieldState(name, { name = it }),
+                    inputTransformation = truncateTransformation(50),
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     label = { Text(stringResource(R.string.javguru_comment_name)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
-                    value = email,
-                    onValueChange = { email = it },
-                    singleLine = true,
+                    state = rememberSyncedTextFieldState(email, { email = it }),
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     label = { Text(stringResource(R.string.javguru_comment_email)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
