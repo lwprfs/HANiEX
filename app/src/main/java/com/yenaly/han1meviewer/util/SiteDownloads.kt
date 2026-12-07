@@ -278,7 +278,7 @@ object SiteDownloadClients {
                 .getOrDefault(ServiceCreator.downloadClient)
             SiteType.MISSAV -> runCatching { com.yenaly.han1meviewer.SitesHub.MissAV.data.remote.MissAvNetwork.downloadOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
-            SiteType.SUPJAV -> runCatching { com.yenaly.han1meviewer.SitesHub.SupJav.data.remote.SupJavNetwork.sharedOkHttpClient }
+            SiteType.SUPJAV -> runCatching { com.yenaly.han1meviewer.SitesHub.SupJav.data.remote.SupJavNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
 
             SiteType.ROUVIDEO -> runCatching { com.yenaly.han1meviewer.SitesHub.RouVideo.data.remote.RouVideoNetwork.streamClient }
@@ -287,41 +287,41 @@ object SiteDownloadClients {
             SiteType.XHAMSTER -> runCatching { com.yenaly.han1meviewer.SitesHub.XHamster.data.remote.XHamsterNetwork.streamClient }
                 .getOrDefault(ServiceCreator.downloadClient)
 
-            SiteType.BUONDUA -> runCatching { com.yenaly.han1meviewer.SitesHub.Buondua.data.remote.BuonduaNetwork.streamClient }
+            SiteType.BUONDUA -> runCatching { com.yenaly.han1meviewer.SitesHub.Buondua.data.remote.BuonduaNetwork.get().streamClient }
                 .getOrDefault(ServiceCreator.downloadClient)
-            SiteType.BLINKGIRL -> runCatching { com.yenaly.han1meviewer.SitesHub.Blinkgirl.data.remote.BlinkgirlNetwork.streamClient }
+            SiteType.BLINKGIRL -> runCatching { com.yenaly.han1meviewer.SitesHub.Blinkgirl.data.remote.BlinkgirlNetwork.get().streamClient }
                 .getOrDefault(ServiceCreator.downloadClient)
-            SiteType.COSPLAYTELE -> runCatching { com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.remote.CosplayteleNetwork.sharedOkHttpClient }
+            SiteType.COSPLAYTELE -> runCatching { com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.remote.CosplayteleNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
-            SiteType.COSPLAYBOOBS -> runCatching { com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.remote.CosplayboobsNetwork.sharedOkHttpClient }
+            SiteType.COSPLAYBOOBS -> runCatching { com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.remote.CosplayboobsNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
             SiteType.STRAWBERRYFIELDS -> runCatching { com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.remote.StrawberryFieldsNetwork.sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
-            SiteType.COOMER -> runCatching { com.yenaly.han1meviewer.SitesHub.Coomer.data.remote.CoomerNetwork.sharedOkHttpClient }
+            SiteType.COOMER -> runCatching { com.yenaly.han1meviewer.SitesHub.Coomer.data.remote.CoomerNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
             SiteType.LEAKGALLERY -> runCatching { com.yenaly.han1meviewer.SitesHub.LeakGallery.data.remote.LeakGalleryNetwork.sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
-            SiteType.COSER -> runCatching { com.yenaly.han1meviewer.SitesHub.Coser.data.remote.CoserNetwork.sharedOkHttpClient }
+            SiteType.COSER -> runCatching { com.yenaly.han1meviewer.SitesHub.Coser.data.remote.CoserNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
-            SiteType.FULLVIDEOS -> runCatching { com.yenaly.han1meviewer.SitesHub.FullVideos.data.remote.FullVideosNetwork.sharedOkHttpClient }
+            SiteType.FULLVIDEOS -> runCatching { com.yenaly.han1meviewer.SitesHub.FullVideos.data.remote.FullVideosNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
-            SiteType.FUCKINGSESSION -> runCatching { com.yenaly.han1meviewer.SitesHub.FuckingSession.data.remote.FuckingSessionNetwork.sharedOkHttpClient }
+            SiteType.FUCKINGSESSION -> runCatching { com.yenaly.han1meviewer.SitesHub.FuckingSession.data.remote.FuckingSessionNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
-            SiteType.HORNYSIMP -> runCatching { com.yenaly.han1meviewer.SitesHub.HornySimp.data.remote.HornySimpNetwork.sharedOkHttpClient }
+            SiteType.HORNYSIMP -> runCatching { com.yenaly.han1meviewer.SitesHub.HornySimp.data.remote.HornySimpNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
             SiteType.WUMAOBI -> runCatching { com.yenaly.han1meviewer.SitesHub.Wumaobi.data.remote.WumaobiNetwork.sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
-            SiteType.XXXTUBE -> runCatching { com.yenaly.han1meviewer.SitesHub.XXXTube.data.remote.XXXTubeNetwork.sharedOkHttpClient }
+            SiteType.XXXTUBE -> runCatching { com.yenaly.han1meviewer.SitesHub.XXXTube.data.remote.XXXTubeNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
-            SiteType.THOTVID -> runCatching { com.yenaly.han1meviewer.SitesHub.Thotvid.data.remote.ThotvidNetwork.sharedOkHttpClient }
+            SiteType.THOTVID -> runCatching { com.yenaly.han1meviewer.SitesHub.Thotvid.data.remote.ThotvidNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
-            SiteType.JAVMOST -> runCatching { com.yenaly.han1meviewer.SitesHub.JavMost.data.remote.JavMostNetwork.sharedOkHttpClient }
+            SiteType.JAVMOST -> runCatching { com.yenaly.han1meviewer.SitesHub.JavMost.data.remote.JavMostNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
-            SiteType.PERVERZIJA -> runCatching { com.yenaly.han1meviewer.SitesHub.PerverZija.data.remote.PerverZijaNetwork.sharedOkHttpClient }
+            SiteType.PERVERZIJA -> runCatching { com.yenaly.han1meviewer.SitesHub.PerverZija.data.remote.PerverZijaNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
-            SiteType.JAVDOCK -> runCatching { com.yenaly.han1meviewer.SitesHub.JavDock.data.remote.JavDockNetwork.sharedOkHttpClient }
+            SiteType.JAVDOCK -> runCatching { com.yenaly.han1meviewer.SitesHub.JavDock.data.remote.JavDockNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
-            SiteType.JAVGURU -> runCatching { com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote.JavGuruNetwork.sharedOkHttpClient }
+            SiteType.JAVGURU -> runCatching { com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote.JavGuruNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
             else -> ServiceCreator.downloadClient
         }
@@ -364,7 +364,7 @@ object SiteDownloadClients {
                 if (base.isBlank()) emptyMap() else mapOf("Referer" to "$base/", "Origin" to base)
             }
             SiteType.FULLVIDEOS -> {
-                val referer = com.yenaly.han1meviewer.SitesHub.FullVideos.data.remote.FullVideosNetwork
+                val referer = com.yenaly.han1meviewer.SitesHub.FullVideos.data.remote.FullVideosNetwork.get()
                     .streamRefererFor(SiteCheckIn.rawCodeOfDishCode(videoCode))
                 mapOf("Referer" to referer, "Origin" to referer.trimEnd('/'))
             }
@@ -374,47 +374,47 @@ object SiteDownloadClients {
                 mapOf("Referer" to referer, "Origin" to referer.trimEnd('/'))
             }
             SiteType.FUCKINGSESSION -> {
-                val referer = com.yenaly.han1meviewer.SitesHub.FuckingSession.data.remote.FuckingSessionNetwork
+                val referer = com.yenaly.han1meviewer.SitesHub.FuckingSession.data.remote.FuckingSessionNetwork.get()
                     .streamRefererFor(SiteCheckIn.rawCodeOfDishCode(videoCode))
                 mapOf("Referer" to referer)
             }
             SiteType.HORNYSIMP -> {
-                val referer = com.yenaly.han1meviewer.SitesHub.HornySimp.data.remote.HornySimpNetwork
+                val referer = com.yenaly.han1meviewer.SitesHub.HornySimp.data.remote.HornySimpNetwork.get()
                     .streamRefererFor(SiteCheckIn.rawCodeOfDishCode(videoCode))
                 mapOf("Referer" to referer)
             }
             SiteType.XXXTUBE -> {
-                val referer = com.yenaly.han1meviewer.SitesHub.XXXTube.data.remote.XXXTubeNetwork
+                val referer = com.yenaly.han1meviewer.SitesHub.XXXTube.data.remote.XXXTubeNetwork.get()
                     .streamRefererFor(SiteCheckIn.rawCodeOfDishCode(videoCode))
                 mapOf("Referer" to referer)
             }
             SiteType.THOTVID -> {
-                val referer = com.yenaly.han1meviewer.SitesHub.Thotvid.data.remote.ThotvidNetwork
+                val referer = com.yenaly.han1meviewer.SitesHub.Thotvid.data.remote.ThotvidNetwork.get()
                     .streamRefererFor(SiteCheckIn.rawCodeOfDishCode(videoCode))
                 mapOf("Referer" to referer)
             }
             SiteType.JAVMOST -> {
-                val referer = com.yenaly.han1meviewer.SitesHub.JavMost.data.remote.JavMostNetwork
+                val referer = com.yenaly.han1meviewer.SitesHub.JavMost.data.remote.JavMostNetwork.get()
                     .streamRefererFor(SiteCheckIn.rawCodeOfDishCode(videoCode))
                 mapOf("Referer" to referer, "Origin" to referer.trimEnd('/'))
             }
             SiteType.PERVERZIJA -> {
-                val referer = com.yenaly.han1meviewer.SitesHub.PerverZija.data.remote.PerverZijaNetwork
+                val referer = com.yenaly.han1meviewer.SitesHub.PerverZija.data.remote.PerverZijaNetwork.get()
                     .streamRefererFor(SiteCheckIn.rawCodeOfDishCode(videoCode))
                 mapOf("Referer" to referer, "Origin" to referer.trimEnd('/'))
             }
             SiteType.JAVDOCK -> {
-                val referer = com.yenaly.han1meviewer.SitesHub.JavDock.data.remote.JavDockNetwork
+                val referer = com.yenaly.han1meviewer.SitesHub.JavDock.data.remote.JavDockNetwork.get()
                     .streamRefererFor(SiteCheckIn.rawCodeOfDishCode(videoCode))
                 mapOf("Referer" to referer, "Origin" to referer.trimEnd('/'))
             }
             SiteType.JAVGURU -> {
-                val referer = com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote.JavGuruNetwork
+                val referer = com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote.JavGuruNetwork.get()
                     .streamRefererFor(SiteCheckIn.rawCodeOfDishCode(videoCode))
                 mapOf("Referer" to referer, "Origin" to referer.trimEnd('/'))
             }
             SiteType.SUPJAV -> {
-                val referer = com.yenaly.han1meviewer.SitesHub.SupJav.data.remote.SupJavNetwork
+                val referer = com.yenaly.han1meviewer.SitesHub.SupJav.data.remote.SupJavNetwork.get()
                     .streamRefererFor(SiteCheckIn.rawCodeOfDishCode(videoCode))
                 mapOf("Referer" to referer, "Origin" to referer.trimEnd('/'))
             }
@@ -427,13 +427,13 @@ object SiteDownloadClients {
                 "Origin" to com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterConstants.ORIGIN,
             )
             SiteType.BUONDUA -> runCatching {
-                com.yenaly.han1meviewer.SitesHub.Buondua.data.remote.BuonduaNetwork.mediaHeaders()
+                com.yenaly.han1meviewer.SitesHub.Buondua.data.remote.BuonduaNetwork.get().mediaHeaders()
             }.getOrDefault(emptyMap())
             SiteType.BLINKGIRL -> runCatching {
-                com.yenaly.han1meviewer.SitesHub.Blinkgirl.data.remote.BlinkgirlNetwork.mediaHeaders()
+                com.yenaly.han1meviewer.SitesHub.Blinkgirl.data.remote.BlinkgirlNetwork.get().mediaHeaders()
             }.getOrDefault(emptyMap())
             SiteType.COSPLAYTELE -> {
-                val referer = com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.remote.CosplayteleNetwork
+                val referer = com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.remote.CosplayteleNetwork.get()
                     .streamRefererFor(SiteCheckIn.rawCodeOfDishCode(videoCode))
                 mapOf(
                     "Referer" to referer,
@@ -441,7 +441,7 @@ object SiteDownloadClients {
                 )
             }
             SiteType.COSPLAYBOOBS -> {
-                val referer = com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.remote.CosplayboobsNetwork
+                val referer = com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.remote.CosplayboobsNetwork.get()
                     .streamRefererFor(SiteCheckIn.rawCodeOfDishCode(videoCode))
                 mapOf(
                     "Referer" to referer,
@@ -457,7 +457,7 @@ object SiteDownloadClients {
                 )
             }
             SiteType.COOMER -> {
-                val referer = com.yenaly.han1meviewer.SitesHub.Coomer.data.remote.CoomerNetwork
+                val referer = com.yenaly.han1meviewer.SitesHub.Coomer.data.remote.CoomerNetwork.get()
                     .streamRefererFor(SiteCheckIn.rawCodeOfDishCode(videoCode))
                 mapOf(
                     "Referer" to referer,
@@ -473,7 +473,7 @@ object SiteDownloadClients {
                 )
             }
             SiteType.COSER -> {
-                val referer = com.yenaly.han1meviewer.SitesHub.Coser.data.remote.CoserNetwork
+                val referer = com.yenaly.han1meviewer.SitesHub.Coser.data.remote.CoserNetwork.get()
                     .streamRefererFor(SiteCheckIn.rawCodeOfDishCode(videoCode))
                 mapOf(
                     "Referer" to referer,

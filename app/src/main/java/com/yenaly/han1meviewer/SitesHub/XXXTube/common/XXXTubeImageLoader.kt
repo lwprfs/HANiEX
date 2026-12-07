@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.XXXTube.common
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
 import com.yenaly.han1meviewer.ui.component.ImageHttp
 import android.content.Context
 import android.util.Log
@@ -18,9 +23,12 @@ import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
 import java.util.concurrent.TimeUnit
 
-object XXXTubeImageLoader {
+@Singleton
+class XXXTubeImageLoader @Inject constructor(
+    private val xXXTubeCloudflareCookieManager: XXXTubeCloudflareCookieManager,
+    private val xXXTubeNetwork: XXXTubeNetwork,
+) {
 
-    private const val TAG = "XXXTubeImage"
 
     private fun isXXXTubeHost(host: String): Boolean =
         XXXTubeConstants.HOSTNAME.any { host == it || host.endsWith(".$it") }
@@ -31,7 +39,7 @@ object XXXTubeImageLoader {
             .header("User-Agent", USER_AGENT)
             .header("Accept", "image/webp,image/apng,image/jpeg,image/png,*/*;q=0.8")
         val clearance = XXXTubeConstants.HOSTNAME.firstNotNullOfOrNull {
-            XXXTubeCloudflareCookieManager.getCloudflareCookie(it)
+            xXXTubeCloudflareCookieManager.getCloudflareCookie(it)
         }
         if (clearance != null) builder.header("Cookie", "cf_clearance=$clearance")
         val request = builder.build()
@@ -43,7 +51,7 @@ object XXXTubeImageLoader {
     }
 
     private val xxxTubeClient: OkHttpClient by lazy {
-        val builder = XXXTubeNetwork.sharedOkHttpClient.newBuilder()
+        val builder = xXXTubeNetwork.sharedOkHttpClient.newBuilder()
             .connectTimeout(20, TimeUnit.SECONDS)
             .dispatcher(ImageHttp.dispatcher())
             .readTimeout(30, TimeUnit.SECONDS)
@@ -88,5 +96,13 @@ object XXXTubeImageLoader {
                 .build()
         )
         return builder.build()
+    }
+
+    companion object {
+        private const val TAG = "XXXTubeImage"
+        private fun bridge(): XXXTubeImageLoader =
+            SiteImageLoaderEntryPoint.get(applicationContext).xXXTubeImageLoader()
+
+        fun get(context: Context): ImageLoader = bridge().get(context)
     }
 }

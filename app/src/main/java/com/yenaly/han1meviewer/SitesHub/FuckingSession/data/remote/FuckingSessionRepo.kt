@@ -11,7 +11,7 @@ import java.io.IOException
 object FuckingSessionRepo {
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
-        val response = FuckingSessionNetwork.service.get(url)
+        val response = FuckingSessionNetwork.get().service.get(url)
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
         response.body()?.string().orEmpty()
     }
@@ -38,7 +38,7 @@ object FuckingSessionRepo {
             FuckingSessionStreamResolver.resolve(parsed.embeds, parsed.pageUrl)
         }
         sources.firstOrNull()?.referer?.takeIf { it.isNotBlank() }?.let {
-            FuckingSessionNetwork.rememberStreamReferer(code, it)
+            FuckingSessionNetwork.get().rememberStreamReferer(code, it)
         }
         parsed.copy(sources = sources)
     }

@@ -55,5 +55,5 @@ fun SupJavVideoPlayer(
     onQualitySelect = onQualitySelect,
     subtitleText = subtitleText,
     imageLoader = { SupJavImageLoader.get(it) },
-    mpvReferer = referer.ifBlank { SupJavNetwork.baseUrl.trimEnd('/') + "/" },
+    mpvReferer = referer.ifBlank { SupJavNetwork.get().baseUrl.trimEnd('/') + "/" },
 )

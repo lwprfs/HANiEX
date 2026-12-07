@@ -69,14 +69,14 @@ object SupJavStreamResolver {
             .header("Referer", "${SupJavConstants.PROTECTOR_URL}/")
             .build()
         return runCatching {
-            SupJavNetwork.noRedirectClient.newCall(request).execute().use { it.header("location") }
+            SupJavNetwork.get().noRedirectClient.newCall(request).execute().use { it.header("location") }
         }.onFailure { Log.e(TAG, "protector failed", it) }.getOrNull()
     }
 
     private fun fetch(url: String, referer: String, origin: String? = null): String {
         val builder = Request.Builder().url(url).header("Referer", referer)
         if (origin != null) builder.header("Origin", origin)
-        return SupJavNetwork.sharedOkHttpClient.newCall(builder.build()).execute().use { resp ->
+        return SupJavNetwork.get().sharedOkHttpClient.newCall(builder.build()).execute().use { resp ->
             if (!resp.isSuccessful) error("HTTP ${resp.code} for $url")
             resp.body.string()
         }
@@ -101,7 +101,7 @@ object SupJavStreamResolver {
             .header("Referer", clean)
             .post(body)
             .build()
-        val json = SupJavNetwork.sharedOkHttpClient.newCall(request).execute().use { resp ->
+        val json = SupJavNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
             if (!resp.isSuccessful) error("HTTP ${resp.code}")
             JSONObject(resp.body.string())
         }

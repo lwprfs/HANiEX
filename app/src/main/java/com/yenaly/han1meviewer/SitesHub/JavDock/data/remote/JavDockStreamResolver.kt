@@ -46,7 +46,7 @@ object JavDockStreamResolver {
             .post(body)
             .build()
         runCatching {
-            JavDockNetwork.sharedOkHttpClient.newCall(request).execute().use { resp ->
+            JavDockNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
                 if (!resp.isSuccessful) error("HTTP ${resp.code}")
                 val json = JSONObject(resp.body.string())
                 if (!json.optBoolean("status", false)) return@use emptyList<String>()
@@ -124,14 +124,14 @@ object JavDockStreamResolver {
             .header("X-Requested-With", "XMLHttpRequest")
             .header("Referer", JavDockConstants.BASE_URL + "/")
             .build()
-        JavDockNetwork.sharedOkHttpClient.newCall(request).execute().close()
+        JavDockNetwork.get().sharedOkHttpClient.newCall(request).execute().close()
     }
 
     private val BASE64_BLOB = Regex("""["']([A-Za-z0-9+/_-]{24,}={0,2})["']""")
 
     private fun findAllInPage(playerUrl: String, referer: String): List<String> {
         val request = Request.Builder().url(playerUrl).header("Referer", referer).build()
-        val html = JavDockNetwork.sharedOkHttpClient.newCall(request).execute().use { resp ->
+        val html = JavDockNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
             if (!resp.isSuccessful) error("HTTP ${resp.code}")
             resp.body.string()
         }
@@ -161,7 +161,7 @@ object JavDockStreamResolver {
             .header("Referer", referer)
             .header("Origin", referer.trimEnd('/'))
             .build()
-        JavDockNetwork.streamClient.newCall(request).execute().use { resp ->
+        JavDockNetwork.get().streamClient.newCall(request).execute().use { resp ->
             if (!resp.isSuccessful) {
                 Log.w(TAG, "playlist HTTP ${resp.code}: ${url.substringBefore('?')} (referer=$referer)")
                 return@use null

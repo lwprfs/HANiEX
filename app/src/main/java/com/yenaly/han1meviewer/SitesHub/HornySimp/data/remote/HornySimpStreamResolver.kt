@@ -99,7 +99,7 @@ object HornySimpStreamResolver {
             .header("Referer", referer)
             .header("Accept", if (json) "application/json,*/*;q=0.8" else "text/html,application/xhtml+xml,*/*;q=0.8")
         if (origin != null) builder.header("Origin", origin)
-        return HornySimpNetwork.sharedOkHttpClient.newCall(builder.build()).execute().use { resp ->
+        return HornySimpNetwork.get().sharedOkHttpClient.newCall(builder.build()).execute().use { resp ->
             if (!resp.isSuccessful) error("HTTP ${resp.code} for ${url.logHost()}")
             resp.body.string()
         }
@@ -155,7 +155,7 @@ object HornySimpStreamResolver {
             .header("Referer", clean)
             .post(body)
             .build()
-        val json = HornySimpNetwork.sharedOkHttpClient.newCall(request).execute().use { resp ->
+        val json = HornySimpNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
             if (!resp.isSuccessful) error("HTTP ${resp.code}")
             JSONObject(resp.body.string())
         }

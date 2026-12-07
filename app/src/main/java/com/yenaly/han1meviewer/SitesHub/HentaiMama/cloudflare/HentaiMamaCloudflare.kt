@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.HentaiMama.cloudflare
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteNetworkEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
 import android.content.Context
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.common.HentaiMamaConstants
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaNetwork
@@ -12,21 +17,28 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class HentaiMamaCloudflareActivity : BaseCloudflareActivity() {
     override val tag = "HMCloudflareActivity"
-    override val cookieStore: CloudflareCookieStore get() = HentaiMamaCloudflareCookieManager
+    override val cookieStore: CloudflareCookieStore get() = HentaiMamaCloudflareCookieManager.get()
 }
 
-object HentaiMamaCloudflareCookieManager : CloudflareCookieStore(
+@Singleton
+class HentaiMamaCloudflareCookieManager @Inject constructor() : CloudflareCookieStore(
     tag = "HMCloudflareCookie",
     cookiePrefix = "hm_cf_cookie",
     expiryPrefix = "hm_cf_expiry",
-)
+) {
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): HentaiMamaCloudflareCookieManager = SiteNetworkEntryPoint.get(applicationContext).hentaiMamaCloudflareCookieManager()
+    }
+}
 
 class HentaiMamaCloudflareInterceptor(
     context: Context,
 ) : CloudflareChallengeInterceptor(
     context = context,
     tag = "HMCloudflareInterceptor",
-    cookieStore = HentaiMamaCloudflareCookieManager,
+    cookieStore = HentaiMamaCloudflareCookieManager.get(),
     manager = HentaiMamaCloudflareManager,
     hostnames = { HentaiMamaConstants.HOSTNAME },
     baseUrls = { listOf(HentaiMamaConstants.BASE_URL, HentaiMamaNetwork.baseUrl) },
@@ -34,7 +46,7 @@ class HentaiMamaCloudflareInterceptor(
 
 object HentaiMamaCloudflareManager : CloudflareVerificationManager(
     tag = "HMCloudflareManager",
-    cookieStore = HentaiMamaCloudflareCookieManager,
+    cookieStore = HentaiMamaCloudflareCookieManager.get(),
     activityClass = HentaiMamaCloudflareActivity::class.java,
     baseUrl = { HentaiMamaNetwork.baseUrl },
 )

@@ -55,5 +55,5 @@ fun PerverZijaVideoPlayer(
     onQualitySelect = onQualitySelect,
     subtitleText = subtitleText,
     imageLoader = { PerverZijaImageLoader.get(it) },
-    mpvReferer = referer.ifBlank { PerverZijaNetwork.baseUrl.trimEnd('/') + "/" },
+    mpvReferer = referer.ifBlank { PerverZijaNetwork.get().baseUrl.trimEnd('/') + "/" },
 )

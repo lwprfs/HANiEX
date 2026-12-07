@@ -94,7 +94,7 @@ fun ThotvidSettingsScreen(onBack: () -> Unit) {
                     else stringResource(R.string.thotvid_cf_clear),
                     icon = Icons.Filled.CleaningServices,
                     onClick = {
-                        ThotvidNetwork.clearCookies()
+                        ThotvidNetwork.get().clearCookies()
                         cookiesCleared = true
                     },
                 )

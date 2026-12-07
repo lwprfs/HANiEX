@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.Blinkgirl.common
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
 import com.yenaly.han1meviewer.ui.component.ImageHttp
 import android.content.Context
 import coil3.ImageLoader
@@ -16,7 +21,10 @@ import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
 import java.util.concurrent.TimeUnit
 
-object BlinkgirlImageLoader {
+@Singleton
+class BlinkgirlImageLoader @Inject constructor(
+    private val blinkgirlNetwork: BlinkgirlNetwork,
+) {
 
     private val refererInterceptor = Interceptor { chain ->
         val request = chain.request().newBuilder()
@@ -28,7 +36,7 @@ object BlinkgirlImageLoader {
     }
 
     private val siteClient: OkHttpClient by lazy {
-        val builder = BlinkgirlNetwork.sharedOkHttpClient.newBuilder()
+        val builder = blinkgirlNetwork.sharedOkHttpClient.newBuilder()
             .connectTimeout(20, TimeUnit.SECONDS)
             .dispatcher(ImageHttp.dispatcher())
             .readTimeout(30, TimeUnit.SECONDS)
@@ -58,4 +66,11 @@ object BlinkgirlImageLoader {
                     .build()
             )
             .build()
+
+    companion object {
+        private fun bridge(): BlinkgirlImageLoader =
+            SiteImageLoaderEntryPoint.get(applicationContext).blinkgirlImageLoader()
+
+        fun get(context: Context): ImageLoader = bridge().get(context)
+    }
 }

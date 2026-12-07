@@ -23,7 +23,7 @@ object CosplayboobsRepo {
     }
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
-        val response = CosplayboobsNetwork.service.get(url)
+        val response = CosplayboobsNetwork.get().service.get(url)
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
         response.body()?.string().orEmpty()
     }
@@ -63,7 +63,7 @@ object CosplayboobsRepo {
     private suspend fun fetchChunk(meta: CosplayboobsAlbumMeta, pageUrl: String, offset: Int, limit: Int): String? =
         withContext(Dispatchers.IO) {
             runCatching {
-                CosplayboobsNetwork.sharedOkHttpClient.newCall(chunkRequest(meta, pageUrl, offset, limit))
+                CosplayboobsNetwork.get().sharedOkHttpClient.newCall(chunkRequest(meta, pageUrl, offset, limit))
                     .execute().use { resp ->
                         if (!resp.isSuccessful) null else resp.body.string()
                     }

@@ -58,7 +58,7 @@ object CosplayteleStreamResolver {
 
     private fun get(url: String, referer: String): String {
         val request = Request.Builder().url(url).header("Referer", referer).get().build()
-        CosplayteleNetwork.sharedOkHttpClient.newCall(request).execute().use { resp ->
+        CosplayteleNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
             if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}")
             return resp.body.string()
         }

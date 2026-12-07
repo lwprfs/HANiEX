@@ -109,7 +109,7 @@ fun PerverZijaSettingsScreen(onBack: () -> Unit) {
                     else stringResource(R.string.perverzija_cf_clear),
                     icon = Icons.Filled.CleaningServices,
                     onClick = {
-                        PerverZijaNetwork.clearCookies()
+                        PerverZijaNetwork.get().clearCookies()
                         cookiesCleared = true
                     },
                 )

@@ -104,7 +104,7 @@ fun CoserSettingsScreen(onBack: () -> Unit) {
                     ),
                     icon = Icons.Filled.CleaningServices,
                     onClick = {
-                        CoserNetwork.clearCookies()
+                        CoserNetwork.get().clearCookies()
                         cookiesCleared = true
                     },
                 )

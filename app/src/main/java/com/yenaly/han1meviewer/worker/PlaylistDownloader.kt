@@ -365,7 +365,7 @@ object PlaylistDownloader {
                         Log.w(TAG, "server ${server.name} failed", e)
                         null
                     } ?: continue
-                    com.yenaly.han1meviewer.SitesHub.JavMost.data.remote.JavMostNetwork
+                    com.yenaly.han1meviewer.SitesHub.JavMost.data.remote.JavMostNetwork.get()
                         .rememberStreamReferer(code, stream.referer)
                     return video(stream.url, stream.label, detail.title, detail.coverUrl)
                 }
@@ -377,7 +377,7 @@ object PlaylistDownloader {
                     .detail(code).getOrThrow()
                 val stream = com.yenaly.han1meviewer.SitesHub.PerverZija.data.remote.PerverZijaRepo
                     .streams(detail).firstOrNull() ?: noVideo()
-                com.yenaly.han1meviewer.SitesHub.PerverZija.data.remote.PerverZijaNetwork
+                com.yenaly.han1meviewer.SitesHub.PerverZija.data.remote.PerverZijaNetwork.get()
                     .rememberStreamReferer(code, stream.referer)
                 video(stream.url, stream.label, detail.title, detail.coverUrl)
             }
@@ -392,7 +392,7 @@ object PlaylistDownloader {
                     if (stream != null) break
                 }
                 val found = stream ?: noVideo()
-                com.yenaly.han1meviewer.SitesHub.JavDock.data.remote.JavDockNetwork
+                com.yenaly.han1meviewer.SitesHub.JavDock.data.remote.JavDockNetwork.get()
                     .rememberStreamReferer(code, found.referer)
                 video(found.url, found.label, detail.title, detail.coverUrl)
             }
@@ -410,7 +410,7 @@ object PlaylistDownloader {
                         Log.w(TAG, "server ${server.name} failed", e)
                         null
                     } ?: continue
-                    com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote.JavGuruNetwork
+                    com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote.JavGuruNetwork.get()
                         .rememberStreamReferer(code, stream.referer)
                     return video(stream.url, stream.label, detail.title, detail.coverUrl)
                 }
@@ -439,7 +439,7 @@ object PlaylistDownloader {
                         Log.w(TAG, "server ${server.name} failed", e)
                         null
                     } ?: continue
-                    com.yenaly.han1meviewer.SitesHub.SupJav.data.remote.SupJavNetwork
+                    com.yenaly.han1meviewer.SitesHub.SupJav.data.remote.SupJavNetwork.get()
                         .rememberStreamReferer(code, stream.referer)
                     return video(stream.url, stream.label, detail.title, detail.coverUrl)
                 }
@@ -465,7 +465,7 @@ object PlaylistDownloader {
                     resolver.resolve(ref, detail.pageUrl),
                     com.yenaly.han1meviewer.SitesHub.Cosplaytele.common.CosplayteleSettings.preferredQuality,
                 ) ?: noVideo()
-                com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.remote.CosplayteleNetwork
+                com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.remote.CosplayteleNetwork.get()
                     .rememberStreamReferer(code, stream.referer)
                 video(stream.url, stream.label, detail.title, detail.coverUrl)
             }
@@ -479,7 +479,7 @@ object PlaylistDownloader {
                     resolver.resolve(ref, detail.pageUrl),
                     com.yenaly.han1meviewer.SitesHub.Cosplayboobs.common.CosplayboobsSettings.preferredQuality,
                 ) ?: noVideo()
-                com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.remote.CosplayboobsNetwork
+                com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.remote.CosplayboobsNetwork.get()
                     .rememberStreamReferer(code, stream.referer)
                 video(stream.url, stream.label, detail.title, detail.coverUrl)
             }
@@ -495,7 +495,7 @@ object PlaylistDownloader {
                     resolver.resolve(ref, detail.pageUrl, 0),
                     com.yenaly.han1meviewer.SitesHub.Coser.common.CoserSettings.preferredQuality,
                 ) ?: noVideo()
-                com.yenaly.han1meviewer.SitesHub.Coser.data.remote.CoserNetwork
+                com.yenaly.han1meviewer.SitesHub.Coser.data.remote.CoserNetwork.get()
                     .rememberStreamReferer(code, stream.referer)
                 video(stream.url, stream.label, detail.title, detail.coverUrl)
             }

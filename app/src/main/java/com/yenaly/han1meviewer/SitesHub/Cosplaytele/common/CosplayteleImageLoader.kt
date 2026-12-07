@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.Cosplaytele.common
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
 import com.yenaly.han1meviewer.ui.component.ImageHttp
 import android.content.Context
 import coil3.ImageLoader
@@ -17,7 +22,11 @@ import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
 import java.util.concurrent.TimeUnit
 
-object CosplayteleImageLoader {
+@Singleton
+class CosplayteleImageLoader @Inject constructor(
+    private val cosplayteleCloudflareCookieManager: CosplayteleCloudflareCookieManager,
+    private val cosplayteleNetwork: CosplayteleNetwork,
+) {
 
     private fun isSiteHost(host: String): Boolean =
         CosplayteleConstants.HOSTNAME.any { host == it || host.endsWith(".$it") }
@@ -30,14 +39,14 @@ object CosplayteleImageLoader {
         builder.header("User-Agent", USER_AGENT)
             .header("Accept", "image/webp,image/apng,image/jpeg,image/png,*/*;q=0.8")
         val clearance = CosplayteleConstants.HOSTNAME.firstNotNullOfOrNull {
-            CosplayteleCloudflareCookieManager.getCloudflareCookie(it)
+            cosplayteleCloudflareCookieManager.getCloudflareCookie(it)
         }
         if (clearance != null) builder.header("Cookie", "cf_clearance=$clearance")
         chain.proceed(builder.build())
     }
 
     private val siteClient: OkHttpClient by lazy {
-        val builder = CosplayteleNetwork.sharedOkHttpClient.newBuilder()
+        val builder = cosplayteleNetwork.sharedOkHttpClient.newBuilder()
             .connectTimeout(20, TimeUnit.SECONDS)
             .dispatcher(ImageHttp.dispatcher())
             .readTimeout(30, TimeUnit.SECONDS)
@@ -83,4 +92,13 @@ object CosplayteleImageLoader {
                     .build()
             )
             .build()
+
+    companion object {
+        private fun bridge(): CosplayteleImageLoader =
+            SiteImageLoaderEntryPoint.get(applicationContext).cosplayteleImageLoader()
+
+        fun get(context: Context): ImageLoader = bridge().get(context)
+        fun downloadClient(): OkHttpClient = bridge().downloadClient()
+        fun downloadHeaders(referer: String? = null): Map<String, String> = bridge().downloadHeaders(referer)
+    }
 }

@@ -135,7 +135,7 @@ class CoserPostViewModel @Inject constructor(
             }
             _referer.value = stream.referer
             _origin.value = stream.origin
-            CoserNetwork.rememberStreamReferer(currentSlug, stream.referer)
+            CoserNetwork.get().rememberStreamReferer(currentSlug, stream.referer)
             _playerState.update {
                 it.copy(
                     url = stream.url,

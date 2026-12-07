@@ -55,5 +55,5 @@ fun JavDockVideoPlayer(
     onQualitySelect = onQualitySelect,
     subtitleText = subtitleText,
     imageLoader = { JavDockImageLoader.get(it) },
-    mpvReferer = referer.ifBlank { JavDockNetwork.baseUrl.trimEnd('/') + "/" },
+    mpvReferer = referer.ifBlank { JavDockNetwork.get().baseUrl.trimEnd('/') + "/" },
 )

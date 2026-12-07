@@ -85,28 +85,28 @@ private fun rebuildAllNetworks() {
     runCatching { HentaiMamaNetwork.rebuildNetwork() }
     runCatching { OnAirNetwork.rebuildNetwork() }
     runCatching { StrawberryNetwork.rebuildNetwork() }
-    runCatching { SupJavNetwork.rebuildNetwork() }
+    runCatching { SupJavNetwork.get().rebuildNetwork() }
     runCatching { RouVideoNetwork.rebuildNetwork() }
     runCatching { XHamsterNetwork.rebuildNetwork() }
     runCatching { FapFolderNetwork.rebuildNetwork() }
-    runCatching { BuonduaNetwork.rebuildNetwork() }
-    runCatching { BlinkgirlNetwork.rebuildNetwork() }
-    runCatching { com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.remote.CosplayteleNetwork.rebuildNetwork() }
-    runCatching { com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.remote.CosplayboobsNetwork.rebuildNetwork() }
+    runCatching { BuonduaNetwork.get().rebuildNetwork() }
+    runCatching { BlinkgirlNetwork.get().rebuildNetwork() }
+    runCatching { com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.remote.CosplayteleNetwork.get().rebuildNetwork() }
+    runCatching { com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.remote.CosplayboobsNetwork.get().rebuildNetwork() }
     runCatching { com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.remote.StrawberryFieldsNetwork.rebuildNetwork() }
-    runCatching { com.yenaly.han1meviewer.SitesHub.Coser.data.remote.CoserNetwork.rebuildNetwork() }
-    runCatching { com.yenaly.han1meviewer.SitesHub.Coomer.data.remote.CoomerNetwork.rebuildNetwork() }
+    runCatching { com.yenaly.han1meviewer.SitesHub.Coser.data.remote.CoserNetwork.get().rebuildNetwork() }
+    runCatching { com.yenaly.han1meviewer.SitesHub.Coomer.data.remote.CoomerNetwork.get().rebuildNetwork() }
     runCatching { com.yenaly.han1meviewer.SitesHub.LeakGallery.data.remote.LeakGalleryNetwork.rebuildNetwork() }
-    runCatching { com.yenaly.han1meviewer.SitesHub.FullVideos.data.remote.FullVideosNetwork.rebuildNetwork() }
-    runCatching { com.yenaly.han1meviewer.SitesHub.FuckingSession.data.remote.FuckingSessionNetwork.rebuildNetwork() }
-    runCatching { com.yenaly.han1meviewer.SitesHub.HornySimp.data.remote.HornySimpNetwork.rebuildNetwork() }
+    runCatching { com.yenaly.han1meviewer.SitesHub.FullVideos.data.remote.FullVideosNetwork.get().rebuildNetwork() }
+    runCatching { com.yenaly.han1meviewer.SitesHub.FuckingSession.data.remote.FuckingSessionNetwork.get().rebuildNetwork() }
+    runCatching { com.yenaly.han1meviewer.SitesHub.HornySimp.data.remote.HornySimpNetwork.get().rebuildNetwork() }
     runCatching { com.yenaly.han1meviewer.SitesHub.Wumaobi.data.remote.WumaobiNetwork.rebuildNetwork() }
-    runCatching { com.yenaly.han1meviewer.SitesHub.XXXTube.data.remote.XXXTubeNetwork.rebuildNetwork() }
-    runCatching { com.yenaly.han1meviewer.SitesHub.Thotvid.data.remote.ThotvidNetwork.rebuildNetwork() }
-    runCatching { com.yenaly.han1meviewer.SitesHub.JavMost.data.remote.JavMostNetwork.rebuildNetwork() }
-    runCatching { com.yenaly.han1meviewer.SitesHub.PerverZija.data.remote.PerverZijaNetwork.rebuildNetwork() }
-    runCatching { com.yenaly.han1meviewer.SitesHub.JavDock.data.remote.JavDockNetwork.rebuildNetwork() }
-    runCatching { com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote.JavGuruNetwork.rebuildNetwork() }
+    runCatching { com.yenaly.han1meviewer.SitesHub.XXXTube.data.remote.XXXTubeNetwork.get().rebuildNetwork() }
+    runCatching { com.yenaly.han1meviewer.SitesHub.Thotvid.data.remote.ThotvidNetwork.get().rebuildNetwork() }
+    runCatching { com.yenaly.han1meviewer.SitesHub.JavMost.data.remote.JavMostNetwork.get().rebuildNetwork() }
+    runCatching { com.yenaly.han1meviewer.SitesHub.PerverZija.data.remote.PerverZijaNetwork.get().rebuildNetwork() }
+    runCatching { com.yenaly.han1meviewer.SitesHub.JavDock.data.remote.JavDockNetwork.get().rebuildNetwork() }
+    runCatching { com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote.JavGuruNetwork.get().rebuildNetwork() }
 }
 
 @SuppressLint("LocalContextGetResourceValueCall")

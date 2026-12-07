@@ -55,5 +55,5 @@ fun FullVideosVideoPlayer(
     onQualitySelect = onQualitySelect,
     subtitleText = subtitleText,
     imageLoader = { FullVideosImageLoader.get(it) },
-    mpvReferer = referer.ifBlank { FullVideosNetwork.baseUrl.trimEnd('/') + "/" },
+    mpvReferer = referer.ifBlank { FullVideosNetwork.get().baseUrl.trimEnd('/') + "/" },
 )

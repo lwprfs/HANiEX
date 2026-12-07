@@ -94,7 +94,7 @@ fun FuckingSessionSettingsScreen(onBack: () -> Unit) {
                     else stringResource(R.string.fuckingsession_cf_clear),
                     icon = Icons.Filled.CleaningServices,
                     onClick = {
-                        FuckingSessionNetwork.clearCookies()
+                        FuckingSessionNetwork.get().clearCookies()
                         cookiesCleared = true
                     },
                 )

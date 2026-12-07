@@ -90,7 +90,7 @@ fun CoomerSettingsScreen(onBack: () -> Unit) {
                     ),
                     icon = Icons.Filled.CleaningServices,
                     onClick = {
-                        CoomerNetwork.clearCookies()
+                        CoomerNetwork.get().clearCookies()
                         cookiesCleared = true
                     },
                 )

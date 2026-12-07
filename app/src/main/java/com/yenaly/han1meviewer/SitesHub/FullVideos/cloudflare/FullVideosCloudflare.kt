@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.FullVideos.cloudflare
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteNetworkEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
 import android.content.Context
 import com.yenaly.han1meviewer.SitesHub.FullVideos.common.FullVideosConstants
 import com.yenaly.han1meviewer.util.cloudflare.BaseCloudflareActivity
@@ -11,21 +16,28 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class FullVideosCloudflareActivity : BaseCloudflareActivity() {
     override val tag = "FVCloudflareActivity"
-    override val cookieStore: CloudflareCookieStore get() = FullVideosCloudflareCookieManager
+    override val cookieStore: CloudflareCookieStore get() = FullVideosCloudflareCookieManager.get()
 }
 
-object FullVideosCloudflareCookieManager : CloudflareCookieStore(
+@Singleton
+class FullVideosCloudflareCookieManager @Inject constructor() : CloudflareCookieStore(
     tag = "FVCloudflareCookie",
     cookiePrefix = "fv_cf_cookie",
     expiryPrefix = "fv_cf_expiry",
-)
+) {
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): FullVideosCloudflareCookieManager = SiteNetworkEntryPoint.get(applicationContext).fullVideosCloudflareCookieManager()
+    }
+}
 
 class FullVideosCloudflareInterceptor(
     context: Context,
 ) : CloudflareChallengeInterceptor(
     context = context,
     tag = "FVCloudflareInterceptor",
-    cookieStore = FullVideosCloudflareCookieManager,
+    cookieStore = FullVideosCloudflareCookieManager.get(),
     manager = FullVideosCloudflareManager,
     hostnames = { FullVideosConstants.HOSTNAME },
     baseUrls = { listOf(FullVideosConstants.BASE_URL) },
@@ -33,7 +45,7 @@ class FullVideosCloudflareInterceptor(
 
 object FullVideosCloudflareManager : CloudflareVerificationManager(
     tag = "FVCloudflareManager",
-    cookieStore = FullVideosCloudflareCookieManager,
+    cookieStore = FullVideosCloudflareCookieManager.get(),
     activityClass = FullVideosCloudflareActivity::class.java,
     baseUrl = { FullVideosConstants.BASE_URL },
 )

@@ -154,7 +154,7 @@ object JavGuruStreamResolver {
 
     private fun redirectLocation(url: String, referer: String): String? = runCatching {
         val request = Request.Builder().url(url).header("Referer", referer).build()
-        JavGuruNetwork.noRedirectClient.newCall(request).execute().use { resp ->
+        JavGuruNetwork.get().noRedirectClient.newCall(request).execute().use { resp ->
             val loc = resp.header("location")
             if (loc == null) Log.w(TAG, "no Location header (HTTP ${resp.code}) for ${url.substringBefore('?')}")
             loc
@@ -183,7 +183,7 @@ object JavGuruStreamResolver {
     private fun fetchFull(url: String, referer: String, origin: String? = null): Fetched {
         val builder = Request.Builder().url(url).header("Referer", referer)
         if (origin != null) builder.header("Origin", origin)
-        return JavGuruNetwork.sharedOkHttpClient.newCall(builder.build()).execute().use { resp ->
+        return JavGuruNetwork.get().sharedOkHttpClient.newCall(builder.build()).execute().use { resp ->
             if (!resp.isSuccessful) error("HTTP ${resp.code} for $url")
             Fetched(resp.body.string(), resp.request.url.toString())
         }

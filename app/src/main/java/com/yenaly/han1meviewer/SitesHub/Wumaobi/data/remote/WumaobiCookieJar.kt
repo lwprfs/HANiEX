@@ -96,7 +96,7 @@ class WumaobiCookieJar : CookieJar {
             val now = System.currentTimeMillis()
             cookieStore[host]?.values?.filter { it.expiresAt > now }?.let { cookies.addAll(it) }
         }
-        cookies.addAll(WumaobiCloudflareCookieManager.getOkHttpCookies(host))
+        cookies.addAll(WumaobiCloudflareCookieManager.get().getOkHttpCookies(host))
 
         val deduped = cookies.distinctBy { it.name to it.domain }
         Log.d(TAG, "loadForRequest: $host, cookies=${deduped.size}")
@@ -127,7 +127,7 @@ class WumaobiCookieJar : CookieJar {
         if (authChanged) persist()
 
         valid.firstOrNull { it.name == "cf_clearance" }?.let { cf ->
-            WumaobiCloudflareCookieManager.saveCloudflareCookie(
+            WumaobiCloudflareCookieManager.get().saveCloudflareCookie(
                 host,
                 "${cf.name}=${cf.value}"
             )
@@ -138,7 +138,7 @@ class WumaobiCookieJar : CookieJar {
     }
 
     fun clearCookies() {
-        WumaobiCloudflareCookieManager.clearAllCloudflareCookies()
+        WumaobiCloudflareCookieManager.get().clearAllCloudflareCookies()
         Log.d(TAG, "Cleared Wumaobi Cloudflare cookies")
     }
 }

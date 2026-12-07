@@ -46,7 +46,7 @@ object FuckingSessionStreamResolver {
             .header("Referer", pageUrl)
             .header("Accept", "text/html,application/xhtml+xml,*/*;q=0.8")
             .build()
-        val html = FuckingSessionNetwork.sharedOkHttpClient.newCall(request).execute().use { resp ->
+        val html = FuckingSessionNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
             if (!resp.isSuccessful) {
                 Log.w(TAG, "HTTP ${resp.code} for ${embedUrl.logHost()}")
                 return emptyList()

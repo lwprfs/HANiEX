@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.JavDock.cloudflare
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteNetworkEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
 import android.content.Context
 import com.yenaly.han1meviewer.SitesHub.JavDock.common.JavDockConstants
 import com.yenaly.han1meviewer.util.cloudflare.BaseCloudflareActivity
@@ -11,21 +16,28 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class JavDockCloudflareActivity : BaseCloudflareActivity() {
     override val tag = "JDCloudflareActivity"
-    override val cookieStore: CloudflareCookieStore get() = JavDockCloudflareCookieManager
+    override val cookieStore: CloudflareCookieStore get() = JavDockCloudflareCookieManager.get()
 }
 
-object JavDockCloudflareCookieManager : CloudflareCookieStore(
+@Singleton
+class JavDockCloudflareCookieManager @Inject constructor() : CloudflareCookieStore(
     tag = "JDCloudflareCookie",
     cookiePrefix = "jd_cf_cookie",
     expiryPrefix = "jd_cf_expiry",
-)
+) {
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): JavDockCloudflareCookieManager = SiteNetworkEntryPoint.get(applicationContext).javDockCloudflareCookieManager()
+    }
+}
 
 class JavDockCloudflareInterceptor(
     context: Context,
 ) : CloudflareChallengeInterceptor(
     context = context,
     tag = "JDCloudflareInterceptor",
-    cookieStore = JavDockCloudflareCookieManager,
+    cookieStore = JavDockCloudflareCookieManager.get(),
     manager = JavDockCloudflareManager,
     hostnames = { JavDockConstants.HOSTNAME },
     baseUrls = { listOf(JavDockConstants.BASE_URL) },
@@ -33,7 +45,7 @@ class JavDockCloudflareInterceptor(
 
 object JavDockCloudflareManager : CloudflareVerificationManager(
     tag = "JDCloudflareManager",
-    cookieStore = JavDockCloudflareCookieManager,
+    cookieStore = JavDockCloudflareCookieManager.get(),
     activityClass = JavDockCloudflareActivity::class.java,
     baseUrl = { JavDockConstants.BASE_URL },
 )

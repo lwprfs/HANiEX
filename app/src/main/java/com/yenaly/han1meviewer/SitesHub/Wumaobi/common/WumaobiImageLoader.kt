@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.Wumaobi.common
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
 import com.yenaly.han1meviewer.ui.component.ImageHttp
 import android.content.Context
 import android.util.Log
@@ -18,9 +23,11 @@ import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
 import java.util.concurrent.TimeUnit
 
-object WumaobiImageLoader {
+@Singleton
+class WumaobiImageLoader @Inject constructor(
+    private val wumaobiCloudflareCookieManager: WumaobiCloudflareCookieManager,
+) {
 
-    private const val TAG = "WumaobiImage"
 
     private fun isWumaobiHost(host: String): Boolean =
         WumaobiConstants.HOSTNAME.any { host == it || host.endsWith(".$it") }
@@ -31,7 +38,7 @@ object WumaobiImageLoader {
             .header("User-Agent", USER_AGENT)
             .header("Accept", "image/webp,image/apng,image/jpeg,image/png,*/*;q=0.8")
         val clearance = WumaobiConstants.HOSTNAME.firstNotNullOfOrNull {
-            WumaobiCloudflareCookieManager.getCloudflareCookie(it)
+            wumaobiCloudflareCookieManager.getCloudflareCookie(it)
         }
         if (clearance != null) builder.header("Cookie", "cf_clearance=$clearance")
         val request = builder.build()
@@ -88,5 +95,13 @@ object WumaobiImageLoader {
                 .build()
         )
         return builder.build()
+    }
+
+    companion object {
+        private const val TAG = "WumaobiImage"
+        private fun bridge(): WumaobiImageLoader =
+            SiteImageLoaderEntryPoint.get(applicationContext).wumaobiImageLoader()
+
+        fun get(context: Context): ImageLoader = bridge().get(context)
     }
 }

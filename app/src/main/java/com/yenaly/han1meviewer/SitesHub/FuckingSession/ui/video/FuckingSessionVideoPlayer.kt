@@ -55,5 +55,5 @@ fun FuckingSessionVideoPlayer(
     onQualitySelect = onQualitySelect,
     subtitleText = subtitleText,
     imageLoader = { FuckingSessionImageLoader.get(it) },
-    mpvReferer = referer.ifBlank { FuckingSessionNetwork.baseUrl.trimEnd('/') + "/" },
+    mpvReferer = referer.ifBlank { FuckingSessionNetwork.get().baseUrl.trimEnd('/') + "/" },
 )

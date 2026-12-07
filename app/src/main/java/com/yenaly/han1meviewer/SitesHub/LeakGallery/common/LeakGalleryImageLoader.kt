@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.LeakGallery.common
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
 import android.content.Context
 import coil3.ImageLoader
 import coil3.disk.DiskCache
@@ -14,7 +19,8 @@ import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
 import java.util.concurrent.TimeUnit
 
-object LeakGalleryImageLoader {
+@Singleton
+class LeakGalleryImageLoader @Inject constructor() {
 
     private fun isSiteHost(host: String): Boolean =
         host == "cdn.leakgallery.com" || LeakGalleryConstants.HOSTNAME.any { host == it || host.endsWith(".$it") }
@@ -80,4 +86,13 @@ object LeakGalleryImageLoader {
                     .build()
             )
             .build()
+
+    companion object {
+        private fun bridge(): LeakGalleryImageLoader =
+            SiteImageLoaderEntryPoint.get(applicationContext).leakGalleryImageLoader()
+
+        fun get(context: Context): ImageLoader = bridge().get(context)
+        fun downloadClient(): OkHttpClient = bridge().downloadClient()
+        fun downloadHeaders(referer: String? = null): Map<String, String> = bridge().downloadHeaders(referer)
+    }
 }

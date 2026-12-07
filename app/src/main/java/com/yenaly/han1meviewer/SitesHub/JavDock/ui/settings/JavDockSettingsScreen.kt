@@ -94,7 +94,7 @@ fun JavDockSettingsScreen(onBack: () -> Unit) {
                     else stringResource(R.string.javdock_cf_clear),
                     icon = Icons.Filled.CleaningServices,
                     onClick = {
-                        JavDockNetwork.clearCookies()
+                        JavDockNetwork.get().clearCookies()
                         cookiesCleared = true
                     },
                 )

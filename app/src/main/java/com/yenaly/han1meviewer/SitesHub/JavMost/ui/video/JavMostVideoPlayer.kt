@@ -55,5 +55,5 @@ fun JavMostVideoPlayer(
     onQualitySelect = onQualitySelect,
     subtitleText = subtitleText,
     imageLoader = { JavMostImageLoader.get(it) },
-    mpvReferer = referer.ifBlank { JavMostNetwork.baseUrl.trimEnd('/') + "/" },
+    mpvReferer = referer.ifBlank { JavMostNetwork.get().baseUrl.trimEnd('/') + "/" },
 )

@@ -74,7 +74,7 @@ class RouVideoCookieJar : CookieJar {
                 val value = part.substring(eq + 1).trim()
                 if (name.isEmpty()) return@forEach
                 if (name == "cf_clearance") {
-                    RouVideoCloudflareCookieManager.saveCloudflareCookie(host, "$name=$value")
+                    RouVideoCloudflareCookieManager.get().saveCloudflareCookie(host, "$name=$value")
                     return@forEach
                 }
                 val cookie = runCatching {
@@ -109,7 +109,7 @@ class RouVideoCookieJar : CookieJar {
             val now = System.currentTimeMillis()
             cookieStore[host]?.values?.filter { it.expiresAt > now }?.let { cookies.addAll(it) }
         }
-        cookies.addAll(RouVideoCloudflareCookieManager.getOkHttpCookies(host))
+        cookies.addAll(RouVideoCloudflareCookieManager.get().getOkHttpCookies(host))
 
         val deduped = cookies.distinctBy { it.name to it.domain }
         Log.d(TAG, "loadForRequest: $host, cookies=${deduped.size}")
@@ -140,7 +140,7 @@ class RouVideoCookieJar : CookieJar {
         if (authChanged) persist()
 
         valid.firstOrNull { it.name == "cf_clearance" }?.let { cf ->
-            RouVideoCloudflareCookieManager.saveCloudflareCookie(
+            RouVideoCloudflareCookieManager.get().saveCloudflareCookie(
                 host,
                 "${cf.name}=${cf.value}"
             )
@@ -153,7 +153,7 @@ class RouVideoCookieJar : CookieJar {
     fun clearCookies() {
         synchronized(lock) { cookieStore.clear() }
         persist()
-        RouVideoCloudflareCookieManager.clearAllCloudflareCookies()
+        RouVideoCloudflareCookieManager.get().clearAllCloudflareCookies()
         Log.d(TAG, "Cleared all RouVideo cookies")
     }
 }

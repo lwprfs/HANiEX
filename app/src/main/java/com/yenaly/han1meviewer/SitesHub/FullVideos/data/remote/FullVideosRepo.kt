@@ -20,7 +20,7 @@ object FullVideosRepo {
         for (attempt in 1..MAX_ATTEMPTS) {
             if (attempt > 1) delay(500L * (attempt - 1))
             try {
-                val response = FullVideosNetwork.service.get(url)
+                val response = FullVideosNetwork.get().service.get(url)
                 if (response.isSuccessful) {
                     val body = response.body()?.string().orEmpty()
                     if (body.isNotBlank()) return@withContext body

@@ -142,8 +142,8 @@ private tailrec fun Context.findHostActivity(): Activity? = when (this) {
 }
 
 private fun buildThotvidMediaSource(context: Context, url: String, referer: String): MediaSource {
-    val base = referer.ifBlank { ThotvidNetwork.baseUrl + "/" }
-    val http = OkHttpDataSource.Factory(ThotvidNetwork.sharedOkHttpClient)
+    val base = referer.ifBlank { ThotvidNetwork.get().baseUrl + "/" }
+    val http = OkHttpDataSource.Factory(ThotvidNetwork.get().sharedOkHttpClient)
         .setDefaultRequestProperties(hashMapOf("Referer" to base))
     val dsFactory = DefaultDataSource.Factory(context, http)
     val mediaItem = MediaItem.Builder().setUri(url).build()

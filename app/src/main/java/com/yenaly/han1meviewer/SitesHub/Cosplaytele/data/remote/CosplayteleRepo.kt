@@ -20,7 +20,7 @@ object CosplayteleRepo {
     }
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
-        val response = CosplayteleNetwork.service.get(url)
+        val response = CosplayteleNetwork.get().service.get(url)
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
         response.body()?.string().orEmpty()
     }
@@ -37,7 +37,7 @@ object CosplayteleRepo {
             .post(req.body.toRequestBody("application/json".toMediaType()))
             .build()
         val json = withContext(Dispatchers.IO) {
-            CosplayteleNetwork.sharedOkHttpClient.newCall(request).execute().use { resp ->
+            CosplayteleNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
                 if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}")
                 resp.body.string()
             }
@@ -84,7 +84,7 @@ object CosplayteleRepo {
             .post(body)
             .build()
         withContext(Dispatchers.IO) {
-            CosplayteleNetwork.sharedOkHttpClient.newCall(request).execute().use { resp ->
+            CosplayteleNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
                 if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}")
                 CosplayteleParser.parseAjaxSearch(resp.body.string())
             }

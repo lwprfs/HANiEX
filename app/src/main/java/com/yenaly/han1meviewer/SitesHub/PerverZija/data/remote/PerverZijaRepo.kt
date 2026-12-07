@@ -21,7 +21,7 @@ object PerverZijaRepo {
         for (attempt in 1..MAX_ATTEMPTS) {
             if (attempt > 1) delay(500L * (attempt - 1))
             try {
-                val response = PerverZijaNetwork.service.get(url)
+                val response = PerverZijaNetwork.get().service.get(url)
                 if (response.isSuccessful) {
                     val body = response.body()?.string().orEmpty()
                     if (body.isNotBlank()) return@withContext body

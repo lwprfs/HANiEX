@@ -55,5 +55,5 @@ fun XXXTubeVideoPlayer(
     onQualitySelect = onQualitySelect,
     subtitleText = subtitleText,
     imageLoader = { XXXTubeImageLoader.get(it) },
-    mpvReferer = referer.ifBlank { XXXTubeNetwork.baseUrl.trimEnd('/') + "/" },
+    mpvReferer = referer.ifBlank { XXXTubeNetwork.get().baseUrl.trimEnd('/') + "/" },
 )

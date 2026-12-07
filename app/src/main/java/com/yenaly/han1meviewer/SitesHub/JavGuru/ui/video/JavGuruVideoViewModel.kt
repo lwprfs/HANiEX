@@ -144,7 +144,7 @@ class JavGuruVideoViewModel @Inject constructor() : ViewModel() {
                     .getOrDefault(emptyList())
                 val stream = streams.firstOrNull() ?: continue
                 _referer.value = stream.referer
-                com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote.JavGuruNetwork
+                com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote.JavGuruNetwork.get()
                     .rememberStreamReferer(currentCode, stream.referer)
                 _playerState.update {
                     it.copy(

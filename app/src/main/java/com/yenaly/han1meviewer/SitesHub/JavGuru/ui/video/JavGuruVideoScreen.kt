@@ -152,9 +152,9 @@ private tailrec fun Context.findHostActivity(): Activity? = when (this) {
 }
 
 private fun buildJavGuruMediaSource(context: Context, url: String, referer: String): MediaSource {
-    val base = referer.ifBlank { JavGuruNetwork.baseUrl + "/" }
+    val base = referer.ifBlank { JavGuruNetwork.get().baseUrl + "/" }
     val origin = base.trimEnd('/')
-    val http = OkHttpDataSource.Factory(JavGuruNetwork.sharedOkHttpClient)
+    val http = OkHttpDataSource.Factory(JavGuruNetwork.get().sharedOkHttpClient)
         .setDefaultRequestProperties(
             hashMapOf(
                 "Referer" to base,

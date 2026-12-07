@@ -59,8 +59,8 @@ object BuonduaDownloads {
             urls = urls,
             segments = photoSegments(title),
             baseName = DownloadLayout.sanitize(title, "photo"),
-            client = BuonduaNetwork.streamClient,
-            headers = BuonduaNetwork.mediaHeaders(),
+            client = BuonduaNetwork.get().streamClient,
+            headers = BuonduaNetwork.get().mediaHeaders(),
         ) { result ->
             val msg = when (result) {
                 is SiteImageSaver.SaveResult.Saved ->
@@ -81,7 +81,7 @@ object BuonduaDownloads {
             url = url,
             segments = photoSegments(title),
             baseName = "photo_${index + 1}",
-            client = BuonduaNetwork.streamClient,
-            headers = BuonduaNetwork.mediaHeaders(),
+            client = BuonduaNetwork.get().streamClient,
+            headers = BuonduaNetwork.get().mediaHeaders(),
         )
 }

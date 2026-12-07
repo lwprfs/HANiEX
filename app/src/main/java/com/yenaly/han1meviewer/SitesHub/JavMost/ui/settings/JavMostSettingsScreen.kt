@@ -173,7 +173,7 @@ fun JavMostSettingsScreen(onBack: () -> Unit) {
                     else stringResource(R.string.javmost_cf_clear),
                     icon = Icons.Filled.CleaningServices,
                     onClick = {
-                        JavMostNetwork.clearCookies()
+                        JavMostNetwork.get().clearCookies()
                         cookiesCleared = true
                     },
                 )

@@ -169,8 +169,8 @@ private tailrec fun Context.findHostActivity(): Activity? = when (this) {
 }
 
 private fun buildHornySimpMediaSource(context: Context, url: String, referer: String): MediaSource {
-    val base = referer.ifBlank { HornySimpNetwork.baseUrl + "/" }
-    val http = OkHttpDataSource.Factory(HornySimpNetwork.sharedOkHttpClient)
+    val base = referer.ifBlank { HornySimpNetwork.get().baseUrl + "/" }
+    val http = OkHttpDataSource.Factory(HornySimpNetwork.get().sharedOkHttpClient)
         .setDefaultRequestProperties(hashMapOf("Referer" to base))
     val dsFactory = DefaultDataSource.Factory(context, http)
     val mediaItem = MediaItem.Builder().setUri(url).build()

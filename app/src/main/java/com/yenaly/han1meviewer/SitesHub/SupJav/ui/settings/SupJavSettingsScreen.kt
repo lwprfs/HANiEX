@@ -223,7 +223,7 @@ fun SupJavSettingsScreen(onBack: () -> Unit) {
                     else stringResource(R.string.supjav_cf_clear),
                     icon = Icons.Filled.CleaningServices,
                     onClick = {
-                        SupJavNetwork.clearCookies()
+                        SupJavNetwork.get().clearCookies()
                         cookiesCleared = true
                     },
                 )

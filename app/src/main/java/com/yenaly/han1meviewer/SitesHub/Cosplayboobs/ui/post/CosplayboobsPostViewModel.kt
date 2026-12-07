@@ -122,7 +122,7 @@ class CosplayboobsPostViewModel @Inject constructor(
             }
             _referer.value = stream.referer
             _origin.value = stream.origin
-            CosplayboobsNetwork.rememberStreamReferer(currentSlug, stream.referer)
+            CosplayboobsNetwork.get().rememberStreamReferer(currentSlug, stream.referer)
             _playerState.update {
                 it.copy(
                     url = stream.url,

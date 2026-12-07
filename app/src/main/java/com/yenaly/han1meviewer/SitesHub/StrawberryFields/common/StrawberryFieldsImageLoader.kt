@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.StrawberryFields.common
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
 import com.yenaly.han1meviewer.ui.component.ImageHttp
 import android.content.Context
 import coil3.ImageLoader
@@ -15,7 +20,8 @@ import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
 import java.util.concurrent.TimeUnit
 
-object StrawberryFieldsImageLoader {
+@Singleton
+class StrawberryFieldsImageLoader @Inject constructor() {
 
     private fun isSiteHost(host: String): Boolean =
         StrawberryFieldsConstants.HOSTNAME.any { host == it || host.endsWith(".$it") }
@@ -70,4 +76,13 @@ object StrawberryFieldsImageLoader {
                     .build()
             )
             .build()
+
+    companion object {
+        private fun bridge(): StrawberryFieldsImageLoader =
+            SiteImageLoaderEntryPoint.get(applicationContext).strawberryFieldsImageLoader()
+
+        fun get(context: Context): ImageLoader = bridge().get(context)
+        fun downloadClient(): OkHttpClient = bridge().downloadClient()
+        fun downloadHeaders(referer: String? = null): Map<String, String> = bridge().downloadHeaders(referer)
+    }
 }

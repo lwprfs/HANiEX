@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.FuckingSession.common
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
 import com.yenaly.han1meviewer.ui.component.ImageHttp
 import android.content.Context
 import android.util.Log
@@ -18,9 +23,12 @@ import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
 import java.util.concurrent.TimeUnit
 
-object FuckingSessionImageLoader {
+@Singleton
+class FuckingSessionImageLoader @Inject constructor(
+    private val fuckingSessionCloudflareCookieManager: FuckingSessionCloudflareCookieManager,
+    private val fuckingSessionNetwork: FuckingSessionNetwork,
+) {
 
-    private const val TAG = "FuckingSessionImage"
 
     private fun isFuckingSessionHost(host: String): Boolean =
         FuckingSessionConstants.HOSTNAME.any { host == it || host.endsWith(".$it") }
@@ -31,7 +39,7 @@ object FuckingSessionImageLoader {
             .header("User-Agent", USER_AGENT)
             .header("Accept", "image/webp,image/apng,image/jpeg,image/png,*/*;q=0.8")
         val clearance = FuckingSessionConstants.HOSTNAME.firstNotNullOfOrNull {
-            FuckingSessionCloudflareCookieManager.getCloudflareCookie(it)
+            fuckingSessionCloudflareCookieManager.getCloudflareCookie(it)
         }
         if (clearance != null) builder.header("Cookie", "cf_clearance=$clearance")
         val request = builder.build()
@@ -43,7 +51,7 @@ object FuckingSessionImageLoader {
     }
 
     private val fuckingSessionClient: OkHttpClient by lazy {
-        val builder = FuckingSessionNetwork.sharedOkHttpClient.newBuilder()
+        val builder = fuckingSessionNetwork.sharedOkHttpClient.newBuilder()
             .connectTimeout(20, TimeUnit.SECONDS)
             .dispatcher(ImageHttp.dispatcher())
             .readTimeout(30, TimeUnit.SECONDS)
@@ -88,5 +96,13 @@ object FuckingSessionImageLoader {
                 .build()
         )
         return builder.build()
+    }
+
+    companion object {
+        private const val TAG = "FuckingSessionImage"
+        private fun bridge(): FuckingSessionImageLoader =
+            SiteImageLoaderEntryPoint.get(applicationContext).fuckingSessionImageLoader()
+
+        fun get(context: Context): ImageLoader = bridge().get(context)
     }
 }

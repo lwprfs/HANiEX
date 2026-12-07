@@ -12,7 +12,7 @@ import java.io.IOException
 object BuonduaRepo {
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
-        val response = BuonduaNetwork.service.get(url)
+        val response = BuonduaNetwork.get().service.get(url)
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
         response.body()?.string().orEmpty()
     }
@@ -76,9 +76,9 @@ object BuonduaRepo {
         runCatching {
             val request = Request.Builder().url(url).get()
                 .header("Range", "bytes=0-1")
-                .apply { BuonduaNetwork.mediaHeaders().forEach { (k, v) -> header(k, v) } }
+                .apply { BuonduaNetwork.get().mediaHeaders().forEach { (k, v) -> header(k, v) } }
                 .build()
-            BuonduaNetwork.streamClient.newCall(request).execute().use { r ->
+            BuonduaNetwork.get().streamClient.newCall(request).execute().use { r ->
                 if (!(r.code == 200 || r.code == 206)) return@use false
                 val type = r.header("Content-Type").orEmpty().lowercase()
                 val disposition = r.header("Content-Disposition").orEmpty().lowercase()

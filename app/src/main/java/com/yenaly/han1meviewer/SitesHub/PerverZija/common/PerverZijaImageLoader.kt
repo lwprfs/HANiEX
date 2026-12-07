@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.PerverZija.common
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
 import com.yenaly.han1meviewer.ui.component.ImageHttp
 import android.content.Context
 import android.util.Log
@@ -18,9 +23,12 @@ import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
 import java.util.concurrent.TimeUnit
 
-object PerverZijaImageLoader {
+@Singleton
+class PerverZijaImageLoader @Inject constructor(
+    private val perverZijaCloudflareCookieManager: PerverZijaCloudflareCookieManager,
+    private val perverZijaNetwork: PerverZijaNetwork,
+) {
 
-    private const val TAG = "PerverZijaImage"
 
     private fun isPerverZijaHost(host: String): Boolean =
         PerverZijaConstants.HOSTNAME.any { host == it || host.endsWith(".$it") }
@@ -31,7 +39,7 @@ object PerverZijaImageLoader {
             .header("User-Agent", USER_AGENT)
             .header("Accept", "image/webp,image/apng,image/jpeg,image/png,*/*;q=0.8")
         val clearance = PerverZijaConstants.HOSTNAME.firstNotNullOfOrNull {
-            PerverZijaCloudflareCookieManager.getCloudflareCookie(it)
+            perverZijaCloudflareCookieManager.getCloudflareCookie(it)
         }
         if (clearance != null) builder.header("Cookie", "cf_clearance=$clearance")
         val request = builder.build()
@@ -43,7 +51,7 @@ object PerverZijaImageLoader {
     }
 
     private val perverZijaClient: OkHttpClient by lazy {
-        val builder = PerverZijaNetwork.sharedOkHttpClient.newBuilder()
+        val builder = perverZijaNetwork.sharedOkHttpClient.newBuilder()
             .connectTimeout(20, TimeUnit.SECONDS)
             .dispatcher(ImageHttp.dispatcher())
             .readTimeout(30, TimeUnit.SECONDS)
@@ -88,5 +96,13 @@ object PerverZijaImageLoader {
                 .build()
         )
         return builder.build()
+    }
+
+    companion object {
+        private const val TAG = "PerverZijaImage"
+        private fun bridge(): PerverZijaImageLoader =
+            SiteImageLoaderEntryPoint.get(applicationContext).perverZijaImageLoader()
+
+        fun get(context: Context): ImageLoader = bridge().get(context)
     }
 }

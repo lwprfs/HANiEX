@@ -12,7 +12,7 @@ import java.io.IOException
 object ThotvidRepo {
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
-        val response = ThotvidNetwork.service.get(url)
+        val response = ThotvidNetwork.get().service.get(url)
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
         response.body()?.string().orEmpty()
     }
@@ -33,7 +33,7 @@ object ThotvidRepo {
                 ?: throw IOException("Could not read video page")
         }
         parsed.sources.firstOrNull()?.referer?.takeIf { it.isNotBlank() }?.let {
-            ThotvidNetwork.rememberStreamReferer(code, it)
+            ThotvidNetwork.get().rememberStreamReferer(code, it)
         }
         parsed
     }

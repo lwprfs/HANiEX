@@ -17,7 +17,7 @@ import java.io.IOException
 object JavGuruRepo {
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
-        val response = JavGuruNetwork.service.get(url)
+        val response = JavGuruNetwork.get().service.get(url)
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
         response.body()?.string().orEmpty()
     }
@@ -82,7 +82,7 @@ object JavGuruRepo {
         nonceName: String,
     ): Result<Unit> = runCatching {
         withContext(Dispatchers.IO) {
-            val client = JavGuruNetwork.sharedOkHttpClient
+            val client = JavGuruNetwork.get().sharedOkHttpClient
             val url = JavGuruConstants.BASE_URL + AJAX_PATH
 
             fun call(fields: Map<String, String>): String {

@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.Coomer.common
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
 import com.yenaly.han1meviewer.ui.component.ImageHttp
 import android.content.Context
 import coil3.ImageLoader
@@ -15,7 +20,10 @@ import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
 import java.util.concurrent.TimeUnit
 
-object CoomerImageLoader {
+@Singleton
+class CoomerImageLoader @Inject constructor(
+    private val coomerNetwork: CoomerNetwork,
+) {
 
     private fun isSiteHost(host: String): Boolean =
         CoomerConstants.HOSTNAME.any { host == it || host.endsWith(".$it") }
@@ -40,7 +48,7 @@ object CoomerImageLoader {
     }
 
     private val siteClient: OkHttpClient by lazy {
-        CoomerNetwork.sharedOkHttpClient.newBuilder()
+        coomerNetwork.sharedOkHttpClient.newBuilder()
             .connectTimeout(20, TimeUnit.SECONDS)
             .dispatcher(ImageHttp.dispatcher())
             .readTimeout(30, TimeUnit.SECONDS)
@@ -86,4 +94,13 @@ object CoomerImageLoader {
                     .build()
             )
             .build()
+
+    companion object {
+        private fun bridge(): CoomerImageLoader =
+            SiteImageLoaderEntryPoint.get(applicationContext).coomerImageLoader()
+
+        fun get(context: Context): ImageLoader = bridge().get(context)
+        fun downloadClient(): OkHttpClient = bridge().downloadClient()
+        fun downloadHeaders(referer: String? = null): Map<String, String> = bridge().downloadHeaders(referer)
+    }
 }

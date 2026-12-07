@@ -22,8 +22,8 @@ object BlinkgirlDownloads {
             urls = urls,
             segments = photoSegments(title),
             baseName = DownloadLayout.sanitize(title, "photo"),
-            client = BlinkgirlNetwork.streamClient,
-            headers = BlinkgirlNetwork.mediaHeaders(),
+            client = BlinkgirlNetwork.get().streamClient,
+            headers = BlinkgirlNetwork.get().mediaHeaders(),
         ) { result ->
             val msg = when (result) {
                 is SiteImageSaver.SaveResult.Saved ->
@@ -44,7 +44,7 @@ object BlinkgirlDownloads {
             url = url,
             segments = photoSegments(title),
             baseName = "photo_${index + 1}",
-            client = BlinkgirlNetwork.streamClient,
-            headers = BlinkgirlNetwork.mediaHeaders(),
+            client = BlinkgirlNetwork.get().streamClient,
+            headers = BlinkgirlNetwork.get().mediaHeaders(),
         )
 }

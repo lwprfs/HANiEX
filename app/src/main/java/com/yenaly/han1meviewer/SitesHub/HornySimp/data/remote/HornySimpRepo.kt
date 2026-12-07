@@ -17,7 +17,7 @@ import java.io.IOException
 object HornySimpRepo {
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
-        val response = HornySimpNetwork.service.get(url)
+        val response = HornySimpNetwork.get().service.get(url)
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
         response.body()?.string().orEmpty()
     }
@@ -60,7 +60,7 @@ object HornySimpRepo {
         val key = q.lowercase()
         synchronized(suggestCache) { suggestCache[key] }?.let { return@runCatching it }
         val parsed = withContext(Dispatchers.IO) {
-            val response = HornySimpNetwork.service.getJson(HornySimpConstants.suggestUrl(q))
+            val response = HornySimpNetwork.get().service.getJson(HornySimpConstants.suggestUrl(q))
             if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
             HornySimpParser.parseSuggestions(response.body()?.string().orEmpty())
         }
@@ -87,7 +87,7 @@ object HornySimpRepo {
             HornySimpStreamResolver.resolve(parsed.embeds, parsed.pageUrl)
         }
         sources.firstOrNull()?.referer?.takeIf { it.isNotBlank() }?.let {
-            HornySimpNetwork.rememberStreamReferer(code, it)
+            HornySimpNetwork.get().rememberStreamReferer(code, it)
         }
         parsed.copy(sources = sources)
     }
@@ -98,7 +98,7 @@ object HornySimpRepo {
         nonce: String,
         pageUrl: String,
     ): HornySimpEngagement = withContext(Dispatchers.IO) {
-        val response = HornySimpNetwork.service.postJson(
+        val response = HornySimpNetwork.get().service.postJson(
             url = "${HornySimpConstants.BASE_URL}/wp-json/mng/v1/$endpoint",
             nonce = nonce,
             referer = pageUrl,

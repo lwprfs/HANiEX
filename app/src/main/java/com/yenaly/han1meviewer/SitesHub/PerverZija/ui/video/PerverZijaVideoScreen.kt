@@ -142,9 +142,9 @@ private tailrec fun Context.findHostActivity(): Activity? = when (this) {
 }
 
 private fun buildPerverZijaMediaSource(context: Context, url: String, referer: String): MediaSource {
-    val base = referer.ifBlank { PerverZijaNetwork.baseUrl + "/" }
+    val base = referer.ifBlank { PerverZijaNetwork.get().baseUrl + "/" }
     val origin = base.trimEnd('/')
-    val http = OkHttpDataSource.Factory(PerverZijaNetwork.streamClient)
+    val http = OkHttpDataSource.Factory(PerverZijaNetwork.get().streamClient)
         .setDefaultRequestProperties(
             hashMapOf(
                 "Referer" to base,

@@ -136,7 +136,7 @@ fun HentaiMamaVideoSettingsScreen(
                     summary = stringResource(R.string.hm_force_the_app_to_re_solve),
                     iconRes = R.drawable.baseline_hosts_24,
                     onClick = {
-                        HentaiMamaCloudflareCookieManager.clearAllCloudflareCookies()
+                        HentaiMamaCloudflareCookieManager.get().clearAllCloudflareCookies()
                         HentaiMamaCookieJar().clearCookies()
                         HentaiMamaNetwork.rebuildNetwork()
                     },

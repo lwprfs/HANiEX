@@ -12,7 +12,7 @@ import java.io.IOException
 object SupJavRepo {
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
-        val response = SupJavNetwork.service.get(url)
+        val response = SupJavNetwork.get().service.get(url)
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
         response.body()?.string().orEmpty()
     }

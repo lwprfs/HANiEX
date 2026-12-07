@@ -55,5 +55,5 @@ fun ThotvidVideoPlayer(
     onQualitySelect = onQualitySelect,
     subtitleText = subtitleText,
     imageLoader = { ThotvidImageLoader.get(it) },
-    mpvReferer = referer.ifBlank { ThotvidNetwork.baseUrl.trimEnd('/') + "/" },
+    mpvReferer = referer.ifBlank { ThotvidNetwork.get().baseUrl.trimEnd('/') + "/" },
 )

@@ -122,7 +122,7 @@ class CosplaytellePostViewModel @Inject constructor(
             }
             _referer.value = stream.referer
             _origin.value = stream.origin
-            CosplayteleNetwork.rememberStreamReferer(currentSlug, stream.referer)
+            CosplayteleNetwork.get().rememberStreamReferer(currentSlug, stream.referer)
             _playerState.update {
                 it.copy(
                     url = stream.url,

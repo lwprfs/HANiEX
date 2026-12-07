@@ -142,9 +142,9 @@ private tailrec fun Context.findHostActivity(): Activity? = when (this) {
 }
 
 private fun buildFullVideosMediaSource(context: Context, url: String, referer: String): MediaSource {
-    val base = referer.ifBlank { FullVideosNetwork.baseUrl + "/" }
+    val base = referer.ifBlank { FullVideosNetwork.get().baseUrl + "/" }
     val origin = base.trimEnd('/')
-    val http = OkHttpDataSource.Factory(FullVideosNetwork.streamClient)
+    val http = OkHttpDataSource.Factory(FullVideosNetwork.get().streamClient)
         .setDefaultRequestProperties(
             hashMapOf(
                 "Referer" to base,

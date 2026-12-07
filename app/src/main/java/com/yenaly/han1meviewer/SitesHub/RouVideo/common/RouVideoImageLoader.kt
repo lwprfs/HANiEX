@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.RouVideo.common
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
 import com.yenaly.han1meviewer.ui.component.ImageHttp
 import android.content.Context
 import coil3.ImageLoader
@@ -15,7 +20,8 @@ import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
 
-object RouVideoImageLoader {
+@Singleton
+class RouVideoImageLoader @Inject constructor() {
 
     private val refererInterceptor = Interceptor { chain ->
         chain.proceed(
@@ -73,4 +79,12 @@ object RouVideoImageLoader {
             )
             .crossfade(true)
             .build()
+
+    companion object {
+        private fun bridge(): RouVideoImageLoader =
+            SiteImageLoaderEntryPoint.get(applicationContext).rouVideoImageLoader()
+
+        fun isCoverUrl(url: HttpUrl): Boolean = bridge().isCoverUrl(url)
+        fun get(context: Context): ImageLoader = bridge().get(context)
+    }
 }

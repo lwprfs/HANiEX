@@ -104,7 +104,7 @@ fun CosplayboobsSettingsScreen(onBack: () -> Unit) {
                     ),
                     icon = Icons.Filled.CleaningServices,
                     onClick = {
-                        CosplayboobsNetwork.clearCookies()
+                        CosplayboobsNetwork.get().clearCookies()
                         cookiesCleared = true
                     },
                 )

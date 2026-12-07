@@ -111,7 +111,7 @@ object JavMostStreamResolver {
             .post(body)
             .build()
         return runCatching {
-            JavMostNetwork.sharedOkHttpClient.newCall(request).execute().use { resp ->
+            JavMostNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
                 if (!resp.isSuccessful) error("HTTP ${resp.code}")
                 val text = resp.body.string()
                 val json = JSONObject(text)
@@ -135,7 +135,7 @@ object JavMostStreamResolver {
         val builder = Request.Builder().url(url).header("Referer", referer)
         if (origin != null) builder.header("Origin", origin)
         extraHeaders.forEach { (k, v) -> builder.header(k, v) }
-        return JavMostNetwork.sharedOkHttpClient.newCall(builder.build()).execute().use { resp ->
+        return JavMostNetwork.get().sharedOkHttpClient.newCall(builder.build()).execute().use { resp ->
             if (!resp.isSuccessful) error("HTTP ${resp.code} for $url")
             Fetched(resp.body.string(), resp.request.url.toString())
         }
@@ -185,7 +185,7 @@ object JavMostStreamResolver {
                     .toRequestBody("application/json".toMediaType())
             )
             .build()
-        val body = JavMostNetwork.sharedOkHttpClient.newCall(request).execute().use { resp ->
+        val body = JavMostNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
             if (!resp.isSuccessful) error("HTTP ${resp.code}")
             resp.body.string()
         }
@@ -293,7 +293,7 @@ object JavMostStreamResolver {
             .header("Origin", origin)
             .post(FormBody.Builder().add("r", page).add("d", clean.toHttpUrlOrNull()?.host.orEmpty()).build())
             .build()
-        val json = JavMostNetwork.sharedOkHttpClient.newCall(request).execute().use { resp ->
+        val json = JavMostNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
             if (!resp.isSuccessful) error("HTTP ${resp.code}")
             JSONObject(resp.body.string())
         }

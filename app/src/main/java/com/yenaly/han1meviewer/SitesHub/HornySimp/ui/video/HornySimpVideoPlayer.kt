@@ -55,5 +55,5 @@ fun HornySimpVideoPlayer(
     onQualitySelect = onQualitySelect,
     subtitleText = subtitleText,
     imageLoader = { HornySimpImageLoader.get(it) },
-    mpvReferer = referer.ifBlank { HornySimpNetwork.baseUrl.trimEnd('/') + "/" },
+    mpvReferer = referer.ifBlank { HornySimpNetwork.get().baseUrl.trimEnd('/') + "/" },
 )

@@ -55,5 +55,5 @@ fun JavGuruVideoPlayer(
     onQualitySelect = onQualitySelect,
     subtitleText = subtitleText,
     imageLoader = { JavGuruImageLoader.get(it) },
-    mpvReferer = referer.ifBlank { JavGuruNetwork.baseUrl.trimEnd('/') + "/" },
+    mpvReferer = referer.ifBlank { JavGuruNetwork.get().baseUrl.trimEnd('/') + "/" },
 )

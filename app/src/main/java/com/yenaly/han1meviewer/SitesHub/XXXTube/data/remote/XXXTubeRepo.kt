@@ -12,7 +12,7 @@ import java.io.IOException
 object XXXTubeRepo {
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
-        val response = XXXTubeNetwork.service.get(url)
+        val response = XXXTubeNetwork.get().service.get(url)
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
         response.body()?.string().orEmpty()
     }
@@ -33,7 +33,7 @@ object XXXTubeRepo {
                 ?: throw IOException("Could not read video page")
         }
         parsed.sources.firstOrNull()?.referer?.takeIf { it.isNotBlank() }?.let {
-            XXXTubeNetwork.rememberStreamReferer(code, it)
+            XXXTubeNetwork.get().rememberStreamReferer(code, it)
         }
         parsed
     }

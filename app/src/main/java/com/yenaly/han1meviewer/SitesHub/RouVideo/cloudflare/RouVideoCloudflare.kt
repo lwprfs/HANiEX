@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.RouVideo.cloudflare
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteNetworkEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
 import android.content.Context
 import com.yenaly.han1meviewer.SitesHub.RouVideo.common.RouVideoConstants
 import com.yenaly.han1meviewer.util.cloudflare.BaseCloudflareActivity
@@ -11,21 +16,28 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class RouVideoCloudflareActivity : BaseCloudflareActivity() {
     override val tag = "RVCloudflareActivity"
-    override val cookieStore: CloudflareCookieStore get() = RouVideoCloudflareCookieManager
+    override val cookieStore: CloudflareCookieStore get() = RouVideoCloudflareCookieManager.get()
 }
 
-object RouVideoCloudflareCookieManager : CloudflareCookieStore(
+@Singleton
+class RouVideoCloudflareCookieManager @Inject constructor() : CloudflareCookieStore(
     tag = "RVCloudflareCookie",
     cookiePrefix = "rv_cf_cookie",
     expiryPrefix = "rv_cf_expiry",
-)
+) {
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): RouVideoCloudflareCookieManager = SiteNetworkEntryPoint.get(applicationContext).rouVideoCloudflareCookieManager()
+    }
+}
 
 class RouVideoCloudflareInterceptor(
     context: Context,
 ) : CloudflareChallengeInterceptor(
     context = context,
     tag = "RVCloudflareInterceptor",
-    cookieStore = RouVideoCloudflareCookieManager,
+    cookieStore = RouVideoCloudflareCookieManager.get(),
     manager = RouVideoCloudflareManager,
     hostnames = { RouVideoConstants.HOSTNAME },
     baseUrls = { listOf(RouVideoConstants.BASE_URL) },
@@ -33,7 +45,7 @@ class RouVideoCloudflareInterceptor(
 
 object RouVideoCloudflareManager : CloudflareVerificationManager(
     tag = "RVCloudflareManager",
-    cookieStore = RouVideoCloudflareCookieManager,
+    cookieStore = RouVideoCloudflareCookieManager.get(),
     activityClass = RouVideoCloudflareActivity::class.java,
     baseUrl = { RouVideoConstants.BASE_URL },
 )

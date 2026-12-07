@@ -173,7 +173,7 @@ fun JavGuruSettingsScreen(onBack: () -> Unit) {
                     else stringResource(R.string.javguru_cf_clear),
                     icon = Icons.Filled.CleaningServices,
                     onClick = {
-                        JavGuruNetwork.clearCookies()
+                        JavGuruNetwork.get().clearCookies()
                         cookiesCleared = true
                     },
                 )

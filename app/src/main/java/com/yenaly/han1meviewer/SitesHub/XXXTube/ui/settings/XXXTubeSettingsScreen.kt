@@ -94,7 +94,7 @@ fun XXXTubeSettingsScreen(onBack: () -> Unit) {
                     else stringResource(R.string.xxxtube_cf_clear),
                     icon = Icons.Filled.CleaningServices,
                     onClick = {
-                        XXXTubeNetwork.clearCookies()
+                        XXXTubeNetwork.get().clearCookies()
                         cookiesCleared = true
                     },
                 )

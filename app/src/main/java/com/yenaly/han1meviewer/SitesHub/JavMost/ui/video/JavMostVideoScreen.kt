@@ -147,9 +147,9 @@ private tailrec fun Context.findHostActivity(): Activity? = when (this) {
 }
 
 private fun buildJavMostMediaSource(context: Context, url: String, referer: String): MediaSource {
-    val base = referer.ifBlank { JavMostNetwork.baseUrl + "/" }
+    val base = referer.ifBlank { JavMostNetwork.get().baseUrl + "/" }
     val origin = base.trimEnd('/')
-    val http = OkHttpDataSource.Factory(JavMostNetwork.sharedOkHttpClient)
+    val http = OkHttpDataSource.Factory(JavMostNetwork.get().sharedOkHttpClient)
         .setDefaultRequestProperties(
             hashMapOf(
                 "Referer" to base,

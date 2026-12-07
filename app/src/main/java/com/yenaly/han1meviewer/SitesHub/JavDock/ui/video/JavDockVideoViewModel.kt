@@ -112,7 +112,7 @@ class JavDockVideoViewModel @Inject constructor() : ViewModel() {
     private fun applyStreams(streams: List<JavDockStream>, chosen: JavDockStream) {
         currentSources = streams
         _referer.value = chosen.referer
-        JavDockNetwork.rememberStreamReferer(currentCode, chosen.referer)
+        JavDockNetwork.get().rememberStreamReferer(currentCode, chosen.referer)
         _playerState.update {
             it.copy(
                 url = chosen.url,

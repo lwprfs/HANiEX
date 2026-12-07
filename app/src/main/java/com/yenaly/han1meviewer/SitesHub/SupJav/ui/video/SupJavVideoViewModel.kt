@@ -146,7 +146,7 @@ class SupJavVideoViewModel @Inject constructor() : ViewModel() {
                     .getOrDefault(emptyList())
                 val stream = streams.firstOrNull() ?: continue
                 _referer.value = stream.referer
-                com.yenaly.han1meviewer.SitesHub.SupJav.data.remote.SupJavNetwork
+                com.yenaly.han1meviewer.SitesHub.SupJav.data.remote.SupJavNetwork.get()
                     .rememberStreamReferer(currentCode, stream.referer)
                 _playerState.update {
                     it.copy(

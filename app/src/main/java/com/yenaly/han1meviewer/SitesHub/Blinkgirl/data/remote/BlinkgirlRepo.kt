@@ -12,7 +12,7 @@ import java.io.IOException
 object BlinkgirlRepo {
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
-        val response = BlinkgirlNetwork.service.get(url)
+        val response = BlinkgirlNetwork.get().service.get(url)
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
         response.body()?.string().orEmpty()
     }

@@ -103,7 +103,7 @@ class PerverZijaVideoViewModel @Inject constructor() : ViewModel() {
                 return@launch
             }
             _referer.value = chosen.referer
-            PerverZijaNetwork.rememberStreamReferer(currentCode, chosen.referer)
+            PerverZijaNetwork.get().rememberStreamReferer(currentCode, chosen.referer)
             _playerState.update {
                 it.copy(
                     url = chosen.url,

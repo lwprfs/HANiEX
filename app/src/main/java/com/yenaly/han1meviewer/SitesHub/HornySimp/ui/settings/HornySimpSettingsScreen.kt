@@ -94,7 +94,7 @@ fun HornySimpSettingsScreen(onBack: () -> Unit) {
                     else stringResource(R.string.hornysimp_cf_clear),
                     icon = Icons.Filled.CleaningServices,
                     onClick = {
-                        HornySimpNetwork.clearCookies()
+                        HornySimpNetwork.get().clearCookies()
                         cookiesCleared = true
                     },
                 )

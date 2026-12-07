@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.HornySimp.cloudflare
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteNetworkEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
 import android.content.Context
 import com.yenaly.han1meviewer.SitesHub.HornySimp.common.HornySimpConstants
 import com.yenaly.han1meviewer.util.cloudflare.BaseCloudflareActivity
@@ -11,21 +16,28 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class HornySimpCloudflareActivity : BaseCloudflareActivity() {
     override val tag = "HSimpCloudflareActivity"
-    override val cookieStore: CloudflareCookieStore get() = HornySimpCloudflareCookieManager
+    override val cookieStore: CloudflareCookieStore get() = HornySimpCloudflareCookieManager.get()
 }
 
-object HornySimpCloudflareCookieManager : CloudflareCookieStore(
+@Singleton
+class HornySimpCloudflareCookieManager @Inject constructor() : CloudflareCookieStore(
     tag = "HSimpCloudflareCookie",
     cookiePrefix = "hsimp_cf_cookie",
     expiryPrefix = "hsimp_cf_expiry",
-)
+) {
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): HornySimpCloudflareCookieManager = SiteNetworkEntryPoint.get(applicationContext).hornySimpCloudflareCookieManager()
+    }
+}
 
 class HornySimpCloudflareInterceptor(
     context: Context,
 ) : CloudflareChallengeInterceptor(
     context = context,
     tag = "HSimpCloudflareInterceptor",
-    cookieStore = HornySimpCloudflareCookieManager,
+    cookieStore = HornySimpCloudflareCookieManager.get(),
     manager = HornySimpCloudflareManager,
     hostnames = { HornySimpConstants.HOSTNAME },
     baseUrls = { listOf(HornySimpConstants.BASE_URL) },
@@ -33,7 +45,7 @@ class HornySimpCloudflareInterceptor(
 
 object HornySimpCloudflareManager : CloudflareVerificationManager(
     tag = "HSimpCloudflareManager",
-    cookieStore = HornySimpCloudflareCookieManager,
+    cookieStore = HornySimpCloudflareCookieManager.get(),
     activityClass = HornySimpCloudflareActivity::class.java,
     baseUrl = { HornySimpConstants.BASE_URL },
 )

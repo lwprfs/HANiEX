@@ -109,7 +109,7 @@ fun FullVideosSettingsScreen(onBack: () -> Unit) {
                     else stringResource(R.string.fullvideos_cf_clear),
                     icon = Icons.Filled.CleaningServices,
                     onClick = {
-                        FullVideosNetwork.clearCookies()
+                        FullVideosNetwork.get().clearCookies()
                         cookiesCleared = true
                     },
                 )

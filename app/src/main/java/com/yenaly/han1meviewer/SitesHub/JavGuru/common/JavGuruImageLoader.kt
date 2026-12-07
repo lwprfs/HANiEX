@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.JavGuru.common
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
 import com.yenaly.han1meviewer.ui.component.ImageHttp
 import android.content.Context
 import android.util.Log
@@ -18,9 +23,12 @@ import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
 import java.util.concurrent.TimeUnit
 
-object JavGuruImageLoader {
+@Singleton
+class JavGuruImageLoader @Inject constructor(
+    private val javGuruCloudflareCookieManager: JavGuruCloudflareCookieManager,
+    private val javGuruNetwork: JavGuruNetwork,
+) {
 
-    private const val TAG = "JavGuruImage"
 
     private fun isJavGuruHost(host: String): Boolean =
         (JavGuruConstants.HOSTNAME.toList() + JavGuruConstants.IMAGE_HOST_SUFFIXES)
@@ -32,7 +40,7 @@ object JavGuruImageLoader {
             .header("User-Agent", USER_AGENT)
             .header("Accept", "image/webp,image/apng,image/jpeg,image/png,*/*;q=0.8")
         val clearance = JavGuruConstants.HOSTNAME.firstNotNullOfOrNull {
-            JavGuruCloudflareCookieManager.getCloudflareCookie(it)
+            javGuruCloudflareCookieManager.getCloudflareCookie(it)
         }
         if (clearance != null) builder.header("Cookie", "cf_clearance=$clearance")
         val request = builder.build()
@@ -44,7 +52,7 @@ object JavGuruImageLoader {
     }
 
     private val javguruClient: OkHttpClient by lazy {
-        val builder = JavGuruNetwork.sharedOkHttpClient.newBuilder()
+        val builder = javGuruNetwork.sharedOkHttpClient.newBuilder()
             .connectTimeout(20, TimeUnit.SECONDS)
             .dispatcher(ImageHttp.dispatcher())
             .readTimeout(30, TimeUnit.SECONDS)
@@ -89,5 +97,13 @@ object JavGuruImageLoader {
                 .build()
         )
         return builder.build()
+    }
+
+    companion object {
+        private const val TAG = "JavGuruImage"
+        private fun bridge(): JavGuruImageLoader =
+            SiteImageLoaderEntryPoint.get(applicationContext).javGuruImageLoader()
+
+        fun get(context: Context): ImageLoader = bridge().get(context)
     }
 }

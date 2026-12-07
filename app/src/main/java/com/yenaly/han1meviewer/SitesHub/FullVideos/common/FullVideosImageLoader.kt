@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.FullVideos.common
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
 import com.yenaly.han1meviewer.ui.component.ImageHttp
 import android.content.Context
 import android.util.Log
@@ -18,9 +23,12 @@ import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
 import java.util.concurrent.TimeUnit
 
-object FullVideosImageLoader {
+@Singleton
+class FullVideosImageLoader @Inject constructor(
+    private val fullVideosCloudflareCookieManager: FullVideosCloudflareCookieManager,
+    private val fullVideosNetwork: FullVideosNetwork,
+) {
 
-    private const val TAG = "FullVideosImage"
 
     private fun isFullVideosHost(host: String): Boolean =
         FullVideosConstants.HOSTNAME.any { host == it || host.endsWith(".$it") }
@@ -31,7 +39,7 @@ object FullVideosImageLoader {
             .header("User-Agent", USER_AGENT)
             .header("Accept", "image/webp,image/apng,image/jpeg,image/png,*/*;q=0.8")
         val clearance = FullVideosConstants.HOSTNAME.firstNotNullOfOrNull {
-            FullVideosCloudflareCookieManager.getCloudflareCookie(it)
+            fullVideosCloudflareCookieManager.getCloudflareCookie(it)
         }
         if (clearance != null) builder.header("Cookie", "cf_clearance=$clearance")
         val request = builder.build()
@@ -43,7 +51,7 @@ object FullVideosImageLoader {
     }
 
     private val fullVideosClient: OkHttpClient by lazy {
-        val builder = FullVideosNetwork.sharedOkHttpClient.newBuilder()
+        val builder = fullVideosNetwork.sharedOkHttpClient.newBuilder()
             .connectTimeout(20, TimeUnit.SECONDS)
             .dispatcher(ImageHttp.dispatcher())
             .readTimeout(30, TimeUnit.SECONDS)
@@ -88,5 +96,13 @@ object FullVideosImageLoader {
                 .build()
         )
         return builder.build()
+    }
+
+    companion object {
+        private const val TAG = "FullVideosImage"
+        private fun bridge(): FullVideosImageLoader =
+            SiteImageLoaderEntryPoint.get(applicationContext).fullVideosImageLoader()
+
+        fun get(context: Context): ImageLoader = bridge().get(context)
     }
 }

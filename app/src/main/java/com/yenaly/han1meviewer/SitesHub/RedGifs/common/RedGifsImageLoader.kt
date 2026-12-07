@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.RedGifs.common
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
 import android.content.Context
 import coil3.ImageLoader
 import coil3.disk.DiskCache
@@ -9,7 +14,8 @@ import com.yenaly.han1meviewer.SitesHub.RedGifs.data.remote.RedGifsNetwork
 import okhttp3.Call
 import okio.Path.Companion.toOkioPath
 
-object RedGifsImageLoader {
+@Singleton
+class RedGifsImageLoader @Inject constructor() {
 
     private val callFactory = Call.Factory { request ->
         RedGifsNetwork.streamClient.newCall(request)
@@ -36,4 +42,11 @@ object RedGifsImageLoader {
             )
             .crossfade(true)
             .build()
+
+    companion object {
+        private fun bridge(): RedGifsImageLoader =
+            SiteImageLoaderEntryPoint.get(applicationContext).redGifsImageLoader()
+
+        fun get(context: Context): ImageLoader = bridge().get(context)
+    }
 }

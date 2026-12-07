@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.SupJav.common
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
 import com.yenaly.han1meviewer.ui.component.ImageHttp
 import android.content.Context
 import android.util.Log
@@ -18,10 +23,12 @@ import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
 import java.util.concurrent.TimeUnit
 
-object SupJavImageLoader {
+@Singleton
+class SupJavImageLoader @Inject constructor(
+    private val supJavCloudflareCookieManager: SupJavCloudflareCookieManager,
+    private val supJavNetwork: SupJavNetwork,
+) {
 
-    private const val TAG = "SupJavImage"
-    private const val JAVCHU_REFERER = "https://javchu.com/"
 
     private fun isSupJavHost(host: String): Boolean =
         SupJavConstants.HOSTNAME.any { host == it || host.endsWith(".$it") }
@@ -35,7 +42,7 @@ object SupJavImageLoader {
             .header("User-Agent", USER_AGENT)
             .header("Accept", "image/webp,image/apng,image/jpeg,image/png,*/*;q=0.8")
         val clearance = SupJavConstants.HOSTNAME.firstNotNullOfOrNull {
-            SupJavCloudflareCookieManager.getCloudflareCookie(it)
+            supJavCloudflareCookieManager.getCloudflareCookie(it)
         }
         if (clearance != null) builder.header("Cookie", "cf_clearance=$clearance")
         val request = builder.build()
@@ -47,7 +54,7 @@ object SupJavImageLoader {
     }
 
     private val supJavClient: OkHttpClient by lazy {
-        val builder = SupJavNetwork.sharedOkHttpClient.newBuilder()
+        val builder = supJavNetwork.sharedOkHttpClient.newBuilder()
             .connectTimeout(20, TimeUnit.SECONDS)
             .dispatcher(ImageHttp.dispatcher())
             .readTimeout(30, TimeUnit.SECONDS)
@@ -137,5 +144,15 @@ object SupJavImageLoader {
             )
         }
         return builder.build()
+    }
+
+    companion object {
+        private const val TAG = "SupJavImage"
+        private const val JAVCHU_REFERER = "https://javchu.com/"
+        private fun bridge(): SupJavImageLoader =
+            SiteImageLoaderEntryPoint.get(applicationContext).supJavImageLoader()
+
+        fun get(context: Context): ImageLoader = bridge().get(context)
+        fun buildGlobal(context: Context): ImageLoader = bridge().buildGlobal(context)
     }
 }

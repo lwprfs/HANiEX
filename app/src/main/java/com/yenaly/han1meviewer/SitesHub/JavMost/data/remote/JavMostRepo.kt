@@ -11,13 +11,13 @@ import java.io.IOException
 object JavMostRepo {
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
-        val response = JavMostNetwork.service.get(url)
+        val response = JavMostNetwork.get().service.get(url)
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
         response.body()?.string().orEmpty()
     }
 
     private suspend fun fetchJson(url: String): String = withContext(Dispatchers.IO) {
-        val response = JavMostNetwork.service.getAjax(url, "XMLHttpRequest")
+        val response = JavMostNetwork.get().service.getAjax(url, "XMLHttpRequest")
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
         response.body()?.string().orEmpty()
     }

@@ -114,7 +114,7 @@ class XHamsterCookieJar : CookieJar {
         val cookies = mutableListOf<Cookie>()
 
         cookies.addAll(cookiesFor(host))
-        cookies.addAll(XHamsterCloudflareCookieManager.getOkHttpCookies(host))
+        cookies.addAll(XHamsterCloudflareCookieManager.get().getOkHttpCookies(host))
         if (isSiteHost(host)) {
             cookies.add(
                 Cookie.Builder()
@@ -143,7 +143,7 @@ class XHamsterCookieJar : CookieJar {
         store(host, valid, expired)
 
         valid.firstOrNull { it.name == "cf_clearance" }?.let { cf ->
-            XHamsterCloudflareCookieManager.saveCloudflareCookie(
+            XHamsterCloudflareCookieManager.get().saveCloudflareCookie(
                 host,
                 "${cf.name}=${cf.value}"
             )
@@ -154,7 +154,7 @@ class XHamsterCookieJar : CookieJar {
 
     fun clearCookies() {
         clearAll()
-        XHamsterCloudflareCookieManager.clearAllCloudflareCookies()
+        XHamsterCloudflareCookieManager.get().clearAllCloudflareCookies()
         Log.d(TAG, "Cleared all XHamster cookies")
     }
 }

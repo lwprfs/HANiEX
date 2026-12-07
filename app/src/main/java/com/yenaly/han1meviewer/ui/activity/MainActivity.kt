@@ -476,7 +476,7 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
             }
 
             SiteType.SUPJAV -> {
-                SupJavNetwork.rebuildNetwork()
+                SupJavNetwork.get().rebuildNetwork()
             }
 
             SiteType.ROUVIDEO -> {
@@ -488,25 +488,25 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
             }
 
             SiteType.BUONDUA -> {
-                BuonduaNetwork.rebuildNetwork()
+                BuonduaNetwork.get().rebuildNetwork()
             }
 
             SiteType.BLINKGIRL -> {
-                BlinkgirlNetwork.rebuildNetwork()
+                BlinkgirlNetwork.get().rebuildNetwork()
             }
 
             SiteType.COSPLAYTELE -> {
-                CosplayteleNetwork.rebuildNetwork()
+                CosplayteleNetwork.get().rebuildNetwork()
             }
             SiteType.COSPLAYBOOBS -> {
-                CosplayboobsNetwork.rebuildNetwork()
+                CosplayboobsNetwork.get().rebuildNetwork()
             }
             SiteType.STRAWBERRYFIELDS -> {
                 StrawberryFieldsNetwork.rebuildNetwork()
             }
 
             SiteType.COOMER -> {
-                CoomerNetwork.rebuildNetwork()
+                CoomerNetwork.get().rebuildNetwork()
             }
 
             SiteType.LEAKGALLERY -> {
@@ -514,40 +514,40 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
             }
 
             SiteType.COSER -> {
-                CoserNetwork.rebuildNetwork()
+                CoserNetwork.get().rebuildNetwork()
             }
 
             SiteType.FULLVIDEOS -> {
-                FullVideosNetwork.rebuildNetwork()
+                FullVideosNetwork.get().rebuildNetwork()
             }
 
             SiteType.FUCKINGSESSION -> {
-                FuckingSessionNetwork.rebuildNetwork()
+                FuckingSessionNetwork.get().rebuildNetwork()
             }
             SiteType.HORNYSIMP -> {
-                HornySimpNetwork.rebuildNetwork()
+                HornySimpNetwork.get().rebuildNetwork()
             }
 
             SiteType.REDGIFS -> {
                 RedGifsNetwork.rebuildNetwork()
             }
             SiteType.XXXTUBE -> {
-                XXXTubeNetwork.rebuildNetwork()
+                XXXTubeNetwork.get().rebuildNetwork()
             }
             SiteType.THOTVID -> {
-                ThotvidNetwork.rebuildNetwork()
+                ThotvidNetwork.get().rebuildNetwork()
             }
             SiteType.JAVMOST -> {
-                JavMostNetwork.rebuildNetwork()
+                JavMostNetwork.get().rebuildNetwork()
             }
             SiteType.PERVERZIJA -> {
-                PerverZijaNetwork.rebuildNetwork()
+                PerverZijaNetwork.get().rebuildNetwork()
             }
             SiteType.JAVDOCK -> {
-                JavDockNetwork.rebuildNetwork()
+                JavDockNetwork.get().rebuildNetwork()
             }
             SiteType.JAVGURU -> {
-                JavGuruNetwork.rebuildNetwork()
+                JavGuruNetwork.get().rebuildNetwork()
             }
 
             SiteType.WUMAOBI -> {

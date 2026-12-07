@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.HornySimp.common
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
 import com.yenaly.han1meviewer.ui.component.ImageHttp
 import android.content.Context
 import android.util.Log
@@ -18,9 +23,12 @@ import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
 import java.util.concurrent.TimeUnit
 
-object HornySimpImageLoader {
+@Singleton
+class HornySimpImageLoader @Inject constructor(
+    private val hornySimpCloudflareCookieManager: HornySimpCloudflareCookieManager,
+    private val hornySimpNetwork: HornySimpNetwork,
+) {
 
-    private const val TAG = "HornySimpImage"
 
     private fun isHornySimpHost(host: String): Boolean =
         HornySimpConstants.HOSTNAME.any { host == it || host.endsWith(".$it") }
@@ -31,7 +39,7 @@ object HornySimpImageLoader {
             .header("User-Agent", USER_AGENT)
             .header("Accept", "image/webp,image/apng,image/jpeg,image/png,*/*;q=0.8")
         val clearance = HornySimpConstants.HOSTNAME.firstNotNullOfOrNull {
-            HornySimpCloudflareCookieManager.getCloudflareCookie(it)
+            hornySimpCloudflareCookieManager.getCloudflareCookie(it)
         }
         if (clearance != null) builder.header("Cookie", "cf_clearance=$clearance")
         val request = builder.build()
@@ -43,7 +51,7 @@ object HornySimpImageLoader {
     }
 
     private val hornySimpClient: OkHttpClient by lazy {
-        val builder = HornySimpNetwork.sharedOkHttpClient.newBuilder()
+        val builder = hornySimpNetwork.sharedOkHttpClient.newBuilder()
             .connectTimeout(20, TimeUnit.SECONDS)
             .dispatcher(ImageHttp.dispatcher())
             .readTimeout(30, TimeUnit.SECONDS)
@@ -88,5 +96,13 @@ object HornySimpImageLoader {
                 .build()
         )
         return builder.build()
+    }
+
+    companion object {
+        private const val TAG = "HornySimpImage"
+        private fun bridge(): HornySimpImageLoader =
+            SiteImageLoaderEntryPoint.get(applicationContext).hornySimpImageLoader()
+
+        fun get(context: Context): ImageLoader = bridge().get(context)
     }
 }

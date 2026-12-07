@@ -142,8 +142,8 @@ private tailrec fun Context.findHostActivity(): Activity? = when (this) {
 }
 
 private fun buildXXXTubeMediaSource(context: Context, url: String, referer: String): MediaSource {
-    val base = referer.ifBlank { XXXTubeNetwork.baseUrl + "/" }
-    val http = OkHttpDataSource.Factory(XXXTubeNetwork.sharedOkHttpClient)
+    val base = referer.ifBlank { XXXTubeNetwork.get().baseUrl + "/" }
+    val http = OkHttpDataSource.Factory(XXXTubeNetwork.get().sharedOkHttpClient)
         .setDefaultRequestProperties(hashMapOf("Referer" to base))
     val dsFactory = DefaultDataSource.Factory(context, http)
     val mediaItem = MediaItem.Builder().setUri(url).build()

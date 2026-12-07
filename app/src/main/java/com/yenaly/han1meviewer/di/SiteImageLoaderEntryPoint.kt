@@ -1,0 +1,70 @@
+package com.yenaly.han1meviewer.di
+
+import android.content.Context
+import com.yenaly.han1meviewer.SitesHub.Blinkgirl.common.BlinkgirlImageLoader
+import com.yenaly.han1meviewer.SitesHub.Buondua.common.BuonduaImageLoader
+import com.yenaly.han1meviewer.SitesHub.Coomer.common.CoomerImageLoader
+import com.yenaly.han1meviewer.SitesHub.Coser.common.CoserImageLoader
+import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.common.CosplayboobsImageLoader
+import com.yenaly.han1meviewer.SitesHub.Cosplaytele.common.CosplayteleImageLoader
+import com.yenaly.han1meviewer.SitesHub.FuckingSession.common.FuckingSessionImageLoader
+import com.yenaly.han1meviewer.SitesHub.FullVideos.common.FullVideosImageLoader
+import com.yenaly.han1meviewer.SitesHub.HentaiMama.common.HentaiMamaImageLoader
+import com.yenaly.han1meviewer.SitesHub.HornySimp.common.HornySimpImageLoader
+import com.yenaly.han1meviewer.SitesHub.JavDock.common.JavDockImageLoader
+import com.yenaly.han1meviewer.SitesHub.JavGuru.common.JavGuruImageLoader
+import com.yenaly.han1meviewer.SitesHub.JavMost.common.JavMostImageLoader
+import com.yenaly.han1meviewer.SitesHub.LeakGallery.common.LeakGalleryImageLoader
+import com.yenaly.han1meviewer.SitesHub.PerverZija.common.PerverZijaImageLoader
+import com.yenaly.han1meviewer.SitesHub.RedGifs.common.RedGifsImageLoader
+import com.yenaly.han1meviewer.SitesHub.RouVideo.common.RouVideoImageLoader
+import com.yenaly.han1meviewer.SitesHub.StrawberryFields.common.StrawberryFieldsImageLoader
+import com.yenaly.han1meviewer.SitesHub.SupJav.common.SupJavImageLoader
+import com.yenaly.han1meviewer.SitesHub.Thotvid.common.ThotvidImageLoader
+import com.yenaly.han1meviewer.SitesHub.Wumaobi.common.WumaobiImageLoader
+import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterImageLoader
+import com.yenaly.han1meviewer.SitesHub.XXXTube.common.XXXTubeImageLoader
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
+import dagger.hilt.android.EntryPointAccessors
+import dagger.hilt.components.SingletonComponent
+
+/**
+ * Bridge for per-site image loaders that are injectable but still called statically
+ * (`XImageLoader.get(context)`). Remove together with the companion forwarders.
+ */
+@EntryPoint
+@InstallIn(SingletonComponent::class)
+interface SiteImageLoaderEntryPoint {
+    fun blinkgirlImageLoader(): BlinkgirlImageLoader
+    fun buonduaImageLoader(): BuonduaImageLoader
+    fun coomerImageLoader(): CoomerImageLoader
+    fun coserImageLoader(): CoserImageLoader
+    fun cosplayboobsImageLoader(): CosplayboobsImageLoader
+    fun cosplayteleImageLoader(): CosplayteleImageLoader
+    fun fuckingSessionImageLoader(): FuckingSessionImageLoader
+    fun fullVideosImageLoader(): FullVideosImageLoader
+    fun hentaiMamaImageLoader(): HentaiMamaImageLoader
+    fun hornySimpImageLoader(): HornySimpImageLoader
+    fun javDockImageLoader(): JavDockImageLoader
+    fun javGuruImageLoader(): JavGuruImageLoader
+    fun javMostImageLoader(): JavMostImageLoader
+    fun leakGalleryImageLoader(): LeakGalleryImageLoader
+    fun perverZijaImageLoader(): PerverZijaImageLoader
+    fun redGifsImageLoader(): RedGifsImageLoader
+    fun rouVideoImageLoader(): RouVideoImageLoader
+    fun strawberryFieldsImageLoader(): StrawberryFieldsImageLoader
+    fun supJavImageLoader(): SupJavImageLoader
+    fun thotvidImageLoader(): ThotvidImageLoader
+    fun wumaobiImageLoader(): WumaobiImageLoader
+    fun xHamsterImageLoader(): XHamsterImageLoader
+    fun xXXTubeImageLoader(): XXXTubeImageLoader
+
+    companion object {
+        fun get(context: Context): SiteImageLoaderEntryPoint =
+            EntryPointAccessors.fromApplication(
+                context.applicationContext,
+                SiteImageLoaderEntryPoint::class.java,
+            )
+    }
+}

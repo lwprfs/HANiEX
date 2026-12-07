@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.Thotvid.common
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
 import com.yenaly.han1meviewer.ui.component.ImageHttp
 import android.content.Context
 import android.util.Log
@@ -18,9 +23,12 @@ import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
 import java.util.concurrent.TimeUnit
 
-object ThotvidImageLoader {
+@Singleton
+class ThotvidImageLoader @Inject constructor(
+    private val thotvidCloudflareCookieManager: ThotvidCloudflareCookieManager,
+    private val thotvidNetwork: ThotvidNetwork,
+) {
 
-    private const val TAG = "ThotvidImage"
 
     private fun isThotvidHost(host: String): Boolean =
         ThotvidConstants.HOSTNAME.any { host == it || host.endsWith(".$it") }
@@ -31,7 +39,7 @@ object ThotvidImageLoader {
             .header("User-Agent", USER_AGENT)
             .header("Accept", "image/webp,image/apng,image/jpeg,image/png,*/*;q=0.8")
         val clearance = ThotvidConstants.HOSTNAME.firstNotNullOfOrNull {
-            ThotvidCloudflareCookieManager.getCloudflareCookie(it)
+            thotvidCloudflareCookieManager.getCloudflareCookie(it)
         }
         if (clearance != null) builder.header("Cookie", "cf_clearance=$clearance")
         val request = builder.build()
@@ -43,7 +51,7 @@ object ThotvidImageLoader {
     }
 
     private val thotvidClient: OkHttpClient by lazy {
-        val builder = ThotvidNetwork.sharedOkHttpClient.newBuilder()
+        val builder = thotvidNetwork.sharedOkHttpClient.newBuilder()
             .connectTimeout(20, TimeUnit.SECONDS)
             .dispatcher(ImageHttp.dispatcher())
             .readTimeout(30, TimeUnit.SECONDS)
@@ -88,5 +96,13 @@ object ThotvidImageLoader {
                 .build()
         )
         return builder.build()
+    }
+
+    companion object {
+        private const val TAG = "ThotvidImage"
+        private fun bridge(): ThotvidImageLoader =
+            SiteImageLoaderEntryPoint.get(applicationContext).thotvidImageLoader()
+
+        fun get(context: Context): ImageLoader = bridge().get(context)
     }
 }

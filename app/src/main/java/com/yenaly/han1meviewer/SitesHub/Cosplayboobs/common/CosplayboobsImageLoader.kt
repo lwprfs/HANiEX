@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.Cosplayboobs.common
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
 import com.yenaly.han1meviewer.ui.component.ImageHttp
 import android.content.Context
 import coil3.ImageLoader
@@ -17,7 +22,11 @@ import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
 import java.util.concurrent.TimeUnit
 
-object CosplayboobsImageLoader {
+@Singleton
+class CosplayboobsImageLoader @Inject constructor(
+    private val cosplayboobsCloudflareCookieManager: CosplayboobsCloudflareCookieManager,
+    private val cosplayboobsNetwork: CosplayboobsNetwork,
+) {
 
     private fun isSiteHost(host: String): Boolean =
         CosplayboobsConstants.HOSTNAME.any { host == it || host.endsWith(".$it") }
@@ -30,14 +39,14 @@ object CosplayboobsImageLoader {
         builder.header("User-Agent", USER_AGENT)
             .header("Accept", "image/webp,image/apng,image/jpeg,image/png,*/*;q=0.8")
         val clearance = CosplayboobsConstants.HOSTNAME.firstNotNullOfOrNull {
-            CosplayboobsCloudflareCookieManager.getCloudflareCookie(it)
+            cosplayboobsCloudflareCookieManager.getCloudflareCookie(it)
         }
         if (clearance != null) builder.header("Cookie", "cf_clearance=$clearance")
         chain.proceed(builder.build())
     }
 
     private val siteClient: OkHttpClient by lazy {
-        val builder = CosplayboobsNetwork.sharedOkHttpClient.newBuilder()
+        val builder = cosplayboobsNetwork.sharedOkHttpClient.newBuilder()
             .connectTimeout(20, TimeUnit.SECONDS)
             .dispatcher(ImageHttp.dispatcher())
             .readTimeout(30, TimeUnit.SECONDS)
@@ -83,4 +92,13 @@ object CosplayboobsImageLoader {
                     .build()
             )
             .build()
+
+    companion object {
+        private fun bridge(): CosplayboobsImageLoader =
+            SiteImageLoaderEntryPoint.get(applicationContext).cosplayboobsImageLoader()
+
+        fun get(context: Context): ImageLoader = bridge().get(context)
+        fun downloadClient(): OkHttpClient = bridge().downloadClient()
+        fun downloadHeaders(referer: String? = null): Map<String, String> = bridge().downloadHeaders(referer)
+    }
 }

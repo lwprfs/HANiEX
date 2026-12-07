@@ -143,8 +143,8 @@ private tailrec fun Context.findHostActivity(): Activity? = when (this) {
 }
 
 private fun buildFuckingSessionMediaSource(context: Context, url: String, referer: String): MediaSource {
-    val base = referer.ifBlank { FuckingSessionNetwork.baseUrl + "/" }
-    val http = OkHttpDataSource.Factory(FuckingSessionNetwork.sharedOkHttpClient)
+    val base = referer.ifBlank { FuckingSessionNetwork.get().baseUrl + "/" }
+    val http = OkHttpDataSource.Factory(FuckingSessionNetwork.get().sharedOkHttpClient)
         .setDefaultRequestProperties(hashMapOf("Referer" to base))
     val dsFactory = DefaultDataSource.Factory(context, http)
     val mediaItem = MediaItem.Builder().setUri(url).build()

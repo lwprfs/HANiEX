@@ -49,7 +49,7 @@ object PerverZijaStreamResolver {
                     html.substring(at, minOf(html.length, at + 300)).replace(Regex("\\s+"), " "))
                 emptyList()
             } else {
-                val client = PerverZijaNetwork.sharedOkHttpClient
+                val client = PerverZijaNetwork.get().sharedOkHttpClient
                 val key = PerverZijaXsftk.fetchKey(client, clean, origin, boot)
                 val manifest = PerverZijaXsftk.fetchManifest(client, clean, origin, boot)
                 when {
@@ -134,7 +134,7 @@ object PerverZijaStreamResolver {
         if (isDataUri(url)) return decodeDataUri(url)
         val builder = Request.Builder().url(url).header("Referer", referer)
         if (origin != null) builder.header("Origin", origin)
-        return PerverZijaNetwork.sharedOkHttpClient.newCall(builder.build()).execute().use { resp ->
+        return PerverZijaNetwork.get().sharedOkHttpClient.newCall(builder.build()).execute().use { resp ->
             if (!resp.isSuccessful) error("HTTP ${resp.code} for $url")
             resp.body.string()
         }

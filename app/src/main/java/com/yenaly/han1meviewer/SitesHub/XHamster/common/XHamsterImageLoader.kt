@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.XHamster.common
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
 import com.yenaly.han1meviewer.ui.component.ImageHttp
 import android.content.Context
 import coil3.ImageLoader
@@ -15,7 +20,8 @@ import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
 
-object XHamsterImageLoader {
+@Singleton
+class XHamsterImageLoader @Inject constructor() {
 
     private val refererInterceptor = Interceptor { chain ->
         chain.proceed(
@@ -77,4 +83,14 @@ object XHamsterImageLoader {
             )
             .crossfade(true)
             .build()
+
+    companion object {
+        private fun bridge(): XHamsterImageLoader =
+            SiteImageLoaderEntryPoint.get(applicationContext).xHamsterImageLoader()
+
+        fun downloadClient(): OkHttpClient = bridge().downloadClient()
+        fun isCoverUrl(url: HttpUrl): Boolean = bridge().isCoverUrl(url)
+        fun isCdnHost(host: String): Boolean = bridge().isCdnHost(host)
+        fun get(context: Context): ImageLoader = bridge().get(context)
+    }
 }

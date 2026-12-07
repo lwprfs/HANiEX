@@ -94,8 +94,8 @@ private tailrec fun Context.findHostActivity(): Activity? = when (this) {
 }
 
 private fun buildVideoSource(context: Context, url: String): MediaSource {
-    val http = OkHttpDataSource.Factory(BuonduaNetwork.streamClient)
-        .setDefaultRequestProperties(BuonduaNetwork.mediaHeaders())
+    val http = OkHttpDataSource.Factory(BuonduaNetwork.get().streamClient)
+        .setDefaultRequestProperties(BuonduaNetwork.get().mediaHeaders())
     val dsFactory = DefaultDataSource.Factory(context, http)
     return ProgressiveMediaSource.Factory(dsFactory)
         .createMediaSource(MediaItem.Builder().setUri(url).build())

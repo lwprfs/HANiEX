@@ -15,7 +15,7 @@ object CoomerRepo {
     }
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
-        val response = CoomerNetwork.service.get(url)
+        val response = CoomerNetwork.get().service.get(url)
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
         response.body()?.string().orEmpty()
     }

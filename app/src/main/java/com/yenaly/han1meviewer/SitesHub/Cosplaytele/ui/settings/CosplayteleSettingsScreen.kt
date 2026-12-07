@@ -104,7 +104,7 @@ fun CosplayteleSettingsScreen(onBack: () -> Unit) {
                     ),
                     icon = Icons.Filled.CleaningServices,
                     onClick = {
-                        CosplayteleNetwork.clearCookies()
+                        CosplayteleNetwork.get().clearCookies()
                         cookiesCleared = true
                     },
                 )

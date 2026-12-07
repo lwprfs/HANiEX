@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.JavDock.common
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
 import com.yenaly.han1meviewer.ui.component.ImageHttp
 import android.content.Context
 import android.util.Log
@@ -18,9 +23,12 @@ import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
 import java.util.concurrent.TimeUnit
 
-object JavDockImageLoader {
+@Singleton
+class JavDockImageLoader @Inject constructor(
+    private val javDockCloudflareCookieManager: JavDockCloudflareCookieManager,
+    private val javDockNetwork: JavDockNetwork,
+) {
 
-    private const val TAG = "JavDockImage"
 
     private fun isJavDockHost(host: String): Boolean =
         JavDockConstants.HOSTNAME.any { host == it || host.endsWith(".$it") }
@@ -31,7 +39,7 @@ object JavDockImageLoader {
             .header("User-Agent", USER_AGENT)
             .header("Accept", "image/webp,image/apng,image/jpeg,image/png,*/*;q=0.8")
         val clearance = JavDockConstants.HOSTNAME.firstNotNullOfOrNull {
-            JavDockCloudflareCookieManager.getCloudflareCookie(it)
+            javDockCloudflareCookieManager.getCloudflareCookie(it)
         }
         if (clearance != null) builder.header("Cookie", "cf_clearance=$clearance")
         val request = builder.build()
@@ -43,7 +51,7 @@ object JavDockImageLoader {
     }
 
     private val javDockClient: OkHttpClient by lazy {
-        val builder = JavDockNetwork.sharedOkHttpClient.newBuilder()
+        val builder = javDockNetwork.sharedOkHttpClient.newBuilder()
             .connectTimeout(20, TimeUnit.SECONDS)
             .dispatcher(ImageHttp.dispatcher())
             .readTimeout(30, TimeUnit.SECONDS)
@@ -88,5 +96,13 @@ object JavDockImageLoader {
                 .build()
         )
         return builder.build()
+    }
+
+    companion object {
+        private const val TAG = "JavDockImage"
+        private fun bridge(): JavDockImageLoader =
+            SiteImageLoaderEntryPoint.get(applicationContext).javDockImageLoader()
+
+        fun get(context: Context): ImageLoader = bridge().get(context)
     }
 }

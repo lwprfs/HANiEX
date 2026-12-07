@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.HentaiMama.common
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
 import android.content.Context
 import coil3.ImageLoader
 import coil3.disk.DiskCache
@@ -14,7 +19,8 @@ import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
 import java.util.concurrent.TimeUnit
 
-object HentaiMamaImageLoader {
+@Singleton
+class HentaiMamaImageLoader @Inject constructor() {
 
     @Volatile
     private var cachedBase: OkHttpClient? = null
@@ -76,5 +82,13 @@ object HentaiMamaImageLoader {
         synchronized(this) {
             instance = null
         }
+    }
+
+    companion object {
+        private fun bridge(): HentaiMamaImageLoader =
+            SiteImageLoaderEntryPoint.get(applicationContext).hentaiMamaImageLoader()
+
+        fun get(context: Context): ImageLoader = bridge().get(context)
+        fun reset() = bridge().reset()
     }
 }
