@@ -229,7 +229,6 @@ fun ThotvidVideoScreen(
     val exoPlayer = remember { mutableStateOf<ExoPlayer?>(null) }
     val currentMediaUrl = remember { mutableStateOf<String?>(null) }
 
-    ThotvidHistoryRepo.init(context)
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -312,7 +311,7 @@ fun ThotvidVideoScreen(
     }
 
     LaunchedEffect(videoCode, resumePosition) {
-        val history = withContext(Dispatchers.IO) { ThotvidHistoryRepo.getByVideoCode(videoCode) }
+        val history = withContext(Dispatchers.IO) { ThotvidHistoryRepo.get().getByVideoCode(videoCode) }
         pendingResume = when {
             resumePosition > 0L -> resumePosition
             history != null && history.lastPosition > RESUME_THRESHOLD_MS &&
@@ -346,7 +345,7 @@ fun ThotvidVideoScreen(
             if (total > 0L && pos > 0L && delta in 0L..DELTA_GUARD_MS) {
                 withContext(Dispatchers.IO) {
                     runCatching {
-                        ThotvidHistoryRepo.upsertWatchProgress(
+                        ThotvidHistoryRepo.get().upsertWatchProgress(
                             videoCode = videoCode,
                             title = detail.title,
                             coverUrl = detail.coverUrl,

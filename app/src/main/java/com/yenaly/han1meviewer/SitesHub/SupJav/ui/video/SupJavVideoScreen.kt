@@ -237,7 +237,6 @@ fun SupJavVideoScreen(
     val exoPlayer = remember { mutableStateOf<ExoPlayer?>(null) }
     val currentMediaUrl = remember { mutableStateOf<String?>(null) }
 
-    SupJavHistoryRepo.init(context)
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -320,7 +319,7 @@ fun SupJavVideoScreen(
     }
 
     LaunchedEffect(videoCode, resumePosition) {
-        val history = withContext(Dispatchers.IO) { SupJavHistoryRepo.getByVideoCode(videoCode) }
+        val history = withContext(Dispatchers.IO) { SupJavHistoryRepo.get().getByVideoCode(videoCode) }
         pendingResume = when {
             resumePosition > 0L -> resumePosition
             history != null && history.lastPosition > RESUME_THRESHOLD_MS &&
@@ -354,7 +353,7 @@ fun SupJavVideoScreen(
             if (total > 0L && pos > 0L && delta in 0L..DELTA_GUARD_MS) {
                 withContext(Dispatchers.IO) {
                     runCatching {
-                        SupJavHistoryRepo.upsertWatchProgress(
+                        SupJavHistoryRepo.get().upsertWatchProgress(
                             videoCode = videoCode,
                             title = detail.title,
                             coverUrl = detail.coverUrl,

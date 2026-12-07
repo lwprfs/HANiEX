@@ -17,15 +17,14 @@ fun XXXTubeHistoryScreen(
     onNavigateToVideo: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    XXXTubeHistoryRepo.init(LocalContext.current)
-    val entries = remember { XXXTubeHistoryRepo.loadAll().map { list -> list.map { it.toEntry() } } }
+    val entries = remember { XXXTubeHistoryRepo.get().loadAll().map { list -> list.map { it.toEntry() } } }
     SiteHistoryScreen(
         site = SiteType.XXXTUBE,
         entries = entries,
         emptyHint = R.string.xxxtube_no_history,
         imageLoader = { XXXTubeImageLoader.get(it) },
-        onDeleteAll = { XXXTubeHistoryRepo.deleteAll() },
-        onDelete = { XXXTubeHistoryRepo.deleteByVideoCode(it) },
+        onDeleteAll = { XXXTubeHistoryRepo.get().deleteAll() },
+        onDelete = { XXXTubeHistoryRepo.get().deleteByVideoCode(it) },
         onNavigateToVideo = onNavigateToVideo,
         onBack = onBack,
     )

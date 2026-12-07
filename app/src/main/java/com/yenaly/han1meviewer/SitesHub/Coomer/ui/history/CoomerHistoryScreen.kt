@@ -17,15 +17,14 @@ fun CoomerHistoryScreen(
     onNavigateToPost: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    CoomerHistoryRepo.init(LocalContext.current)
-    val entries = remember { CoomerHistoryRepo.loadAll().map { list -> list.map { it.toEntry() } } }
+    val entries = remember { CoomerHistoryRepo.get().loadAll().map { list -> list.map { it.toEntry() } } }
     SiteHistoryScreen(
         site = SiteType.COOMER,
         entries = entries,
         emptyHint = R.string.coomer_no_history,
         imageLoader = { CoomerImageLoader.get(it) },
-        onDeleteAll = { CoomerHistoryRepo.deleteAll() },
-        onDelete = { CoomerHistoryRepo.deleteByVideoCode(it) },
+        onDeleteAll = { CoomerHistoryRepo.get().deleteAll() },
+        onDelete = { CoomerHistoryRepo.get().deleteByVideoCode(it) },
         onNavigateToVideo = onNavigateToPost,
         onBack = onBack,
     )

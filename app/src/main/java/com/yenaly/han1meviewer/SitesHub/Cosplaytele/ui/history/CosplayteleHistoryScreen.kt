@@ -17,15 +17,14 @@ fun CosplayteleHistoryScreen(
     onNavigateToPost: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    CosplayteleHistoryRepo.init(LocalContext.current)
-    val entries = remember { CosplayteleHistoryRepo.loadAll().map { list -> list.map { it.toEntry() } } }
+    val entries = remember { CosplayteleHistoryRepo.get().loadAll().map { list -> list.map { it.toEntry() } } }
     SiteHistoryScreen(
         site = SiteType.COSPLAYTELE,
         entries = entries,
         emptyHint = R.string.cosplaytele_no_history,
         imageLoader = { CosplayteleImageLoader.get(it) },
-        onDeleteAll = { CosplayteleHistoryRepo.deleteAll() },
-        onDelete = { CosplayteleHistoryRepo.deleteByVideoCode(it) },
+        onDeleteAll = { CosplayteleHistoryRepo.get().deleteAll() },
+        onDelete = { CosplayteleHistoryRepo.get().deleteByVideoCode(it) },
         onNavigateToVideo = onNavigateToPost,
         onBack = onBack,
     )

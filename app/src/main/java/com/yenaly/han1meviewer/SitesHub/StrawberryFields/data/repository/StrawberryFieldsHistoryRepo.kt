@@ -1,6 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.repository
 
-import android.content.Context
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteRepoEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
 import com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.local.StrawberryFieldsDatabase
 import com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.local.StrawberryFieldsHistoryDao
 import com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.local.StrawberryFieldsHistoryEntity
@@ -10,25 +14,14 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-object StrawberryFieldsHistoryRepo {
+@Singleton
+class StrawberryFieldsHistoryRepo @Inject constructor(
+    private val dao: StrawberryFieldsHistoryDao,
+) {
 
-    @Volatile private var isInitialized = false
-    @Volatile private lateinit var appContext: Context
     private val writeMutex = Mutex()
 
-    fun init(context: Context) {
-        if (isInitialized) return
-        synchronized(this) {
-            if (isInitialized) return
-            appContext = context.applicationContext
-            isInitialized = true
-        }
-    }
 
-    private val dao: StrawberryFieldsHistoryDao by lazy {
-        check(isInitialized) { "StrawberryFieldsHistoryRepo not initialized" }
-        StrawberryFieldsDatabase.getInstance(appContext).strawberryFieldsHistoryDao()
-    }
 
     fun loadAll(): Flow<List<StrawberryFieldsHistoryEntity>> = dao.loadAll()
 
@@ -102,5 +95,10 @@ object StrawberryFieldsHistoryRepo {
             }
             dao.insertOrUpdate(history)
         }
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): StrawberryFieldsHistoryRepo = SiteRepoEntryPoint.get(applicationContext).strawberryFieldsHistoryRepo()
     }
 }

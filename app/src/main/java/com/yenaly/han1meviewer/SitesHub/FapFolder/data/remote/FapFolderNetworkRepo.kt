@@ -844,7 +844,7 @@ object FapFolderNetworkRepo {
                 com.yenaly.han1meviewer.SitesHub.FapFolder.data.model.PostVariant.VIDEO
             )
             runCatching {
-                FapFolderHistoryRepo.saveProgress(
+                FapFolderHistoryRepo.get().saveProgress(
                     postId = post.postId,
                     title = post.bodyPlain.take(120).ifBlank { "FapFolder post" },
                     coverUrl = post.primaryImage?.fullUrl

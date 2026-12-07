@@ -185,7 +185,6 @@ fun CosplayboobsPostScreen(
     val exoPlayer = remember { mutableStateOf<ExoPlayer?>(null) }
     val currentMediaUrl = remember { mutableStateOf<String?>(null) }
 
-    CosplayboobsHistoryRepo.init(context)
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -261,7 +260,7 @@ fun CosplayboobsPostScreen(
     }
 
     LaunchedEffect(slug, resumePosition) {
-        val history = withContext(Dispatchers.IO) { CosplayboobsHistoryRepo.getByVideoCode(slug) }
+        val history = withContext(Dispatchers.IO) { CosplayboobsHistoryRepo.get().getByVideoCode(slug) }
         pendingResume = when {
             resumePosition > 0L -> resumePosition
             history != null && history.lastPosition > RESUME_THRESHOLD_MS &&
@@ -293,7 +292,7 @@ fun CosplayboobsPostScreen(
             if (total > 0L && pos > 0L && delta in 0L..DELTA_GUARD_MS) {
                 withContext(Dispatchers.IO) {
                     runCatching {
-                        CosplayboobsHistoryRepo.upsertWatchProgress(
+                        CosplayboobsHistoryRepo.get().upsertWatchProgress(
                             videoCode = slug,
                             title = detail.title,
                             coverUrl = detail.coverUrl,

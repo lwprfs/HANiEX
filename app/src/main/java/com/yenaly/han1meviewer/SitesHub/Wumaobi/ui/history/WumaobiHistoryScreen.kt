@@ -18,15 +18,14 @@ fun WumaobiHistoryScreen(
     onNavigateToVideo: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    WumaobiHistoryRepo.init(LocalContext.current)
-    val entries = remember { WumaobiHistoryRepo.loadAll().map { list -> list.map { it.toEntry() } } }
+    val entries = remember { WumaobiHistoryRepo.get().loadAll().map { list -> list.map { it.toEntry() } } }
     SiteHistoryScreen(
         site = SiteType.WUMAOBI,
         entries = entries,
         emptyHint = R.string.wumaobi_no_history,
         imageLoader = { WumaobiImageLoader.get(it) },
-        onDeleteAll = { WumaobiHistoryRepo.deleteAll() },
-        onDelete = { WumaobiHistoryRepo.deleteByVideoCode(it) },
+        onDeleteAll = { WumaobiHistoryRepo.get().deleteAll() },
+        onDelete = { WumaobiHistoryRepo.get().deleteByVideoCode(it) },
         onNavigateToVideo = onNavigateToVideo,
         onBack = onBack,
         titleOf = { WumaobiTranslation.title(it) },

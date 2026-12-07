@@ -235,7 +235,6 @@ fun FullVideosVideoScreen(
     val exoPlayer = remember { mutableStateOf<ExoPlayer?>(null) }
     val currentMediaUrl = remember { mutableStateOf<String?>(null) }
 
-    FullVideosHistoryRepo.init(context)
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -334,7 +333,7 @@ fun FullVideosVideoScreen(
     }
 
     LaunchedEffect(videoCode, resumePosition) {
-        val history = withContext(Dispatchers.IO) { FullVideosHistoryRepo.getByVideoCode(videoCode) }
+        val history = withContext(Dispatchers.IO) { FullVideosHistoryRepo.get().getByVideoCode(videoCode) }
         pendingResume = when {
             resumePosition > 0L -> resumePosition
             history != null && history.lastPosition > RESUME_THRESHOLD_MS &&
@@ -368,7 +367,7 @@ fun FullVideosVideoScreen(
             if (total > 0L && pos > 0L && delta in 0L..DELTA_GUARD_MS) {
                 withContext(Dispatchers.IO) {
                     runCatching {
-                        FullVideosHistoryRepo.upsertWatchProgress(
+                        FullVideosHistoryRepo.get().upsertWatchProgress(
                             videoCode = videoCode,
                             title = detail.title,
                             coverUrl = detail.coverUrl,

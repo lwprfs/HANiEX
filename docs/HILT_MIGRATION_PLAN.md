@@ -2,7 +2,7 @@
 
 Nothing in this repo has been compiled by the assistant. Build after each stage.
 
-## Done (stages 1 to 5)
+## Done (stages 1 to 6a)
 
 | Stage | Scope |
 |---|---|
@@ -12,6 +12,16 @@ Nothing in this repo has been compiled by the assistant. Build after each stage.
 | 4 (this zip) | `DatabaseRepo`, `GlobalToasts`, `HanimeDownloadManagerV2` as `@Singleton` classes; `BaseViewModel.sub()` reflection removed; dispatcher qualifiers now injected; dead `HanimeDownloadManager` (V1) queued for deletion |
 
 | 5 | CI build fixes (`NetworkRepo` companion `getString`; `Preferences.Companion.disablePredictiveBack`). All 44 `AndroidViewModel` / `BaseViewModel` classes moved to `ViewModel` with `@ApplicationContext Context`; `BaseViewModel` now extends `ViewModel` |
+
+| 6a | First per-site conversion: `MissAvHistoryRepo` is a `@Singleton class` taking `MissAvHistoryDao`. `MissAvHistoryViewModel` and `UnifiedHistoryViewModel` inject it; `MissAvVideoScreen` reads through `MissAvHistoryViewModel`. New `di/SiteRepoEntryPoint` carries one accessor per converted repo. |
+
+| 6b | Remaining 25 DAO-based `*HistoryRepo` objects converted to `@Singleton class` (constructor takes the site's history DAO): Blinkgirl, Buondua, Coomer, Coser, Cosplayboobs, Cosplaytele, FapFolder, FuckingSession, FullVideos, HentaiMama, HornySimp, JavDock, JavGuru, JavMost, LeakGallery, OnAir, PerverZija, RouVideo, Strawberry, StrawberryFields, SupJav, Thotvid, Wumaobi, XHamster, XXXTube. `init(context)`, `isInitialized`, `appContext` and lazy-DAO code deleted, all `X.init(...)` calls removed (incl. `HanimeApplication`, `FapFolderNavHost`, `UnifiedHistoryViewModel`). `UnifiedHistoryViewModel` and 14 other ViewModels inject the repos; composables and objects use `XHistoryRepo.get()` (companion bridge backed by `SiteRepoEntryPoint`, which now has one accessor per repo). Private `const val`s moved into each repo's companion. |
+
+### Stage 6a: the per-site pattern (repeat for the other 28 history repos)
+1. `object XHistoryRepo` becomes `@Singleton class XHistoryRepo @Inject constructor(private val dao: XHistoryDao)`. The `init(context)`, `isInitialized`, `appContext` and lazy-DAO code is deleted.
+2. History ViewModels inject the repo (and the DAO if they query it directly). `UnifiedHistoryViewModel` gets one more constructor parameter per site.
+3. Composables and objects that still call the repo statically get a read-through on the screen's ViewModel (`MissAvVideoScreen`) or a companion forwarder plus a `SiteRepoEntryPoint` accessor (`LocalWatchRecorder`, an `object`).
+4. Delete every `XHistoryRepo.init(...)` call. `LocalWatchRecorder` and `UnifiedHistoryViewModel` hold most of them.
 
 ### Stage 5 details
 - `BaseViewModel(application: Context)` keeps its protected `application` field, now typed `Context`, so subclass bodies are unchanged.
@@ -29,14 +39,14 @@ Nothing in this repo has been compiled by the assistant. Build after each stage.
 
 | Stage | Work | Risk |
 |---|---|---|
-| 6 | **Per-site stateful objects** (about 150): `*HistoryRepo` (29, all share one shape: `init(context)` + lazy DAO), `*Network`, `*Auth`, `*Repo`, `*ImageLoader`, `*Session`, `*CookieManager`, Strawberry/OnAir chat, GitHub and Tor stores. Do one site at a time as `@Singleton class` + companion bridge. History screens call the repos from composables, so they need ViewModels first. | High volume |
+| 6 | **Per-site stateful objects** (about 125 left): `*Network`, `*Auth`, `*Repo`, `*ImageLoader`, `*Session`, `*CookieManager`, Strawberry/OnAir chat, GitHub and Tor stores. Do one site at a time as `@Singleton class` + companion bridge. History screens call the repos from composables, so they need ViewModels first. | High volume |
 | 6b | Other app-level objects: `AppLocale`, `HCacheManager`, `UpdateManager`, `LocalPlaylistStore`, `PinnedTermStore`, `ShortsSessionCache`, `HlsResumeStore`, `PlaylistDownloader`, `DownloadRetry`. | Medium |
-| 7 | **Remove bridges:** companions on the converted classes, `DatabaseEntryPoint` and the database `getInstance()` shims, `NetworkEntryPoint`, `CoreEntryPoint`, `ServicesEntryPoint`. Replace static calls in composables with ViewModel state or a root `CompositionLocal` (spec 3.6). | Large, mechanical |
+| 7 | **Remove bridges:** companions on the converted classes (incl. the `XHistoryRepo.get()` companions and `SiteRepoEntryPoint`), `DatabaseEntryPoint` and the database `getInstance()` shims, `NetworkEntryPoint`, `CoreEntryPoint`, `ServicesEntryPoint`. Replace static calls in composables with ViewModel state or a root `CompositionLocal` (spec 3.6). | Large, mechanical |
 | 8 | **Assisted injection** for route-argument ViewModels. None exist yet; first check how arguments reach them today. | Needs review |
 | 9 | Re-run the acceptance checklist; delete leftovers with `cleanup_obsolete_files.sh --apply`. | Low |
 
 ## Allowed exceptions (stay `object`)
-`SiteNetworks` (stateless table), `PlayerTuning` (stateless helpers, reads `PlaybackPriority` through its bridge), parsers, constants, mappers, extension files.
+`*SearchHistoryRepo` (FapFolder, HentaiMama, MissAV, OnAir, Strawberry): stateless wrappers over `Preferences.preferenceSp`, no cache or Context. `SiteNetworks` (stateless table), `PlayerTuning` (stateless helpers, reads `PlaybackPriority` through its bridge), parsers, constants, mappers, extension files.
 
 ## Verify before stage 6
 1. Build and run: download queue (pause, resume, retry), toasts, watch history, search history, keyframes, My List tabs (watch later and favourites).

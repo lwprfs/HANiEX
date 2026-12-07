@@ -17,15 +17,14 @@ fun CosplayboobsHistoryScreen(
     onNavigateToPost: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    CosplayboobsHistoryRepo.init(LocalContext.current)
-    val entries = remember { CosplayboobsHistoryRepo.loadAll().map { list -> list.map { it.toEntry() } } }
+    val entries = remember { CosplayboobsHistoryRepo.get().loadAll().map { list -> list.map { it.toEntry() } } }
     SiteHistoryScreen(
         site = SiteType.COSPLAYBOOBS,
         entries = entries,
         emptyHint = R.string.cosplayboobs_no_history,
         imageLoader = { CosplayboobsImageLoader.get(it) },
-        onDeleteAll = { CosplayboobsHistoryRepo.deleteAll() },
-        onDelete = { CosplayboobsHistoryRepo.deleteByVideoCode(it) },
+        onDeleteAll = { CosplayboobsHistoryRepo.get().deleteAll() },
+        onDelete = { CosplayboobsHistoryRepo.get().deleteByVideoCode(it) },
         onNavigateToVideo = onNavigateToPost,
         onBack = onBack,
     )

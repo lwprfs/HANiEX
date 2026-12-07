@@ -241,7 +241,6 @@ fun JavMostVideoScreen(
     val exoPlayer = remember { mutableStateOf<ExoPlayer?>(null) }
     val currentMediaUrl = remember { mutableStateOf<String?>(null) }
 
-    JavMostHistoryRepo.init(context)
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -324,7 +323,7 @@ fun JavMostVideoScreen(
     }
 
     LaunchedEffect(videoCode, resumePosition) {
-        val history = withContext(Dispatchers.IO) { JavMostHistoryRepo.getByVideoCode(videoCode) }
+        val history = withContext(Dispatchers.IO) { JavMostHistoryRepo.get().getByVideoCode(videoCode) }
         pendingResume = when {
             resumePosition > 0L -> resumePosition
             history != null && history.lastPosition > RESUME_THRESHOLD_MS &&
@@ -358,7 +357,7 @@ fun JavMostVideoScreen(
             if (total > 0L && pos > 0L && delta in 0L..DELTA_GUARD_MS) {
                 withContext(Dispatchers.IO) {
                     runCatching {
-                        JavMostHistoryRepo.upsertWatchProgress(
+                        JavMostHistoryRepo.get().upsertWatchProgress(
                             videoCode = videoCode,
                             title = detail.title,
                             coverUrl = detail.coverUrl,

@@ -17,15 +17,14 @@ fun JavDockHistoryScreen(
     onNavigateToVideo: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    JavDockHistoryRepo.init(LocalContext.current)
-    val entries = remember { JavDockHistoryRepo.loadAll().map { list -> list.map { it.toEntry() } } }
+    val entries = remember { JavDockHistoryRepo.get().loadAll().map { list -> list.map { it.toEntry() } } }
     SiteHistoryScreen(
         site = SiteType.JAVDOCK,
         entries = entries,
         emptyHint = R.string.javdock_no_history,
         imageLoader = { JavDockImageLoader.get(it) },
-        onDeleteAll = { JavDockHistoryRepo.deleteAll() },
-        onDelete = { JavDockHistoryRepo.deleteByVideoCode(it) },
+        onDeleteAll = { JavDockHistoryRepo.get().deleteAll() },
+        onDelete = { JavDockHistoryRepo.get().deleteByVideoCode(it) },
         onNavigateToVideo = onNavigateToVideo,
         onBack = onBack,
     )

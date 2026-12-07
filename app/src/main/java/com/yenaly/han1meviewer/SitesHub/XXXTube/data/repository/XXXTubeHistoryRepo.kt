@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.XXXTube.data.repository
-import android.content.Context
+
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteRepoEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.sync.Mutex
@@ -9,27 +13,15 @@ import kotlinx.coroutines.withContext
 import com.yenaly.han1meviewer.SitesHub.XXXTube.data.local.XXXTubeDatabase
 import com.yenaly.han1meviewer.SitesHub.XXXTube.data.local.XXXTubeHistoryDao
 import com.yenaly.han1meviewer.SitesHub.XXXTube.data.local.XXXTubeHistoryEntity
-object XXXTubeHistoryRepo {
+@Singleton
+class XXXTubeHistoryRepo @Inject constructor(
+    private val dao: XXXTubeHistoryDao,
+) {
 
-    @Volatile private var isInitialized = false
-    @Volatile private lateinit var appContext: Context
 
     private val writeMutex = Mutex()
 
-    fun init(context: Context) {
-        if (isInitialized) return
-        synchronized(this) {
-            if (isInitialized) return
-            appContext = context.applicationContext
-            isInitialized = true
-            android.util.Log.d("XXXTubeHistoryRepo", "Initialized")
-        }
-    }
 
-    private val dao: XXXTubeHistoryDao by lazy {
-        check(isInitialized) { "XXXTubeHistoryRepo not initialized" }
-        XXXTubeDatabase.getInstance(appContext).xxxTubeHistoryDao()
-    }
 
     suspend fun insertOrUpdate(history: XXXTubeHistoryEntity) {
         withContext(Dispatchers.IO) { dao.insertOrUpdate(history) }
@@ -106,5 +98,10 @@ object XXXTubeHistoryRepo {
             }
             dao.insertOrUpdate(history)
         }
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): XXXTubeHistoryRepo = SiteRepoEntryPoint.get(applicationContext).xXXTubeHistoryRepo()
     }
 }

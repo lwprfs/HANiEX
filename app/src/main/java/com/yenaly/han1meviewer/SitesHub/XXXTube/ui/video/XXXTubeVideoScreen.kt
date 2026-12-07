@@ -229,7 +229,6 @@ fun XXXTubeVideoScreen(
     val exoPlayer = remember { mutableStateOf<ExoPlayer?>(null) }
     val currentMediaUrl = remember { mutableStateOf<String?>(null) }
 
-    XXXTubeHistoryRepo.init(context)
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -312,7 +311,7 @@ fun XXXTubeVideoScreen(
     }
 
     LaunchedEffect(videoCode, resumePosition) {
-        val history = withContext(Dispatchers.IO) { XXXTubeHistoryRepo.getByVideoCode(videoCode) }
+        val history = withContext(Dispatchers.IO) { XXXTubeHistoryRepo.get().getByVideoCode(videoCode) }
         pendingResume = when {
             resumePosition > 0L -> resumePosition
             history != null && history.lastPosition > RESUME_THRESHOLD_MS &&
@@ -346,7 +345,7 @@ fun XXXTubeVideoScreen(
             if (total > 0L && pos > 0L && delta in 0L..DELTA_GUARD_MS) {
                 withContext(Dispatchers.IO) {
                     runCatching {
-                        XXXTubeHistoryRepo.upsertWatchProgress(
+                        XXXTubeHistoryRepo.get().upsertWatchProgress(
                             videoCode = videoCode,
                             title = detail.title,
                             coverUrl = detail.coverUrl,

@@ -114,7 +114,6 @@ fun FapFolderNavHost(
 
     LaunchedEffect(Unit) {
         FapFolderNetwork.init(activity.applicationContext)
-        FapFolderHistoryRepo.init(activity.applicationContext)
     }
 
     LaunchedEffect(retryTick) {

@@ -30,7 +30,9 @@ data class FapFolderHistoryUiState(
 }
 
 @HiltViewModel
-class FapFolderHistoryViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
+class FapFolderHistoryViewModel @Inject constructor(
+    private val fapFolderHistoryRepo: FapFolderHistoryRepo,
+    @ApplicationContext private val application: Context) : ViewModel() {
 
     companion object {
         private const val TAG = "FapFolderHistoryVM"
@@ -48,8 +50,8 @@ class FapFolderHistoryViewModel @Inject constructor(@ApplicationContext private 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null, currentPage = 0) }
             runCatching {
-                val total = FapFolderHistoryRepo.getTotalCount()
-                val page = FapFolderHistoryRepo.getPage(PAGE_SIZE, 0)
+                val total = fapFolderHistoryRepo.getTotalCount()
+                val page = fapFolderHistoryRepo.getPage(PAGE_SIZE, 0)
                 total to page
             }.onSuccess { (total, page) ->
                 _uiState.update {
@@ -83,7 +85,7 @@ class FapFolderHistoryViewModel @Inject constructor(@ApplicationContext private 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoadingMore = true, errorMessage = null) }
             val offset = state.currentPage * PAGE_SIZE
-            runCatching { FapFolderHistoryRepo.getPage(PAGE_SIZE, offset) }
+            runCatching { fapFolderHistoryRepo.getPage(PAGE_SIZE, offset) }
                 .onSuccess { page ->
                     _uiState.update { current ->
                         val merged = (current.entries + page).distinctBy { it.postId }
@@ -110,7 +112,7 @@ class FapFolderHistoryViewModel @Inject constructor(@ApplicationContext private 
     fun deleteEntry(postId: Long) {
         viewModelScope.launch {
             com.yenaly.han1meviewer.util.offline.LocalWatchStore.forget(com.yenaly.han1meviewer.logic.SiteCheckIn.dishCode(com.yenaly.han1meviewer.SiteType.FAPFOLDER, postId.toString()))
-            runCatching { FapFolderHistoryRepo.deleteByPostId(postId) }
+            runCatching { fapFolderHistoryRepo.deleteByPostId(postId) }
                 .onSuccess {
                     _uiState.update { current ->
                         val remaining = current.entries.filterNot { it.postId == postId }
@@ -129,7 +131,7 @@ class FapFolderHistoryViewModel @Inject constructor(@ApplicationContext private 
     fun clearAll() {
         viewModelScope.launch {
             com.yenaly.han1meviewer.util.offline.LocalWatchStore.clear(com.yenaly.han1meviewer.SiteType.FAPFOLDER)
-            runCatching { FapFolderHistoryRepo.deleteAll() }
+            runCatching { fapFolderHistoryRepo.deleteAll() }
                 .onSuccess {
                     _uiState.update {
                         it.copy(
@@ -148,7 +150,7 @@ class FapFolderHistoryViewModel @Inject constructor(@ApplicationContext private 
 
     fun markStartedOver(postId: Long) {
         viewModelScope.launch {
-            runCatching { FapFolderHistoryRepo.markStartedOver(postId) }
+            runCatching { fapFolderHistoryRepo.markStartedOver(postId) }
                 .onSuccess {
                     _uiState.update { current ->
                         val updated = current.entries.map { entry ->

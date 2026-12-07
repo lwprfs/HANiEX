@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.SupJav.data.repository
-import android.content.Context
+
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteRepoEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.sync.Mutex
@@ -9,27 +13,15 @@ import kotlinx.coroutines.withContext
 import com.yenaly.han1meviewer.SitesHub.SupJav.data.local.SupJavDatabase
 import com.yenaly.han1meviewer.SitesHub.SupJav.data.local.SupJavHistoryDao
 import com.yenaly.han1meviewer.SitesHub.SupJav.data.local.SupJavHistoryEntity
-object SupJavHistoryRepo {
+@Singleton
+class SupJavHistoryRepo @Inject constructor(
+    private val dao: SupJavHistoryDao,
+) {
 
-    @Volatile private var isInitialized = false
-    @Volatile private lateinit var appContext: Context
 
     private val writeMutex = Mutex()
 
-    fun init(context: Context) {
-        if (isInitialized) return
-        synchronized(this) {
-            if (isInitialized) return
-            appContext = context.applicationContext
-            isInitialized = true
-            android.util.Log.d("SupJavHistoryRepo", "Initialized")
-        }
-    }
 
-    private val dao: SupJavHistoryDao by lazy {
-        check(isInitialized) { "SupJavHistoryRepo not initialized" }
-        SupJavDatabase.getInstance(appContext).supJavHistoryDao()
-    }
 
     suspend fun insertOrUpdate(history: SupJavHistoryEntity) {
         withContext(Dispatchers.IO) { dao.insertOrUpdate(history) }
@@ -106,5 +98,10 @@ object SupJavHistoryRepo {
             }
             dao.insertOrUpdate(history)
         }
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): SupJavHistoryRepo = SiteRepoEntryPoint.get(applicationContext).supJavHistoryRepo()
     }
 }

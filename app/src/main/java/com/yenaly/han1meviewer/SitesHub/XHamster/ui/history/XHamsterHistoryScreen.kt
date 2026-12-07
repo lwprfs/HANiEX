@@ -17,15 +17,14 @@ fun XHamsterHistoryScreen(
     onNavigateToVideo: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    XHamsterHistoryRepo.init(LocalContext.current)
-    val entries = remember { XHamsterHistoryRepo.loadAll().map { list -> list.map { it.toEntry() } } }
+    val entries = remember { XHamsterHistoryRepo.get().loadAll().map { list -> list.map { it.toEntry() } } }
     SiteHistoryScreen(
         site = SiteType.XHAMSTER,
         entries = entries,
         emptyHint = R.string.xhamster_no_history,
         imageLoader = { XHamsterImageLoader.get(it) },
-        onDeleteAll = { XHamsterHistoryRepo.deleteAll() },
-        onDelete = { XHamsterHistoryRepo.deleteByVideoCode(it) },
+        onDeleteAll = { XHamsterHistoryRepo.get().deleteAll() },
+        onDelete = { XHamsterHistoryRepo.get().deleteByVideoCode(it) },
         onNavigateToVideo = onNavigateToVideo,
         onBack = onBack,
     )

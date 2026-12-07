@@ -17,15 +17,14 @@ fun JavGuruHistoryScreen(
     onNavigateToVideo: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    JavGuruHistoryRepo.init(LocalContext.current)
-    val entries = remember { JavGuruHistoryRepo.loadAll().map { list -> list.map { it.toEntry() } } }
+    val entries = remember { JavGuruHistoryRepo.get().loadAll().map { list -> list.map { it.toEntry() } } }
     SiteHistoryScreen(
         site = SiteType.JAVGURU,
         entries = entries,
         emptyHint = R.string.javguru_no_history,
         imageLoader = { JavGuruImageLoader.get(it) },
-        onDeleteAll = { JavGuruHistoryRepo.deleteAll() },
-        onDelete = { JavGuruHistoryRepo.deleteByVideoCode(it) },
+        onDeleteAll = { JavGuruHistoryRepo.get().deleteAll() },
+        onDelete = { JavGuruHistoryRepo.get().deleteByVideoCode(it) },
         onNavigateToVideo = onNavigateToVideo,
         onBack = onBack,
     )

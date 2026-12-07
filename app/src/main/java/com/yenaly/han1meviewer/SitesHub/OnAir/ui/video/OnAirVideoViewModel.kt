@@ -66,7 +66,9 @@ data class OnAirPlayerState(
 }
 
 @HiltViewModel
-class OnAirVideoViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
+class OnAirVideoViewModel @Inject constructor(
+    private val onAirHistoryRepo: OnAirHistoryRepo,
+    @ApplicationContext private val application: Context) : ViewModel() {
 
     companion object {
         private const val TAG = "OnAirVideoViewModel"
@@ -103,7 +105,6 @@ class OnAirVideoViewModel @Inject constructor(@ApplicationContext private val ap
     private val recoverAttempts = mutableMapOf<String, Int>()
 
     init {
-        OnAirHistoryRepo.init(application)
     }
 
     fun loadVideo(videoId: String, preferredQuality: String? = null) {
@@ -363,7 +364,7 @@ class OnAirVideoViewModel @Inject constructor(@ApplicationContext private val ap
     }
 
     private suspend fun loadResumePosition(videoId: String) {
-        val existing = OnAirHistoryRepo.getByVideoId(videoId) ?: return
+        val existing = onAirHistoryRepo.getByVideoId(videoId) ?: return
         if (!existing.completed && existing.lastPosition > RESUME_THRESHOLD_MS) {
             _resumePosition.value = existing.lastPosition
             _showResumeBanner.value = true
@@ -620,7 +621,7 @@ class OnAirVideoViewModel @Inject constructor(@ApplicationContext private val ap
         if (state.duration <= 0) return
         viewModelScope.launch {
             runCatching {
-                OnAirHistoryRepo.saveProgress(
+                onAirHistoryRepo.saveProgress(
                     videoId = detail.videoId,
                     title = detail.title,
                     coverUrl = detail.coverUrl,
@@ -640,7 +641,7 @@ class OnAirVideoViewModel @Inject constructor(@ApplicationContext private val ap
         if (state.duration <= 0 || state.position < state.duration - COMPLETE_GRACE_MS) return
         viewModelScope.launch {
             runCatching {
-                OnAirHistoryRepo.saveProgress(
+                onAirHistoryRepo.saveProgress(
                     videoId = detail.videoId,
                     title = detail.title,
                     coverUrl = detail.coverUrl,

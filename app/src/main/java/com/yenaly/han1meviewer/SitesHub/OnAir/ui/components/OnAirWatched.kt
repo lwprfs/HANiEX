@@ -14,8 +14,7 @@ import kotlinx.coroutines.flow.map
 fun rememberOnAirWatched(): Set<String> {
     val context = LocalContext.current
     val flow = remember {
-        OnAirHistoryRepo.init(context)
-        OnAirHistoryRepo.loadAll()
+        OnAirHistoryRepo.get().loadAll()
             .map { list -> list.map { it.videoId }.toSet() }
             .catch { emit(emptySet()) }
     }

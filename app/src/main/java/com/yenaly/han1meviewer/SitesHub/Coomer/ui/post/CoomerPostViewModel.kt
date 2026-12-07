@@ -26,7 +26,9 @@ sealed interface CoomerDetailState {
 }
 
 @HiltViewModel
-class CoomerPostViewModel @Inject constructor() : ViewModel() {
+class CoomerPostViewModel @Inject constructor(
+    private val coomerHistoryRepo: CoomerHistoryRepo,
+) : ViewModel() {
 
     private companion object {
         const val TAG = "CoomerPostVM"
@@ -61,7 +63,7 @@ class CoomerPostViewModel @Inject constructor() : ViewModel() {
                 .onSuccess { detail ->
                     _detailState.value = CoomerDetailState.Success(detail)
                     runCatching {
-                        CoomerHistoryRepo.touch(slug, detail.title, detail.coverUrl)
+                        coomerHistoryRepo.touch(slug, detail.title, detail.coverUrl)
                     }
                     if (detail.hasVideo) play(detail, 0)
                 }

@@ -26,7 +26,9 @@ data class StrawberryHistoryUiState(
 )
 
 @HiltViewModel
-class StrawberryHistoryViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
+class StrawberryHistoryViewModel @Inject constructor(
+    private val strawberryHistoryRepo: StrawberryHistoryRepo,
+    @ApplicationContext private val application: Context) : ViewModel() {
 
     companion object {
         private const val TAG = "StrawberryHistoryViewModel"
@@ -40,7 +42,6 @@ class StrawberryHistoryViewModel @Inject constructor(@ApplicationContext private
     private var currentOffset = 0
 
     init {
-        StrawberryHistoryRepo.init(application)
     }
 
     fun refresh() {
@@ -73,7 +74,7 @@ class StrawberryHistoryViewModel @Inject constructor(@ApplicationContext private
     private suspend fun loadPage(offset: Int, replace: Boolean) {
         try {
             val page = withContext(Dispatchers.IO) {
-                StrawberryHistoryRepo.getPage(PAGE_SIZE, offset)
+                strawberryHistoryRepo.getPage(PAGE_SIZE, offset)
             }
             if (page.isEmpty()) {
                 _uiState.update {
@@ -114,7 +115,7 @@ class StrawberryHistoryViewModel @Inject constructor(@ApplicationContext private
     fun deleteItem(videoId: String) {
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
-                StrawberryHistoryRepo.deleteByVideoId(videoId)
+                strawberryHistoryRepo.deleteByVideoId(videoId)
             }
             _uiState.update { prev ->
                 val updated = prev.items.filterNot { it.videoId == videoId }
@@ -130,7 +131,7 @@ class StrawberryHistoryViewModel @Inject constructor(@ApplicationContext private
     fun deleteAll() {
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
-                StrawberryHistoryRepo.deleteAll()
+                strawberryHistoryRepo.deleteAll()
             }
             currentOffset = 0
             _uiState.update {

@@ -20,11 +20,8 @@ import com.google.firebase.database.database
 import com.google.firebase.remoteconfig.remoteConfig
 import com.google.firebase.remoteconfig.remoteConfigSettings
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaNetwork
-import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.local.HentaiMamaHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.settings.HentaiMamaCardSettings
-import com.yenaly.han1meviewer.SitesHub.OnAir.data.local.OnAirHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.OnAir.data.remote.OnAirNetwork
-import com.yenaly.han1meviewer.SitesHub.Strawberry.data.local.StrawberryHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryNetwork
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.remote.FapFolderNetwork
 import com.yenaly.han1meviewer.base.AppLocale
@@ -184,12 +181,6 @@ class HanimeApplication : BaseApplication(), SingletonImageLoader.Factory, Confi
             Log.e(TAG, "Failed to initialize HentaiMamaNetwork", e)
         }
 
-        try {
-            HentaiMamaHistoryRepo.init(applicationContext)
-            Log.d(TAG, "HentaiMamaHistoryRepo initialized successfully")
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to initialize HentaiMamaHistoryRepo", e)
-        }
 
         try {
             HentaiMamaCardSettings.load()
@@ -200,7 +191,6 @@ class HanimeApplication : BaseApplication(), SingletonImageLoader.Factory, Confi
 
         try {
             OnAirNetwork.init(applicationContext)
-            OnAirHistoryRepo.init(applicationContext)
             Log.d(TAG, "OnAirNetwork initialized successfully")
         } catch (e: Exception) {
             Log.e(TAG, "Failed to initialize OnAirNetwork", e)
@@ -208,7 +198,6 @@ class HanimeApplication : BaseApplication(), SingletonImageLoader.Factory, Confi
 
         try {
             StrawberryNetwork.init(applicationContext)
-            StrawberryHistoryRepo.init(applicationContext)
             Log.d(TAG, "StrawberryNetwork initialized successfully")
         } catch (e: Exception) {
             Log.e(TAG, "Failed to initialize StrawberryNetwork", e)

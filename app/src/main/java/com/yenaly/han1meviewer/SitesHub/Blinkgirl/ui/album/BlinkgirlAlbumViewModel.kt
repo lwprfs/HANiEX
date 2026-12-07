@@ -29,7 +29,9 @@ data class BlinkgirlAlbumUiState(
 )
 
 @HiltViewModel
-class BlinkgirlAlbumViewModel @Inject constructor() : ViewModel() {
+class BlinkgirlAlbumViewModel @Inject constructor(
+    private val blinkgirlHistoryRepo: BlinkgirlHistoryRepo,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(BlinkgirlAlbumUiState())
     val state: StateFlow<BlinkgirlAlbumUiState> = _state.asStateFlow()
@@ -58,7 +60,7 @@ class BlinkgirlAlbumViewModel @Inject constructor() : ViewModel() {
                     )
                     if (recordHistory) {
                         runCatching {
-                            BlinkgirlHistoryRepo.recordVisit(albumCode, page.title, page.coverUrl, 1)
+                            blinkgirlHistoryRepo.recordVisit(albumCode, page.title, page.coverUrl, 1)
                         }
                     }
                 }

@@ -17,15 +17,14 @@ fun CoserHistoryScreen(
     onNavigateToPost: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    CoserHistoryRepo.init(LocalContext.current)
-    val entries = remember { CoserHistoryRepo.loadAll().map { list -> list.map { it.toEntry() } } }
+    val entries = remember { CoserHistoryRepo.get().loadAll().map { list -> list.map { it.toEntry() } } }
     SiteHistoryScreen(
         site = SiteType.COSER,
         entries = entries,
         emptyHint = R.string.coser_no_history,
         imageLoader = { CoserImageLoader.get(it) },
-        onDeleteAll = { CoserHistoryRepo.deleteAll() },
-        onDelete = { CoserHistoryRepo.deleteByVideoCode(it) },
+        onDeleteAll = { CoserHistoryRepo.get().deleteAll() },
+        onDelete = { CoserHistoryRepo.get().deleteByVideoCode(it) },
         onNavigateToVideo = onNavigateToPost,
         onBack = onBack,
     )

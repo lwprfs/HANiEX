@@ -14,8 +14,7 @@ import kotlinx.coroutines.flow.map
 fun rememberJavDockWatched(): Set<String> {
     val context = LocalContext.current
     val flow = remember {
-        JavDockHistoryRepo.init(context)
-        JavDockHistoryRepo.loadAll()
+        JavDockHistoryRepo.get().loadAll()
             .map { list -> list.map { it.videoCode }.toSet() }
             .catch { emit(emptySet()) }
     }

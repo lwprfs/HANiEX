@@ -44,7 +44,9 @@ data class BuonduaAlbumUiState(
 }
 
 @HiltViewModel
-class BuonduaAlbumViewModel @Inject constructor() : ViewModel() {
+class BuonduaAlbumViewModel @Inject constructor(
+    private val buonduaHistoryRepo: BuonduaHistoryRepo,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(BuonduaAlbumUiState())
     val state: StateFlow<BuonduaAlbumUiState> = _state.asStateFlow()
@@ -86,7 +88,7 @@ class BuonduaAlbumViewModel @Inject constructor() : ViewModel() {
                         loadAllPages()
                     } else {
                         runCatching {
-                            BuonduaHistoryRepo.recordVisit(albumCode, page.title, page.coverUrl, 1)
+                            buonduaHistoryRepo.recordVisit(albumCode, page.title, page.coverUrl, 1)
                         }
                         fetchMissingVideos(page)
                     }

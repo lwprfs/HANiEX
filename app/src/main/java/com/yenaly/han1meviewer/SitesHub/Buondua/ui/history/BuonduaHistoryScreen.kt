@@ -17,15 +17,14 @@ fun BuonduaHistoryScreen(
     onNavigateToAlbum: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    BuonduaHistoryRepo.init(LocalContext.current)
-    val entries = remember { BuonduaHistoryRepo.loadAll().map { list -> list.map { it.toEntry() } } }
+    val entries = remember { BuonduaHistoryRepo.get().loadAll().map { list -> list.map { it.toEntry() } } }
     SiteHistoryScreen(
         site = SiteType.BUONDUA,
         entries = entries,
         emptyHint = R.string.buondua_no_history,
         imageLoader = { BuonduaImageLoader.get(it) },
-        onDeleteAll = { BuonduaHistoryRepo.deleteAll() },
-        onDelete = { BuonduaHistoryRepo.deleteByVideoCode(it) },
+        onDeleteAll = { BuonduaHistoryRepo.get().deleteAll() },
+        onDelete = { BuonduaHistoryRepo.get().deleteByVideoCode(it) },
         onNavigateToVideo = onNavigateToAlbum,
         onBack = onBack,
     )

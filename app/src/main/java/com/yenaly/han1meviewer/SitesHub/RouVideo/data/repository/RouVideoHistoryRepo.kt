@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.RouVideo.data.repository
-import android.content.Context
+
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteRepoEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.sync.Mutex
@@ -9,27 +13,15 @@ import kotlinx.coroutines.withContext
 import com.yenaly.han1meviewer.SitesHub.RouVideo.data.local.RouVideoDatabase
 import com.yenaly.han1meviewer.SitesHub.RouVideo.data.local.RouVideoHistoryDao
 import com.yenaly.han1meviewer.SitesHub.RouVideo.data.local.RouVideoHistoryEntity
-object RouVideoHistoryRepo {
+@Singleton
+class RouVideoHistoryRepo @Inject constructor(
+    private val dao: RouVideoHistoryDao,
+) {
 
-    @Volatile private var isInitialized = false
-    @Volatile private lateinit var appContext: Context
 
     private val writeMutex = Mutex()
 
-    fun init(context: Context) {
-        if (isInitialized) return
-        synchronized(this) {
-            if (isInitialized) return
-            appContext = context.applicationContext
-            isInitialized = true
-            android.util.Log.d("RouVideoHistoryRepo", "Initialized")
-        }
-    }
 
-    private val dao: RouVideoHistoryDao by lazy {
-        check(isInitialized) { "RouVideoHistoryRepo not initialized" }
-        RouVideoDatabase.getInstance(appContext).rouVideoHistoryDao()
-    }
 
     suspend fun insertOrUpdate(history: RouVideoHistoryEntity) {
         withContext(Dispatchers.IO) { dao.insertOrUpdate(history) }
@@ -106,5 +98,10 @@ object RouVideoHistoryRepo {
             }
             dao.insertOrUpdate(history)
         }
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): RouVideoHistoryRepo = SiteRepoEntryPoint.get(applicationContext).rouVideoHistoryRepo()
     }
 }

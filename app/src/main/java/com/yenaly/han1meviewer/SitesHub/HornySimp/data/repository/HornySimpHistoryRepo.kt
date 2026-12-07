@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.HornySimp.data.repository
-import android.content.Context
+
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteRepoEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.sync.Mutex
@@ -9,27 +13,15 @@ import kotlinx.coroutines.withContext
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.local.HornySimpDatabase
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.local.HornySimpHistoryDao
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.local.HornySimpHistoryEntity
-object HornySimpHistoryRepo {
+@Singleton
+class HornySimpHistoryRepo @Inject constructor(
+    private val dao: HornySimpHistoryDao,
+) {
 
-    @Volatile private var isInitialized = false
-    @Volatile private lateinit var appContext: Context
 
     private val writeMutex = Mutex()
 
-    fun init(context: Context) {
-        if (isInitialized) return
-        synchronized(this) {
-            if (isInitialized) return
-            appContext = context.applicationContext
-            isInitialized = true
-            android.util.Log.d("HornySimpHistoryRepo", "Initialized")
-        }
-    }
 
-    private val dao: HornySimpHistoryDao by lazy {
-        check(isInitialized) { "HornySimpHistoryRepo not initialized" }
-        HornySimpDatabase.getInstance(appContext).hornySimpHistoryDao()
-    }
 
     suspend fun insertOrUpdate(history: HornySimpHistoryEntity) {
         withContext(Dispatchers.IO) { dao.insertOrUpdate(history) }
@@ -106,5 +98,10 @@ object HornySimpHistoryRepo {
             }
             dao.insertOrUpdate(history)
         }
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): HornySimpHistoryRepo = SiteRepoEntryPoint.get(applicationContext).hornySimpHistoryRepo()
     }
 }

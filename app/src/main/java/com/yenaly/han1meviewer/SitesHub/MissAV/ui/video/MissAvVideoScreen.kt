@@ -75,7 +75,6 @@ import kotlinx.coroutines.flow.first
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.remote.MISSAV_QUALITY_AUTO
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.remote.MissAvStreamResolver
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.remote.MissAvStreams
-import com.yenaly.han1meviewer.SitesHub.MissAV.data.repository.MissAvHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.MissAV.ui.history.MissAvHistoryViewModel
 import com.yenaly.han1meviewer.SitesHub.MissAV.viewmodel.MissAvViewModel
 internal const val QUALITY_UNAVAILABLE = "Unavailable"
@@ -431,7 +430,7 @@ fun MissAvVideoScreen(
         isPlaying = false
         playerStarted = false
 
-        MissAvHistoryRepo.getByVideoCode(videoCode)?.let { history ->
+        historyViewModel.getByVideoCode(videoCode)?.let { history ->
             if (history.lastPosition > 5000 && com.yenaly.han1meviewer.ui.component.player.SitePlayerSettings.config(com.yenaly.han1meviewer.SiteType.MISSAV).resumePlayback) {
                 savedPosition = history.lastPosition
                 showResumeButton = true

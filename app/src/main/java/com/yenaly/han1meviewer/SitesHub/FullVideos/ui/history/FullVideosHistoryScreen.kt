@@ -17,15 +17,14 @@ fun FullVideosHistoryScreen(
     onNavigateToVideo: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    FullVideosHistoryRepo.init(LocalContext.current)
-    val entries = remember { FullVideosHistoryRepo.loadAll().map { list -> list.map { it.toEntry() } } }
+    val entries = remember { FullVideosHistoryRepo.get().loadAll().map { list -> list.map { it.toEntry() } } }
     SiteHistoryScreen(
         site = SiteType.FULLVIDEOS,
         entries = entries,
         emptyHint = R.string.fullvideos_no_history,
         imageLoader = { FullVideosImageLoader.get(it) },
-        onDeleteAll = { FullVideosHistoryRepo.deleteAll() },
-        onDelete = { FullVideosHistoryRepo.deleteByVideoCode(it) },
+        onDeleteAll = { FullVideosHistoryRepo.get().deleteAll() },
+        onDelete = { FullVideosHistoryRepo.get().deleteByVideoCode(it) },
         onNavigateToVideo = onNavigateToVideo,
         onBack = onBack,
     )

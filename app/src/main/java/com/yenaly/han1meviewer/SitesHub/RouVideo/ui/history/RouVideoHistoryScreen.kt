@@ -18,15 +18,14 @@ fun RouVideoHistoryScreen(
     onNavigateToVideo: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    RouVideoHistoryRepo.init(LocalContext.current)
-    val entries = remember { RouVideoHistoryRepo.loadAll().map { list -> list.map { it.toEntry() } } }
+    val entries = remember { RouVideoHistoryRepo.get().loadAll().map { list -> list.map { it.toEntry() } } }
     SiteHistoryScreen(
         site = SiteType.ROUVIDEO,
         entries = entries,
         emptyHint = R.string.rouvideo_no_history,
         imageLoader = { RouVideoImageLoader.get(it) },
-        onDeleteAll = { RouVideoHistoryRepo.deleteAll() },
-        onDelete = { RouVideoHistoryRepo.deleteByVideoCode(it) },
+        onDeleteAll = { RouVideoHistoryRepo.get().deleteAll() },
+        onDelete = { RouVideoHistoryRepo.get().deleteByVideoCode(it) },
         onNavigateToVideo = onNavigateToVideo,
         onBack = onBack,
         titleOf = { AppTranslation.title(it) },

@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.PerverZija.data.repository
-import android.content.Context
+
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteRepoEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.sync.Mutex
@@ -9,27 +13,15 @@ import kotlinx.coroutines.withContext
 import com.yenaly.han1meviewer.SitesHub.PerverZija.data.local.PerverZijaDatabase
 import com.yenaly.han1meviewer.SitesHub.PerverZija.data.local.PerverZijaHistoryDao
 import com.yenaly.han1meviewer.SitesHub.PerverZija.data.local.PerverZijaHistoryEntity
-object PerverZijaHistoryRepo {
+@Singleton
+class PerverZijaHistoryRepo @Inject constructor(
+    private val dao: PerverZijaHistoryDao,
+) {
 
-    @Volatile private var isInitialized = false
-    @Volatile private lateinit var appContext: Context
 
     private val writeMutex = Mutex()
 
-    fun init(context: Context) {
-        if (isInitialized) return
-        synchronized(this) {
-            if (isInitialized) return
-            appContext = context.applicationContext
-            isInitialized = true
-            android.util.Log.d("PerverZijaHistoryRepo", "Initialized")
-        }
-    }
 
-    private val dao: PerverZijaHistoryDao by lazy {
-        check(isInitialized) { "PerverZijaHistoryRepo not initialized" }
-        PerverZijaDatabase.getInstance(appContext).perverZijaHistoryDao()
-    }
 
     suspend fun insertOrUpdate(history: PerverZijaHistoryEntity) {
         withContext(Dispatchers.IO) { dao.insertOrUpdate(history) }
@@ -106,5 +98,10 @@ object PerverZijaHistoryRepo {
             }
             dao.insertOrUpdate(history)
         }
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): PerverZijaHistoryRepo = SiteRepoEntryPoint.get(applicationContext).perverZijaHistoryRepo()
     }
 }

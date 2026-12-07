@@ -17,15 +17,14 @@ fun LeakGalleryHistoryScreen(
     onNavigateToPost: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    LeakGalleryHistoryRepo.init(LocalContext.current)
-    val entries = remember { LeakGalleryHistoryRepo.loadAll().map { list -> list.map { it.toEntry() } } }
+    val entries = remember { LeakGalleryHistoryRepo.get().loadAll().map { list -> list.map { it.toEntry() } } }
     SiteHistoryScreen(
         site = SiteType.LEAKGALLERY,
         entries = entries,
         emptyHint = R.string.leakgallery_no_history,
         imageLoader = { LeakGalleryImageLoader.get(it) },
-        onDeleteAll = { LeakGalleryHistoryRepo.deleteAll() },
-        onDelete = { LeakGalleryHistoryRepo.deleteByVideoCode(it) },
+        onDeleteAll = { LeakGalleryHistoryRepo.get().deleteAll() },
+        onDelete = { LeakGalleryHistoryRepo.get().deleteByVideoCode(it) },
         onNavigateToVideo = onNavigateToPost,
         onBack = onBack,
     )

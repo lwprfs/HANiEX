@@ -17,15 +17,14 @@ fun BlinkgirlHistoryScreen(
     onNavigateToAlbum: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    BlinkgirlHistoryRepo.init(LocalContext.current)
-    val entries = remember { BlinkgirlHistoryRepo.loadAll().map { list -> list.map { it.toEntry() } } }
+    val entries = remember { BlinkgirlHistoryRepo.get().loadAll().map { list -> list.map { it.toEntry() } } }
     SiteHistoryScreen(
         site = SiteType.BLINKGIRL,
         entries = entries,
         emptyHint = R.string.blinkgirl_no_history,
         imageLoader = { BlinkgirlImageLoader.get(it) },
-        onDeleteAll = { BlinkgirlHistoryRepo.deleteAll() },
-        onDelete = { BlinkgirlHistoryRepo.deleteByVideoCode(it) },
+        onDeleteAll = { BlinkgirlHistoryRepo.get().deleteAll() },
+        onDelete = { BlinkgirlHistoryRepo.get().deleteByVideoCode(it) },
         onNavigateToVideo = onNavigateToAlbum,
         onBack = onBack,
     )

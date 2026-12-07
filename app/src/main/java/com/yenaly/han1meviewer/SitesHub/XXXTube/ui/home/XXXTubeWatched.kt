@@ -14,8 +14,7 @@ import kotlinx.coroutines.flow.map
 fun rememberXXXTubeWatched(): Set<String> {
     val context = LocalContext.current
     val flow = remember {
-        XXXTubeHistoryRepo.init(context)
-        XXXTubeHistoryRepo.loadAll()
+        XXXTubeHistoryRepo.get().loadAll()
             .map { list -> list.map { it.videoCode }.toSet() }
             .catch { emit(emptySet()) }
     }

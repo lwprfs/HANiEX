@@ -17,15 +17,14 @@ fun StrawberryFieldsHistoryScreen(
     onNavigateToPost: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    StrawberryFieldsHistoryRepo.init(LocalContext.current)
-    val entries = remember { StrawberryFieldsHistoryRepo.loadAll().map { list -> list.map { it.toEntry() } } }
+    val entries = remember { StrawberryFieldsHistoryRepo.get().loadAll().map { list -> list.map { it.toEntry() } } }
     SiteHistoryScreen(
         site = SiteType.STRAWBERRYFIELDS,
         entries = entries,
         emptyHint = R.string.strawberryfields_no_history,
         imageLoader = { StrawberryFieldsImageLoader.get(it) },
-        onDeleteAll = { StrawberryFieldsHistoryRepo.deleteAll() },
-        onDelete = { StrawberryFieldsHistoryRepo.deleteByVideoCode(it) },
+        onDeleteAll = { StrawberryFieldsHistoryRepo.get().deleteAll() },
+        onDelete = { StrawberryFieldsHistoryRepo.get().deleteByVideoCode(it) },
         onNavigateToVideo = onNavigateToPost,
         onBack = onBack,
     )

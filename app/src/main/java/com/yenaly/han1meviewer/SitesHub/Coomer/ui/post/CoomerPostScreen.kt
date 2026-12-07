@@ -182,7 +182,6 @@ fun CoomerPostScreen(
     val exoPlayer = remember { mutableStateOf<ExoPlayer?>(null) }
     val currentMediaUrl = remember { mutableStateOf<String?>(null) }
 
-    CoomerHistoryRepo.init(context)
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -258,7 +257,7 @@ fun CoomerPostScreen(
     }
 
     LaunchedEffect(slug, resumePosition) {
-        val history = withContext(Dispatchers.IO) { CoomerHistoryRepo.getByVideoCode(slug) }
+        val history = withContext(Dispatchers.IO) { CoomerHistoryRepo.get().getByVideoCode(slug) }
         pendingResume = when {
             resumePosition > 0L -> resumePosition
             history != null && history.lastPosition > RESUME_THRESHOLD_MS &&
@@ -290,7 +289,7 @@ fun CoomerPostScreen(
             if (total > 0L && pos > 0L && delta in 0L..DELTA_GUARD_MS) {
                 withContext(Dispatchers.IO) {
                     runCatching {
-                        CoomerHistoryRepo.upsertWatchProgress(
+                        CoomerHistoryRepo.get().upsertWatchProgress(
                             videoCode = slug,
                             title = detail.title,
                             coverUrl = detail.coverUrl,

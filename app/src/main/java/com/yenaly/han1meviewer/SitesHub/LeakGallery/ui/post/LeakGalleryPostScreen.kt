@@ -186,7 +186,6 @@ fun LeakGalleryPostScreen(
     val exoPlayer = remember { mutableStateOf<ExoPlayer?>(null) }
     val currentMediaUrl = remember { mutableStateOf<String?>(null) }
 
-    LeakGalleryHistoryRepo.init(context)
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -262,7 +261,7 @@ fun LeakGalleryPostScreen(
     }
 
     LaunchedEffect(slug, resumePosition) {
-        val history = withContext(Dispatchers.IO) { LeakGalleryHistoryRepo.getByVideoCode(slug) }
+        val history = withContext(Dispatchers.IO) { LeakGalleryHistoryRepo.get().getByVideoCode(slug) }
         pendingResume = when {
             resumePosition > 0L -> resumePosition
             history != null && history.lastPosition > RESUME_THRESHOLD_MS &&
@@ -294,7 +293,7 @@ fun LeakGalleryPostScreen(
             if (total > 0L && pos > 0L && delta in 0L..DELTA_GUARD_MS) {
                 withContext(Dispatchers.IO) {
                     runCatching {
-                        LeakGalleryHistoryRepo.upsertWatchProgress(
+                        LeakGalleryHistoryRepo.get().upsertWatchProgress(
                             videoCode = slug,
                             title = detail.title,
                             coverUrl = detail.coverUrl,

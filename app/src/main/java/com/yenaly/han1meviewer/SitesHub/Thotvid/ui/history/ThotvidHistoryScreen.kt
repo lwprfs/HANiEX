@@ -17,15 +17,14 @@ fun ThotvidHistoryScreen(
     onNavigateToVideo: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    ThotvidHistoryRepo.init(LocalContext.current)
-    val entries = remember { ThotvidHistoryRepo.loadAll().map { list -> list.map { it.toEntry() } } }
+    val entries = remember { ThotvidHistoryRepo.get().loadAll().map { list -> list.map { it.toEntry() } } }
     SiteHistoryScreen(
         site = SiteType.THOTVID,
         entries = entries,
         emptyHint = R.string.thotvid_no_history,
         imageLoader = { ThotvidImageLoader.get(it) },
-        onDeleteAll = { ThotvidHistoryRepo.deleteAll() },
-        onDelete = { ThotvidHistoryRepo.deleteByVideoCode(it) },
+        onDeleteAll = { ThotvidHistoryRepo.get().deleteAll() },
+        onDelete = { ThotvidHistoryRepo.get().deleteByVideoCode(it) },
         onNavigateToVideo = onNavigateToVideo,
         onBack = onBack,
     )

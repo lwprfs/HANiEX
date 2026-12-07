@@ -1,7 +1,5 @@
 package com.yenaly.han1meviewer.SitesHub.MissAV.ui.history
 import androidx.lifecycle.ViewModel
-import android.content.Context
-import dagger.hilt.android.qualifiers.ApplicationContext
 import androidx.lifecycle.viewModelScope
 import com.yenaly.han1meviewer.logic.model.HanimeInfo
 import com.yenaly.han1meviewer.logic.state.PageLoadingState
@@ -15,7 +13,8 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-import com.yenaly.han1meviewer.SitesHub.MissAV.data.local.MissAvDatabase
+import com.yenaly.han1meviewer.SitesHub.MissAV.data.local.MissAvHistoryDao
+import com.yenaly.han1meviewer.SitesHub.MissAV.data.local.MissAvHistoryEntity
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.repository.MissAvHistoryRepo
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -53,7 +52,10 @@ data class MissAvHistoryItem(
 }
 
 @HiltViewModel
-class MissAvHistoryViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
+class MissAvHistoryViewModel @Inject constructor(
+    private val repo: MissAvHistoryRepo,
+    private val dao: MissAvHistoryDao,
+) : ViewModel() {
 
     private val _historyState =
         MutableStateFlow<PageLoadingState<List<MissAvHistoryItem>>>(PageLoadingState.NoMoreData)
@@ -73,8 +75,6 @@ class MissAvHistoryViewModel @Inject constructor(@ApplicationContext private val
     private val pageSize = 20
     private var totalCount = 0
 
-    init { MissAvHistoryRepo.init(application) }
-
     fun loadHistory() {
         viewModelScope.launch {
             _historyState.value = PageLoadingState.Loading
@@ -84,8 +84,6 @@ class MissAvHistoryViewModel @Inject constructor(@ApplicationContext private val
 
     suspend fun loadHistoryPage(page: Int) {
         try {
-            val dao = MissAvDatabase.getInstance(application).missAvHistoryDao()
-
             if (page == 1) {
                 totalCount = withContext(Dispatchers.IO) { dao.getTotalCount() }
                 if (totalCount == 0) {
@@ -167,7 +165,7 @@ class MissAvHistoryViewModel @Inject constructor(@ApplicationContext private val
     fun deleteAllHistory() {
         viewModelScope.launch {
             runCatching {
-                withContext(Dispatchers.IO) { MissAvHistoryRepo.deleteAll() }
+                withContext(Dispatchers.IO) { repo.deleteAll() }
                 com.yenaly.han1meviewer.util.offline.LocalWatchStore.clear(com.yenaly.han1meviewer.SiteType.MISSAV)
                 _historyItems.value = emptyList()
                 _historyState.value = PageLoadingState.NoMoreData
@@ -180,7 +178,7 @@ class MissAvHistoryViewModel @Inject constructor(@ApplicationContext private val
     fun deleteHistoryItem(videoCode: String) {
         viewModelScope.launch {
             runCatching {
-                withContext(Dispatchers.IO) { MissAvHistoryRepo.deleteByVideoCode(videoCode) }
+                withContext(Dispatchers.IO) { repo.deleteByVideoCode(videoCode) }
                 com.yenaly.han1meviewer.util.offline.LocalWatchStore.forget(com.yenaly.han1meviewer.logic.SiteCheckIn.dishCode(com.yenaly.han1meviewer.SiteType.MISSAV, videoCode))
                 _historyItems.update { list -> list.filter { it.videoInfo.videoCode != videoCode } }
                 totalCount = _historyItems.value.size
@@ -202,7 +200,7 @@ class MissAvHistoryViewModel @Inject constructor(@ApplicationContext private val
     ) {
         viewModelScope.launch {
             runCatching {
-                MissAvHistoryRepo.upsertWatchProgress(
+                repo.upsertWatchProgress(
                     videoCode = videoCode,
                     title = title,
                     coverUrl = coverUrl,
@@ -214,4 +212,7 @@ class MissAvHistoryViewModel @Inject constructor(@ApplicationContext private val
             }
         }
     }
+
+    suspend fun getByVideoCode(videoCode: String): MissAvHistoryEntity? =
+        repo.getByVideoCode(videoCode)
 }

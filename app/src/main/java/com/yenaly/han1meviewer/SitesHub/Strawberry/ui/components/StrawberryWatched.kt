@@ -14,8 +14,7 @@ import kotlinx.coroutines.flow.map
 fun rememberStrawberryWatched(): Set<String> {
     val context = LocalContext.current
     val flow = remember {
-        StrawberryHistoryRepo.init(context)
-        StrawberryHistoryRepo.loadAll()
+        StrawberryHistoryRepo.get().loadAll()
             .map { list -> list.map { it.videoId }.toSet() }
             .catch { emit(emptySet()) }
     }

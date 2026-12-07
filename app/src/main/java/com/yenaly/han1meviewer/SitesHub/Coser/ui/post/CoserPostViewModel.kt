@@ -37,7 +37,9 @@ sealed interface CoserStreamState {
 }
 
 @HiltViewModel
-class CoserPostViewModel @Inject constructor() : ViewModel() {
+class CoserPostViewModel @Inject constructor(
+    private val coserHistoryRepo: CoserHistoryRepo,
+) : ViewModel() {
 
     private companion object {
         const val TAG = "CoserPostVM"
@@ -84,7 +86,7 @@ class CoserPostViewModel @Inject constructor() : ViewModel() {
                 .onSuccess { detail ->
                     _detailState.value = CoserDetailState.Success(detail)
                     runCatching {
-                        CoserHistoryRepo.touch(slug, detail.title, detail.coverUrl)
+                        coserHistoryRepo.touch(slug, detail.title, detail.coverUrl)
                     }
                     if (detail.hasVideo) resolve(detail, 0)
                 }

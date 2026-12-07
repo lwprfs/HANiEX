@@ -88,16 +88,14 @@ object LocalWatchRecorder {
             }
 
             SiteType.ONAIR -> {
-                OnAirHistoryRepo.init(application)
-                OnAirHistoryRepo.saveProgress(
+                OnAirHistoryRepo.get().saveProgress(
                     videoId = raw, title = e.title, coverUrl = e.coverUrl, uploaderName = null,
                     position = pos, duration = total, isPlaying = isPlaying,
                 )
             }
 
             SiteType.STRAWBERRY -> {
-                com.yenaly.han1meviewer.SitesHub.Strawberry.data.local.StrawberryHistoryRepo.init(application)
-                com.yenaly.han1meviewer.SitesHub.Strawberry.data.local.StrawberryHistoryRepo.saveProgress(
+                com.yenaly.han1meviewer.SitesHub.Strawberry.data.local.StrawberryHistoryRepo.get().saveProgress(
                     videoId = raw, title = e.title, coverUrl = e.coverUrl, uploaderName = null,
                     position = pos, duration = total, isPlaying = isPlaying,
                 )
@@ -105,16 +103,14 @@ object LocalWatchRecorder {
 
             SiteType.FAPFOLDER -> {
                 val postId = raw.toLongOrNull() ?: return
-                FapFolderHistoryRepo.init(application)
-                FapFolderHistoryRepo.saveProgress(
+                FapFolderHistoryRepo.get().saveProgress(
                     postId = postId, title = e.title, coverUrl = e.coverUrl, isVideo = true,
                     positionMs = pos, durationMs = total, isPlaying = isPlaying, completed = done,
                 )
             }
 
             SiteType.HENTAIMAMA -> {
-                HentaiMamaHistoryRepo.init(application)
-                HentaiMamaHistoryRepo.saveProgress(
+                HentaiMamaHistoryRepo.get().saveProgress(
                     videoCode = raw, title = e.title, coverUrl = e.coverUrl,
                     episodeUrl = "", episodeNumber = 0f, episodeTitle = "",
                     position = pos, duration = total, isPlaying = isPlaying, completed = done,
@@ -122,100 +118,80 @@ object LocalWatchRecorder {
             }
 
             SiteType.MISSAV -> {
-                MissAvHistoryRepo.init(application)
                 MissAvHistoryRepo.upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
             }
 
             SiteType.SUPJAV -> {
-                SupJavHistoryRepo.init(application)
-                SupJavHistoryRepo.upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
+                SupJavHistoryRepo.get().upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
             }
 
             SiteType.ROUVIDEO -> {
-                RouVideoHistoryRepo.init(application)
-                RouVideoHistoryRepo.upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
+                RouVideoHistoryRepo.get().upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
             }
 
             SiteType.XHAMSTER -> {
-                XHamsterHistoryRepo.init(application)
-                XHamsterHistoryRepo.upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
+                XHamsterHistoryRepo.get().upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
             }
 
             SiteType.COSPLAYTELE -> {
-                CosplayteleHistoryRepo.init(application)
-                CosplayteleHistoryRepo.upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
+                CosplayteleHistoryRepo.get().upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
             }
             SiteType.COSPLAYBOOBS -> {
-                CosplayboobsHistoryRepo.init(application)
-                CosplayboobsHistoryRepo.upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
+                CosplayboobsHistoryRepo.get().upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
             }
             SiteType.STRAWBERRYFIELDS -> {
-                StrawberryFieldsHistoryRepo.init(application)
-                StrawberryFieldsHistoryRepo.upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
+                StrawberryFieldsHistoryRepo.get().upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
             }
 
             SiteType.COSER -> {
-                CoserHistoryRepo.init(application)
-                CoserHistoryRepo.upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
+                CoserHistoryRepo.get().upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
             }
 
             SiteType.FULLVIDEOS -> {
-                FullVideosHistoryRepo.init(application)
-                FullVideosHistoryRepo.upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
+                FullVideosHistoryRepo.get().upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
             }
 
             SiteType.FUCKINGSESSION -> {
-                FuckingSessionHistoryRepo.init(application)
-                FuckingSessionHistoryRepo.upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
+                FuckingSessionHistoryRepo.get().upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
             }
             SiteType.HORNYSIMP -> {
-                HornySimpHistoryRepo.init(application)
-                HornySimpHistoryRepo.upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
+                HornySimpHistoryRepo.get().upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
             }
 
             SiteType.WUMAOBI -> {
-                WumaobiHistoryRepo.init(application)
-                WumaobiHistoryRepo.upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
+                WumaobiHistoryRepo.get().upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
             }
 
             SiteType.XXXTUBE -> {
-                XXXTubeHistoryRepo.init(application)
-                XXXTubeHistoryRepo.upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
+                XXXTubeHistoryRepo.get().upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
             }
 
             SiteType.THOTVID -> {
-                ThotvidHistoryRepo.init(application)
-                ThotvidHistoryRepo.upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
+                ThotvidHistoryRepo.get().upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
             }
 
             SiteType.JAVMOST -> {
-                JavMostHistoryRepo.init(application)
-                JavMostHistoryRepo.upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
+                JavMostHistoryRepo.get().upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
             }
 
             SiteType.PERVERZIJA -> {
-                PerverZijaHistoryRepo.init(application)
-                PerverZijaHistoryRepo.upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
+                PerverZijaHistoryRepo.get().upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
             }
 
             SiteType.JAVDOCK -> {
-                JavDockHistoryRepo.init(application)
-                JavDockHistoryRepo.upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
+                JavDockHistoryRepo.get().upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
             }
 
             SiteType.JAVGURU -> {
-                JavGuruHistoryRepo.init(application)
-                JavGuruHistoryRepo.upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
+                JavGuruHistoryRepo.get().upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
             }
 
             SiteType.COOMER -> {
-                CoomerHistoryRepo.init(application)
-                CoomerHistoryRepo.upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
+                CoomerHistoryRepo.get().upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
             }
 
             SiteType.LEAKGALLERY -> {
-                LeakGalleryHistoryRepo.init(application)
-                LeakGalleryHistoryRepo.upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
+                LeakGalleryHistoryRepo.get().upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
             }
 
             SiteType.BUONDUA, SiteType.BLINKGIRL, SiteType.REDGIFS -> Unit

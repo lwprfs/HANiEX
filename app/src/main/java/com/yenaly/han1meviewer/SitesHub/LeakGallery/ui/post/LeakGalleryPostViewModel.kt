@@ -26,7 +26,9 @@ sealed interface LeakGalleryDetailState {
 }
 
 @HiltViewModel
-class LeakGalleryPostViewModel @Inject constructor() : ViewModel() {
+class LeakGalleryPostViewModel @Inject constructor(
+    private val leakGalleryHistoryRepo: LeakGalleryHistoryRepo,
+) : ViewModel() {
 
     private companion object {
         const val TAG = "LeakGalleryPostVM"
@@ -57,7 +59,7 @@ class LeakGalleryPostViewModel @Inject constructor() : ViewModel() {
                 .onSuccess { detail ->
                     _detailState.value = LeakGalleryDetailState.Success(detail)
                     runCatching {
-                        LeakGalleryHistoryRepo.touch(slug, detail.title, detail.coverUrl)
+                        leakGalleryHistoryRepo.touch(slug, detail.title, detail.coverUrl)
                     }
                     if (detail.hasVideo) {
                         _playerState.update {

@@ -17,15 +17,14 @@ fun FuckingSessionHistoryScreen(
     onNavigateToVideo: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    FuckingSessionHistoryRepo.init(LocalContext.current)
-    val entries = remember { FuckingSessionHistoryRepo.loadAll().map { list -> list.map { it.toEntry() } } }
+    val entries = remember { FuckingSessionHistoryRepo.get().loadAll().map { list -> list.map { it.toEntry() } } }
     SiteHistoryScreen(
         site = SiteType.FUCKINGSESSION,
         entries = entries,
         emptyHint = R.string.fuckingsession_no_history,
         imageLoader = { FuckingSessionImageLoader.get(it) },
-        onDeleteAll = { FuckingSessionHistoryRepo.deleteAll() },
-        onDelete = { FuckingSessionHistoryRepo.deleteByVideoCode(it) },
+        onDeleteAll = { FuckingSessionHistoryRepo.get().deleteAll() },
+        onDelete = { FuckingSessionHistoryRepo.get().deleteByVideoCode(it) },
         onNavigateToVideo = onNavigateToVideo,
         onBack = onBack,
     )

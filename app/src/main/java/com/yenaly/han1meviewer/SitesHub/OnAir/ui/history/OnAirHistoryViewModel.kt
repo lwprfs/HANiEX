@@ -26,7 +26,9 @@ data class OnAirHistoryUiState(
 )
 
 @HiltViewModel
-class OnAirHistoryViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
+class OnAirHistoryViewModel @Inject constructor(
+    private val onAirHistoryRepo: OnAirHistoryRepo,
+    @ApplicationContext private val application: Context) : ViewModel() {
 
     companion object {
         private const val TAG = "OnAirHistoryViewModel"
@@ -40,7 +42,6 @@ class OnAirHistoryViewModel @Inject constructor(@ApplicationContext private val 
     private var currentOffset = 0
 
     init {
-        OnAirHistoryRepo.init(application)
     }
 
     fun refresh() {
@@ -73,7 +74,7 @@ class OnAirHistoryViewModel @Inject constructor(@ApplicationContext private val 
     private suspend fun loadPage(offset: Int, replace: Boolean) {
         try {
             val page = withContext(Dispatchers.IO) {
-                OnAirHistoryRepo.getPage(PAGE_SIZE, offset)
+                onAirHistoryRepo.getPage(PAGE_SIZE, offset)
             }
             if (page.isEmpty()) {
                 _uiState.update {
@@ -114,7 +115,7 @@ class OnAirHistoryViewModel @Inject constructor(@ApplicationContext private val 
     fun deleteItem(videoId: String) {
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
-                OnAirHistoryRepo.deleteByVideoId(videoId)
+                onAirHistoryRepo.deleteByVideoId(videoId)
             }
             _uiState.update { prev ->
                 val updated = prev.items.filterNot { it.videoId == videoId }
@@ -130,7 +131,7 @@ class OnAirHistoryViewModel @Inject constructor(@ApplicationContext private val 
     fun deleteAll() {
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
-                OnAirHistoryRepo.deleteAll()
+                onAirHistoryRepo.deleteAll()
             }
             currentOffset = 0
             _uiState.update {

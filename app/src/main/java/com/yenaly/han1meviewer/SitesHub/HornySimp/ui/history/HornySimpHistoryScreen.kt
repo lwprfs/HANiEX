@@ -17,15 +17,14 @@ fun HornySimpHistoryScreen(
     onNavigateToVideo: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    HornySimpHistoryRepo.init(LocalContext.current)
-    val entries = remember { HornySimpHistoryRepo.loadAll().map { list -> list.map { it.toEntry() } } }
+    val entries = remember { HornySimpHistoryRepo.get().loadAll().map { list -> list.map { it.toEntry() } } }
     SiteHistoryScreen(
         site = SiteType.HORNYSIMP,
         entries = entries,
         emptyHint = R.string.hornysimp_no_history,
         imageLoader = { HornySimpImageLoader.get(it) },
-        onDeleteAll = { HornySimpHistoryRepo.deleteAll() },
-        onDelete = { HornySimpHistoryRepo.deleteByVideoCode(it) },
+        onDeleteAll = { HornySimpHistoryRepo.get().deleteAll() },
+        onDelete = { HornySimpHistoryRepo.get().deleteByVideoCode(it) },
         onNavigateToVideo = onNavigateToVideo,
         onBack = onBack,
     )

@@ -1,6 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.Buondua.data.repository
 
-import android.content.Context
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteRepoEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
 import com.yenaly.han1meviewer.SitesHub.Buondua.data.local.BuonduaDatabase
 import com.yenaly.han1meviewer.SitesHub.Buondua.data.local.BuonduaHistoryDao
 import com.yenaly.han1meviewer.SitesHub.Buondua.data.local.BuonduaHistoryEntity
@@ -10,26 +14,15 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-object BuonduaHistoryRepo {
+@Singleton
+class BuonduaHistoryRepo @Inject constructor(
+    private val dao: BuonduaHistoryDao,
+) {
 
-    @Volatile private var isInitialized = false
-    @Volatile private lateinit var appContext: Context
 
     private val writeMutex = Mutex()
 
-    fun init(context: Context) {
-        if (isInitialized) return
-        synchronized(this) {
-            if (isInitialized) return
-            appContext = context.applicationContext
-            isInitialized = true
-        }
-    }
 
-    private val dao: BuonduaHistoryDao by lazy {
-        check(isInitialized) { "BuonduaHistoryRepo not initialized" }
-        BuonduaDatabase.getInstance(appContext).buonduaHistoryDao()
-    }
 
     fun loadAll(): Flow<List<BuonduaHistoryEntity>> = dao.loadAll()
 
@@ -63,4 +56,9 @@ object BuonduaHistoryRepo {
                 )
             }
         }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): BuonduaHistoryRepo = SiteRepoEntryPoint.get(applicationContext).buonduaHistoryRepo()
+    }
 }

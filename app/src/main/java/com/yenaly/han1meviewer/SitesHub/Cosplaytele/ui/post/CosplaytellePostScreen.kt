@@ -185,7 +185,6 @@ fun CosplaytellePostScreen(
     val exoPlayer = remember { mutableStateOf<ExoPlayer?>(null) }
     val currentMediaUrl = remember { mutableStateOf<String?>(null) }
 
-    CosplayteleHistoryRepo.init(context)
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -261,7 +260,7 @@ fun CosplaytellePostScreen(
     }
 
     LaunchedEffect(slug, resumePosition) {
-        val history = withContext(Dispatchers.IO) { CosplayteleHistoryRepo.getByVideoCode(slug) }
+        val history = withContext(Dispatchers.IO) { CosplayteleHistoryRepo.get().getByVideoCode(slug) }
         pendingResume = when {
             resumePosition > 0L -> resumePosition
             history != null && history.lastPosition > RESUME_THRESHOLD_MS &&
@@ -293,7 +292,7 @@ fun CosplaytellePostScreen(
             if (total > 0L && pos > 0L && delta in 0L..DELTA_GUARD_MS) {
                 withContext(Dispatchers.IO) {
                     runCatching {
-                        CosplayteleHistoryRepo.upsertWatchProgress(
+                        CosplayteleHistoryRepo.get().upsertWatchProgress(
                             videoCode = slug,
                             title = detail.title,
                             coverUrl = detail.coverUrl,

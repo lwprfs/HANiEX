@@ -164,7 +164,6 @@ fun RouVideoVideoScreen(
     val exoPlayer = remember { mutableStateOf<ExoPlayer?>(null) }
     val currentMediaUrl = remember { mutableStateOf<String?>(null) }
 
-    RouVideoHistoryRepo.init(context)
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -247,7 +246,7 @@ fun RouVideoVideoScreen(
     }
 
     LaunchedEffect(videoId, resumePosition) {
-        val history = withContext(Dispatchers.IO) { RouVideoHistoryRepo.getByVideoCode(videoId) }
+        val history = withContext(Dispatchers.IO) { RouVideoHistoryRepo.get().getByVideoCode(videoId) }
         pendingResume = when {
             resumePosition > 0L -> resumePosition
             history != null && history.lastPosition > RESUME_THRESHOLD_MS &&
@@ -281,7 +280,7 @@ fun RouVideoVideoScreen(
             if (total > 0L && pos > 0L && delta in 0L..DELTA_GUARD_MS) {
                 withContext(Dispatchers.IO) {
                     runCatching {
-                        RouVideoHistoryRepo.upsertWatchProgress(
+                        RouVideoHistoryRepo.get().upsertWatchProgress(
                             videoCode = videoId,
                             title = detail.displayTitle,
                             coverUrl = detail.coverUrl,

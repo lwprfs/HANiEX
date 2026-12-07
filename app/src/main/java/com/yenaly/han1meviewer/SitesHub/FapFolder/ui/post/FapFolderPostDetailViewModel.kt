@@ -52,7 +52,9 @@ data class FapFolderPostDetailUiState(
 )
 
 @HiltViewModel
-class FapFolderPostDetailViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
+class FapFolderPostDetailViewModel @Inject constructor(
+    private val fapFolderHistoryRepo: FapFolderHistoryRepo,
+    @ApplicationContext private val application: Context) : ViewModel() {
 
     companion object {
         private const val TAG = "FapFolderPostDetailVM"
@@ -547,7 +549,7 @@ class FapFolderPostDetailViewModel @Inject constructor(@ApplicationContext priva
             ?: ""
         val isVideo = post.primaryVideo != null
         runCatching {
-            FapFolderHistoryRepo.saveProgress(
+            fapFolderHistoryRepo.saveProgress(
                 postId = post.postId,
                 title = post.bodyPlain.take(120).ifBlank { "FapFolder post ${post.postId}" },
                 coverUrl = cover,

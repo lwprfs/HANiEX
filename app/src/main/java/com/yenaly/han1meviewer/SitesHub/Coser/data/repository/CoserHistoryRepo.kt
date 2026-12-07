@@ -1,6 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.Coser.data.repository
 
-import android.content.Context
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteRepoEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
 import com.yenaly.han1meviewer.SitesHub.Coser.data.local.CoserDatabase
 import com.yenaly.han1meviewer.SitesHub.Coser.data.local.CoserHistoryDao
 import com.yenaly.han1meviewer.SitesHub.Coser.data.local.CoserHistoryEntity
@@ -10,25 +14,14 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-object CoserHistoryRepo {
+@Singleton
+class CoserHistoryRepo @Inject constructor(
+    private val dao: CoserHistoryDao,
+) {
 
-    @Volatile private var isInitialized = false
-    @Volatile private lateinit var appContext: Context
     private val writeMutex = Mutex()
 
-    fun init(context: Context) {
-        if (isInitialized) return
-        synchronized(this) {
-            if (isInitialized) return
-            appContext = context.applicationContext
-            isInitialized = true
-        }
-    }
 
-    private val dao: CoserHistoryDao by lazy {
-        check(isInitialized) { "CoserHistoryRepo not initialized" }
-        CoserDatabase.getInstance(appContext).coserHistoryDao()
-    }
 
     fun loadAll(): Flow<List<CoserHistoryEntity>> = dao.loadAll()
 
@@ -102,5 +95,10 @@ object CoserHistoryRepo {
             }
             dao.insertOrUpdate(history)
         }
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): CoserHistoryRepo = SiteRepoEntryPoint.get(applicationContext).coserHistoryRepo()
     }
 }

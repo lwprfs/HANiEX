@@ -1,36 +1,26 @@
 package com.yenaly.han1meviewer.SitesHub.Strawberry.data.local
 
-import android.content.Context
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteRepoEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-object StrawberryHistoryRepo {
+@Singleton
+class StrawberryHistoryRepo @Inject constructor(
+    private val dao: StrawberryHistoryDao,
+) {
 
-    private const val MAX_SANE_DELTA_MS = 10_000L
-    private const val COMPLETE_GRACE_MS = 3_000L
-    private const val MIN_RESUME_THRESHOLD_MS = 5_000L
 
-    @Volatile private var isInitialized = false
-    @Volatile private lateinit var appContext: Context
 
     private val writeMutex = Mutex()
 
-    fun init(context: Context) {
-        if (isInitialized) return
-        synchronized(this) {
-            if (isInitialized) return
-            appContext = context.applicationContext
-            isInitialized = true
-        }
-    }
 
-    private val dao: StrawberryHistoryDao by lazy {
-        check(isInitialized) { "StrawberryHistoryRepo not initialized" }
-        StrawberryDatabase.getInstance(appContext).strawberryHistoryDao()
-    }
 
     fun loadAll(): Flow<List<StrawberryHistoryEntity>> = dao.loadAll()
 
@@ -127,5 +117,13 @@ object StrawberryHistoryRepo {
     suspend fun shouldOfferResume(videoId: String): Boolean = withContext(Dispatchers.IO) {
         val existing = dao.getByVideoId(videoId) ?: return@withContext false
         !existing.completed && existing.lastPosition > MIN_RESUME_THRESHOLD_MS
+    }
+
+    companion object {
+        private const val MAX_SANE_DELTA_MS = 10_000L
+        private const val COMPLETE_GRACE_MS = 3_000L
+        private const val MIN_RESUME_THRESHOLD_MS = 5_000L
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): StrawberryHistoryRepo = SiteRepoEntryPoint.get(applicationContext).strawberryHistoryRepo()
     }
 }

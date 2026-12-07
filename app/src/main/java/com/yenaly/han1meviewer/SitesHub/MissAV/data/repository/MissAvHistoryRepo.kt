@@ -1,35 +1,23 @@
 package com.yenaly.han1meviewer.SitesHub.MissAV.data.repository
-import android.content.Context
+
+import com.yenaly.han1meviewer.SitesHub.MissAV.data.local.MissAvHistoryDao
+import com.yenaly.han1meviewer.SitesHub.MissAV.data.local.MissAvHistoryEntity
+import com.yenaly.han1meviewer.di.SiteRepoEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
-import com.yenaly.han1meviewer.SitesHub.MissAV.data.local.MissAvDatabase
-import com.yenaly.han1meviewer.SitesHub.MissAV.data.local.MissAvHistoryDao
-import com.yenaly.han1meviewer.SitesHub.MissAV.data.local.MissAvHistoryEntity
-object MissAvHistoryRepo {
-
-    @Volatile private var isInitialized = false
-    @Volatile private lateinit var appContext: Context
+@Singleton
+class MissAvHistoryRepo @Inject constructor(
+    private val dao: MissAvHistoryDao,
+) {
 
     private val writeMutex = Mutex()
-
-    fun init(context: Context) {
-        if (isInitialized) return
-        synchronized(this) {
-            if (isInitialized) return
-            appContext = context.applicationContext
-            isInitialized = true
-            android.util.Log.d("MissAvHistoryRepo", "Initialized")
-        }
-    }
-
-    private val dao: MissAvHistoryDao by lazy {
-        check(isInitialized) { "MissAvHistoryRepo not initialized" }
-        MissAvDatabase.getInstance(appContext).missAvHistoryDao()
-    }
 
     suspend fun insertOrUpdate(history: MissAvHistoryEntity) {
         withContext(Dispatchers.IO) { dao.insertOrUpdate(history) }
@@ -106,5 +94,26 @@ object MissAvHistoryRepo {
             }
             dao.insertOrUpdate(history)
         }
+    }
+
+    /**
+     * Legacy static access for code that cannot be constructor-injected yet (the
+     * `LocalWatchRecorder` object). Remove once that caller injects [MissAvHistoryRepo].
+     */
+    companion object {
+        fun get(): MissAvHistoryRepo =
+            SiteRepoEntryPoint.get(applicationContext).missAvHistoryRepo()
+
+        suspend fun upsertWatchProgress(
+            videoCode: String,
+            title: String,
+            coverUrl: String,
+            currentPosition: Long,
+            totalDuration: Long,
+            isPlaying: Boolean,
+            wasPlayed: Boolean,
+        ) = get().upsertWatchProgress(
+            videoCode, title, coverUrl, currentPosition, totalDuration, isPlaying, wasPlayed,
+        )
     }
 }

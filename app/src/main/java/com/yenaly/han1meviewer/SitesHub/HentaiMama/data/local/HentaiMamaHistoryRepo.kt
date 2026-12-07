@@ -1,36 +1,26 @@
 package com.yenaly.han1meviewer.SitesHub.HentaiMama.data.local
 
-import android.content.Context
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteRepoEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-object HentaiMamaHistoryRepo {
+@Singleton
+class HentaiMamaHistoryRepo @Inject constructor(
+    private val dao: HentaiMamaHistoryDao,
+) {
 
-    private const val MAX_SANE_DELTA_MS = 10_000L
-    private const val COMPLETE_GRACE_MS = 3_000L
-    private const val MIN_RESUME_THRESHOLD_MS = 5_000L
 
-    @Volatile private var isInitialized = false
-    @Volatile private lateinit var appContext: Context
 
     private val writeMutex = Mutex()
 
-    fun init(context: Context) {
-        if (isInitialized) return
-        synchronized(this) {
-            if (isInitialized) return
-            appContext = context.applicationContext
-            isInitialized = true
-        }
-    }
 
-    private val dao: HentaiMamaHistoryDao by lazy {
-        check(isInitialized) { "HentaiMamaHistoryRepo not initialized" }
-        HentaiMamaDatabase.getInstance(appContext).historyDao()
-    }
 
     fun loadAll(): Flow<List<HentaiMamaHistoryEntity>> = dao.loadAll()
 
@@ -138,5 +128,13 @@ object HentaiMamaHistoryRepo {
     suspend fun shouldOfferResume(videoCode: String): Boolean = withContext(Dispatchers.IO) {
         val existing = dao.getByVideoCode(videoCode) ?: return@withContext false
         !existing.completed && existing.lastPosition > MIN_RESUME_THRESHOLD_MS
+    }
+
+    companion object {
+        private const val MAX_SANE_DELTA_MS = 10_000L
+        private const val COMPLETE_GRACE_MS = 3_000L
+        private const val MIN_RESUME_THRESHOLD_MS = 5_000L
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): HentaiMamaHistoryRepo = SiteRepoEntryPoint.get(applicationContext).hentaiMamaHistoryRepo()
     }
 }

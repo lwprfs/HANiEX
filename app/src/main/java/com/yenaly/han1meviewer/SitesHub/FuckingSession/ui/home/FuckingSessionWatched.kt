@@ -14,8 +14,7 @@ import kotlinx.coroutines.flow.map
 fun rememberFuckingSessionWatched(): Set<String> {
     val context = LocalContext.current
     val flow = remember {
-        FuckingSessionHistoryRepo.init(context)
-        FuckingSessionHistoryRepo.loadAll()
+        FuckingSessionHistoryRepo.get().loadAll()
             .map { list -> list.map { it.videoCode }.toSet() }
             .catch { emit(emptySet()) }
     }

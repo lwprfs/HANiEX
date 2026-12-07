@@ -17,15 +17,14 @@ fun PerverZijaHistoryScreen(
     onNavigateToVideo: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    PerverZijaHistoryRepo.init(LocalContext.current)
-    val entries = remember { PerverZijaHistoryRepo.loadAll().map { list -> list.map { it.toEntry() } } }
+    val entries = remember { PerverZijaHistoryRepo.get().loadAll().map { list -> list.map { it.toEntry() } } }
     SiteHistoryScreen(
         site = SiteType.PERVERZIJA,
         entries = entries,
         emptyHint = R.string.perverzija_no_history,
         imageLoader = { PerverZijaImageLoader.get(it) },
-        onDeleteAll = { PerverZijaHistoryRepo.deleteAll() },
-        onDelete = { PerverZijaHistoryRepo.deleteByVideoCode(it) },
+        onDeleteAll = { PerverZijaHistoryRepo.get().deleteAll() },
+        onDelete = { PerverZijaHistoryRepo.get().deleteByVideoCode(it) },
         onNavigateToVideo = onNavigateToVideo,
         onBack = onBack,
     )

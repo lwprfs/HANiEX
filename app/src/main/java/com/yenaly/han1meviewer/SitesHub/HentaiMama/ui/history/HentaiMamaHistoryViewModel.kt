@@ -26,7 +26,9 @@ data class HentaiMamaHistoryUiState(
 )
 
 @HiltViewModel
-class HentaiMamaHistoryViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
+class HentaiMamaHistoryViewModel @Inject constructor(
+    private val hentaiMamaHistoryRepo: HentaiMamaHistoryRepo,
+    @ApplicationContext private val application: Context) : ViewModel() {
 
     companion object {
         private const val TAG = "HentaiMamaHistoryVM"
@@ -40,7 +42,6 @@ class HentaiMamaHistoryViewModel @Inject constructor(@ApplicationContext private
     private var currentOffset = 0
 
     init {
-        HentaiMamaHistoryRepo.init(application)
     }
 
     fun refresh() {
@@ -75,7 +76,7 @@ class HentaiMamaHistoryViewModel @Inject constructor(@ApplicationContext private
     private suspend fun loadPage(offset: Int, replace: Boolean) {
         try {
             val page: List<HentaiMamaHistoryEntity> = withContext(Dispatchers.IO) {
-                HentaiMamaHistoryRepo.getPage(PAGE_SIZE, offset)
+                hentaiMamaHistoryRepo.getPage(PAGE_SIZE, offset)
             }
 
             if (page.isEmpty()) {
@@ -119,7 +120,7 @@ class HentaiMamaHistoryViewModel @Inject constructor(@ApplicationContext private
     fun deleteItem(videoCode: String) {
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
-                HentaiMamaHistoryRepo.deleteByVideoCode(videoCode)
+                hentaiMamaHistoryRepo.deleteByVideoCode(videoCode)
                 com.yenaly.han1meviewer.util.offline.LocalWatchStore.forget(com.yenaly.han1meviewer.logic.SiteCheckIn.dishCode(com.yenaly.han1meviewer.SiteType.HENTAIMAMA, videoCode))
             }
             _uiState.update { prev: HentaiMamaHistoryUiState ->
@@ -137,7 +138,7 @@ class HentaiMamaHistoryViewModel @Inject constructor(@ApplicationContext private
     fun deleteAll() {
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
-                HentaiMamaHistoryRepo.deleteAll()
+                hentaiMamaHistoryRepo.deleteAll()
                 com.yenaly.han1meviewer.util.offline.LocalWatchStore.clear(com.yenaly.han1meviewer.SiteType.HENTAIMAMA)
             }
             currentOffset = 0

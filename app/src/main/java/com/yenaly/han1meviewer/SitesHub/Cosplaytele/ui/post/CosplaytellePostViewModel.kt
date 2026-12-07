@@ -37,7 +37,9 @@ sealed interface CosplayteleStreamState {
 }
 
 @HiltViewModel
-class CosplaytellePostViewModel @Inject constructor() : ViewModel() {
+class CosplaytellePostViewModel @Inject constructor(
+    private val cosplayteleHistoryRepo: CosplayteleHistoryRepo,
+) : ViewModel() {
 
     private companion object {
         const val TAG = "CosplaytellePostVM"
@@ -80,7 +82,7 @@ class CosplaytellePostViewModel @Inject constructor() : ViewModel() {
                 .onSuccess { detail ->
                     _detailState.value = CosplayteleDetailState.Success(detail)
                     runCatching {
-                        CosplayteleHistoryRepo.touch(slug, detail.title, detail.coverUrl)
+                        cosplayteleHistoryRepo.touch(slug, detail.title, detail.coverUrl)
                     }
                     if (detail.hasVideo) resolve(detail, 0)
                 }

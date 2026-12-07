@@ -17,15 +17,14 @@ fun SupJavHistoryScreen(
     onNavigateToVideo: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    SupJavHistoryRepo.init(LocalContext.current)
-    val entries = remember { SupJavHistoryRepo.loadAll().map { list -> list.map { it.toEntry() } } }
+    val entries = remember { SupJavHistoryRepo.get().loadAll().map { list -> list.map { it.toEntry() } } }
     SiteHistoryScreen(
         site = SiteType.SUPJAV,
         entries = entries,
         emptyHint = R.string.supjav_no_history,
         imageLoader = { SupJavImageLoader.get(it) },
-        onDeleteAll = { SupJavHistoryRepo.deleteAll() },
-        onDelete = { SupJavHistoryRepo.deleteByVideoCode(it) },
+        onDeleteAll = { SupJavHistoryRepo.get().deleteAll() },
+        onDelete = { SupJavHistoryRepo.get().deleteByVideoCode(it) },
         onNavigateToVideo = onNavigateToVideo,
         onBack = onBack,
     )

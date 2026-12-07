@@ -315,10 +315,10 @@ fun FapFolderVideoPlayerScreen(
         if (resumeDialogForPostId != null) return@LaunchedEffect
 
         val shouldOffer = com.yenaly.han1meviewer.ui.component.player.SitePlayerSettings.config(com.yenaly.han1meviewer.SiteType.FAPFOLDER).resumePlayback && runCatching {
-            FapFolderHistoryRepo.shouldOfferResume(postId)
+            FapFolderHistoryRepo.get().shouldOfferResume(postId)
         }.getOrDefault(false)
         val existing = runCatching {
-            FapFolderHistoryRepo.getByPostId(postId)
+            FapFolderHistoryRepo.get().getByPostId(postId)
         }.getOrNull()
 
         val resumeMs: Long = if (shouldOffer) {
@@ -495,7 +495,7 @@ fun FapFolderVideoPlayerScreen(
                     lastSavedAt = now
                     lastReportedPosition = currentPos
                     runCatching {
-                        FapFolderHistoryRepo.savePlaybackProgress(
+                        FapFolderHistoryRepo.get().savePlaybackProgress(
                             postId = postId,
                             positionMs = currentPos,
                             durationMs = currentDur,
@@ -1109,7 +1109,7 @@ private fun reportCompletion(postId: Long?, player: ExoPlayer) {
     val dur = safeDuration(player)
     ioScope.launch {
         runCatching {
-            FapFolderHistoryRepo.savePlaybackProgress(
+            FapFolderHistoryRepo.get().savePlaybackProgress(
                 postId = postId,
                 positionMs = pos,
                 durationMs = dur,

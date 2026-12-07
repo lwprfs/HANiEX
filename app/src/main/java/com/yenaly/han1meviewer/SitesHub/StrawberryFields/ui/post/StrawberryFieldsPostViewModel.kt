@@ -36,7 +36,9 @@ sealed interface StrawberryFieldsStreamState {
 }
 
 @HiltViewModel
-class StrawberryFieldsPostViewModel @Inject constructor() : ViewModel() {
+class StrawberryFieldsPostViewModel @Inject constructor(
+    private val strawberryFieldsHistoryRepo: StrawberryFieldsHistoryRepo,
+) : ViewModel() {
 
     private companion object {
         const val TAG = "StrawberryFieldsPostVM"
@@ -79,7 +81,7 @@ class StrawberryFieldsPostViewModel @Inject constructor() : ViewModel() {
                 .onSuccess { detail ->
                     _detailState.value = StrawberryFieldsDetailState.Success(detail)
                     runCatching {
-                        StrawberryFieldsHistoryRepo.touch(slug, detail.title, detail.coverUrl)
+                        strawberryFieldsHistoryRepo.touch(slug, detail.title, detail.coverUrl)
                     }
                     if (detail.hasVideo) resolve(detail, 0)
                 }

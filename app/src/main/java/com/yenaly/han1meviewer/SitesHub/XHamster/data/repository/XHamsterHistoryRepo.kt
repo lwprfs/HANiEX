@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.XHamster.data.repository
-import android.content.Context
+
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteRepoEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.sync.Mutex
@@ -9,27 +13,15 @@ import kotlinx.coroutines.withContext
 import com.yenaly.han1meviewer.SitesHub.XHamster.data.local.XHamsterDatabase
 import com.yenaly.han1meviewer.SitesHub.XHamster.data.local.XHamsterHistoryDao
 import com.yenaly.han1meviewer.SitesHub.XHamster.data.local.XHamsterHistoryEntity
-object XHamsterHistoryRepo {
+@Singleton
+class XHamsterHistoryRepo @Inject constructor(
+    private val dao: XHamsterHistoryDao,
+) {
 
-    @Volatile private var isInitialized = false
-    @Volatile private lateinit var appContext: Context
 
     private val writeMutex = Mutex()
 
-    fun init(context: Context) {
-        if (isInitialized) return
-        synchronized(this) {
-            if (isInitialized) return
-            appContext = context.applicationContext
-            isInitialized = true
-            android.util.Log.d("XHamsterHistoryRepo", "Initialized")
-        }
-    }
 
-    private val dao: XHamsterHistoryDao by lazy {
-        check(isInitialized) { "XHamsterHistoryRepo not initialized" }
-        XHamsterDatabase.getInstance(appContext).xHamsterHistoryDao()
-    }
 
     suspend fun insertOrUpdate(history: XHamsterHistoryEntity) {
         withContext(Dispatchers.IO) { dao.insertOrUpdate(history) }
@@ -106,5 +98,10 @@ object XHamsterHistoryRepo {
             }
             dao.insertOrUpdate(history)
         }
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): XHamsterHistoryRepo = SiteRepoEntryPoint.get(applicationContext).xHamsterHistoryRepo()
     }
 }

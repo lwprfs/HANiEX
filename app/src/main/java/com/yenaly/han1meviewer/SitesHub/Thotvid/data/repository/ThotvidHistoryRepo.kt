@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.Thotvid.data.repository
-import android.content.Context
+
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteRepoEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.sync.Mutex
@@ -9,27 +13,15 @@ import kotlinx.coroutines.withContext
 import com.yenaly.han1meviewer.SitesHub.Thotvid.data.local.ThotvidDatabase
 import com.yenaly.han1meviewer.SitesHub.Thotvid.data.local.ThotvidHistoryDao
 import com.yenaly.han1meviewer.SitesHub.Thotvid.data.local.ThotvidHistoryEntity
-object ThotvidHistoryRepo {
+@Singleton
+class ThotvidHistoryRepo @Inject constructor(
+    private val dao: ThotvidHistoryDao,
+) {
 
-    @Volatile private var isInitialized = false
-    @Volatile private lateinit var appContext: Context
 
     private val writeMutex = Mutex()
 
-    fun init(context: Context) {
-        if (isInitialized) return
-        synchronized(this) {
-            if (isInitialized) return
-            appContext = context.applicationContext
-            isInitialized = true
-            android.util.Log.d("ThotvidHistoryRepo", "Initialized")
-        }
-    }
 
-    private val dao: ThotvidHistoryDao by lazy {
-        check(isInitialized) { "ThotvidHistoryRepo not initialized" }
-        ThotvidDatabase.getInstance(appContext).thotvidHistoryDao()
-    }
 
     suspend fun insertOrUpdate(history: ThotvidHistoryEntity) {
         withContext(Dispatchers.IO) { dao.insertOrUpdate(history) }
@@ -106,5 +98,10 @@ object ThotvidHistoryRepo {
             }
             dao.insertOrUpdate(history)
         }
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): ThotvidHistoryRepo = SiteRepoEntryPoint.get(applicationContext).thotvidHistoryRepo()
     }
 }

@@ -1,6 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.Coomer.data.repository
 
-import android.content.Context
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteRepoEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
 import com.yenaly.han1meviewer.SitesHub.Coomer.data.local.CoomerDatabase
 import com.yenaly.han1meviewer.SitesHub.Coomer.data.local.CoomerHistoryDao
 import com.yenaly.han1meviewer.SitesHub.Coomer.data.local.CoomerHistoryEntity
@@ -10,25 +14,14 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-object CoomerHistoryRepo {
+@Singleton
+class CoomerHistoryRepo @Inject constructor(
+    private val dao: CoomerHistoryDao,
+) {
 
-    @Volatile private var isInitialized = false
-    @Volatile private lateinit var appContext: Context
     private val writeMutex = Mutex()
 
-    fun init(context: Context) {
-        if (isInitialized) return
-        synchronized(this) {
-            if (isInitialized) return
-            appContext = context.applicationContext
-            isInitialized = true
-        }
-    }
 
-    private val dao: CoomerHistoryDao by lazy {
-        check(isInitialized) { "CoomerHistoryRepo not initialized" }
-        CoomerDatabase.getInstance(appContext).coomerHistoryDao()
-    }
 
     fun loadAll(): Flow<List<CoomerHistoryEntity>> = dao.loadAll()
 
@@ -102,5 +95,10 @@ object CoomerHistoryRepo {
             }
             dao.insertOrUpdate(history)
         }
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): CoomerHistoryRepo = SiteRepoEntryPoint.get(applicationContext).coomerHistoryRepo()
     }
 }

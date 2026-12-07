@@ -1,6 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.repository
 
-import android.content.Context
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteRepoEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
 import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.local.CosplayboobsDatabase
 import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.local.CosplayboobsHistoryDao
 import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.local.CosplayboobsHistoryEntity
@@ -10,25 +14,14 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-object CosplayboobsHistoryRepo {
+@Singleton
+class CosplayboobsHistoryRepo @Inject constructor(
+    private val dao: CosplayboobsHistoryDao,
+) {
 
-    @Volatile private var isInitialized = false
-    @Volatile private lateinit var appContext: Context
     private val writeMutex = Mutex()
 
-    fun init(context: Context) {
-        if (isInitialized) return
-        synchronized(this) {
-            if (isInitialized) return
-            appContext = context.applicationContext
-            isInitialized = true
-        }
-    }
 
-    private val dao: CosplayboobsHistoryDao by lazy {
-        check(isInitialized) { "CosplayboobsHistoryRepo not initialized" }
-        CosplayboobsDatabase.getInstance(appContext).cosplayboobsHistoryDao()
-    }
 
     fun loadAll(): Flow<List<CosplayboobsHistoryEntity>> = dao.loadAll()
 
@@ -102,5 +95,10 @@ object CosplayboobsHistoryRepo {
             }
             dao.insertOrUpdate(history)
         }
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): CosplayboobsHistoryRepo = SiteRepoEntryPoint.get(applicationContext).cosplayboobsHistoryRepo()
     }
 }

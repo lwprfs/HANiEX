@@ -195,7 +195,6 @@ fun XHamsterVideoScreen(
     val exoPlayer = remember { mutableStateOf<ExoPlayer?>(null) }
     val currentMediaUrl = remember { mutableStateOf<String?>(null) }
 
-    XHamsterHistoryRepo.init(context)
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -278,7 +277,7 @@ fun XHamsterVideoScreen(
     }
 
     LaunchedEffect(videoId, resumePosition) {
-        val history = withContext(Dispatchers.IO) { XHamsterHistoryRepo.getByVideoCode(videoId) }
+        val history = withContext(Dispatchers.IO) { XHamsterHistoryRepo.get().getByVideoCode(videoId) }
         pendingResume = when {
             resumePosition > 0L -> resumePosition
             history != null && history.lastPosition > RESUME_THRESHOLD_MS &&
@@ -312,7 +311,7 @@ fun XHamsterVideoScreen(
             if (total > 0L && pos > 0L && delta in 0L..DELTA_GUARD_MS) {
                 withContext(Dispatchers.IO) {
                     runCatching {
-                        XHamsterHistoryRepo.upsertWatchProgress(
+                        XHamsterHistoryRepo.get().upsertWatchProgress(
                             videoCode = videoId,
                             title = detail.title,
                             coverUrl = detail.coverUrl,

@@ -426,7 +426,7 @@ fun OnAirSettingsScreen(
             confirmButton = {
                 TextButton(onClick = {
                     showClearHistoryDialog = false
-                    MainScope().launch { OnAirHistoryRepo.deleteAll() }
+                    MainScope().launch { OnAirHistoryRepo.get().deleteAll() }
                 }) { Text(stringResource(R.string.site_clear), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {

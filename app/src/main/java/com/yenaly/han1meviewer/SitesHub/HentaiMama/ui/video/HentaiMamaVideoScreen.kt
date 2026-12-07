@@ -182,7 +182,6 @@ fun HentaiMamaVideoScreen(
     val exoPlayer = remember { mutableStateOf<ExoPlayer?>(null) }
     val currentMediaUrl = remember { mutableStateOf<String?>(null) }
 
-    HentaiMamaHistoryRepo.init(context)
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -272,7 +271,7 @@ fun HentaiMamaVideoScreen(
 
     LaunchedEffect(normalizedUrl, resumePosition) {
         val history = withContext(Dispatchers.IO) {
-            HentaiMamaHistoryRepo.getByVideoCode(videoCode)
+            HentaiMamaHistoryRepo.get().getByVideoCode(videoCode)
         }
         pendingResume = when {
             resumePosition > 0L -> resumePosition
@@ -307,7 +306,7 @@ fun HentaiMamaVideoScreen(
             if (total > 0L && pos > 0L) {
                 withContext(Dispatchers.IO) {
                     runCatching {
-                        HentaiMamaHistoryRepo.saveProgress(
+                        HentaiMamaHistoryRepo.get().saveProgress(
                             videoCode = videoCode,
                             title = page.info.title,
                             coverUrl = page.info.seriesPoster,

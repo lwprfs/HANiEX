@@ -67,7 +67,9 @@ data class StrawberryPlayerState(
 }
 
 @HiltViewModel
-class StrawberryVideoViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
+class StrawberryVideoViewModel @Inject constructor(
+    private val strawberryHistoryRepo: StrawberryHistoryRepo,
+    @ApplicationContext private val application: Context) : ViewModel() {
 
     companion object {
         private const val TAG = "StrawberryVideoViewModel"
@@ -104,7 +106,6 @@ class StrawberryVideoViewModel @Inject constructor(@ApplicationContext private v
     private val recoverAttempts = mutableMapOf<String, Int>()
 
     init {
-        StrawberryHistoryRepo.init(application)
     }
 
     fun loadVideo(videoId: String, preferredQuality: String? = null) {
@@ -385,7 +386,7 @@ class StrawberryVideoViewModel @Inject constructor(@ApplicationContext private v
     }
 
     private suspend fun loadResumePosition(videoId: String) {
-        val existing = StrawberryHistoryRepo.getByVideoId(videoId) ?: return
+        val existing = strawberryHistoryRepo.getByVideoId(videoId) ?: return
         if (!existing.completed && existing.lastPosition > RESUME_THRESHOLD_MS) {
             _resumePosition.value = existing.lastPosition
             _showResumeBanner.value = true
@@ -642,7 +643,7 @@ class StrawberryVideoViewModel @Inject constructor(@ApplicationContext private v
         if (state.duration <= 0) return
         viewModelScope.launch {
             runCatching {
-                StrawberryHistoryRepo.saveProgress(
+                strawberryHistoryRepo.saveProgress(
                     videoId = detail.videoId,
                     title = detail.title,
                     coverUrl = detail.coverUrl,
@@ -662,7 +663,7 @@ class StrawberryVideoViewModel @Inject constructor(@ApplicationContext private v
         if (state.duration <= 0 || state.position < state.duration - COMPLETE_GRACE_MS) return
         viewModelScope.launch {
             runCatching {
-                StrawberryHistoryRepo.saveProgress(
+                strawberryHistoryRepo.saveProgress(
                     videoId = detail.videoId,
                     title = detail.title,
                     coverUrl = detail.coverUrl,

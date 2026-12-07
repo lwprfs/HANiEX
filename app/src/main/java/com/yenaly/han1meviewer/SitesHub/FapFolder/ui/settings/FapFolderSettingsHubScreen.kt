@@ -233,7 +233,7 @@ fun FapFolderSettingsHubScreen(
                 TextButton(onClick = {
                     showClearHistoryDialog = false
                     scope.launch {
-                        runCatching { FapFolderHistoryRepo.deleteAll() }
+                        runCatching { FapFolderHistoryRepo.get().deleteAll() }
                         GlobalToasts.show(
                             applicationContext.getString(R.string.fap_watch_history_cleared),
                             level = GlobalToasts.ToastLevel.SUCCESS,

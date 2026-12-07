@@ -37,7 +37,9 @@ sealed interface CosplayboobsStreamState {
 }
 
 @HiltViewModel
-class CosplayboobsPostViewModel @Inject constructor() : ViewModel() {
+class CosplayboobsPostViewModel @Inject constructor(
+    private val cosplayboobsHistoryRepo: CosplayboobsHistoryRepo,
+) : ViewModel() {
 
     private companion object {
         const val TAG = "CosplayboobsPostVM"
@@ -80,7 +82,7 @@ class CosplayboobsPostViewModel @Inject constructor() : ViewModel() {
                 .onSuccess { detail ->
                     _detailState.value = CosplayboobsDetailState.Success(detail)
                     runCatching {
-                        CosplayboobsHistoryRepo.touch(slug, detail.title, detail.coverUrl)
+                        cosplayboobsHistoryRepo.touch(slug, detail.title, detail.coverUrl)
                     }
                     if (detail.hasVideo) resolve(detail, 0)
                 }
