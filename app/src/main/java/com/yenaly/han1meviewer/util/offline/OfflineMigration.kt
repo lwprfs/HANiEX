@@ -31,6 +31,11 @@ import dagger.Lazy
 @Singleton
 class OfflineMigration @Inject constructor(
     private val hanimeDownloadDao: Lazy<HanimeDownloadDao>,
+    private val fapFolderImageLocation: Lazy<FapFolderImageLocation>,
+    private val offlineDownloads: Lazy<OfflineDownloads>,
+    private val offlineFs: Lazy<OfflineFs>,
+    private val offlineRepository: Lazy<OfflineRepository>,
+    private val safFileManager: Lazy<SafFileManager>,
 ) {
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -95,7 +100,7 @@ class OfflineMigration @Inject constructor(
             val children = node.children()
             if (segments.isNotEmpty()) {
                 val hasVideo = children.any { !it.isDirectory && DownloadLayout.isVideoFileName(it.name) }
-                val hasImage = children.any { !it.isDirectory && OfflineRepository.instance().isImage(it.name) }
+                val hasImage = children.any { !it.isDirectory && offlineRepository.get().isImage(it.name) }
                 val isGifPath = segments.size >= 3 && segments[1].equals(DownloadLayout.GIFS_FOLDER, true)
                 when {
                     hasVideo && isGifPath -> {
@@ -119,10 +124,10 @@ class OfflineMigration @Inject constructor(
 
     private fun legacyLeaves(context: Context): List<Leaf> {
         val leaves = ArrayList<Leaf>()
-        OfflineFs.instance().root(context)?.let { leaves += collect(it, inRoot = true, allowVideoLeaves = true) }
-        val imageTree = FapFolderImageLocation.instance().uri
+        offlineFs.get().root(context)?.let { leaves += collect(it, inRoot = true, allowVideoLeaves = true) }
+        val imageTree = fapFolderImageLocation.get().uri
         val downloadTree = Preferences.safDownloadPath
-        if (imageTree != null && imageTree != downloadTree && FapFolderImageLocation.instance().isReady(context)) {
+        if (imageTree != null && imageTree != downloadTree && fapFolderImageLocation.get().isReady(context)) {
             runCatching {
                 leaves += collect(SafTreeNode.root(context, imageTree.toUri()), inRoot = false, allowVideoLeaves = false)
             }
@@ -167,7 +172,7 @@ class OfflineMigration @Inject constructor(
         }
         if (leaves.any { it.kind == LeafKind.VIDEO }) {
             runCatching {
-                SafFileManager.instance().scanAndImportHanimeDownloads(context, hanimeDownloadDao.get())
+                safFileManager.get().scanAndImportHanimeDownloads(context, hanimeDownloadDao.get())
             }
         }
         if (failed == 0) markDone()
@@ -180,9 +185,9 @@ class OfflineMigration @Inject constructor(
             if (child.isDirectory || child.name.startsWith(OfflineFs.NO_MEDIA)) continue
             val newName = rename(child.name)
             val result = if (leaf.inRoot) {
-                OfflineFs.instance().moveFile(context, leaf.segments, child.name, target, newName)
+                offlineFs.get().moveFile(context, leaf.segments, child.name, target, newName)
             } else {
-                OfflineFs.instance().importNode(context, child, target, newName)
+                offlineFs.get().importNode(context, child, target, newName)
             }
             if (result == null) ok = false
         }
@@ -194,13 +199,13 @@ class OfflineMigration @Inject constructor(
         for (i in leaf.chain.indices.reversed()) {
             val node = leaf.chain[i]
             val rest = node.children().filterNot { it.name == OfflineFs.NO_MEDIA }
-            if (rest.isEmpty()) OfflineFs.instance().delete(context, node.uriString) else break
+            if (rest.isEmpty()) offlineFs.get().delete(context, node.uriString) else break
         }
     }
 
     private fun migrateVideo(context: Context, leaf: Leaf): Boolean {
         val infoNode = leaf.children.firstOrNull { !it.isDirectory && it.name.equals("info.json", true) }
-        val info = infoNode?.let { OfflineFs.instance().readText(it) }
+        val info = infoNode?.let { offlineFs.get().readText(it) }
             ?.let { runCatching { json.parseToJsonElement(it).jsonObject }.getOrNull() }
         val code = info?.str("videoCode") ?: DownloadLayout.legacyVideoCodeFromSegments(leaf.segments)
         val videoFile = leaf.children.firstOrNull { !it.isDirectory && DownloadLayout.isVideoFileName(it.name) }
@@ -215,7 +220,7 @@ class OfflineMigration @Inject constructor(
         if (owner != null && owner != code) {
             target = target.dropLast(1) + (target.last() + " [" + DownloadLayout.sanitize(code ?: leaf.segments.last(), "x").take(24) + "]")
         }
-        if (!OfflineFs.instance().ensureDir(context, target)) return false
+        if (!offlineFs.get().ensureDir(context, target)) return false
         val ok = moveInto(context, leaf, target)
         if (code != null) {
             DownloadFolderRegistry.set(code, target)
@@ -227,7 +232,7 @@ class OfflineMigration @Inject constructor(
                     put("site", site)
                     put("addDate", System.currentTimeMillis())
                 }.toString()
-                OfflineFs.instance().writeText(context, target, "info.json", text)
+                offlineFs.get().writeText(context, target, "info.json", text)
             }
         }
         if (ok) prune(context, leaf)
@@ -235,14 +240,14 @@ class OfflineMigration @Inject constructor(
     }
 
     private fun migratePhotos(context: Context, leaf: Leaf): Boolean {
-        val layout = OfflineDownloads.instance().layoutFor(leaf.segments, leaf.segments.last())
+        val layout = offlineDownloads.get().layoutFor(leaf.segments, leaf.segments.last())
         val target = listOf(OfflineKind.PHOTOS.folder, layout.siteFolder, layout.folder)
-        if (!OfflineFs.instance().ensureDir(context, target)) return false
+        if (!offlineFs.get().ensureDir(context, target)) return false
         val ok = moveInto(context, leaf, target)
-        val names = OfflineFs.instance().find(context, target)?.children().orEmpty()
-            .filter { !it.isDirectory && OfflineRepository.instance().isImage(it.name) }
+        val names = offlineFs.get().find(context, target)?.children().orEmpty()
+            .filter { !it.isDirectory && offlineRepository.get().isImage(it.name) }
             .map { it.name }.sorted()
-        if (names.isNotEmpty() && OfflineFs.instance().find(context, target)?.children()
+        if (names.isNotEmpty() && offlineFs.get().find(context, target)?.children()
                 ?.none { it.name.equals(OfflineRepository.INFO_JSON, true) } != false
         ) {
             val text = buildJsonObject {
@@ -254,7 +259,7 @@ class OfflineMigration @Inject constructor(
                 put("addedAt", System.currentTimeMillis())
                 put("count", names.size)
             }.toString()
-            OfflineFs.instance().writeText(context, target, OfflineRepository.INFO_JSON, text)
+            offlineFs.get().writeText(context, target, OfflineRepository.INFO_JSON, text)
         }
         if (ok) prune(context, leaf)
         return ok
@@ -264,13 +269,13 @@ class OfflineMigration @Inject constructor(
         val site = DownloadLayout.sanitize(leaf.segments.first())
         val creator = DownloadLayout.sanitize(leaf.segments.last(), "Unknown")
         val target = listOf(OfflineKind.SHORTS.folder, site, creator)
-        if (!OfflineFs.instance().ensureDir(context, target)) return false
+        if (!offlineFs.get().ensureDir(context, target)) return false
         val ok = moveInto(context, leaf, target)
-        OfflineFs.instance().find(context, target)?.children().orEmpty()
+        offlineFs.get().find(context, target)?.children().orEmpty()
             .filter { !it.isDirectory && DownloadLayout.isVideoFileName(it.name) }
             .forEach { clip ->
                 val base = clip.name.substringBeforeLast('.')
-                val hasJson = OfflineFs.instance().find(context, target)?.children()
+                val hasJson = offlineFs.get().find(context, target)?.children()
                     ?.any { it.name.equals("$base.json", true) } == true
                 if (!hasJson) {
                     val text = buildJsonObject {
@@ -282,7 +287,7 @@ class OfflineMigration @Inject constructor(
                         put("videoFile", clip.name)
                         put("addedAt", clip.lastModified.takeIf { it > 0 } ?: System.currentTimeMillis())
                     }.toString()
-                    OfflineFs.instance().writeText(context, target, "$base.json", text)
+                    offlineFs.get().writeText(context, target, "$base.json", text)
                 }
             }
         if (ok) prune(context, leaf)

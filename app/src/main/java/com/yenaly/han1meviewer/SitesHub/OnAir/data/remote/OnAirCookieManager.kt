@@ -14,6 +14,7 @@ import okhttp3.Cookie
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.json.JSONArray
 import org.json.JSONObject
+import dagger.Lazy
 
 data class OnAirCookieValidationResult(
     val valid: Boolean,
@@ -22,7 +23,9 @@ data class OnAirCookieValidationResult(
 )
 
 @Singleton
-class OnAirCookieManager @Inject constructor() {
+class OnAirCookieManager @Inject constructor(
+    private val onAirNetwork: Lazy<OnAirNetwork>,
+) {
 
 
 
@@ -50,7 +53,7 @@ class OnAirCookieManager @Inject constructor() {
 
     fun hasSessionCookie(): Boolean {
         val now = System.currentTimeMillis()
-        return runCatching { parseToCookies(readRaw(), OnAirNetwork.get().baseUrl) }
+        return runCatching { parseToCookies(readRaw(), onAirNetwork.get().baseUrl) }
             .getOrDefault(emptyList())
             .any {
                 it.name in requiredCookieNames && it.value.isNotBlank() && it.expiresAt > now &&
@@ -63,21 +66,21 @@ class OnAirCookieManager @Inject constructor() {
             putString(PREF_ONAIR_COOKIES, raw)
         }
         _cookiesFlow.value = raw
-        OnAirNetwork.get().refreshCookieJar()
-        val parsed = parseToCookies(raw, OnAirNetwork.get().baseUrl)
+        onAirNetwork.get().refreshCookieJar()
+        val parsed = parseToCookies(raw, onAirNetwork.get().baseUrl)
         Log.d(
             TAG,
             "saveCookies: ${raw.length} chars, parsed=${parsed.size} " +
                     "names=${parsed.map { "${it.name}@${it.path}" }} " +
-                    "jarNames=${OnAirNetwork.get().snapshotCookies().length}",
+                    "jarNames=${onAirNetwork.get().snapshotCookies().length}",
         )
     }
 
     fun syncFromJar() {
-        val snapshot = runCatching { OnAirNetwork.get().snapshotCookies() }.getOrNull() ?: return
+        val snapshot = runCatching { onAirNetwork.get().snapshotCookies() }.getOrNull() ?: return
         val count = runCatching { JSONArray(snapshot).length() }.getOrDefault(0)
         if (count == 0 || snapshot == _cookiesFlow.value) return
-        val current = parseToCookies(_cookiesFlow.value, OnAirNetwork.get().baseUrl).size
+        val current = parseToCookies(_cookiesFlow.value, onAirNetwork.get().baseUrl).size
         if (count < current && _cookiesFlow.value.isNotBlank()) return
         persistOnly(snapshot)
     }
@@ -91,7 +94,7 @@ class OnAirCookieManager @Inject constructor() {
     }
 
     fun replaceWithJarSnapshot() {
-        val snapshot = OnAirNetwork.get().snapshotCookies()
+        val snapshot = onAirNetwork.get().snapshotCookies()
         if (snapshot.isBlank()) {
             Log.w(TAG, "replaceWithJarSnapshot: jar is empty, skipping")
             return
@@ -100,13 +103,13 @@ class OnAirCookieManager @Inject constructor() {
         Log.d(
             TAG,
             "replaceWithJarSnapshot: wrote ${snapshot.length} chars " +
-                    "names=${parseToCookies(snapshot, OnAirNetwork.get().baseUrl).map { it.name }}",
+                    "names=${parseToCookies(snapshot, onAirNetwork.get().baseUrl).map { it.name }}",
         )
     }
 
     fun clearCookies() {
         Preferences.preferenceSp.edit { remove(PREF_ONAIR_COOKIES) }
-        OnAirNetwork.get().clearCookies()
+        onAirNetwork.get().clearCookies()
         _cookiesFlow.value = ""
         Log.d(TAG, "clearCookies")
     }
@@ -126,7 +129,7 @@ class OnAirCookieManager @Inject constructor() {
         if (raw.isBlank()) {
             return OnAirCookieValidationResult(false, 0, "No cookies provided")
         }
-        val cookies = parseToCookies(raw, OnAirNetwork.get().baseUrl)
+        val cookies = parseToCookies(raw, onAirNetwork.get().baseUrl)
         if (cookies.isEmpty()) {
             return OnAirCookieValidationResult(
                 false, 0, "Could not parse any cookies from the input"

@@ -2,8 +2,6 @@ package com.yenaly.han1meviewer.SitesHub.HornySimp.data.remote
 
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
-import com.yenaly.han1meviewer.util.applicationContext
 import android.util.Log
 import com.yenaly.han1meviewer.SitesHub.HornySimp.common.HornySimpConstants
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.model.HornySimpEmbed
@@ -21,9 +19,12 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URI
+import dagger.Lazy
 
 @Singleton
-class HornySimpStreamResolver @Inject constructor() {
+class HornySimpStreamResolver @Inject constructor(
+    private val hornySimpNetwork: Lazy<HornySimpNetwork>,
+) {
 
 
     private val MEDIA_REGEX = Regex(
@@ -102,7 +103,7 @@ class HornySimpStreamResolver @Inject constructor() {
             .header("Referer", referer)
             .header("Accept", if (json) "application/json,*/*;q=0.8" else "text/html,application/xhtml+xml,*/*;q=0.8")
         if (origin != null) builder.header("Origin", origin)
-        return HornySimpNetwork.get().sharedOkHttpClient.newCall(builder.build()).execute().use { resp ->
+        return hornySimpNetwork.get().sharedOkHttpClient.newCall(builder.build()).execute().use { resp ->
             if (!resp.isSuccessful) error("HTTP ${resp.code} for ${url.logHost()}")
             resp.body.string()
         }
@@ -158,7 +159,7 @@ class HornySimpStreamResolver @Inject constructor() {
             .header("Referer", clean)
             .post(body)
             .build()
-        val json = HornySimpNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
+        val json = hornySimpNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
             if (!resp.isSuccessful) error("HTTP ${resp.code}")
             JSONObject(resp.body.string())
         }
@@ -268,7 +269,5 @@ class HornySimpStreamResolver @Inject constructor() {
         private const val TAG = "HornySimpResolver"
         private const val MAX_EMBEDS = 3
 
-        /** Legacy static access for callers that cannot be injected yet. */
-        fun instance(): HornySimpStreamResolver = SiteObjectsEntryPoint.get(applicationContext).hornySimpStreamResolver()
     }
 }

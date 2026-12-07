@@ -9,8 +9,6 @@ import android.content.Context
 import javax.inject.Inject
 import javax.inject.Singleton
 import dagger.hilt.android.qualifiers.ApplicationContext
-import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
-import com.yenaly.han1meviewer.util.applicationContext
 import android.net.Uri
 import android.util.Log
 import androidx.compose.foundation.clickable
@@ -531,9 +529,6 @@ class MissAvSubtitleHelper @Inject constructor(
         private const val TAG = "SubtitleHelper"
         private const val SUBDOG_BASE = "https://api.sub-dog.top"
 
-        /** Legacy static access for composables that cannot be injected yet. */
-        fun instance(): MissAvSubtitleHelper =
-            SiteObjectsEntryPoint.get(applicationContext).missAvSubtitleHelper()
     }
 }
 

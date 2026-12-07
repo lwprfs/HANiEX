@@ -3,8 +3,6 @@ package com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote
 
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
-import com.yenaly.han1meviewer.util.applicationContext
 import android.util.Log
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.PlaylistDetailPage
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.PlaylistsIndexPage
@@ -14,13 +12,16 @@ import com.yenaly.han1meviewer.logic.state.VideoLoadingState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import dagger.Lazy
 
 @Singleton
-class HentaiMamaPlaylistRepo @Inject constructor() {
+class HentaiMamaPlaylistRepo @Inject constructor(
+    private val hentaiMamaNetwork: Lazy<HentaiMamaNetwork>,
+) {
 
 
     fun playlistsUrl(page: Int = 1, sort: String? = null): String {
-        val base = "${HentaiMamaNetwork.get().baseUrl.trimEnd('/')}/playlists/"
+        val base = "${hentaiMamaNetwork.get().baseUrl.trimEnd('/')}/playlists/"
         val sortSeg = when (sort?.lowercase()) {
             null, "", "views" -> ""
             "likes" -> "likes/"
@@ -31,7 +32,7 @@ class HentaiMamaPlaylistRepo @Inject constructor() {
     }
 
     fun playlistDetailUrl(id: String, page: Int = 1): String {
-        val base = "${HentaiMamaNetwork.get().baseUrl.trimEnd('/')}/playlist/$id/"
+        val base = "${hentaiMamaNetwork.get().baseUrl.trimEnd('/')}/playlist/$id/"
         return if (page <= 1) base else "${base}page/$page/"
     }
 
@@ -39,7 +40,7 @@ class HentaiMamaPlaylistRepo @Inject constructor() {
         emit(PageLoadingState.Loading)
         try {
             val url = playlistsUrl(page, sort)
-            val response = HentaiMamaNetwork.get().service.getVideoDetail(url)
+            val response = hentaiMamaNetwork.get().service.getVideoDetail(url)
             if (!response.isSuccessful) {
                 emit(PageLoadingState.Error(IllegalStateException("HTTP ${response.code()}")))
                 return@flow
@@ -65,7 +66,7 @@ class HentaiMamaPlaylistRepo @Inject constructor() {
         emit(VideoLoadingState.Loading)
         try {
             val url = playlistDetailUrl(id, page)
-            val response = HentaiMamaNetwork.get().service.getVideoDetail(url)
+            val response = hentaiMamaNetwork.get().service.getVideoDetail(url)
             if (!response.isSuccessful) {
                 emit(
                     if (response.code() == 404) VideoLoadingState.NoContent
@@ -88,7 +89,5 @@ class HentaiMamaPlaylistRepo @Inject constructor() {
 
     companion object {
     private const val TAG = "HentaiMamaPlaylistRepo"
-        /** Legacy static access for callers that cannot be injected yet. */
-        fun instance(): HentaiMamaPlaylistRepo = SiteObjectsEntryPoint.get(applicationContext).hentaiMamaPlaylistRepo()
     }
 }

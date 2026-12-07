@@ -18,9 +18,12 @@ import okhttp3.Call
 import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
 import java.util.concurrent.TimeUnit
+import dagger.Lazy
 
 @Singleton
-class HentaiMamaImageLoader @Inject constructor() {
+class HentaiMamaImageLoader @Inject constructor(
+    private val hentaiMamaNetwork: Lazy<HentaiMamaNetwork>,
+) {
 
     @Volatile
     private var cachedBase: OkHttpClient? = null
@@ -30,7 +33,7 @@ class HentaiMamaImageLoader @Inject constructor() {
 
     @Synchronized
     private fun imageClient(): OkHttpClient {
-        val base = HentaiMamaNetwork.get().sharedOkHttpClient
+        val base = hentaiMamaNetwork.get().sharedOkHttpClient
         val existing = cachedImageClient
         if (existing != null && base === cachedBase) return existing
         val builder = base.newBuilder()

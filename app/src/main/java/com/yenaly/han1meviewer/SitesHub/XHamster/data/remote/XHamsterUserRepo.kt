@@ -33,9 +33,12 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
 import java.net.URLEncoder
 import java.util.UUID
+import dagger.Lazy
 
 @Singleton
-class XHamsterUserRepo @Inject constructor() {
+class XHamsterUserRepo @Inject constructor(
+    private val xHamsterNetwork: Lazy<XHamsterNetwork>,
+) {
 
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
@@ -50,11 +53,11 @@ class XHamsterUserRepo @Inject constructor() {
     )
 
     private fun requireLogin() {
-        if (!XHamsterNetwork.get().hasAuthCookies()) throw IOException(LOGIN_REQUIRED)
+        if (!xHamsterNetwork.get().hasAuthCookies()) throw IOException(LOGIN_REQUIRED)
     }
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
-        val response = XHamsterNetwork.get().service.get(url)
+        val response = xHamsterNetwork.get().service.get(url)
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
         response.body()?.string() ?: throw IOException("Empty response")
     }
@@ -65,7 +68,7 @@ class XHamsterUserRepo @Inject constructor() {
 
     private suspend fun post(url: String, body: String, referer: String): RawResponse =
         withContext(Dispatchers.IO) {
-            val response = XHamsterNetwork.get().service.post(
+            val response = xHamsterNetwork.get().service.post(
                 url, body.toRequestBody(TEXT_PLAIN), ajaxHeaders(referer),
             )
             val text = (if (response.isSuccessful) response.body()?.string()
@@ -194,7 +197,7 @@ class XHamsterUserRepo @Inject constructor() {
         engagement: XHamsterEngagement?,
         referer: String,
     ): XHamsterCommentResult = withContext(Dispatchers.IO) {
-        if (!XHamsterNetwork.get().hasAuthCookies()) return@withContext XHamsterCommentResult.LoginRequired
+        if (!xHamsterNetwork.get().hasAuthCookies()) return@withContext XHamsterCommentResult.LoginRequired
         val type = when (entityModel) {
             "photoModel" -> "photo"
             else -> "video"
@@ -261,7 +264,7 @@ class XHamsterUserRepo @Inject constructor() {
             }.toString()
             val url = "${XHamsterConstants.BASE_URL}/x-api?r=" +
                     URLEncoder.encode(request, "UTF-8") + "&_=" + Math.random()
-            val response = XHamsterNetwork.get().service.getJson(
+            val response = xHamsterNetwork.get().service.getJson(
                 url, ajaxHeaders(XHamsterConstants.listUrl("/my/subscriptions/news")),
             )
             if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")

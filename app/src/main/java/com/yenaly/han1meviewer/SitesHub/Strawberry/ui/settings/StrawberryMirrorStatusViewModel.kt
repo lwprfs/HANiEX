@@ -15,9 +15,13 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 @HiltViewModel
-class StrawberryMirrorStatusViewModel @Inject constructor() : ViewModel() {
+class StrawberryMirrorStatusViewModel @Inject constructor(
+    private val strawberryMirrorStatusRepo: Lazy<StrawberryMirrorStatusRepo>,
+    private val strawberryNetwork: Lazy<StrawberryNetwork>,
+) : ViewModel() {
 
     val statuses = mutableStateMapOf<String, StrawberryMirrorStatus>()
 
@@ -33,7 +37,7 @@ class StrawberryMirrorStatusViewModel @Inject constructor() : ViewModel() {
         if (statuses[host] is StrawberryMirrorStatus.Checking) return
         viewModelScope.launch {
             statuses[host] = StrawberryMirrorStatus.Checking(host)
-            statuses[host] = StrawberryMirrorStatusRepo.instance().check(host)
+            statuses[host] = strawberryMirrorStatusRepo.get().check(host)
         }
     }
 
@@ -43,7 +47,7 @@ class StrawberryMirrorStatusViewModel @Inject constructor() : ViewModel() {
         checkingAll = true
         bulkJob = viewModelScope.launch {
             try {
-                StrawberryMirrorStatusRepo.instance().checkAll(StrawberryConstants.STRAWBERRY_HOSTNAME.toList()) { result ->
+                strawberryMirrorStatusRepo.get().checkAll(StrawberryConstants.STRAWBERRY_HOSTNAME.toList()) { result ->
                     statuses[result.host] = result
                 }
             } finally {
@@ -59,7 +63,7 @@ class StrawberryMirrorStatusViewModel @Inject constructor() : ViewModel() {
         }
         if (idx < 0) return
         StrawberrySitePreferences.setMirrorIndex(idx)
-        StrawberryNetwork.get().rebuildNetwork()
+        strawberryNetwork.get().rebuildNetwork()
         statuses.clear()
         checkAll()
     }

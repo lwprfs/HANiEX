@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 sealed interface FullVideosSource {
 
@@ -29,7 +30,9 @@ data class FullVideosListUiState(
 )
 
 @HiltViewModel
-class FullVideosListViewModel @Inject constructor() : ViewModel() {
+class FullVideosListViewModel @Inject constructor(
+    private val fullVideosRepo: Lazy<FullVideosRepo>,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(FullVideosListUiState())
     val state: StateFlow<FullVideosListUiState> = _state.asStateFlow()
@@ -88,7 +91,7 @@ class FullVideosListViewModel @Inject constructor() : ViewModel() {
     }
 
     private suspend fun fetch(src: FullVideosSource, page: Int): Result<FullVideosListPage> = when (src) {
-        is FullVideosSource.Path -> FullVideosRepo.instance().listing(src.path, page)
-        is FullVideosSource.Search -> FullVideosRepo.instance().search(src.query, page)
+        is FullVideosSource.Path -> fullVideosRepo.get().listing(src.path, page)
+        is FullVideosSource.Search -> fullVideosRepo.get().search(src.query, page)
     }
 }

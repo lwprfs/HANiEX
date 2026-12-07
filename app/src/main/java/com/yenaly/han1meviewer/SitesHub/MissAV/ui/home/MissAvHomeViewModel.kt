@@ -21,6 +21,7 @@ import com.yenaly.han1meviewer.SitesHub.MissAV.data.model.MissAvHomePage
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.remote.MissAvNetworkRepo
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 data class HomeCategoryRowState(
     val category: MissAvHomeCategory,
     val videos: List<HanimeInfo> = emptyList(),
@@ -29,7 +30,10 @@ data class HomeCategoryRowState(
 )
 
 @HiltViewModel
-class MissAvHomeViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
+class MissAvHomeViewModel @Inject constructor(
+    @ApplicationContext private val application: Context,
+    private val missAvNetworkRepo: Lazy<MissAvNetworkRepo>,
+) : ViewModel() {
 
     companion object {
         private const val TAG = "MissAvHomeViewModel"
@@ -167,7 +171,7 @@ class MissAvHomeViewModel @Inject constructor(@ApplicationContext private val ap
         homeJob = viewModelScope.launch {
             runCatching {
                 _homePageFlow.value = WebsiteState.Loading
-                MissAvNetworkRepo.instance().getHomePage().collect { state ->
+                missAvNetworkRepo.get().getHomePage().collect { state ->
                     if (!isActive) return@collect
                     _homePageFlow.value = state
                     if (state is WebsiteState.Success) {
@@ -199,7 +203,7 @@ class MissAvHomeViewModel @Inject constructor(@ApplicationContext private val ap
         categoryJobs[category.key] = viewModelScope.launch {
             updateRow(category.key) { it.copy(isLoading = true, error = null) }
             runCatching {
-                MissAvNetworkRepo.instance().getGenreVideosSync(
+                missAvNetworkRepo.get().getGenreVideosSync(
                     genrePath = category.genrePath,
                     page = 1,
                     sort = category.sort,

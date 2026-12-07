@@ -17,12 +17,15 @@ import okhttp3.MultipartBody
 import okhttp3.Request
 import org.json.JSONObject
 import java.io.IOException
+import dagger.Lazy
 
 @Singleton
-class JavGuruRepo @Inject constructor() {
+class JavGuruRepo @Inject constructor(
+    private val javGuruNetwork: Lazy<JavGuruNetwork>,
+) {
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
-        val response = JavGuruNetwork.get().service.get(url)
+        val response = javGuruNetwork.get().service.get(url)
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
         response.body()?.string().orEmpty()
     }
@@ -85,7 +88,7 @@ class JavGuruRepo @Inject constructor() {
         nonceName: String,
     ): Result<Unit> = runCatching {
         withContext(Dispatchers.IO) {
-            val client = JavGuruNetwork.get().sharedOkHttpClient
+            val client = javGuruNetwork.get().sharedOkHttpClient
             val url = JavGuruConstants.BASE_URL + AJAX_PATH
 
             fun call(fields: Map<String, String>): String {

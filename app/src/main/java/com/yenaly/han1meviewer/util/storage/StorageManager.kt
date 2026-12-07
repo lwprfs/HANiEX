@@ -66,6 +66,12 @@ data class StorageReport(
 @Singleton
 class StorageManager @Inject constructor(
     private val hanimeDownloadDao: Lazy<HanimeDownloadDao>,
+    private val appTranslation: Lazy<AppTranslation>,
+    private val downloadFailureStore: Lazy<DownloadFailureStore>,
+    private val localWatchStore: Lazy<LocalWatchStore>,
+    private val offlineFs: Lazy<OfflineFs>,
+    private val offlineRepository: Lazy<OfflineRepository>,
+    private val safFileManager: Lazy<SafFileManager>,
 ) {
 
     private val SITE_CACHE_DIRS: Map<SiteType, List<String>> = SiteType.entries.associateWith { site ->
@@ -108,7 +114,7 @@ class StorageManager @Inject constructor(
         if (file.isDirectory) file.listFiles()?.sumOf { sizeOf(it) } ?: 0L else file.length()
 
     private suspend fun isWatched(entity: HanimeDownloadEntity): Boolean {
-        val local = LocalWatchStore.instance().get(entity.videoCode)
+        val local = localWatchStore.get().get(entity.videoCode)
         if (local != null) {
             if (local.completed) return true
             if (local.durationMs > 0 &&
@@ -133,7 +139,7 @@ class StorageManager @Inject constructor(
             else downloadSizes[site] = (downloadSizes[site] ?: 0L) + bytes
         }
 
-        OfflineFs.instance().root(context)?.children()?.filter { it.isDirectory }?.forEach { top ->
+        offlineFs.get().root(context)?.children()?.filter { it.isDirectory }?.forEach { top ->
             if (isCategoryFolder(top.name)) {
                 top.children().filter { it.isDirectory }.forEach { addFolder(it) }
             } else if (siteOfFolder(top.name) != null) {
@@ -157,7 +163,7 @@ class StorageManager @Inject constructor(
                 failed = own.filter { it.state == DownloadState.Failed },
                 paused = own.filter { it.state == DownloadState.Paused },
                 translations = if (site in AppTranslation.SUPPORTED_SITES) {
-                    runCatching { AppTranslation.instance().stats(site).total }.getOrDefault(0)
+                    runCatching { appTranslation.get().stats(site).total }.getOrDefault(0)
                 } else 0,
             )
         }.filter { it.totalBytes > 0 || it.downloadCount > 0 || it.translations > 0 }
@@ -217,7 +223,7 @@ class StorageManager @Inject constructor(
         } catch (e: Exception) {
             Log.w(TAG, "forget task failed", e)
         }
-        DownloadFailureStore.instance().clear(context, videoCode)
+        downloadFailureStore.get().clear(context, videoCode)
         HlsResumeStore.clearAll(context, videoCode)
     }
 
@@ -225,7 +231,7 @@ class StorageManager @Inject constructor(
         withContext(Dispatchers.IO) {
             entities.map { it.videoCode }.distinct().forEach { code ->
                 forgetTask(context, code)
-                SafFileManager.instance().deleteVideoFolderAndForget(context, code)
+                safFileManager.get().deleteVideoFolderAndForget(context, code)
                 DatabaseRepo.HanimeDownload.delete(code)
             }
         }
@@ -243,10 +249,10 @@ class StorageManager @Inject constructor(
             val hasSibling = dao.getAll().any { it.videoCode == code && it.id != current.id }
             forgetTask(context, code)
             if (hasSibling) {
-                OfflineFs.instance().delete(context, current.videoUri)
+                offlineFs.get().delete(context, current.videoUri)
                 dao.delete(code, current.quality)
             } else {
-                SafFileManager.instance().deleteVideoFolderAndForget(context, code)
+                safFileManager.get().deleteVideoFolderAndForget(context, code)
                 dao.delete(code)
             }
         }
@@ -272,11 +278,11 @@ class StorageManager @Inject constructor(
                 val temporary = name.endsWith(".tmp") || name.endsWith(".part")
                 val empty = privateStorage && child.length == 0L &&
                         DownloadLayout.isVideoFileName(child.name)
-                if (temporary || empty) OfflineFs.instance().delete(context, child.uriString)
+                if (temporary || empty) offlineFs.get().delete(context, child.uriString)
             }
         }
 
-        OfflineFs.instance().root(context)?.children()?.filter { it.isDirectory }?.forEach { top ->
+        offlineFs.get().root(context)?.children()?.filter { it.isDirectory }?.forEach { top ->
             if (isCategoryFolder(top.name)) {
                 top.children().filter { it.isDirectory }.forEach { dir ->
                     if (only == null || siteOfFolder(dir.name) == only) {
@@ -295,23 +301,23 @@ class StorageManager @Inject constructor(
             .map { it.videoCode }.distinct().filter { siteOf(it) == site }
         codes.forEach { code ->
             forgetTask(context, code)
-            SafFileManager.instance().deleteVideoFolderAndForget(context, code)
+            safFileManager.get().deleteVideoFolderAndForget(context, code)
             DownloadFolderRegistry.remove(code)
             DatabaseRepo.HanimeDownload.delete(code)
         }
         OfflineKind.entries.forEach { kind ->
-            val items = OfflineRepository.instance().scan(context, kind)
+            val items = offlineRepository.get().scan(context, kind)
                 .filter { siteOfFolder(it.site) == site }
-            OfflineRepository.instance().delete(context, items)
+            offlineRepository.get().delete(context, items)
         }
         val names = folderNames(site)
-        OfflineFs.instance().root(context)?.children()?.filter { it.isDirectory }?.forEach { top ->
+        offlineFs.get().root(context)?.children()?.filter { it.isDirectory }?.forEach { top ->
             if (isCategoryFolder(top.name)) {
                 top.children()
                     .filter { dir -> names.any { it.equals(dir.name, ignoreCase = true) } }
-                    .forEach { OfflineFs.instance().delete(context, it.uriString) }
+                    .forEach { offlineFs.get().delete(context, it.uriString) }
             } else if (names.any { it.equals(top.name, ignoreCase = true) }) {
-                OfflineFs.instance().delete(context, top.uriString)
+                offlineFs.get().delete(context, top.uriString)
             }
         }
     }

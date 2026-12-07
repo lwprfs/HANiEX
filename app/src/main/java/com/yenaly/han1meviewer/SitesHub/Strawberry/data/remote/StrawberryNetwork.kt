@@ -14,10 +14,12 @@ import com.yenaly.han1meviewer.logic.network.interceptor.UserAgentInterceptor
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import java.util.concurrent.TimeUnit
+import dagger.Lazy
 
 @Singleton
 class StrawberryNetwork @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val strawberryCookieManager: Lazy<StrawberryCookieManager>,
 ) {
 
     @Volatile
@@ -162,8 +164,8 @@ class StrawberryNetwork @Inject constructor(
     private fun getOrCreateCookieJar(): StrawberryCookieJar {
         return _cookieJar ?: synchronized(this) {
             _cookieJar ?: StrawberryCookieJar().also {
-                val raw = StrawberryCookieManager.instance().cookiesRaw
-                it.seed(StrawberryCookieManager.instance().parseToCookies(raw, baseUrl))
+                val raw = strawberryCookieManager.get().cookiesRaw
+                it.seed(strawberryCookieManager.get().parseToCookies(raw, baseUrl))
                 lastSavedCookieSnapshot = raw
                 _cookieJar = it
             }
@@ -187,13 +189,13 @@ class StrawberryNetwork @Inject constructor(
         if (snapshot.isBlank()) return
         if (snapshot == lastSavedCookieSnapshot) return
         lastSavedCookieSnapshot = snapshot
-        StrawberryCookieManager.instance().persistOnly(snapshot)
+        strawberryCookieManager.get().persistOnly(snapshot)
         android.util.Log.d("StrawberryNetwork", "Persisted cookie jar (${snapshot.length} chars)")
     }
 
     fun refreshCookieJar() {
-        val raw = StrawberryCookieManager.instance().cookiesRaw
-        val parsed = StrawberryCookieManager.instance().parseToCookies(raw, baseUrl)
+        val raw = strawberryCookieManager.get().cookiesRaw
+        val parsed = strawberryCookieManager.get().parseToCookies(raw, baseUrl)
         if (parsed.isEmpty()) {
             android.util.Log.w(
                 "StrawberryNetwork",
@@ -238,8 +240,8 @@ class StrawberryNetwork @Inject constructor(
         _client = null
         _cookieJar?.let {
             it.clearCookies()
-            val raw = StrawberryCookieManager.instance().cookiesRaw
-            val parsed = StrawberryCookieManager.instance().parseToCookies(raw, baseUrl)
+            val raw = strawberryCookieManager.get().cookiesRaw
+            val parsed = strawberryCookieManager.get().parseToCookies(raw, baseUrl)
             if (parsed.isNotEmpty()) {
                 it.seed(parsed)
                 lastSavedCookieSnapshot = raw

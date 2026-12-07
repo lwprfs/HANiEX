@@ -31,9 +31,12 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import java.io.OutputStream
+import dagger.Lazy
 
 @Singleton
-class HCacheManager @Inject constructor() {
+class HCacheManager @Inject constructor(
+    private val safFileManager: Lazy<SafFileManager>,
+) {
 
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -54,7 +57,7 @@ class HCacheManager @Inject constructor() {
     fun saveHanimeVideoInfo(context: Context, videoCode: String, info: HanimeVideo) {
         val folder = HFileManager.getDownloadVideoFolder(context, videoCode)
         val cacheFile = File(folder, CACHE_INFO_FILE)
-        val cacheUri = SafFileManager.instance().getDownloadVideoFileUri(context, videoCode, CACHE_INFO_FILE)
+        val cacheUri = safFileManager.get().getDownloadVideoFileUri(context, videoCode, CACHE_INFO_FILE)
 
         try {
             if (cacheUri != null) {
@@ -145,7 +148,7 @@ class HCacheManager @Inject constructor() {
             if (entity != null) {
                 val folder = HFileManager.getDownloadVideoFolder(context, videoCode)
                 val cacheFile = File(folder, CACHE_INFO_FILE)
-                val cacheUri = SafFileManager.instance().getDownloadVideoFileUri(context, videoCode, CACHE_INFO_FILE)
+                val cacheUri = safFileManager.get().getDownloadVideoFileUri(context, videoCode, CACHE_INFO_FILE)
                 val info = kotlin.runCatching {
                     when {
                         cacheUri != null -> context.contentResolver.openInputStream(cacheUri)?.use {

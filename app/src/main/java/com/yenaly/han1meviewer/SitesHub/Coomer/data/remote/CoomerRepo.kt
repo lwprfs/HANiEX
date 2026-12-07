@@ -11,16 +11,19 @@ import com.yenaly.han1meviewer.SitesHub.Coomer.data.parser.CoomerParser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import dagger.Lazy
 
 @Singleton
-class CoomerRepo @Inject constructor() {
+class CoomerRepo @Inject constructor(
+    private val coomerNetwork: Lazy<CoomerNetwork>,
+) {
 
     private val detailCache = object : LinkedHashMap<String, CoomerDetail>(8, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, CoomerDetail>?) = size > 12
     }
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
-        val response = CoomerNetwork.get().service.get(url)
+        val response = coomerNetwork.get().service.get(url)
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
         response.body()?.string().orEmpty()
     }

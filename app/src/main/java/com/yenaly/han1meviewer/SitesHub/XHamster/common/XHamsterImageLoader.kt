@@ -19,9 +19,12 @@ import okhttp3.HttpUrl
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
+import dagger.Lazy
 
 @Singleton
-class XHamsterImageLoader @Inject constructor() {
+class XHamsterImageLoader @Inject constructor(
+    private val xHamsterNetwork: Lazy<XHamsterNetwork>,
+) {
 
     private val refererInterceptor = Interceptor { chain ->
         chain.proceed(
@@ -40,7 +43,7 @@ class XHamsterImageLoader @Inject constructor() {
 
     @Synchronized
     private fun imageClient(): OkHttpClient {
-        val base = XHamsterNetwork.get().sharedOkHttpClient
+        val base = xHamsterNetwork.get().sharedOkHttpClient
         val existing = cachedImageClient
         if (existing != null && base === cachedBase) return existing
         val builder = base.newBuilder().dispatcher(ImageHttp.dispatcher()).cookieJar(CookieJar.NO_COOKIES)

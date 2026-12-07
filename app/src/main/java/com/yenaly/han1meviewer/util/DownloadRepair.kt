@@ -11,15 +11,18 @@ import com.yenaly.han1meviewer.logic.DatabaseRepo
 import com.yenaly.han1meviewer.logic.entity.download.HanimeDownloadEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import dagger.Lazy
 
 @Singleton
-class DownloadRepair @Inject constructor() {
+class DownloadRepair @Inject constructor(
+    private val safFileManager: Lazy<SafFileManager>,
+) {
 
 
     suspend fun usableVideoUri(context: Context, entity: HanimeDownloadEntity): String =
         withContext(Dispatchers.IO) {
-            if (SafFileManager.instance().isUsableVideoUri(context, entity.videoUri)) return@withContext entity.videoUri
-            val files = SafFileManager.instance().listVideoFiles(context, entity.videoCode)
+            if (safFileManager.get().isUsableVideoUri(context, entity.videoUri)) return@withContext entity.videoUri
+            val files = safFileManager.get().listVideoFiles(context, entity.videoCode)
             if (files.isEmpty()) return@withContext entity.videoUri
             val sameQuality = files.filter { (_, name, _) ->
                 DownloadScanner.parseVideoFileName(name).second.equals(entity.quality, ignoreCase = true)

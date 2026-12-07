@@ -11,9 +11,13 @@ import com.yenaly.han1meviewer.logic.network.interceptor.UrlLoggingInterceptor
 import com.yenaly.han1meviewer.logic.network.interceptor.UserAgentInterceptor
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
+import dagger.Lazy
 
 @Singleton
-class LeakGalleryNetwork @Inject constructor() {
+class LeakGalleryNetwork @Inject constructor(
+    private val leakGalleryAuth: Lazy<LeakGalleryAuth>,
+    private val leakGalleryRepo: Lazy<LeakGalleryRepo>,
+) {
 
     @Volatile private var _client: OkHttpClient? = null
     @Volatile private var _cookieJar: LeakGalleryCookieJar? = null
@@ -71,8 +75,8 @@ class LeakGalleryNetwork @Inject constructor() {
     fun clearCookies() {
         _cookieJar?.clearCookies()
         _cookieJar = null
-        LeakGalleryRepo.instance().clearToken()
-        LeakGalleryAuth.instance().clear()
+        leakGalleryRepo.get().clearToken()
+        leakGalleryAuth.get().clear()
         rebuildNetwork()
     }
 

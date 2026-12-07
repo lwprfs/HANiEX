@@ -19,12 +19,15 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
+import dagger.Lazy
 
 @Singleton
-class RouVideoRepo @Inject constructor() {
+class RouVideoRepo @Inject constructor(
+    private val rouVideoNetwork: Lazy<RouVideoNetwork>,
+) {
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
-        val response = RouVideoNetwork.get().service.get(url)
+        val response = rouVideoNetwork.get().service.get(url)
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
         response.body()?.string().orEmpty()
     }
@@ -87,7 +90,7 @@ class RouVideoRepo @Inject constructor() {
                     .url(RouVideoConstants.playUrl(id))
                     .post(body.toRequestBody("application/json".toMediaType()))
                     .build()
-                RouVideoNetwork.get().sharedOkHttpClient.newCall(request).execute().close()
+                rouVideoNetwork.get().sharedOkHttpClient.newCall(request).execute().close()
             }
         }
     }

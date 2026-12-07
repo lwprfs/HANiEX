@@ -33,8 +33,11 @@ import javax.crypto.spec.SecretKeySpec
 import com.yenaly.han1meviewer.SitesHub.MissAV.common.MissAvConstants
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.parser.MissAvParser
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.model.RecommendationsResponse
+import dagger.Lazy
 @Singleton
-class MissAvNetworkRepo @Inject constructor() {
+class MissAvNetworkRepo @Inject constructor(
+    private val missAvNetwork: Lazy<MissAvNetwork>,
+) {
 
 
     private val recommMap: MutableMap<String, String> = ConcurrentHashMap()
@@ -71,7 +74,7 @@ class MissAvNetworkRepo @Inject constructor() {
         try {
             val result = retryWithBackoff(
                 operation = {
-                    val response = MissAvNetwork.get().missAvService.getPopularVideos(1)
+                    val response = missAvNetwork.get().missAvService.getPopularVideos(1)
                     if (response.isSuccessful) {
                         val body = response.body()?.string() ?: EMPTY_STRING
                         val parseResult = MissAvParser.homePage(body)
@@ -140,7 +143,7 @@ class MissAvNetworkRepo @Inject constructor() {
         try {
             val result = retryWithBackoff(
                 operation = {
-                    val response = MissAvNetwork.get().missAvService.getPopularVideos(page)
+                    val response = missAvNetwork.get().missAvService.getPopularVideos(page)
                     if (response.isSuccessful) {
                         val body = response.body()?.string() ?: EMPTY_STRING
                         MissAvParser.popularPage(body)
@@ -177,7 +180,7 @@ class MissAvNetworkRepo @Inject constructor() {
         return try {
             retryWithBackoff(
                 operation = {
-                    val response = MissAvNetwork.get().missAvService.getGenreVideos(genrePath, page, sort, filter)
+                    val response = missAvNetwork.get().missAvService.getGenreVideos(genrePath, page, sort, filter)
                     if (response.isSuccessful) {
                         val body = response.body()?.string() ?: EMPTY_STRING
                         val document = Jsoup.parse(body)
@@ -212,7 +215,7 @@ class MissAvNetworkRepo @Inject constructor() {
         try {
             val result = retryWithBackoff(
                 operation = {
-                    val response = MissAvNetwork.get().missAvService.getGenreVideos(genrePath, page, sort, filter)
+                    val response = missAvNetwork.get().missAvService.getGenreVideos(genrePath, page, sort, filter)
                     if (response.isSuccessful) {
                         val body = response.body()?.string() ?: EMPTY_STRING
                         MissAvParser.searchResults(body)
@@ -245,7 +248,7 @@ class MissAvNetworkRepo @Inject constructor() {
         try {
             val result = retryWithBackoff(
                 operation = {
-                    val response = MissAvNetwork.get().missAvService.getLatestVideos(page)
+                    val response = missAvNetwork.get().missAvService.getLatestVideos(page)
                     if (response.isSuccessful) {
                         val body = response.body()?.string() ?: EMPTY_STRING
                         MissAvParser.popularPage(body)
@@ -278,7 +281,7 @@ class MissAvNetworkRepo @Inject constructor() {
         try {
             val result = retryWithBackoff(
                 operation = {
-                    val response = MissAvNetwork.get().missAvService.searchVideos(query, page, sort, filter)
+                    val response = missAvNetwork.get().missAvService.searchVideos(query, page, sort, filter)
                     if (response.isSuccessful) {
                         val body = response.body()?.string() ?: EMPTY_STRING
                         val document = Jsoup.parse(body)
@@ -288,14 +291,14 @@ class MissAvNetworkRepo @Inject constructor() {
                             val apiResponse = if (page == 1 || recommId == null) {
                                 val searchData = MissAvApiHelper.searchData(query)
                                 val url = MissAvApiHelper.searchURL(uuid)
-                                MissAvNetwork.get().missAvService.searchApi(
+                                missAvNetwork.get().missAvService.searchApi(
                                     url,
                                     searchData.toRequestBody("application/json".toMediaType())
                                 )
                             } else {
                                 val recommData = """{"count":24,"cascadeCreate":true}"""
                                 val url = MissAvApiHelper.recommURL(recommId)
-                                MissAvNetwork.get().missAvService.recommendApi(
+                                missAvNetwork.get().missAvService.recommendApi(
                                     url,
                                     recommData.toRequestBody("application/json".toMediaType())
                                 )
@@ -350,7 +353,7 @@ class MissAvNetworkRepo @Inject constructor() {
         try {
             val result = retryWithBackoff(
                 operation = {
-                    val response = MissAvNetwork.get().missAvService.getVideoDetail(path)
+                    val response = missAvNetwork.get().missAvService.getVideoDetail(path)
                     if (response.isSuccessful) {
                         val body = response.body()?.string() ?: EMPTY_STRING
                         MissAvParser.parseVideoDetail(body)
@@ -392,7 +395,7 @@ class MissAvNetworkRepo @Inject constructor() {
                 operation = {
                     val url = MissAvApiHelper.relatedURL()
                     val body = MissAvApiHelper.relatedData(uuid, videoId)
-                    val response = MissAvNetwork.get().missAvService.relatedApi(
+                    val response = missAvNetwork.get().missAvService.relatedApi(
                         url,
                         body.toRequestBody("application/json".toMediaType())
                     )

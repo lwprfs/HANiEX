@@ -14,9 +14,12 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
 import java.net.URI
 import java.util.Base64
+import dagger.Lazy
 
 @Singleton
-class PerverZijaStreamResolver @Inject constructor() {
+class PerverZijaStreamResolver @Inject constructor(
+    private val perverZijaNetwork: Lazy<PerverZijaNetwork>,
+) {
 
 
     private val FILE_REGEX = Regex("""["']?(?:file|src|hls\d*|source)["']?\s*[:=]\s*["'](https?://[^"'\s]+\.(?:m3u8|mp4)[^"'\s]*)["']""")
@@ -53,7 +56,7 @@ class PerverZijaStreamResolver @Inject constructor() {
                     html.substring(at, minOf(html.length, at + 300)).replace(Regex("\\s+"), " "))
                 emptyList()
             } else {
-                val client = PerverZijaNetwork.get().sharedOkHttpClient
+                val client = perverZijaNetwork.get().sharedOkHttpClient
                 val key = PerverZijaXsftk.fetchKey(client, clean, origin, boot)
                 val manifest = PerverZijaXsftk.fetchManifest(client, clean, origin, boot)
                 when {
@@ -138,7 +141,7 @@ class PerverZijaStreamResolver @Inject constructor() {
         if (isDataUri(url)) return decodeDataUri(url)
         val builder = Request.Builder().url(url).header("Referer", referer)
         if (origin != null) builder.header("Origin", origin)
-        return PerverZijaNetwork.get().sharedOkHttpClient.newCall(builder.build()).execute().use { resp ->
+        return perverZijaNetwork.get().sharedOkHttpClient.newCall(builder.build()).execute().use { resp ->
             if (!resp.isSuccessful) error("HTTP ${resp.code} for $url")
             resp.body.string()
         }

@@ -13,12 +13,15 @@ import com.yenaly.han1meviewer.SitesHub.Thotvid.data.parser.ThotvidParser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import dagger.Lazy
 
 @Singleton
-class ThotvidRepo @Inject constructor() {
+class ThotvidRepo @Inject constructor(
+    private val thotvidNetwork: Lazy<ThotvidNetwork>,
+) {
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
-        val response = ThotvidNetwork.get().service.get(url)
+        val response = thotvidNetwork.get().service.get(url)
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
         response.body()?.string().orEmpty()
     }
@@ -39,7 +42,7 @@ class ThotvidRepo @Inject constructor() {
                 ?: throw IOException("Could not read video page")
         }
         parsed.sources.firstOrNull()?.referer?.takeIf { it.isNotBlank() }?.let {
-            ThotvidNetwork.get().rememberStreamReferer(code, it)
+            thotvidNetwork.get().rememberStreamReferer(code, it)
         }
         parsed
     }

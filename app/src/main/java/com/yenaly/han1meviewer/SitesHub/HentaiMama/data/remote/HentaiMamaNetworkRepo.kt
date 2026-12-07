@@ -40,9 +40,13 @@ import kotlinx.coroutines.withContext
 import okhttp3.ResponseBody
 import org.jsoup.Jsoup
 import retrofit2.Response
+import dagger.Lazy
 
 @Singleton
-class HentaiMamaNetworkRepo @Inject constructor() {
+class HentaiMamaNetworkRepo @Inject constructor(
+    private val hentaiMamaNetwork: Lazy<HentaiMamaNetwork>,
+    private val hentaiMamaSeriesRepo: Lazy<HentaiMamaSeriesRepo>,
+) {
 
 
     private fun isChallengeResponse(code: Int, body: String?): Boolean {
@@ -82,7 +86,7 @@ class HentaiMamaNetworkRepo @Inject constructor() {
         emit(WebsiteState.Loading)
         try {
             val result = withRetry {
-                val popularResp = HentaiMamaNetwork.get().service.getPopularVideos()
+                val popularResp = hentaiMamaNetwork.get().service.getPopularVideos()
                 val popularBody = if (popularResp.isSuccessful) {
                     popularResp.body()?.string().orEmpty()
                 } else {
@@ -93,7 +97,7 @@ class HentaiMamaNetworkRepo @Inject constructor() {
                     ""
                 }
 
-                val latestResp = HentaiMamaNetwork.get().service.getLatestVideos()
+                val latestResp = hentaiMamaNetwork.get().service.getLatestVideos()
                 val latestBody = if (latestResp.isSuccessful) {
                     latestResp.body()?.string().orEmpty()
                 } else {
@@ -131,7 +135,7 @@ class HentaiMamaNetworkRepo @Inject constructor() {
     }.flowOn(Dispatchers.IO)
 
     suspend fun getCategoryVideos(category: HentaiMamaHomeCategory): List<HanimeInfo> {
-        val baseUrl = HentaiMamaNetwork.get().baseUrl
+        val baseUrl = hentaiMamaNetwork.get().baseUrl
         val rawPath = category.genrePath.trim()
         val relative = rawPath.trimStart('/')
 
@@ -170,7 +174,7 @@ class HentaiMamaNetworkRepo @Inject constructor() {
 
         return try {
             withRetry {
-                val response = HentaiMamaNetwork.get().service.getVideoDetail(finalUrl)
+                val response = hentaiMamaNetwork.get().service.getVideoDetail(finalUrl)
                 if (!response.isSuccessful) {
                     val errBody = runCatching { response.errorBody()?.string() }.getOrNull()
                     if (isChallengeResponse(response.code(), errBody)) {
@@ -199,9 +203,9 @@ class HentaiMamaNetworkRepo @Inject constructor() {
         try {
             val result = withRetry {
                 val response = if (page <= 1) {
-                    HentaiMamaNetwork.get().service.getLatestVideos()
+                    hentaiMamaNetwork.get().service.getLatestVideos()
                 } else {
-                    HentaiMamaNetwork.get().service.getLatestVideosPaged(page)
+                    hentaiMamaNetwork.get().service.getLatestVideosPaged(page)
                 }
                 if (response.isSuccessful) {
                     val body = response.body()?.string() ?: EMPTY_STRING
@@ -227,7 +231,7 @@ class HentaiMamaNetworkRepo @Inject constructor() {
         emit(PageLoadingState.Loading)
         try {
             val result = withRetry {
-                val base = HentaiMamaNetwork.get().baseUrl.trimEnd('/')
+                val base = hentaiMamaNetwork.get().baseUrl.trimEnd('/')
                 val encoded = java.net.URLEncoder.encode(query, "UTF-8")
                 val url = if (page <= 1) {
                     "$base/?s=$encoded"
@@ -235,7 +239,7 @@ class HentaiMamaNetworkRepo @Inject constructor() {
                     "$base/page/$page/?s=$encoded"
                 }
 
-                val response = HentaiMamaNetwork.get().service.getVideoDetail(url)
+                val response = hentaiMamaNetwork.get().service.getVideoDetail(url)
                 if (!response.isSuccessful) {
                     val errBody = runCatching { response.errorBody()?.string() }.getOrNull()
                     if (isChallengeResponse(response.code(), errBody)) {
@@ -281,7 +285,7 @@ class HentaiMamaNetworkRepo @Inject constructor() {
     fun searchSeriesCards(page: Int, query: String) = flow {
         try {
             val result = withRetry {
-                val base = HentaiMamaNetwork.get().baseUrl.trimEnd('/')
+                val base = hentaiMamaNetwork.get().baseUrl.trimEnd('/')
                 val encoded = java.net.URLEncoder.encode(query, "UTF-8")
                 val url = if (page <= 1) {
                     "$base/?s=$encoded"
@@ -289,7 +293,7 @@ class HentaiMamaNetworkRepo @Inject constructor() {
                     "$base/page/$page/?s=$encoded"
                 }
 
-                val response = HentaiMamaNetwork.get().service.getVideoDetail(url)
+                val response = hentaiMamaNetwork.get().service.getVideoDetail(url)
                 if (!response.isSuccessful) {
                     val errBody = runCatching { response.errorBody()?.string() }.getOrNull()
                     if (isChallengeResponse(response.code(), errBody)) {
@@ -322,7 +326,7 @@ class HentaiMamaNetworkRepo @Inject constructor() {
         try {
             val result = withRetry {
                 val fullUrl = buildGenreSearchUrl(slug, query, page, sort)
-                val response = HentaiMamaNetwork.get().service.getVideoDetail(fullUrl)
+                val response = hentaiMamaNetwork.get().service.getVideoDetail(fullUrl)
                 if (!response.isSuccessful) {
                     val errBody = runCatching { response.errorBody()?.string() }.getOrNull()
                     if (isChallengeResponse(response.code(), errBody)) {
@@ -378,14 +382,14 @@ class HentaiMamaNetworkRepo @Inject constructor() {
                 val filterOrder = order?.takeIf { it.isNotBlank() }
 
                 val response = if (page <= 1) {
-                    HentaiMamaNetwork.get().service.getFilteredVideos(
+                    hentaiMamaNetwork.get().service.getFilteredVideos(
                         filter = filterOrder,
                         genres = genres,
                         years = years,
                         studios = studios,
                     )
                 } else {
-                    HentaiMamaNetwork.get().service.getFilteredVideosPaged(
+                    hentaiMamaNetwork.get().service.getFilteredVideosPaged(
                         page = page,
                         filter = filterOrder,
                         genres = genres,
@@ -430,14 +434,14 @@ class HentaiMamaNetworkRepo @Inject constructor() {
                 val filterOrder = order?.takeIf { it.isNotBlank() }
 
                 val response = if (page <= 1) {
-                    HentaiMamaNetwork.get().service.getFilteredVideos(
+                    hentaiMamaNetwork.get().service.getFilteredVideos(
                         filter = filterOrder,
                         genres = genres,
                         years = years,
                         studios = studios,
                     )
                 } else {
-                    HentaiMamaNetwork.get().service.getFilteredVideosPaged(
+                    hentaiMamaNetwork.get().service.getFilteredVideosPaged(
                         page = page,
                         filter = filterOrder,
                         genres = genres,
@@ -457,7 +461,7 @@ class HentaiMamaNetworkRepo @Inject constructor() {
                 val body = response.body()?.string().orEmpty()
                 if (body.isBlank()) return@withRetry emptyList<SeriesCard>()
 
-                val base = HentaiMamaNetwork.get().baseUrl
+                val base = hentaiMamaNetwork.get().baseUrl
                 HentaiMamaSeriesCardParser.parseCards(Jsoup.parse(body, base), base)
             }
             emit(result)
@@ -478,13 +482,13 @@ class HentaiMamaNetworkRepo @Inject constructor() {
         return try {
             withRetry {
                 val url = HentaiMamaGenreParser.buildGenreUrl(
-                    baseUrl = HentaiMamaNetwork.get().baseUrl,
+                    baseUrl = hentaiMamaNetwork.get().baseUrl,
                     slug = slug,
                     sort = sort,
                     layout = layout,
                     page = page,
                 )
-                val response = HentaiMamaNetwork.get().service.getVideoDetail(url)
+                val response = hentaiMamaNetwork.get().service.getVideoDetail(url)
                 if (!response.isSuccessful) {
                     val errBody = runCatching { response.errorBody()?.string() }.getOrNull()
                     if (isChallengeResponse(response.code(), errBody)) {
@@ -521,13 +525,13 @@ class HentaiMamaNetworkRepo @Inject constructor() {
         try {
             val result = withRetry {
                 val url = HentaiMamaGenreParser.buildGenreUrl(
-                    baseUrl = HentaiMamaNetwork.get().baseUrl,
+                    baseUrl = hentaiMamaNetwork.get().baseUrl,
                     slug = slug,
                     sort = sort,
                     layout = layout,
                     page = page,
                 )
-                val response = HentaiMamaNetwork.get().service.getVideoDetail(url)
+                val response = hentaiMamaNetwork.get().service.getVideoDetail(url)
                 if (!response.isSuccessful) {
                     val errBody = runCatching { response.errorBody()?.string() }.getOrNull()
                     if (isChallengeResponse(response.code(), errBody)) {
@@ -561,7 +565,7 @@ class HentaiMamaNetworkRepo @Inject constructor() {
     suspend fun fetchGenreNextPage(nextUrl: String, slug: String): GenrePage? {
         return try {
             withRetry {
-                val response = HentaiMamaNetwork.get().service.getVideoDetail(nextUrl)
+                val response = hentaiMamaNetwork.get().service.getVideoDetail(nextUrl)
                 if (!response.isSuccessful) {
                     val errBody = runCatching { response.errorBody()?.string() }.getOrNull()
                     if (isChallengeResponse(response.code(), errBody)) {
@@ -585,8 +589,8 @@ class HentaiMamaNetworkRepo @Inject constructor() {
         emit(VideoLoadingState.Loading)
         try {
             val result = withRetry {
-                val full = if (url.startsWith("http")) url else HentaiMamaNetwork.get().normalizeUrl(url)
-                val response = HentaiMamaNetwork.get().service.getVideoDetail(full)
+                val full = if (url.startsWith("http")) url else hentaiMamaNetwork.get().normalizeUrl(url)
+                val response = hentaiMamaNetwork.get().service.getVideoDetail(full)
                 if (response.isSuccessful) {
                     val body = response.body()?.string() ?: EMPTY_STRING
                     Log.d(TAG, "getVideoDetail: len=${body.length} url=${full.logHost()}")
@@ -617,8 +621,8 @@ class HentaiMamaNetworkRepo @Inject constructor() {
         emit(VideoLoadingState.Loading)
         try {
             val result = withRetry {
-                val full = if (url.startsWith("http")) url else HentaiMamaNetwork.get().normalizeUrl(url)
-                val response = HentaiMamaNetwork.get().service.getVideoDetail(full)
+                val full = if (url.startsWith("http")) url else hentaiMamaNetwork.get().normalizeUrl(url)
+                val response = hentaiMamaNetwork.get().service.getVideoDetail(full)
                 if (response.isSuccessful) {
                     val body = response.body()?.string() ?: EMPTY_STRING
                     Log.d(TAG, "getSeriesDetail: len=${body.length} url=${full.logHost()}")
@@ -650,8 +654,8 @@ class HentaiMamaNetworkRepo @Inject constructor() {
         optionNumber: Int,
     ): List<HentaiMamaVideoLink> = HentaiMamaParser.videoListParse(
         detailPageBody = detailPageBody,
-        baseUrl = HentaiMamaNetwork.get().baseUrl,
-        apiUrl = HentaiMamaNetwork.get().apiUrl,
+        baseUrl = hentaiMamaNetwork.get().baseUrl,
+        apiUrl = hentaiMamaNetwork.get().apiUrl,
         optionNumber = optionNumber,
     )
 
@@ -679,8 +683,8 @@ class HentaiMamaNetworkRepo @Inject constructor() {
     suspend fun getAzBar(url: String): List<AzLink> = withContext(Dispatchers.IO) {
         try {
             withRetry {
-                val full = if (url.startsWith("http")) url else HentaiMamaNetwork.get().normalizeUrl(url)
-                val resp = HentaiMamaNetwork.get().service.getVideoDetail(full)
+                val full = if (url.startsWith("http")) url else hentaiMamaNetwork.get().normalizeUrl(url)
+                val resp = hentaiMamaNetwork.get().service.getVideoDetail(full)
                 val body = if (resp.isSuccessful) {
                     resp.body()?.string().orEmpty()
                 } else {
@@ -711,14 +715,14 @@ class HentaiMamaNetworkRepo @Inject constructor() {
         try {
             withRetry {
                 val response = if (page <= 1) {
-                    HentaiMamaNetwork.get().service.getFilteredVideos(
+                    hentaiMamaNetwork.get().service.getFilteredVideos(
                         filter = sort,
                         genres = genres.takeIf { it.isNotEmpty() },
                         years = years.map { it.toString() }.takeIf { it.isNotEmpty() },
                         studios = studios.takeIf { it.isNotEmpty() },
                     )
                 } else {
-                    HentaiMamaNetwork.get().service.getFilteredVideosPaged(
+                    hentaiMamaNetwork.get().service.getFilteredVideosPaged(
                         page = page,
                         filter = sort,
                         genres = genres.takeIf { it.isNotEmpty() },
@@ -735,10 +739,10 @@ class HentaiMamaNetworkRepo @Inject constructor() {
                 }
                 val body = response.body()?.string().orEmpty()
                 if (body.isBlank()) return@withRetry emptyList()
-                val base = HentaiMamaNetwork.get().baseUrl
+                val base = hentaiMamaNetwork.get().baseUrl
                 val cards = HentaiMamaSeriesCardParser.parseCards(Jsoup.parse(body, base), base)
                 if (cards.isNotEmpty()) {
-                    runCatching { HentaiMamaSeriesRepo.instance().upsertAll(cards, "advance") }
+                    runCatching { hentaiMamaSeriesRepo.get().upsertAll(cards, "advance") }
                         .onFailure { Log.w(TAG, "advance-search persistence skipped: ${it.message}") }
                 }
                 cards
@@ -858,7 +862,7 @@ class HentaiMamaNetworkRepo @Inject constructor() {
         page: Int,
         sort: String?,
     ): String {
-        val base = HentaiMamaNetwork.get().baseUrl.trimEnd('/')
+        val base = hentaiMamaNetwork.get().baseUrl.trimEnd('/')
         val path = if (page <= 1) {
             "$base/genre/$slug/"
         } else {

@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 typealias SupJavPlayerState = SitePlayerState
 
@@ -37,7 +38,9 @@ sealed interface SupJavStreamState {
 }
 
 @HiltViewModel
-class SupJavVideoViewModel @Inject constructor() : ViewModel() {
+class SupJavVideoViewModel @Inject constructor(
+    private val supJavStreamResolver: Lazy<SupJavStreamResolver>,
+) : ViewModel() {
 
     private companion object {
         const val TAG = "SupJavVideoVM"
@@ -141,7 +144,7 @@ class SupJavVideoViewModel @Inject constructor() : ViewModel() {
             for (i in order) {
                 val server = detail.servers[i]
                 _selectedServer.value = i
-                val streams = runCatching { SupJavStreamResolver.instance().resolve(server) }
+                val streams = runCatching { supJavStreamResolver.get().resolve(server) }
                     .onFailure { Log.e(TAG, "resolve ${server.name} failed", it) }
                     .getOrDefault(emptyList())
                 val stream = streams.firstOrNull() ?: continue

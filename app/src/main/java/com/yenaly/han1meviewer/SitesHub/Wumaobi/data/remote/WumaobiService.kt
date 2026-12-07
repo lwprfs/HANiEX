@@ -15,8 +15,8 @@ interface WumaobiService {
     @GET
     suspend fun get(
         @Url url: String,
-        @Header(WumaobiNetwork.get().HEADER_SORT) sort: String?,
-        @Header(WumaobiNetwork.get().HEADER_CATEGORY_SORT) categorySort: String?,
+        @Header(WumaobiNetwork.HEADER_SORT) sort: String?,
+        @Header(WumaobiNetwork.HEADER_CATEGORY_SORT) categorySort: String?,
     ): Response<ResponseBody>
 
     @FormUrlEncoded

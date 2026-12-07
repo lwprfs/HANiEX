@@ -2,7 +2,6 @@ package com.yenaly.han1meviewer.SitesHub.JavDock.data.remote
 
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
 import dagger.hilt.android.qualifiers.ApplicationContext
 import android.content.Context
 import android.annotation.SuppressLint
@@ -13,7 +12,6 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import com.yenaly.han1meviewer.USER_AGENT
-import com.yenaly.han1meviewer.util.applicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
@@ -173,7 +171,5 @@ class JavDockWebSniffer @Inject constructor(
                 "var b=document.querySelector('.play-button,.jw-icon-display,.play');" +
                 "if(b)b.click();}catch(e){}})()"
 
-        /** Legacy static access for callers that cannot be injected yet. */
-        fun instance(): JavDockWebSniffer = SiteObjectsEntryPoint.get(applicationContext).javDockWebSniffer()
     }
 }

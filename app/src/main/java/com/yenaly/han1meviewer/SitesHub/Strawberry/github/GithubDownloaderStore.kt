@@ -14,10 +14,13 @@ import kotlinx.coroutines.flow.StateFlow
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import dagger.Lazy
 
 @Singleton
 class GithubDownloaderStore @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val strawberryCookieManager: Lazy<StrawberryCookieManager>,
+    private val strawberryNetwork: Lazy<StrawberryNetwork>,
 ) {
 
 
@@ -97,7 +100,7 @@ class GithubDownloaderStore @Inject constructor(
             ?: line.trim().takeIf { it.matches(Regex("\\d{1,12}")) }
 
     fun linkFor(videoId: String): String =
-        "${StrawberryNetwork.get().baseUrl.trimEnd('/')}/file$videoId?quality=original"
+        "${strawberryNetwork.get().baseUrl.trimEnd('/')}/file$videoId?quality=original"
 
     fun readLinks(): List<String> = runCatching {
         localLinksFile().takeIf { it.exists() }?.readLines().orEmpty()
@@ -136,10 +139,10 @@ class GithubDownloaderStore @Inject constructor(
     }
 
     fun cookiesAsJson(): String? {
-        runCatching { StrawberryCookieManager.instance().syncFromJar() }
-        val raw = StrawberryCookieManager.instance().cookiesFlow.value.ifBlank { StrawberryCookieManager.instance().cookiesRaw }.trim()
+        runCatching { strawberryCookieManager.get().syncFromJar() }
+        val raw = strawberryCookieManager.get().cookiesFlow.value.ifBlank { strawberryCookieManager.get().cookiesRaw }.trim()
         if (raw.isBlank()) return null
-        val cookies = runCatching { StrawberryCookieManager.instance().parseToCookies(raw, StrawberryNetwork.get().baseUrl) }
+        val cookies = runCatching { strawberryCookieManager.get().parseToCookies(raw, strawberryNetwork.get().baseUrl) }
             .getOrDefault(emptyList())
         if (cookies.isEmpty()) return null
         val arr = JSONArray()

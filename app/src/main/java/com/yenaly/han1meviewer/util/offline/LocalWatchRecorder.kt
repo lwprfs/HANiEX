@@ -64,6 +64,7 @@ class LocalWatchRecorder @Inject constructor(
     private val javGuruHistory: Lazy<JavGuruHistoryRepo>,
     private val coomerHistory: Lazy<CoomerHistoryRepo>,
     private val leakGalleryHistory: Lazy<LeakGalleryHistoryRepo>,
+    private val localWatchStore: Lazy<LocalWatchStore>,
 ) {
 
 
@@ -88,8 +89,8 @@ class LocalWatchRecorder @Inject constructor(
             watchedAt = System.currentTimeMillis(),
             completed = completed,
         )
-        LocalWatchStore.instance().record(entry)
-        val saved = LocalWatchStore.instance().get(dishCode) ?: entry
+        localWatchStore.get().record(entry)
+        val saved = localWatchStore.get().get(dishCode) ?: entry
         runCatching { writeSiteHistory(saved, isPlaying) }
             .onFailure { Log.w(TAG, "site history write failed for $dishCode", it) }
     }

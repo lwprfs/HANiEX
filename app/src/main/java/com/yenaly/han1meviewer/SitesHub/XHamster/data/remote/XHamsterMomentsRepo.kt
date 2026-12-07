@@ -30,9 +30,16 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
 import java.net.URLEncoder
 import java.util.UUID
+import dagger.Lazy
 
 @Singleton
-class XHamsterMomentsRepo @Inject constructor() {
+class XHamsterMomentsRepo @Inject constructor(
+    private val xHamsterAccountRepo: Lazy<XHamsterAccountRepo>,
+    private val xHamsterNetwork: Lazy<XHamsterNetwork>,
+    private val xHamsterPrefsRepo: Lazy<XHamsterPrefsRepo>,
+    private val xHamsterSession: Lazy<XHamsterSession>,
+    private val xHamsterUserRepo: Lazy<XHamsterUserRepo>,
+) {
 
     enum class Feed { SHORTS, GIFS }
 
@@ -69,7 +76,7 @@ class XHamsterMomentsRepo @Inject constructor() {
         }
 
     private fun run(request: Request): String =
-        XHamsterNetwork.get().sharedOkHttpClient.newCall(request).execute().use { response ->
+        xHamsterNetwork.get().sharedOkHttpClient.newCall(request).execute().use { response ->
             if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
             response.body.string()
         }
@@ -144,7 +151,7 @@ class XHamsterMomentsRepo @Inject constructor() {
     private val xapiJson = Json { ignoreUnknownKeys = true; isLenient = true }
 
     private fun postXApi(payload: String, referer: String): String =
-        XHamsterNetwork.get().sharedOkHttpClient.newCall(
+        xHamsterNetwork.get().sharedOkHttpClient.newCall(
             builder("${base()}/x-api", referer).post(payload.toRequestBody(TEXT_TYPE)).build()
         ).execute().use { it.body.string() }
 
@@ -163,8 +170,8 @@ class XHamsterMomentsRepo @Inject constructor() {
         watchId: String?,
         referer: String,
     ): XHamsterCommentResult {
-        val userId = XHamsterAccountRepo.instance().currentUserId()
-        return XHamsterUserRepo.instance().postComment(
+        val userId = xHamsterAccountRepo.get().currentUserId()
+        return xHamsterUserRepo.get().postComment(
             entityModel = "videoModel",
             entityId = videoId,
             text = text,
@@ -219,7 +226,7 @@ class XHamsterMomentsRepo @Inject constructor() {
         }.toString()
 
     private fun requireLogin() {
-        if (!XHamsterNetwork.get().hasAuthCookies()) throw IOException("LOGIN_REQUIRED")
+        if (!xHamsterNetwork.get().hasAuthCookies()) throw IOException("LOGIN_REQUIRED")
     }
 
     suspend fun rate(videoId: Long, like: Boolean, pageUrl: String): Result<Unit> =
@@ -263,10 +270,10 @@ class XHamsterMomentsRepo @Inject constructor() {
         withContext(Dispatchers.IO) {
             runCatching {
                 requireLogin()
-                var collection = XHamsterSession.instance().defaultCollectionId
+                var collection = xHamsterSession.get().defaultCollectionId
                 if (collection.isBlank()) {
-                    XHamsterPrefsRepo.instance().load()
-                    collection = XHamsterSession.instance().defaultCollectionId
+                    xHamsterPrefsRepo.get().load()
+                    collection = xHamsterSession.get().defaultCollectionId
                 }
                 if (collection.isBlank()) throw IOException("No favourites playlist found")
                 val payload = buildJsonObject {

@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 sealed interface CoserSource {
 
@@ -44,7 +45,9 @@ data class CoserListUiState(
 )
 
 @HiltViewModel
-class CoserListViewModel @Inject constructor() : ViewModel() {
+class CoserListViewModel @Inject constructor(
+    private val coserRepo: Lazy<CoserRepo>,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(CoserListUiState())
     val state: StateFlow<CoserListUiState> = _state.asStateFlow()
@@ -123,7 +126,7 @@ class CoserListViewModel @Inject constructor() : ViewModel() {
                 for (term in todo) {
                     launch {
                         gate.withPermit {
-                            val cover = CoserRepo.instance().page(
+                            val cover = coserRepo.get().page(
                                 CoserConstants.pageUrl(term.path), collectTerms = false,
                             ).getOrNull()?.cards?.firstOrNull { it.coverUrl.isNotBlank() }?.coverUrl
                             if (!cover.isNullOrBlank()) {
@@ -158,7 +161,7 @@ class CoserListViewModel @Inject constructor() : ViewModel() {
     }
 
     private suspend fun fetch(src: CoserSource, url: String): Result<CoserListPage> =
-        CoserRepo.instance().page(url, collectTerms = (src as? CoserSource.Page)?.collectTerms == true)
+        coserRepo.get().page(url, collectTerms = (src as? CoserSource.Page)?.collectTerms == true)
 
     private companion object {
         val thumbCache = ConcurrentHashMap<String, String>()

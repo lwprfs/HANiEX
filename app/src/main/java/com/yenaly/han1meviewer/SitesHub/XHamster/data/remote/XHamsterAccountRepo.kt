@@ -25,9 +25,12 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
 import java.util.UUID
+import dagger.Lazy
 
 @Singleton
-class XHamsterAccountRepo @Inject constructor() {
+class XHamsterAccountRepo @Inject constructor(
+    private val xHamsterNetwork: Lazy<XHamsterNetwork>,
+) {
 
     data class Choice(val value: String, val label: String)
 
@@ -67,7 +70,7 @@ class XHamsterAccountRepo @Inject constructor() {
     private fun base() = XHamsterConstants.BASE_URL
 
     private fun requireLogin() {
-        if (!XHamsterNetwork.get().hasAuthCookies()) throw IOException("LOGIN_REQUIRED")
+        if (!xHamsterNetwork.get().hasAuthCookies()) throw IOException("LOGIN_REQUIRED")
     }
 
     private fun fetchHtml(path: String): String {
@@ -75,7 +78,7 @@ class XHamsterAccountRepo @Inject constructor() {
             .header("Accept", "text/html,application/xhtml+xml,*/*")
             .header("Referer", base() + "/")
             .get().build()
-        return XHamsterNetwork.get().sharedOkHttpClient.newCall(request).execute().use { r ->
+        return xHamsterNetwork.get().sharedOkHttpClient.newCall(request).execute().use { r ->
             if (!r.isSuccessful) throw IOException("HTTP ${r.code}")
             r.body.string()
         }
@@ -89,7 +92,7 @@ class XHamsterAccountRepo @Inject constructor() {
             .header("X-Requested-With", "XMLHttpRequest")
             .header("x-csrf-token", "1")
             .post(payload.toRequestBody(TEXT_TYPE)).build()
-        val body = XHamsterNetwork.get().sharedOkHttpClient.newCall(request).execute().use { r ->
+        val body = xHamsterNetwork.get().sharedOkHttpClient.newCall(request).execute().use { r ->
             r.body.string()
         }
         return (runCatching { json.parseToJsonElement(body) }.getOrNull() as? JsonArray)
@@ -120,7 +123,7 @@ class XHamsterAccountRepo @Inject constructor() {
 
     suspend fun currentUserId(): Long? {
         cachedUserId?.let { return it }
-        if (!XHamsterNetwork.get().hasAuthCookies()) return null
+        if (!xHamsterNetwork.get().hasAuthCookies()) return null
         return withContext(Dispatchers.IO) {
             runCatching {
                 val root = XHamsterParser.extractInitials(fetchHtml("/my/edit/privacy"))

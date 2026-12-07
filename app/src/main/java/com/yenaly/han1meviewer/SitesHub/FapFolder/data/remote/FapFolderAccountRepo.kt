@@ -14,9 +14,13 @@ import okhttp3.FormBody
 import okhttp3.Request
 import org.json.JSONObject
 import org.jsoup.Jsoup
+import dagger.Lazy
 
 @Singleton
-class FapFolderAccountRepo @Inject constructor() {
+class FapFolderAccountRepo @Inject constructor(
+    private val fapFolderNetwork: Lazy<FapFolderNetwork>,
+    private val fapFolderSessionCache: Lazy<FapFolderSessionCache>,
+) {
 
 
 
@@ -53,7 +57,7 @@ class FapFolderAccountRepo @Inject constructor() {
 
     private fun getPage(path: String): Pair<Int, String> {
         val request = Request.Builder().url(url(path)).get().build()
-        FapFolderNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
+        fapFolderNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
             return resp.code to resp.body.string().orEmpty()
         }
     }
@@ -72,13 +76,13 @@ class FapFolderAccountRepo @Inject constructor() {
             .header("content-type", FapFolderConstants.CONTENT_TYPE_FORM)
             .header("accept", FapFolderConstants.ACCEPT_AJAX)
             .build()
-        FapFolderNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
+        fapFolderNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
             return resp.code to resp.body.string().orEmpty()
         }
     }
 
     private fun interpretAction(code: Int, body: String): ActionResult {
-        if (FapFolderNetwork.get().isChallengeResponse(body)) {
+        if (fapFolderNetwork.get().isChallengeResponse(body)) {
             return ActionResult.Error("Cloudflare challenge. Wait a moment and try again.")
         }
         val json = runCatching { JSONObject(body) }.getOrNull()
@@ -107,9 +111,9 @@ class FapFolderAccountRepo @Inject constructor() {
         if (raw.isNullOrBlank()) "" else Jsoup.parse(raw).text().trim()
 
     suspend fun fetchViewer(): Viewer = withContext(Dispatchers.IO) {
-        FapFolderSessionCache.instance().current()?.takeIf { it.loggedIn && it.viewer.username != null }
+        fapFolderSessionCache.get().current()?.takeIf { it.loggedIn && it.viewer.username != null }
             ?.let { return@withContext Viewer(it.viewer.username, it.viewer.avatarUrl, true) }
-        if (!FapFolderNetwork.get().hasAuthCookies()) return@withContext Viewer(null, null, false)
+        if (!fapFolderNetwork.get().hasAuthCookies()) return@withContext Viewer(null, null, false)
         try {
             val (code, body) = getPage(PATH_SETTINGS)
             if (code !in 200..299 || body.isBlank()) return@withContext Viewer(null, null, false)
@@ -120,14 +124,14 @@ class FapFolderAccountRepo @Inject constructor() {
             Viewer(username, session.viewer.avatarUrl, session.loggedIn || username != null)
         } catch (e: Exception) {
             Log.e(TAG, "fetchViewer failed", e)
-            Viewer(null, null, FapFolderNetwork.get().hasAuthCookies())
+            Viewer(null, null, fapFolderNetwork.get().hasAuthCookies())
         }
     }
 
     suspend fun fetchAccountSettings(): Result<AccountSettings> = withContext(Dispatchers.IO) {
         runCatching {
             val (code, body) = getPage(PATH_SETTINGS)
-            if (FapFolderNetwork.get().isChallengeResponse(body)) error("Cloudflare challenge.")
+            if (fapFolderNetwork.get().isChallengeResponse(body)) error("Cloudflare challenge.")
             if (code !in 200..299) error("HTTP $code")
             val doc = Jsoup.parse(body, url(PATH_SETTINGS))
             val form = doc.selectFirst("form[data-url*=edit=account]")
@@ -163,7 +167,7 @@ class FapFolderAccountRepo @Inject constructor() {
     suspend fun fetchPrivacy(): Result<PrivacySettings> = withContext(Dispatchers.IO) {
         runCatching {
             val (code, body) = getPage(PATH_SETTINGS_PRIVACY)
-            if (FapFolderNetwork.get().isChallengeResponse(body)) error("Cloudflare challenge.")
+            if (fapFolderNetwork.get().isChallengeResponse(body)) error("Cloudflare challenge.")
             if (code !in 200..299) error("HTTP $code")
             val doc = Jsoup.parse(body, url(PATH_SETTINGS_PRIVACY))
             val form = doc.selectFirst("form[data-url*=edit=privacy]")
@@ -245,7 +249,7 @@ class FapFolderAccountRepo @Inject constructor() {
             )
             Log.d(TAG, "register: code=$code bodyLen=${body.length}")
 
-            if (FapFolderNetwork.get().isChallengeResponse(body)) {
+            if (fapFolderNetwork.get().isChallengeResponse(body)) {
                 return@withContext RegisterResult.Error(
                     "Cloudflare challenge. Wait a moment and try again."
                 )
@@ -259,9 +263,9 @@ class FapFolderAccountRepo @Inject constructor() {
                     stripHtml(json.optString("message")).ifBlank { "Sign up failed." }
                 )
             }
-            if (FapFolderNetwork.get().hasAuthCookies()) {
-                FapFolderNetwork.get().persistCookies()
-                FapFolderSessionCache.instance().clear()
+            if (fapFolderNetwork.get().hasAuthCookies()) {
+                fapFolderNetwork.get().persistCookies()
+                fapFolderSessionCache.get().clear()
                 RegisterResult.LoggedIn
             } else {
                 RegisterResult.Created(

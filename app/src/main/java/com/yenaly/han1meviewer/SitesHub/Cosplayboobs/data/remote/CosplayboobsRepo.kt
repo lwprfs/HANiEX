@@ -17,9 +17,12 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.io.IOException
+import dagger.Lazy
 
 @Singleton
-class CosplayboobsRepo @Inject constructor() {
+class CosplayboobsRepo @Inject constructor(
+    private val cosplayboobsNetwork: Lazy<CosplayboobsNetwork>,
+) {
 
 
     private val detailCache = object : LinkedHashMap<String, CosplayboobsDetail>(8, 0.75f, true) {
@@ -27,7 +30,7 @@ class CosplayboobsRepo @Inject constructor() {
     }
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
-        val response = CosplayboobsNetwork.get().service.get(url)
+        val response = cosplayboobsNetwork.get().service.get(url)
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
         response.body()?.string().orEmpty()
     }
@@ -67,7 +70,7 @@ class CosplayboobsRepo @Inject constructor() {
     private suspend fun fetchChunk(meta: CosplayboobsAlbumMeta, pageUrl: String, offset: Int, limit: Int): String? =
         withContext(Dispatchers.IO) {
             runCatching {
-                CosplayboobsNetwork.get().sharedOkHttpClient.newCall(chunkRequest(meta, pageUrl, offset, limit))
+                cosplayboobsNetwork.get().sharedOkHttpClient.newCall(chunkRequest(meta, pageUrl, offset, limit))
                     .execute().use { resp ->
                         if (!resp.isSuccessful) null else resp.body.string()
                     }

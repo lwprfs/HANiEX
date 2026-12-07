@@ -2,8 +2,6 @@ package com.yenaly.han1meviewer.SitesHub.OnAir.github
 
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
-import com.yenaly.han1meviewer.util.applicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
@@ -167,7 +165,5 @@ class GithubApi @Inject constructor() {
     companion object {
         private const val API = "https://api.github.com"
 
-        /** Legacy static access for callers that cannot be injected yet. */
-        fun instance(): GithubApi = SiteObjectsEntryPoint.get(applicationContext).onAirGithubApi()
     }
 }

@@ -73,6 +73,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 sealed interface RouVideoCategoriesState {
     data object Loading : RouVideoCategoriesState
@@ -81,7 +82,9 @@ sealed interface RouVideoCategoriesState {
 }
 
 @HiltViewModel
-class RouVideoCategoriesViewModel @Inject constructor() : ViewModel() {
+class RouVideoCategoriesViewModel @Inject constructor(
+    private val rouVideoRepo: Lazy<RouVideoRepo>,
+) : ViewModel() {
 
     private val _state = MutableStateFlow<RouVideoCategoriesState>(RouVideoCategoriesState.Loading)
     val state: StateFlow<RouVideoCategoriesState> = _state.asStateFlow()
@@ -93,7 +96,7 @@ class RouVideoCategoriesViewModel @Inject constructor() : ViewModel() {
     fun load() {
         _state.value = RouVideoCategoriesState.Loading
         viewModelScope.launch {
-            RouVideoRepo.instance().categories()
+            rouVideoRepo.get().categories()
                 .onSuccess { _state.value = RouVideoCategoriesState.Success(it) }
                 .onFailure {
                     _state.value =

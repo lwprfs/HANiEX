@@ -3,7 +3,6 @@ package com.yenaly.han1meviewer.SitesHub.Coser.data.remote
 
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.webkit.WebResourceRequest
@@ -85,7 +84,5 @@ class CoserWebSniffer @Inject constructor() {
 
     companion object {
     private const val TIMEOUT_MS = 25_000L
-        /** Legacy static access for callers that cannot be injected yet. */
-        fun instance(): CoserWebSniffer = SiteObjectsEntryPoint.get(applicationContext).coserWebSniffer()
     }
 }

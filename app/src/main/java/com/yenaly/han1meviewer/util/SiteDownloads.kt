@@ -37,6 +37,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import java.io.OutputStream
+import dagger.Lazy
 
 object DownloadLayout {
 
@@ -282,17 +283,22 @@ class DownloadFailureStore @Inject constructor() {
 }
 
 @Singleton
-class SiteDownloadClients @Inject constructor() {
+class SiteDownloadClients @Inject constructor(
+    private val fapFolderNetworkLazy: Lazy<FapFolderNetwork>,
+    private val hentaiMamaNetwork: Lazy<HentaiMamaNetwork>,
+    private val onAirCookieManager: Lazy<OnAirCookieManager>,
+    private val onAirNetwork: Lazy<OnAirNetwork>,
+) {
 
     fun clientFor(videoCode: String): OkHttpClient =
         when (SiteCheckIn.siteOfDishCode(videoCode)) {
-            SiteType.ONAIR -> runCatching { OnAirNetwork.get().sharedOkHttpClient }
+            SiteType.ONAIR -> runCatching { onAirNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
             SiteType.STRAWBERRY -> runCatching { com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
-            SiteType.HENTAIMAMA -> runCatching { HentaiMamaNetwork.get().sharedOkHttpClient }
+            SiteType.HENTAIMAMA -> runCatching { hentaiMamaNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
-            SiteType.FAPFOLDER -> runCatching { FapFolderNetwork.get().playbackOkHttpClient }
+            SiteType.FAPFOLDER -> runCatching { fapFolderNetworkLazy.get().playbackOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
             SiteType.MISSAV -> runCatching { com.yenaly.han1meviewer.SitesHub.MissAV.data.remote.MissAvNetwork.get().downloadOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
@@ -360,17 +366,17 @@ class SiteDownloadClients @Inject constructor() {
                 )
             }
             SiteType.HENTAIMAMA -> {
-                val base = runCatching { HentaiMamaNetwork.get().baseUrl.trimEnd('/') }.getOrDefault("")
+                val base = runCatching { hentaiMamaNetwork.get().baseUrl.trimEnd('/') }.getOrDefault("")
                 if (base.isBlank()) emptyMap() else mapOf("Referer" to "$base/", "Origin" to base)
             }
             SiteType.ONAIR -> {
-                val base = runCatching { OnAirNetwork.get().baseUrl.trimEnd('/') }.getOrDefault("")
+                val base = runCatching { onAirNetwork.get().baseUrl.trimEnd('/') }.getOrDefault("")
                 buildMap {
                     if (base.isNotBlank()) {
                         put("Referer", "$base/")
                         put("Origin", base)
                         val baseHost = runCatching { java.net.URI(base).host }.getOrNull()
-                        val cookie = runCatching { OnAirCookieManager.instance().cookiesRaw }.getOrDefault("")
+                        val cookie = runCatching { onAirCookieManager.get().cookiesRaw }.getOrDefault("")
                         if (cookie.isNotBlank() && baseHost != null && baseHost == host) {
                             put("Cookie", cookie)
                         }
@@ -519,11 +525,15 @@ class SiteDownloadClients @Inject constructor() {
 }
 
 @Singleton
-class SiteImageSaver @Inject constructor() {
+class SiteImageSaver @Inject constructor(
+    private val fapFolderNetwork: Lazy<FapFolderNetwork>,
+    private val offlineDownloads: Lazy<OfflineDownloads>,
+    private val offlineFs: Lazy<OfflineFs>,
+) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    fun isDownloadPermissionGranted(context: Context): Boolean = OfflineFs.instance().isReady(context)
+    fun isDownloadPermissionGranted(context: Context): Boolean = offlineFs.get().isReady(context)
 
     sealed interface SaveResult {
         data class Saved(val count: Int, val skipped: Int, val failed: Int) : SaveResult
@@ -542,7 +552,7 @@ class SiteImageSaver @Inject constructor() {
         url: String,
         segments: List<String>,
         baseName: String,
-        client: OkHttpClient = FapFolderNetwork.get().sharedOkHttpClient,
+        client: OkHttpClient = fapFolderNetwork.get().sharedOkHttpClient,
         headers: Map<String, String> = fapHeaders(),
         title: String? = null,
         sourceUrl: String? = null,
@@ -556,7 +566,7 @@ class SiteImageSaver @Inject constructor() {
         urls: List<String>,
         segments: List<String>,
         baseName: String,
-        client: OkHttpClient = FapFolderNetwork.get().sharedOkHttpClient,
+        client: OkHttpClient = fapFolderNetwork.get().sharedOkHttpClient,
         headers: Map<String, String> = fapHeaders(),
         onProgress: ((done: Int, total: Int) -> Unit)?,
         title: String? = null,
@@ -565,8 +575,8 @@ class SiteImageSaver @Inject constructor() {
         if (!isDownloadPermissionGranted(context)) {
             return SaveResult.Error("Choose a download folder first.")
         }
-        val layout = OfflineDownloads.instance().layoutFor(segments, baseName)
-        val outcome = OfflineDownloads.instance().enqueue(
+        val layout = offlineDownloads.get().layoutFor(segments, baseName)
+        val outcome = offlineDownloads.get().enqueue(
             OfflineDownloads.Request(
                 kind = OfflineKind.PHOTOS,
                 siteFolder = layout.siteFolder,
@@ -588,7 +598,7 @@ class SiteImageSaver @Inject constructor() {
         urls: List<String>,
         segments: List<String>,
         baseName: String,
-        client: OkHttpClient = FapFolderNetwork.get().sharedOkHttpClient,
+        client: OkHttpClient = fapFolderNetwork.get().sharedOkHttpClient,
         headers: Map<String, String> = fapHeaders(),
         onResult: (SaveResult) -> Unit,
     ) {
@@ -623,7 +633,7 @@ class SiteImageSaver @Inject constructor() {
             return Result.failure(IOException("Choose a download folder first."))
         }
         val folder = DownloadLayout.sanitize(creator, "Unknown")
-        val outcome = OfflineDownloads.instance().enqueue(
+        val outcome = offlineDownloads.get().enqueue(
             OfflineDownloads.Request(
                 kind = OfflineKind.SHORTS,
                 siteFolder = DownloadLayout.siteFolderName(site) ?: "Hanime",

@@ -38,6 +38,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.util.concurrent.ConcurrentHashMap
+import dagger.Lazy
 
 class RedGifsHttpException(val code: Int, message: String) : Exception(message)
 
@@ -109,7 +110,10 @@ data class RedGifsFeedOptions(
 )
 
 @Singleton
-class RedGifsRepo @Inject constructor() {
+class RedGifsRepo @Inject constructor(
+    private val redGifsAuth: Lazy<RedGifsAuth>,
+    private val redGifsNetwork: Lazy<RedGifsNetwork>,
+) {
 
     private val json = Json { ignoreUnknownKeys = true }
     private val jsonMedia = "application/json".toMediaType()
@@ -148,7 +152,7 @@ class RedGifsRepo @Inject constructor() {
             val url = (RedGifsConstants.API_BASE + path).toHttpUrl().newBuilder().apply {
                 query.forEach { (k, v) -> addQueryParameter(k, v) }
             }.build()
-            RedGifsNetwork.get().client.newCall(Request.Builder().url(url).build()).execute().use { resp ->
+            redGifsNetwork.get().client.newCall(Request.Builder().url(url).build()).execute().use { resp ->
                 val text = resp.body.string().orEmpty()
                 if (!resp.isSuccessful) throw RedGifsHttpException(resp.code, errorText(resp.code, text))
                 json.parseToJsonElement(text)
@@ -162,7 +166,7 @@ class RedGifsRepo @Inject constructor() {
                 .url(RedGifsConstants.API_BASE + path)
                 .method(method, reqBody)
                 .build()
-            RedGifsNetwork.get().client.newCall(req).execute().use { resp ->
+            redGifsNetwork.get().client.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) {
                     throw RedGifsHttpException(resp.code, errorText(resp.code, resp.body.string().orEmpty()))
                 }
@@ -345,7 +349,7 @@ class RedGifsRepo @Inject constructor() {
 
     suspend fun subscribedNicheIds(): Set<String> {
         subscribedNiches?.let { return it }
-        if (!RedGifsAuth.instance().isLoggedIn) return emptySet()
+        if (!redGifsAuth.get().isLoggedIn) return emptySet()
         val set = followedNiches().getOrNull()?.map { it.id }.orEmpty().toMutableSet()
         subscribedNiches = set
         return set
@@ -380,7 +384,7 @@ class RedGifsRepo @Inject constructor() {
     suspend fun me(): Result<RedGifsMe> = runCatching {
         val o: JsonObject = getJson("/v1/me").asObj() ?: throw RedGifsHttpException(0, "bad response")
         val user = parseUser(o) ?: throw RedGifsHttpException(0, "bad response")
-        RedGifsAuth.instance().cacheProfile(user.username, user.avatarUrl)
+        redGifsAuth.get().cacheProfile(user.username, user.avatarUrl)
         RedGifsMe(
             user = user,
             email = o.str("email"),
@@ -398,7 +402,7 @@ class RedGifsRepo @Inject constructor() {
 
     suspend fun likedIds(): Set<String> {
         likedIds?.let { return it }
-        if (!RedGifsAuth.instance().isLoggedIn) return emptySet()
+        if (!redGifsAuth.get().isLoggedIn) return emptySet()
         val set = runCatching {
             getJson("/v2/likes").asArr()?.mapNotNull { e ->
                 when (e) {
@@ -414,7 +418,7 @@ class RedGifsRepo @Inject constructor() {
 
     suspend fun followingNames(): Set<String> {
         followNames?.let { return it }
-        if (!RedGifsAuth.instance().isLoggedIn) return emptySet()
+        if (!redGifsAuth.get().isLoggedIn) return emptySet()
         val set = runCatching {
             getJson("/v1/me/follows").asArr()?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.lowercase() }
                 .orEmpty().toMutableSet()

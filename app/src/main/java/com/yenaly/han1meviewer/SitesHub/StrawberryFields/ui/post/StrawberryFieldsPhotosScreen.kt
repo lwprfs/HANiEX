@@ -63,9 +63,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 @HiltViewModel
-class StrawberryFieldsPhotosViewModel @Inject constructor() : ViewModel() {
+class StrawberryFieldsPhotosViewModel @Inject constructor(
+    private val strawberryFieldsRepo: Lazy<StrawberryFieldsRepo>,
+) : ViewModel() {
     private val _state = MutableStateFlow<StrawberryFieldsDetailState>(StrawberryFieldsDetailState.Loading)
     val state: StateFlow<StrawberryFieldsDetailState> = _state.asStateFlow()
 
@@ -78,7 +81,7 @@ class StrawberryFieldsPhotosViewModel @Inject constructor() : ViewModel() {
         job?.cancel()
         _state.value = StrawberryFieldsDetailState.Loading
         job = viewModelScope.launch {
-            val result = if (force) StrawberryFieldsRepo.instance().detail(slug) else StrawberryFieldsRepo.instance().detailCached(slug)
+            val result = if (force) strawberryFieldsRepo.get().detail(slug) else strawberryFieldsRepo.get().detailCached(slug)
             result
                 .onSuccess { _state.value = StrawberryFieldsDetailState.Success(it) }
                 .onFailure { _state.value = StrawberryFieldsDetailState.Error(it.message ?: it.javaClass.simpleName) }

@@ -27,10 +27,13 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.IOException
 import java.util.concurrent.TimeUnit
+import dagger.Lazy
 
 @Singleton
 class RedGifsAuth @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val redGifsRepo: Lazy<RedGifsRepo>,
+    private val redGifsSession: Lazy<RedGifsSession>,
 ) {
 
 
@@ -261,8 +264,8 @@ class RedGifsAuth @Inject constructor(
     }
 
     private fun onLoggedIn() {
-        RedGifsRepo.instance().clearCaches()
-        RedGifsSession.instance().bump()
+        redGifsRepo.get().clearCaches()
+        redGifsSession.get().bump()
     }
 
     private fun clearUserTokens(bump: Boolean) {
@@ -271,14 +274,14 @@ class RedGifsAuth @Inject constructor(
             .remove(K_LEGACY_ACCESS).remove(K_LEGACY_ACCESS_EXP)
             .remove(K_USERNAME).remove(K_AVATAR)
             .apply()
-        RedGifsRepo.instance().clearCaches()
-        if (bump) RedGifsSession.instance().bump()
+        redGifsRepo.get().clearCaches()
+        if (bump) redGifsSession.get().bump()
     }
 
     fun logout() {
         synchronized(lock) { clearUserTokens(bump = false) }
         clearWebSession()
-        RedGifsSession.instance().bump()
+        redGifsSession.get().bump()
     }
 
     fun clearWebSession() {

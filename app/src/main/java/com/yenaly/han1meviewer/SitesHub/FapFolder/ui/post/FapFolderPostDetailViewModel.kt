@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 data class FapFolderPostDetailUiState(
     val slugOrId: String = "",
@@ -54,7 +55,9 @@ data class FapFolderPostDetailUiState(
 @HiltViewModel
 class FapFolderPostDetailViewModel @Inject constructor(
     private val fapFolderHistoryRepo: FapFolderHistoryRepo,
-    @ApplicationContext private val application: Context) : ViewModel() {
+    @ApplicationContext private val application: Context,
+    private val fapFolderNetworkRepo: Lazy<FapFolderNetworkRepo>,
+) : ViewModel() {
 
     companion object {
         private const val TAG = "FapFolderPostDetailVM"
@@ -103,7 +106,7 @@ class FapFolderPostDetailViewModel @Inject constructor(
         commentsJob?.cancel()
 
         postJob = viewModelScope.launch {
-            FapFolderNetworkRepo.instance().getPostDetail(slugOrId).collect { state ->
+            fapFolderNetworkRepo.get().getPostDetail(slugOrId).collect { state ->
                 when (state) {
                     is VideoLoadingState.Loading -> Unit
                     is VideoLoadingState.Success -> {
@@ -237,7 +240,7 @@ class FapFolderPostDetailViewModel @Inject constructor(
             val action = if (wasReacted) ACTION_UNREACT_POST else ACTION_REACT_POST
             val reaction = if (wasReacted) null else targetReaction
 
-            FapFolderNetworkRepo.instance().reactToPost(
+            fapFolderNetworkRepo.get().reactToPost(
                 postId = post.postId,
                 action = action,
                 reaction = reaction,
@@ -272,7 +275,7 @@ class FapFolderPostDetailViewModel @Inject constructor(
         saveJob?.cancel()
         saveJob = viewModelScope.launch {
             val action = if (willSave) ACTION_SAVE_POST else ACTION_UNSAVE_POST
-            FapFolderNetworkRepo.instance().reactToPost(postId = post.postId, action = action)
+            fapFolderNetworkRepo.get().reactToPost(postId = post.postId, action = action)
                 .collect { result ->
                     when (result) {
                         is WebsiteState.Loading -> Unit
@@ -325,7 +328,7 @@ class FapFolderPostDetailViewModel @Inject constructor(
 
         voteJob?.cancel()
         voteJob = viewModelScope.launch {
-            FapFolderNetworkRepo.instance().reactToPost(
+            fapFolderNetworkRepo.get().reactToPost(
                 postId = post.postId,
                 action = action,
                 reaction = null,
@@ -359,7 +362,7 @@ class FapFolderPostDetailViewModel @Inject constructor(
 
         commentJob?.cancel()
         commentJob = viewModelScope.launch {
-            FapFolderNetworkRepo.instance().postComment(post.postId, trimmed).collect { result ->
+            fapFolderNetworkRepo.get().postComment(post.postId, trimmed).collect { result ->
                 when (result) {
                     is WebsiteState.Loading -> Unit
                     is WebsiteState.Success -> {
@@ -415,7 +418,7 @@ class FapFolderPostDetailViewModel @Inject constructor(
         repliesJob?.cancel()
         repliesJob = viewModelScope.launch {
             val postId = state.post?.postId ?: return@launch
-            FapFolderNetworkRepo.instance().loadMoreReplies(
+            fapFolderNetworkRepo.get().loadMoreReplies(
                 postId = postId,
                 commentId = commentId,
                 offset = 1,
@@ -461,7 +464,7 @@ class FapFolderPostDetailViewModel @Inject constructor(
             )
         }
         viewModelScope.launch {
-            FapFolderNetworkRepo.instance().reactToComment(
+            fapFolderNetworkRepo.get().reactToComment(
                 commentId = commentId,
                 action = if (wasLiked) ACTION_UNREACT_POST else ACTION_REACT_POST,
                 reaction = if (wasLiked) null else REACTION_LIKE,
@@ -489,7 +492,7 @@ class FapFolderPostDetailViewModel @Inject constructor(
         commentsJob = viewModelScope.launch {
             _uiState.update { it.copy(commentsLoading = true, commentsError = null) }
 
-            FapFolderNetworkRepo.instance().getComments(
+            fapFolderNetworkRepo.get().getComments(
                 postId = post.postId,
                 filter = state.commentsActiveFilter,
                 page = page,

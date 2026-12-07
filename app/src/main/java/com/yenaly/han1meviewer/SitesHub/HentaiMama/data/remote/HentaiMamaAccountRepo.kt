@@ -2,8 +2,6 @@ package com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote
 
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
-import com.yenaly.han1meviewer.util.applicationContext
 import android.util.Log
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.HentaiMamaAccountEpisode
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.HentaiMamaAccountInfo
@@ -18,15 +16,18 @@ import kotlinx.coroutines.withContext
 import okhttp3.FormBody
 import okhttp3.Request
 import org.json.JSONObject
+import dagger.Lazy
 
 @Singleton
-class HentaiMamaAccountRepo @Inject constructor() {
+class HentaiMamaAccountRepo @Inject constructor(
+    private val hentaiMamaNetwork: Lazy<HentaiMamaNetwork>,
+) {
 
 
     @Volatile
     private var cached: HentaiMamaAccountInfo? = null
 
-    val accountUrl: String get() = "${HentaiMamaNetwork.get().baseUrl.trimEnd('/')}/my-account/"
+    val accountUrl: String get() = "${hentaiMamaNetwork.get().baseUrl.trimEnd('/')}/my-account/"
 
     fun invalidate() {
         cached = null
@@ -47,12 +48,12 @@ class HentaiMamaAccountRepo @Inject constructor() {
     }
 
     private fun loadAccount(): HentaiMamaAccountInfo? {
-        val client = HentaiMamaNetwork.get().sharedOkHttpClient
+        val client = hentaiMamaNetwork.get().sharedOkHttpClient
         val request = Request.Builder().url(accountUrl).get().build()
         client.newCall(request).execute().use { resp ->
             if (!resp.isSuccessful) error("HTTP ${resp.code}")
             val body = resp.body.string()
-            val info = HentaiMamaAccountParser.parseAccount(body, HentaiMamaNetwork.get().baseUrl)
+            val info = HentaiMamaAccountParser.parseAccount(body, hentaiMamaNetwork.get().baseUrl)
             cached = info
             return info
         }
@@ -70,14 +71,14 @@ class HentaiMamaAccountRepo @Inject constructor() {
         val form = FormBody.Builder().add("action", action).add("nonce", nonce)
         params.forEach { (k, v) -> form.add(k, v) }
         val request = Request.Builder()
-            .url(HentaiMamaNetwork.get().apiUrl)
+            .url(hentaiMamaNetwork.get().apiUrl)
             .post(form.build())
             .header("X-Requested-With", "XMLHttpRequest")
-            .header("Origin", HentaiMamaNetwork.get().baseUrl.trimEnd('/'))
+            .header("Origin", hentaiMamaNetwork.get().baseUrl.trimEnd('/'))
             .header("Referer", accountUrl)
             .header("Accept", "application/json, text/javascript, */*; q=0.01")
             .build()
-        HentaiMamaNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
+        hentaiMamaNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
             val text = resp.body.string()
             if (resp.code == 403 || text.trim() == "-1" || text.trim() == "0") {
                 throw HentaiMamaNotSignedInException()
@@ -109,7 +110,7 @@ class HentaiMamaAccountRepo @Inject constructor() {
         val data = ajax("dt_acc_fav", favParams("series", page, sort)).getJSONObject("data")
         val html = data.optString("html")
         HentaiMamaAccountPage(
-            items = HentaiMamaSeriesCardParser.parseCards(html, HentaiMamaNetwork.get().baseUrl),
+            items = HentaiMamaSeriesCardParser.parseCards(html, hentaiMamaNetwork.get().baseUrl),
             page = data.optInt("page", page),
             hasNext = data.optBoolean("has_next"),
         )
@@ -122,7 +123,7 @@ class HentaiMamaAccountRepo @Inject constructor() {
         val data = ajax("dt_acc_fav", favParams("episodes", page, sort)).getJSONObject("data")
         HentaiMamaAccountPage(
             items = HentaiMamaAccountParser.parseEpisodes(
-                data.optString("html"), HentaiMamaNetwork.get().baseUrl,
+                data.optString("html"), hentaiMamaNetwork.get().baseUrl,
             ),
             page = data.optInt("page", page),
             hasNext = data.optBoolean("has_next"),
@@ -146,7 +147,7 @@ class HentaiMamaAccountRepo @Inject constructor() {
             ).getJSONObject("data")
             HentaiMamaAccountPage(
                 items = HentaiMamaAccountParser.parseEpisodes(
-                    data.optString("html"), HentaiMamaNetwork.get().baseUrl,
+                    data.optString("html"), hentaiMamaNetwork.get().baseUrl,
                 ),
                 page = data.optInt("page", page),
                 hasNext = data.optBoolean("has_next"),
@@ -170,7 +171,7 @@ class HentaiMamaAccountRepo @Inject constructor() {
     suspend fun toggleFavorite(postId: Int, buttonNonce: String): Result<Boolean> =
         withContext(Dispatchers.IO) {
             runCatching {
-                if (!HentaiMamaCookieJar.hasSession(HentaiMamaNetwork.get().hostName())) {
+                if (!HentaiMamaCookieJar.hasSession(hentaiMamaNetwork.get().hostName())) {
                     throw HentaiMamaNotSignedInException()
                 }
                 val form = FormBody.Builder()
@@ -180,12 +181,12 @@ class HentaiMamaAccountRepo @Inject constructor() {
                     .add("is_comment", "0")
                     .build()
                 val request = Request.Builder()
-                    .url(HentaiMamaNetwork.get().apiUrl)
+                    .url(hentaiMamaNetwork.get().apiUrl)
                     .post(form)
                     .header("X-Requested-With", "XMLHttpRequest")
-                    .header("Referer", HentaiMamaNetwork.get().baseUrl)
+                    .header("Referer", hentaiMamaNetwork.get().baseUrl)
                     .build()
-                HentaiMamaNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
+                hentaiMamaNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
                     if (!resp.isSuccessful) error("HTTP ${resp.code}")
                     val json = JSONObject(resp.body.string())
                     invalidate()
@@ -198,7 +199,7 @@ class HentaiMamaAccountRepo @Inject constructor() {
         runCatching {
             val url = (cached ?: loadAccount())?.logoutUrl ?: return@runCatching
             val request = Request.Builder().url(url).get().build()
-            HentaiMamaNetwork.get().sharedOkHttpClient.newCall(request).execute().close()
+            hentaiMamaNetwork.get().sharedOkHttpClient.newCall(request).execute().close()
         }.onFailure { Log.w(TAG, "remote sign-out failed", it) }
         invalidate()
     }
@@ -207,7 +208,5 @@ class HentaiMamaAccountRepo @Inject constructor() {
         private const val TAG = "HentaiMamaAccountRepo"
         const val PER_PAGE = 18
 
-        /** Legacy static access for callers that cannot be injected yet. */
-        fun instance(): HentaiMamaAccountRepo = SiteObjectsEntryPoint.get(applicationContext).hentaiMamaAccountRepo()
     }
 }

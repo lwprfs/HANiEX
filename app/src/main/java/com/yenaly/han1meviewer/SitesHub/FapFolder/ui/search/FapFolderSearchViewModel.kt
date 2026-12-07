@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 data class FapFolderSearchUiState(
     val rawQuery: String = "",
@@ -92,7 +93,10 @@ sealed interface FapFolderSearchEvent {
 }
 
 @HiltViewModel
-class FapFolderSearchViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
+class FapFolderSearchViewModel @Inject constructor(
+    @ApplicationContext private val application: Context,
+    private val fapFolderNetworkRepo: Lazy<FapFolderNetworkRepo>,
+) : ViewModel() {
 
     companion object {
         private const val TAG = "FapFolderSearchVM"
@@ -184,7 +188,7 @@ class FapFolderSearchViewModel @Inject constructor(@ApplicationContext private v
         }
 
         searchJob = viewModelScope.launch {
-            FapFolderNetworkRepo.instance().getSearchPage(
+            fapFolderNetworkRepo.get().getSearchPage(
                 query = query.removePrefix("#"),
                 isHashtag = state.isHashtag,
                 tab = state.activeTab,
@@ -244,7 +248,7 @@ class FapFolderSearchViewModel @Inject constructor(@ApplicationContext private v
                 )
             }
 
-            FapFolderNetworkRepo.instance().loadMore(req).collect { page ->
+            fapFolderNetworkRepo.get().loadMore(req).collect { page ->
                 when (page) {
                     is PageLoadingState.Loading -> Unit
                     is PageLoadingState.Success -> {
@@ -350,7 +354,7 @@ class FapFolderSearchViewModel @Inject constructor(@ApplicationContext private v
         }
         autocompleteJob = viewModelScope.launch {
             delay(AUTOCOMPLETE_DEBOUNCE_MS)
-            FapFolderNetworkRepo.instance().autocompleteRows(trimmed).collect { state ->
+            fapFolderNetworkRepo.get().autocompleteRows(trimmed).collect { state ->
                 when (state) {
                     is WebsiteState.Loading -> Unit
                     is WebsiteState.Success -> {

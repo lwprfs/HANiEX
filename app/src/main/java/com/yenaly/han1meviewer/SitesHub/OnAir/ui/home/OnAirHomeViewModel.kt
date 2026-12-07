@@ -22,9 +22,14 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 @HiltViewModel
-class OnAirHomeViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
+class OnAirHomeViewModel @Inject constructor(
+    @ApplicationContext private val application: Context,
+    private val onAirNetworkRepo: Lazy<OnAirNetworkRepo>,
+    private val onAirProfileCache: Lazy<OnAirProfileCache>,
+) : ViewModel() {
 
     companion object {
         private const val TAG = "OnAirHomeViewModel"
@@ -82,7 +87,7 @@ class OnAirHomeViewModel @Inject constructor(@ApplicationContext private val app
         moreJob?.cancel()
         _isLoadingMore.value = false
         homeJob = viewModelScope.launch {
-            OnAirNetworkRepo.instance().getHomePage(
+            onAirNetworkRepo.get().getHomePage(
                 page = page,
                 query = currentQuery,
                 field = currentField,
@@ -121,8 +126,8 @@ class OnAirHomeViewModel @Inject constructor(@ApplicationContext private val app
                         }
 
                         info.currentUsername?.let { name ->
-                            OnAirProfileCache.instance().setCurrentUsername(name)
-                            val cached = OnAirProfileCache.instance().get(name)
+                            onAirProfileCache.get().setCurrentUsername(name)
+                            val cached = onAirProfileCache.get().get(name)
                             if (cached != null) {
                                 _currentUser.value = cached
                             } else {
@@ -168,7 +173,7 @@ class OnAirHomeViewModel @Inject constructor(@ApplicationContext private val app
 
     fun refresh() {
         lastFetchAt = 0L
-        OnAirProfileCache.instance().invalidate()
+        onAirProfileCache.get().invalidate()
         _currentUser.value = null
         loadHomePage(force = true)
     }
@@ -183,7 +188,7 @@ class OnAirHomeViewModel @Inject constructor(@ApplicationContext private val app
 
         moreJob = viewModelScope.launch {
             _isLoadingMore.value = true
-            OnAirNetworkRepo.instance().getHomePagePaged(
+            onAirNetworkRepo.get().getHomePagePaged(
                 page = nextPage,
                 query = currentQuery,
                 field = currentField,
@@ -254,12 +259,12 @@ class OnAirHomeViewModel @Inject constructor(@ApplicationContext private val app
     }
 
     fun currentUsername(): String? =
-        _currentUser.value?.username ?: OnAirProfileCache.instance().getCurrentUsername()
+        _currentUser.value?.username ?: onAirProfileCache.get().getCurrentUsername()
 
     fun refreshCurrentUser(force: Boolean = false) {
-        val name = OnAirProfileCache.instance().getCurrentUsername() ?: return
+        val name = onAirProfileCache.get().getCurrentUsername() ?: return
         if (!force) {
-            val cached = OnAirProfileCache.instance().get(name)
+            val cached = onAirProfileCache.get().get(name)
             if (cached != null) {
                 _currentUser.value = cached
                 return
@@ -267,12 +272,12 @@ class OnAirHomeViewModel @Inject constructor(@ApplicationContext private val app
         }
         profileJob?.cancel()
         profileJob = viewModelScope.launch {
-            OnAirNetworkRepo.instance().getUserProfile(name).collect { state ->
+            onAirNetworkRepo.get().getUserProfile(name).collect { state ->
                 when (state) {
                     is VideoLoadingState.Success -> {
                         val profile = state.info
                         _currentUser.value = profile
-                        OnAirProfileCache.instance().put(name, profile)
+                        onAirProfileCache.get().put(name, profile)
                     }
 
                     is VideoLoadingState.Error -> {

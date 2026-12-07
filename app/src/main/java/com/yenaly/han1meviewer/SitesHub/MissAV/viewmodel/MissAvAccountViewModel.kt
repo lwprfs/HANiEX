@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 data class PagedUiState<T>(
     val items: List<T> = emptyList(),
@@ -86,9 +87,12 @@ class PagedLoader<T>(
 data class LoginUiState(val loading: Boolean = false, val error: String? = null)
 
 @HiltViewModel
-class MissAvAccountViewModel @Inject constructor() : ViewModel() {
+class MissAvAccountViewModel @Inject constructor(
+    private val missAvAccountRepo: Lazy<MissAvAccountRepo>,
+    private val missAvAuth: Lazy<MissAvAuth>,
+) : ViewModel() {
 
-    val user: StateFlow<MissAvUser?> = MissAvAuth.instance().user
+    val user: StateFlow<MissAvUser?> = missAvAuth.get().user
 
     private val _login = MutableStateFlow(LoginUiState())
     val login: StateFlow<LoginUiState> = _login.asStateFlow()
@@ -97,7 +101,7 @@ class MissAvAccountViewModel @Inject constructor() : ViewModel() {
         if (_login.value.loading) return
         viewModelScope.launch {
             _login.value = LoginUiState(loading = true)
-            val r = MissAvAuth.instance().login(login.trim(), password, remember)
+            val r = missAvAuth.get().login(login.trim(), password, remember)
             _login.value = LoginUiState(error = r.exceptionOrNull()?.message)
             if (r.isSuccess) onSuccess()
         }
@@ -106,14 +110,14 @@ class MissAvAccountViewModel @Inject constructor() : ViewModel() {
     fun clearLoginError() { _login.value = LoginUiState() }
 
     fun logout() {
-        MissAvAuth.instance().logout()
+        missAvAuth.get().logout()
         history.clear(); saved.clear(); savedActresses.clear()
         playlists.value = PagedUiState()
     }
 
-    val history = PagedLoader<HanimeInfo>(viewModelScope, { it.videoCode }) { MissAvAccountRepo.instance().history(it) }
-    val saved = PagedLoader<HanimeInfo>(viewModelScope, { it.videoCode }) { MissAvAccountRepo.instance().saved(it) }
-    val savedActresses = PagedLoader<MissAvActress>(viewModelScope, { it.path }) { MissAvAccountRepo.instance().savedActresses(it) }
+    val history = PagedLoader<HanimeInfo>(viewModelScope, { it.videoCode }) { missAvAccountRepo.get().history(it) }
+    val saved = PagedLoader<HanimeInfo>(viewModelScope, { it.videoCode }) { missAvAccountRepo.get().saved(it) }
+    val savedActresses = PagedLoader<MissAvActress>(viewModelScope, { it.path }) { missAvAccountRepo.get().savedActresses(it) }
 
     val playlists = MutableStateFlow(PagedUiState<MissAvPlaylist>())
 
@@ -123,7 +127,7 @@ class MissAvAccountViewModel @Inject constructor() : ViewModel() {
         viewModelScope.launch {
             playlists.update { it.copy(loading = true, error = null) }
             try {
-                val list = MissAvAccountRepo.instance().playlists()
+                val list = missAvAccountRepo.get().playlists()
                 playlists.value = PagedUiState(list, loaded = true, page = 1)
             } catch (e: CancellationException) {
                 throw e
@@ -143,7 +147,7 @@ class MissAvAccountViewModel @Inject constructor() : ViewModel() {
         viewModelScope.launch {
             _creating.value = true; _createError.value = null
             try {
-                val list = MissAvAccountRepo.instance().createPlaylist(name.trim())
+                val list = missAvAccountRepo.get().createPlaylist(name.trim())
                 playlists.value = PagedUiState(list, loaded = true, page = 1)
                 onDone()
             } catch (e: CancellationException) {
@@ -159,7 +163,7 @@ class MissAvAccountViewModel @Inject constructor() : ViewModel() {
     fun clearHistory(onError: (String) -> Unit) {
         viewModelScope.launch {
             try {
-                MissAvAccountRepo.instance().clearHistory()
+                missAvAccountRepo.get().clearHistory()
                 history.clear()
             } catch (e: CancellationException) {
                 throw e
@@ -171,12 +175,12 @@ class MissAvAccountViewModel @Inject constructor() : ViewModel() {
 
     private val playlistLoaders = mutableMapOf<String, PagedLoader<HanimeInfo>>()
     fun playlistLoader(key: String) = playlistLoaders.getOrPut(key) {
-        PagedLoader<HanimeInfo>(viewModelScope, { it.videoCode }) { p -> MissAvAccountRepo.instance().playlistVideos(key, p) }
+        PagedLoader<HanimeInfo>(viewModelScope, { it.videoCode }) { p -> missAvAccountRepo.get().playlistVideos(key, p) }
     }
 
     private val actressListLoaders = mutableMapOf<String, PagedLoader<MissAvActress>>()
     fun actressListLoader(path: String) = actressListLoaders.getOrPut(path) {
-        PagedLoader<MissAvActress>(viewModelScope, { it.path }) { p -> MissAvAccountRepo.instance().actresses(path, p) }
+        PagedLoader<MissAvActress>(viewModelScope, { it.path }) { p -> missAvAccountRepo.get().actresses(path, p) }
     }
 
     class ActressDetail(val loader: PagedLoader<HanimeInfo>) {
@@ -191,7 +195,7 @@ class MissAvAccountViewModel @Inject constructor() : ViewModel() {
     fun actressDetail(path: String): ActressDetail = actressDetails.getOrPut(path) {
         lateinit var detail: ActressDetail
         val loader = PagedLoader<HanimeInfo>(viewModelScope, { it.videoCode }) { p ->
-            val r = MissAvAccountRepo.instance().actressPage(path, p)
+            val r = missAvAccountRepo.get().actressPage(path, p)
             if (detail.id.value == null && r.id != null) detail.id.value = r.id
             if (r.profile != null) detail.profile.value = r.profile
             r.videos
@@ -203,13 +207,13 @@ class MissAvAccountViewModel @Inject constructor() : ViewModel() {
 
             var id = detail.id.value
             if (id == null) {
-                id = MissAvAccountRepo.instance().actressPage(path, 1).also { r ->
+                id = missAvAccountRepo.get().actressPage(path, 1).also { r ->
                     r.id?.let { detail.id.value = it }
                     r.profile?.let { detail.profile.value = it }
                 }.id
             }
             if (id == null) throw IllegalStateException("Actress id not found")
-            val page = MissAvAccountRepo.instance().actressTweets(id, cursor)
+            val page = missAvAccountRepo.get().actressTweets(id, cursor)
             cursor = page.nextCursor
             MissAvListPage(page.items, hasNext = page.nextCursor != null)
         }
@@ -219,9 +223,9 @@ class MissAvAccountViewModel @Inject constructor() : ViewModel() {
     fun refreshActressSaved(path: String) {
         val d = actressDetail(path)
         val id = d.id.value ?: return
-        if (MissAvAuth.instance().currentUser() == null) { d.saved.value = null; return }
+        if (missAvAuth.get().currentUser() == null) { d.saved.value = null; return }
         viewModelScope.launch {
-            runCatching { MissAvAccountRepo.instance().actressState(id) }
+            runCatching { missAvAccountRepo.get().actressState(id) }
                 .onSuccess { d.saved.value = it.saved }
         }
     }
@@ -234,7 +238,7 @@ class MissAvAccountViewModel @Inject constructor() : ViewModel() {
         viewModelScope.launch {
             d.busy.value = true
             try {
-                d.saved.value = MissAvAccountRepo.instance().setActressSaved(id, want)
+                d.saved.value = missAvAccountRepo.get().setActressSaved(id, want)
                 savedActresses.refresh()
             } catch (e: CancellationException) {
                 throw e

@@ -34,9 +34,13 @@ import java.io.OutputStream
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.job
+import dagger.Lazy
 
 @Singleton
-class OfflineDownloads @Inject constructor() {
+class OfflineDownloads @Inject constructor(
+    private val offlineFs: Lazy<OfflineFs>,
+    private val offlineRepository: Lazy<OfflineRepository>,
+) {
 
     enum class State { QUEUED, DOWNLOADING, PAUSED, FAILED, DONE }
 
@@ -175,9 +179,9 @@ class OfflineDownloads @Inject constructor() {
         if (rt != null && task != null && task.state != State.DONE) {
             scope.launch {
                 val ctx = applicationContext
-                synchronized(rt.created) { rt.created.toList() }.forEach { OfflineFs.instance().delete(ctx, it) }
+                synchronized(rt.created) { rt.created.toList() }.forEach { offlineFs.get().delete(ctx, it) }
                 val req = task.request
-                OfflineFs.instance().deleteIfEmpty(ctx, listOf(req.kind.folder, req.siteFolder, req.folder))
+                offlineFs.get().deleteIfEmpty(ctx, listOf(req.kind.folder, req.siteFolder, req.folder))
                 _revision.update { it + 1 }
             }
         }
@@ -213,10 +217,10 @@ class OfflineDownloads @Inject constructor() {
         var lastError: String? = null
 
         try {
-            if (!OfflineFs.instance().isReady(ctx)) throw IOException("Choose a download folder first.")
-            if (!OfflineFs.instance().ensureDir(ctx, segments)) throw IOException("Can't create the download folder.")
+            if (!offlineFs.get().isReady(ctx)) throw IOException("Choose a download folder first.")
+            if (!offlineFs.get().ensureDir(ctx, segments)) throw IOException("Can't create the download folder.")
             val existing = HashMap<String, Long>()
-            OfflineFs.instance().find(ctx, segments)?.children()?.forEach { if (!it.isDirectory) existing[it.name] = it.length }
+            offlineFs.get().find(ctx, segments)?.children()?.forEach { if (!it.isDirectory) existing[it.name] = it.length }
 
             if (req.kind == OfflineKind.PHOTOS) {
                 val pad = req.urls.size.toString().length.coerceAtLeast(2)
@@ -267,7 +271,7 @@ class OfflineDownloads @Inject constructor() {
                 }
                 setTask(id) { it.copy(done = 1, progress = 1f) }
                 val cover = req.coverUrl
-                if (!cover.isNullOrBlank() && existing.keys.none { it.substringBeforeLast('.').equals(base, true) && OfflineRepository.instance().isImage(it) }) {
+                if (!cover.isNullOrBlank() && existing.keys.none { it.substringBeforeLast('.').equals(base, true) && offlineRepository.get().isImage(it) }) {
                     runCatching {
                         val thumbExt = extensionOf(cover, setOf("jpg", "jpeg", "png", "webp"), "jpg")
                         download(rt, cover, segments, "$base.$thumbExt", null)
@@ -323,13 +327,13 @@ class OfflineDownloads @Inject constructor() {
                 if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
                 val body = response.body
                 val total = body.contentLength()
-                val (out, uri) = OfflineFs.instance().openOutput(ctx, segments, name, overwrite = true)
+                val (out, uri) = offlineFs.get().openOutput(ctx, segments, name, overwrite = true)
                     ?: throw IOException("Can't write $name")
                 synchronized(rt.created) { rt.created += uri }
                 try {
                     out.use { copy(body.byteStream(), it, total, onProgress) }
                 } catch (e: Throwable) {
-                    OfflineFs.instance().delete(ctx, uri)
+                    offlineFs.get().delete(ctx, uri)
                     synchronized(rt.created) { rt.created -= uri }
                     throw e
                 }
@@ -360,12 +364,12 @@ class OfflineDownloads @Inject constructor() {
     }
 
     private fun writePhotoInfo(ctx: android.content.Context, segments: List<String>, req: Request) {
-        val node = OfflineFs.instance().find(ctx, segments)
+        val node = offlineFs.get().find(ctx, segments)
         val kids = node?.children().orEmpty()
-        val images = kids.filter { !it.isDirectory && OfflineRepository.instance().isImage(it.name) }
+        val images = kids.filter { !it.isDirectory && offlineRepository.get().isImage(it.name) }
             .sortedWith(compareBy({ it.name.length }, { it.name.lowercase() }))
         val oldAdded = kids.firstOrNull { it.name.equals(OfflineRepository.INFO_JSON, true) }
-            ?.let { OfflineFs.instance().readText(it) }
+            ?.let { offlineFs.get().readText(it) }
             ?.let { runCatching { json.parseToJsonElement(it).jsonObject.num("addedAt") }.getOrNull() }
         val now = System.currentTimeMillis()
         val text = buildJsonObject {
@@ -384,7 +388,7 @@ class OfflineDownloads @Inject constructor() {
             put("count", images.size)
             put("photos", buildJsonArray { images.forEach { add(kotlinx.serialization.json.JsonPrimitive(it.name)) } })
         }.toString()
-        OfflineFs.instance().writeText(ctx, segments, OfflineRepository.INFO_JSON, text)
+        offlineFs.get().writeText(ctx, segments, OfflineRepository.INFO_JSON, text)
     }
 
     private fun writeShortInfo(ctx: android.content.Context, segments: List<String>, req: Request, base: String, videoName: String) {
@@ -403,7 +407,7 @@ class OfflineDownloads @Inject constructor() {
             put("tags", buildJsonArray { req.tags.forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
             put("addedAt", System.currentTimeMillis())
         }.toString()
-        OfflineFs.instance().writeText(ctx, segments, "$base.json", text)
+        offlineFs.get().writeText(ctx, segments, "$base.json", text)
     }
 
     companion object {

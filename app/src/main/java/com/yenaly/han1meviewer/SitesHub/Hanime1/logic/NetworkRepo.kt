@@ -43,9 +43,12 @@ import org.json.JSONObject
 import retrofit2.Response
 import java.io.File
 import javax.net.ssl.SSLHandshakeException
+import dagger.Lazy
 
 @Singleton
-class NetworkRepo @Inject constructor() {
+class NetworkRepo @Inject constructor(
+    private val hUpdater: Lazy<HUpdater>,
+) {
     fun getHomePage() = websiteIOFlow(
         source = "home_page",
         request = { HanimeNetwork.hanimeService.getHomePage(Preferences.homeUrl) },
@@ -516,7 +519,7 @@ class NetworkRepo @Inject constructor() {
 
     fun getLatestVersion(forceCheck: Boolean = true) = flow {
         emit(WebsiteState.Loading)
-        val versionInfo = HUpdater.instance().checkForUpdate(forceCheck)
+        val versionInfo = hUpdater.get().checkForUpdate(forceCheck)
         emit(WebsiteState.Success(versionInfo))
     }.catch { e ->
         when (e) {

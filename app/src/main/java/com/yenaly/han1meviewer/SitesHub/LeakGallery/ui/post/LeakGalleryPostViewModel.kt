@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 typealias LeakGalleryPlayerState = SitePlayerState
 
@@ -28,6 +29,7 @@ sealed interface LeakGalleryDetailState {
 @HiltViewModel
 class LeakGalleryPostViewModel @Inject constructor(
     private val leakGalleryHistoryRepo: LeakGalleryHistoryRepo,
+    private val leakGalleryRepo: Lazy<LeakGalleryRepo>,
 ) : ViewModel() {
 
     private companion object {
@@ -55,7 +57,7 @@ class LeakGalleryPostViewModel @Inject constructor(
             it.copy(url = "", quality = "", qualityOptions = emptyMap(), isReady = false, isPlaying = false)
         }
         loadJob = viewModelScope.launch {
-            LeakGalleryRepo.instance().detail(slug)
+            leakGalleryRepo.get().detail(slug)
                 .onSuccess { detail ->
                     _detailState.value = LeakGalleryDetailState.Success(detail)
                     runCatching {

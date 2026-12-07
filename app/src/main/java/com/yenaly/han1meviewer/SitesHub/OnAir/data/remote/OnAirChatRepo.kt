@@ -2,8 +2,6 @@ package com.yenaly.han1meviewer.SitesHub.OnAir.data.remote
 
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
-import com.yenaly.han1meviewer.util.applicationContext
 import android.util.Log
 import com.yenaly.han1meviewer.SitesHub.OnAir.data.model.OnAirChatPage
 import com.yenaly.han1meviewer.SitesHub.OnAir.data.parser.OnAirChatParser
@@ -11,9 +9,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.FormBody
 import okhttp3.Request
+import dagger.Lazy
 
 @Singleton
-class OnAirChatRepo @Inject constructor() {
+class OnAirChatRepo @Inject constructor(
+    private val onAirNetwork: Lazy<OnAirNetwork>,
+) {
 
 
     sealed interface ChatPostResult {
@@ -26,14 +27,14 @@ class OnAirChatRepo @Inject constructor() {
     suspend fun fetchChatPage(page: Int = 1): Result<OnAirChatPage> =
         withContext(Dispatchers.IO) {
             runCatching {
-                val base = OnAirNetwork.get().baseUrl.trimEnd('/')
+                val base = onAirNetwork.get().baseUrl.trimEnd('/')
                 val url = if (page <= 1) "$base/chat" else "$base/chat?page=$page"
                 val request = Request.Builder()
                     .url(url)
                     .header("Accept", "text/html")
                     .header("Referer", "$base/chat")
                     .build()
-                OnAirNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
+                onAirNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
                     if (!resp.isSuccessful) {
                         throw IllegalStateException("Chat load failed (HTTP ${resp.code})")
                     }
@@ -54,7 +55,7 @@ class OnAirChatRepo @Inject constructor() {
                 return@withContext ChatPostResult.FormError("Message cannot be empty.")
             }
             try {
-                val base = OnAirNetwork.get().baseUrl.trimEnd('/')
+                val base = onAirNetwork.get().baseUrl.trimEnd('/')
                 val chatUrl = "$base/chat"
 
                 val chatPage = fetchChatPage(1).getOrElse { e ->
@@ -76,7 +77,7 @@ class OnAirChatRepo @Inject constructor() {
                     .post(form)
                     .build()
 
-                OnAirNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
+                onAirNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
                     val code = resp.code
                     val finalHtml = resp.body.string().orEmpty()
 
@@ -118,7 +119,5 @@ class OnAirChatRepo @Inject constructor() {
     companion object {
         private const val TAG = "OnAirChatRepo"
 
-        /** Legacy static access for callers that cannot be injected yet. */
-        fun instance(): OnAirChatRepo = SiteObjectsEntryPoint.get(applicationContext).onAirChatRepo()
     }
 }

@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 data class XXXTubeEntitySource(
     val kind: XXXTubeConstants.EntityKind,
@@ -29,7 +30,9 @@ data class XXXTubeEntityUiState(
 )
 
 @HiltViewModel
-class XXXTubeEntityViewModel @Inject constructor() : ViewModel() {
+class XXXTubeEntityViewModel @Inject constructor(
+    private val xXXTubeRepo: Lazy<XXXTubeRepo>,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(XXXTubeEntityUiState())
     val state: StateFlow<XXXTubeEntityUiState> = _state.asStateFlow()
@@ -45,7 +48,7 @@ class XXXTubeEntityViewModel @Inject constructor() : ViewModel() {
         job?.cancel()
         _state.value = XXXTubeEntityUiState(isLoading = true)
         job = viewModelScope.launch {
-            XXXTubeRepo.instance().entities(firstUrl(newSource), newSource.kind)
+            xXXTubeRepo.get().entities(firstUrl(newSource), newSource.kind)
                 .onSuccess { applyFirst(it) }
                 .onFailure { e ->
                     _state.value = XXXTubeEntityUiState(error = e.message ?: e.javaClass.simpleName)
@@ -64,7 +67,7 @@ class XXXTubeEntityViewModel @Inject constructor() : ViewModel() {
         if (current.isLoading || current.isLoadingMore || !current.hasNext) return
         _state.update { it.copy(isLoadingMore = true) }
         job = viewModelScope.launch {
-            XXXTubeRepo.instance().entities(url, kind)
+            xXXTubeRepo.get().entities(url, kind)
                 .onSuccess { result ->
                     nextUrl = result.nextUrl?.takeIf { it != url }
                     _state.update { old ->

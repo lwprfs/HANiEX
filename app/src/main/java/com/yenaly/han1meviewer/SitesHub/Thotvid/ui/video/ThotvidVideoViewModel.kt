@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 typealias ThotvidPlayerState = SitePlayerState
 
@@ -33,7 +34,9 @@ sealed interface ThotvidStreamState {
 }
 
 @HiltViewModel
-class ThotvidVideoViewModel @Inject constructor() : ViewModel() {
+class ThotvidVideoViewModel @Inject constructor(
+    private val thotvidRepo: Lazy<ThotvidRepo>,
+) : ViewModel() {
 
     private companion object {
         const val TAG = "ThotvidVideoVM"
@@ -68,7 +71,7 @@ class ThotvidVideoViewModel @Inject constructor() : ViewModel() {
             it.copy(url = "", quality = "", qualityOptions = emptyMap(), isReady = false, isPlaying = false)
         }
         loadJob = viewModelScope.launch {
-            ThotvidRepo.instance().detail(code)
+            thotvidRepo.get().detail(code)
                 .onSuccess { detail ->
                     _detailState.value = ThotvidDetailState.Success(detail)
                     applySources(detail)

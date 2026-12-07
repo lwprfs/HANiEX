@@ -17,9 +17,14 @@ import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import java.net.URLDecoder
+import dagger.Lazy
 
 @Singleton
-class StrawberryAuthRepo @Inject constructor() {
+class StrawberryAuthRepo @Inject constructor(
+    private val strawberryCookieManager: Lazy<StrawberryCookieManager>,
+    private val strawberryCredentialsStore: Lazy<StrawberryCredentialsStore>,
+    private val strawberryNetwork: Lazy<StrawberryNetwork>,
+) {
 
 
     private val CAPTCHA_NAME = Regex("captcha|capcha|kcaptcha|antibot|verify|secret|code|kod|answer|check|sec_?code", RegexOption.IGNORE_CASE)
@@ -94,7 +99,7 @@ class StrawberryAuthRepo @Inject constructor() {
     }.flowOn(Dispatchers.IO)
 
     private fun loadLoginChallenge(): CaptchaChallenge {
-        val root = StrawberryNetwork.get().baseUrl.trimEnd('/')
+        val root = strawberryNetwork.get().baseUrl.trimEnd('/')
         val candidates = listOf("$root/", "$root/login.php")
         var clearedStaleSession = false
         var lastError: Exception? = null
@@ -115,18 +120,18 @@ class StrawberryAuthRepo @Inject constructor() {
 
             clearedStaleSession = true
             runCatching { fetchPage("$root/exit.php") }
-            StrawberryCookieManager.instance().clearCookies()
+            strawberryCookieManager.get().clearCookies()
         }
         throw lastError
             ?: IllegalStateException("Login form not found on the Strawberry page. Check the mirror address.")
     }
 
     private fun loadRegisterChallenge(): CaptchaChallenge {
-        val root = StrawberryNetwork.get().baseUrl.trimEnd('/')
+        val root = strawberryNetwork.get().baseUrl.trimEnd('/')
 
-        if (StrawberryCookieManager.instance().hasCookies) {
+        if (strawberryCookieManager.get().hasCookies) {
             runCatching { fetchPage("$root/exit.php") }
-            StrawberryCookieManager.instance().clearCookies()
+            strawberryCookieManager.get().clearCookies()
         }
 
         val tried = LinkedHashSet<String>()
@@ -236,7 +241,7 @@ class StrawberryAuthRepo @Inject constructor() {
 
         val formAction = form.absUrl("action").takeIf { it.isNotBlank() }
             ?: page.url.substringBefore('#').substringBefore('?').let { current ->
-                if (!isRegister) StrawberryNetwork.get().baseUrl.trimEnd('/') + "/login.php" else current
+                if (!isRegister) strawberryNetwork.get().baseUrl.trimEnd('/') + "/login.php" else current
             }
 
         var image: ByteArray? = null
@@ -249,7 +254,7 @@ class StrawberryAuthRepo @Inject constructor() {
                     image = decodeDataUri(raw)
                     imageUrl = "data-uri"
                 } else {
-                    imageUrl = img.absUrl("src").ifBlank { StrawberryNetwork.get().baseUrl.trimEnd('/') + "/" + raw.trimStart('/') }
+                    imageUrl = img.absUrl("src").ifBlank { strawberryNetwork.get().baseUrl.trimEnd('/') + "/" + raw.trimStart('/') }
                     image = downloadImage(imageUrl, page.url)
                 }
             }
@@ -354,7 +359,7 @@ class StrawberryAuthRepo @Inject constructor() {
             .url(url)
             .header("Accept", "image/avif,image/webp,image/apng,image/*,*/*;q=0.8")
             .build()
-        return StrawberryNetwork.get().sharedOkHttpClient.newCall(request).execute().use { res ->
+        return strawberryNetwork.get().sharedOkHttpClient.newCall(request).execute().use { res ->
             if (!res.isSuccessful) {
                 Log.w(TAG, "captcha image HTTP ${res.code} for $url (page $referer)")
                 null
@@ -390,7 +395,7 @@ class StrawberryAuthRepo @Inject constructor() {
             }
 
             val request = Request.Builder()
-                .url(challenge.formAction.ifBlank { StrawberryNetwork.get().baseUrl.trimEnd('/') + "/login.php" })
+                .url(challenge.formAction.ifBlank { strawberryNetwork.get().baseUrl.trimEnd('/') + "/login.php" })
                 .post(bodyBuilder.build())
                 .build()
 
@@ -428,7 +433,7 @@ class StrawberryAuthRepo @Inject constructor() {
             }
 
             val request = Request.Builder()
-                .url(challenge.formAction.ifBlank { StrawberryNetwork.get().baseUrl.trimEnd('/') + "/registration.php" })
+                .url(challenge.formAction.ifBlank { strawberryNetwork.get().baseUrl.trimEnd('/') + "/registration.php" })
                 .post(bodyBuilder.build())
                 .build()
 
@@ -440,7 +445,7 @@ class StrawberryAuthRepo @Inject constructor() {
     }.flowOn(Dispatchers.IO)
 
     private fun submit(request: Request, label: String, isRegister: Boolean): AuthResult {
-        StrawberryNetwork.get().sharedOkHttpClient.newCall(request).execute().use { res ->
+        strawberryNetwork.get().sharedOkHttpClient.newCall(request).execute().use { res ->
             val code = res.code
             val finalUrl = res.request.url.toString()
             val html = res.body.string()
@@ -483,31 +488,31 @@ class StrawberryAuthRepo @Inject constructor() {
     suspend fun performLogout(): AuthResult {
 
         runCatching {
-            val request = Request.Builder().url(StrawberryNetwork.get().baseUrl.trimEnd('/') + "/exit.php").build()
-            StrawberryNetwork.get().sharedOkHttpClient.newCall(request).execute().close()
+            val request = Request.Builder().url(strawberryNetwork.get().baseUrl.trimEnd('/') + "/exit.php").build()
+            strawberryNetwork.get().sharedOkHttpClient.newCall(request).execute().close()
         }
-        StrawberryCookieManager.instance().clearCookies()
+        strawberryCookieManager.get().clearCookies()
         return AuthResult.Success
     }
 
     fun currentUsernameHint(): String? =
-        StrawberryCredentialsStore.instance().username().takeIf { it.isNotBlank() }
+        strawberryCredentialsStore.get().username().takeIf { it.isNotBlank() }
 
-    fun captchaImageUrl(): String = StrawberryNetwork.get().baseUrl.trimEnd('/') + "/"
+    fun captchaImageUrl(): String = strawberryNetwork.get().baseUrl.trimEnd('/') + "/"
 
     private fun fetchPage(url: String): Page {
         val request = Request.Builder()
             .url(url)
             .header("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
             .build()
-        return StrawberryNetwork.get().sharedOkHttpClient.newCall(request).execute().use { res ->
+        return strawberryNetwork.get().sharedOkHttpClient.newCall(request).execute().use { res ->
             if (!res.isSuccessful) throw IllegalStateException("HTTP ${res.code}: ${res.message} ($url)")
             Page(res.body.string(), res.request.url.toString(), res.code)
         }
     }
 
     private fun jarHasAuthCookie(): Boolean {
-        val snapshot = runCatching { StrawberryNetwork.get().snapshotCookies() }.getOrNull().orEmpty()
+        val snapshot = runCatching { strawberryNetwork.get().snapshotCookies() }.getOrNull().orEmpty()
         if (snapshot.isBlank()) return false
         return runCatching {
             val arr = JSONArray(snapshot)
@@ -519,11 +524,11 @@ class StrawberryAuthRepo @Inject constructor() {
     }
 
     private fun saveJarSnapshot() {
-        StrawberryCookieManager.instance().replaceWithJarSnapshot()
+        strawberryCookieManager.get().replaceWithJarSnapshot()
         Log.d(
             TAG,
             "saveJarSnapshot: names=${
-                StrawberryCookieManager.instance().parseToCookies(StrawberryCookieManager.instance().cookiesRaw, StrawberryNetwork.get().baseUrl).map { it.name }
+                strawberryCookieManager.get().parseToCookies(strawberryCookieManager.get().cookiesRaw, strawberryNetwork.get().baseUrl).map { it.name }
             }",
         )
     }

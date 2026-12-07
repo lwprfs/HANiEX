@@ -17,9 +17,13 @@ import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URI
+import dagger.Lazy
 
 @Singleton
-class JavDockStreamResolver @Inject constructor() {
+class JavDockStreamResolver @Inject constructor(
+    private val javDockNetwork: Lazy<JavDockNetwork>,
+    private val javDockWebSniffer: Lazy<JavDockWebSniffer>,
+) {
 
 
     private val M3U8_REGEX = Regex(
@@ -50,7 +54,7 @@ class JavDockStreamResolver @Inject constructor() {
             .post(body)
             .build()
         runCatching {
-            JavDockNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
+            javDockNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
                 if (!resp.isSuccessful) error("HTTP ${resp.code}")
                 val json = JSONObject(resp.body.string())
                 if (!json.optBoolean("status", false)) return@use emptyList<String>()
@@ -94,7 +98,7 @@ class JavDockStreamResolver @Inject constructor() {
             }
             var streamReferer = referer
             if (master == null && fromPage.isEmpty()) {
-                val sniffed = JavDockWebSniffer.instance().sniff(playerUrl, JavDockConstants.BASE_URL + "/") { s ->
+                val sniffed = javDockWebSniffer.get().sniff(playerUrl, JavDockConstants.BASE_URL + "/") { s ->
                     val pageReferer = s.referer?.let(::originOf)?.let { "$it/" }
                     val attempts = listOfNotNull(pageReferer, referer).distinct()
                     attempts.firstNotNullOfOrNull { ref ->
@@ -128,14 +132,14 @@ class JavDockStreamResolver @Inject constructor() {
             .header("X-Requested-With", "XMLHttpRequest")
             .header("Referer", JavDockConstants.BASE_URL + "/")
             .build()
-        JavDockNetwork.get().sharedOkHttpClient.newCall(request).execute().close()
+        javDockNetwork.get().sharedOkHttpClient.newCall(request).execute().close()
     }
 
     private val BASE64_BLOB = Regex("""["']([A-Za-z0-9+/_-]{24,}={0,2})["']""")
 
     private fun findAllInPage(playerUrl: String, referer: String): List<String> {
         val request = Request.Builder().url(playerUrl).header("Referer", referer).build()
-        val html = JavDockNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
+        val html = javDockNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
             if (!resp.isSuccessful) error("HTTP ${resp.code}")
             resp.body.string()
         }
@@ -165,7 +169,7 @@ class JavDockStreamResolver @Inject constructor() {
             .header("Referer", referer)
             .header("Origin", referer.trimEnd('/'))
             .build()
-        JavDockNetwork.get().streamClient.newCall(request).execute().use { resp ->
+        javDockNetwork.get().streamClient.newCall(request).execute().use { resp ->
             if (!resp.isSuccessful) {
                 Log.w(TAG, "playlist HTTP ${resp.code}: ${url.substringBefore('?')} (referer=$referer)")
                 return@use null

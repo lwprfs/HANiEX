@@ -3,8 +3,6 @@ package com.yenaly.han1meviewer.SitesHub.FapFolder.ui.video
 
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
-import com.yenaly.han1meviewer.util.applicationContext
 import android.util.Log
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.model.FapFolderLightboxResponse
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.model.FapFolderMedia
@@ -17,6 +15,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withTimeoutOrNull
+import dagger.Lazy
 
 data class FapFolderLightboxChainStep(
     val photoId: Long,
@@ -26,7 +25,9 @@ data class FapFolderLightboxChainStep(
 )
 
 @Singleton
-class FapFolderLightboxChain @Inject constructor() {
+class FapFolderLightboxChain @Inject constructor(
+    private val fapFolderNetworkRepo: Lazy<FapFolderNetworkRepo>,
+) {
 
 
     fun walkForward(
@@ -41,7 +42,7 @@ class FapFolderLightboxChain @Inject constructor() {
             if (!seen.add(currentId)) break
 
             val result = firstTerminalState(
-                FapFolderNetworkRepo.instance().openLightbox(currentId, context)
+                fapFolderNetworkRepo.get().openLightbox(currentId, context)
             ) ?: break
 
             when (result) {
@@ -83,7 +84,7 @@ class FapFolderLightboxChain @Inject constructor() {
         while (cursor > 0L && guard < MAX_STEPS) {
             if (!backSeen.add(cursor)) break
             val result = firstTerminalState(
-                FapFolderNetworkRepo.instance().openLightbox(cursor, context)
+                fapFolderNetworkRepo.get().openLightbox(cursor, context)
             ) ?: break
             if (result !is WebsiteState.Success) break
             backwards.add(result.info)
@@ -102,7 +103,7 @@ class FapFolderLightboxChain @Inject constructor() {
         while (forwardCursor > 0L && step < MAX_STEPS) {
             if (!forwardSeen.add(forwardCursor)) break
             val result = firstTerminalState(
-                FapFolderNetworkRepo.instance().openLightbox(forwardCursor, context)
+                fapFolderNetworkRepo.get().openLightbox(forwardCursor, context)
             ) ?: break
             when (result) {
                 is WebsiteState.Loading -> continue
@@ -159,7 +160,7 @@ class FapFolderLightboxChain @Inject constructor() {
             if (!seen.add(currentId)) break
             val result = withTimeoutOrNull(15_000L) {
                 firstTerminalState(
-                    FapFolderNetworkRepo.instance().openLightbox(currentId, context)
+                    fapFolderNetworkRepo.get().openLightbox(currentId, context)
                 )
             } ?: break
 
@@ -195,8 +196,6 @@ class FapFolderLightboxChain @Inject constructor() {
     companion object {
         private const val TAG = "FapFolderLightboxChain"
         private const val MAX_STEPS = 200
-        /** Legacy static access for callers that cannot be injected yet. */
-        fun instance(): FapFolderLightboxChain = SiteObjectsEntryPoint.get(applicationContext).fapFolderLightboxChain()
     }
 }
 

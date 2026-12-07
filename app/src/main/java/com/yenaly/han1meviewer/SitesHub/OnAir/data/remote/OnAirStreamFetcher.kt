@@ -15,9 +15,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.Request
 import org.jsoup.Jsoup
+import dagger.Lazy
 
 @Singleton
-class OnAirStreamFetcher @Inject constructor() {
+class OnAirStreamFetcher @Inject constructor(
+    private val onAirCookieManager: Lazy<OnAirCookieManager>,
+    private val onAirNetwork: Lazy<OnAirNetwork>,
+) {
 
 
     private val streamQualityRegex = Regex("""/streamq/\d+/(\d+)""")
@@ -36,7 +40,7 @@ class OnAirStreamFetcher @Inject constructor() {
     private suspend fun fetchOnce(videoId: String, quality: String): StreamResult? {
         return try {
             val pageQuality = OnAirQuality.pageQuality(quality)
-            val response = OnAirNetwork.get().service.getWatchPage(
+            val response = onAirNetwork.get().service.getWatchPage(
                 videoId = videoId,
                 quality = pageQuality,
             )
@@ -44,7 +48,7 @@ class OnAirStreamFetcher @Inject constructor() {
             val html = response.body()?.string().orEmpty()
             if (html.isBlank()) return null
 
-            val base = OnAirNetwork.get().baseUrl
+            val base = onAirNetwork.get().baseUrl
             val watchUrl = base.trimEnd('/') + "/watch/" + videoId +
                     "?quality=" + pageQuality
 
@@ -129,8 +133,8 @@ class OnAirStreamFetcher @Inject constructor() {
             return@withContext true
         }
         runCatching {
-            val base = OnAirNetwork.get().baseUrl
-            val cookie = OnAirCookieManager.instance().cookiesRaw
+            val base = onAirNetwork.get().baseUrl
+            val cookie = onAirCookieManager.get().cookiesRaw
             val req = Request.Builder()
                 .url(url)
                 .get()
@@ -144,7 +148,7 @@ class OnAirStreamFetcher @Inject constructor() {
                 )
                 .apply { if (cookie.isNotBlank()) header("Cookie", cookie) }
                 .build()
-            OnAirNetwork.get().sharedOkHttpClient.newCall(req).execute().use { resp ->
+            onAirNetwork.get().sharedOkHttpClient.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) return@use false
 
                 val ctype = resp.header("Content-Type").orEmpty().lowercase()

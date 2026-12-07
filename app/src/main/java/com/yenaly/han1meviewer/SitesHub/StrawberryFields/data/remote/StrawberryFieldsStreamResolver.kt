@@ -10,9 +10,13 @@ import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
 import java.io.IOException
+import dagger.Lazy
 
 @Singleton
-class StrawberryFieldsStreamResolver @Inject constructor() {
+class StrawberryFieldsStreamResolver @Inject constructor(
+    private val strawberryFieldsNetwork: Lazy<StrawberryFieldsNetwork>,
+    private val strawberryFieldsWebSniffer: Lazy<StrawberryFieldsWebSniffer>,
+) {
 
     private val M3U8_REGEX = Regex("""https?://[^"'\s<>\\]+\.m3u8[^"'\s<>\\]*""")
     private val MP4_REGEX = Regex("""https?://[^"'\s<>\\]+\.mp4[^"'\s<>\\]*""")
@@ -31,7 +35,7 @@ class StrawberryFieldsStreamResolver @Inject constructor() {
 
         val finalUrl = page?.url ?: embed
         var media = page?.let { streamtape(it.html, finalUrl) ?: doodstream(it.html, finalUrl) ?: generic(it.html) }
-        if (media == null) media = StrawberryFieldsWebSniffer.instance().sniff(embed, pageUrl)
+        if (media == null) media = strawberryFieldsWebSniffer.get().sniff(embed, pageUrl)
         if (media == null) throw IOException("No playable stream in embed page")
         val origin = originOf(finalUrl)
         StrawberryFieldsStream(media, "auto", "$origin/", origin)
@@ -42,7 +46,7 @@ class StrawberryFieldsStreamResolver @Inject constructor() {
 
     private fun get(url: String, referer: String): Page {
         val request = Request.Builder().url(url).header("Referer", referer).get().build()
-        StrawberryFieldsNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
+        strawberryFieldsNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
             if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}")
             return Page(resp.body.string(), resp.request.url.toString())
         }

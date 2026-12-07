@@ -29,6 +29,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 typealias HentaiMamaPlayerState = SitePlayerState
 
@@ -40,7 +41,11 @@ sealed interface HentaiMamaExtractionState {
 }
 
 @HiltViewModel
-class HentaiMamaVideoViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
+class HentaiMamaVideoViewModel @Inject constructor(
+    @ApplicationContext private val application: Context,
+    private val hentaiMamaNetwork: Lazy<HentaiMamaNetwork>,
+    private val hentaiMamaNetworkRepo: Lazy<HentaiMamaNetworkRepo>,
+) : ViewModel() {
 
     companion object {
         private const val TAG = "HentaiMamaVideoVM"
@@ -121,7 +126,7 @@ class HentaiMamaVideoViewModel @Inject constructor(@ApplicationContext private v
                     return@launch
                 }
                 Log.w(TAG, "loadEpisodePage: could not resolve series to episode, showing series page")
-                HentaiMamaNetworkRepo.instance().getSeriesDetail(url).collect { s ->
+                hentaiMamaNetworkRepo.get().getSeriesDetail(url).collect { s ->
                     _seriesState.value = s
                 }
                 return@launch
@@ -136,7 +141,7 @@ class HentaiMamaVideoViewModel @Inject constructor(@ApplicationContext private v
         while (attempt < MAX_PAGE_LOAD_ATTEMPTS) {
             attempt++
             var terminal = false
-            HentaiMamaNetworkRepo.instance().getVideoDetail(url).collect { state ->
+            hentaiMamaNetworkRepo.get().getVideoDetail(url).collect { state ->
                 _pageState.value = state
                 when (state) {
                     is VideoLoadingState.Success -> {
@@ -189,13 +194,13 @@ class HentaiMamaVideoViewModel @Inject constructor(@ApplicationContext private v
         return try {
             val seriesUrl: String = when {
                 url.startsWith("http") -> url
-                url.contains("/tvshows/") -> HentaiMamaNetwork.get().normalizeUrl(url)
-                else -> "${HentaiMamaNetwork.get().baseUrl.trimEnd('/')}/tvshows/${url.trim('/')}/"
+                url.contains("/tvshows/") -> hentaiMamaNetwork.get().normalizeUrl(url)
+                else -> "${hentaiMamaNetwork.get().baseUrl.trimEnd('/')}/tvshows/${url.trim('/')}/"
             }
             Log.d(TAG, "resolveSeriesFirstEpisode: fetching ${seriesUrl.logHost()}")
 
             val body: String = withContext(Dispatchers.IO) {
-                val resp = HentaiMamaNetwork.get().service.getVideoDetail(seriesUrl)
+                val resp = hentaiMamaNetwork.get().service.getVideoDetail(seriesUrl)
                 if (resp.isSuccessful) resp.body()?.string().orEmpty() else ""
             }
             if (body.isBlank()) {
@@ -204,7 +209,7 @@ class HentaiMamaVideoViewModel @Inject constructor(@ApplicationContext private v
             }
 
             val state: VideoLoadingState<SeriesDetailPage> = withContext(Dispatchers.IO) {
-                HentaiMamaNetworkRepo.instance().parseFullSeriesPage(body, seriesUrl)
+                hentaiMamaNetworkRepo.get().parseFullSeriesPage(body, seriesUrl)
             }
             if (state !is VideoLoadingState.Success) {
                 Log.w(TAG, "resolveSeriesFirstEpisode: parse failed")
@@ -219,7 +224,7 @@ class HentaiMamaVideoViewModel @Inject constructor(@ApplicationContext private v
                 it.episodeNumber ?: Float.MAX_VALUE
             } ?: episodes.first()
             val episodeUrl: String = if (first.url.startsWith("http")) first.url
-            else HentaiMamaNetwork.get().normalizeUrl(first.url)
+            else hentaiMamaNetwork.get().normalizeUrl(first.url)
             first.slug to episodeUrl
         } catch (e: Exception) {
             Log.e(TAG, "resolveSeriesFirstEpisode failed", e)
@@ -336,12 +341,12 @@ class HentaiMamaVideoViewModel @Inject constructor(@ApplicationContext private v
                 val fullUrl: String = if (pageUrl.isNotBlank()) {
                     pageUrl
                 } else {
-                    "${HentaiMamaNetwork.get().baseUrl.trimEnd('/')}/episodes/${resolvedPage.info.slug}/"
+                    "${hentaiMamaNetwork.get().baseUrl.trimEnd('/')}/episodes/${resolvedPage.info.slug}/"
                 }
                 Log.d(TAG, "fetchMirrorLinks: fetching detail from ${fullUrl.logHost()}")
 
                 val body: String = withContext(Dispatchers.IO) {
-                    val resp = HentaiMamaNetwork.get().service.getVideoDetail(fullUrl)
+                    val resp = hentaiMamaNetwork.get().service.getVideoDetail(fullUrl)
                     if (resp.isSuccessful) resp.body()?.string().orEmpty() else ""
                 }
                 val optionNumber: Int =
@@ -352,7 +357,7 @@ class HentaiMamaVideoViewModel @Inject constructor(@ApplicationContext private v
                             "optionNumber=$optionNumber, bodyLen=${body.length}"
                 )
                 val links: List<HentaiMamaVideoLink> = withContext(Dispatchers.IO) {
-                    HentaiMamaNetworkRepo.instance().extractVideoLinks(body, optionNumber)
+                    hentaiMamaNetworkRepo.get().extractVideoLinks(body, optionNumber)
                 }
                 Log.d(TAG, "fetchMirrorLinks: links=${links.size}")
                 if (links.isEmpty()) {

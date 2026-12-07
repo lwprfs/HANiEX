@@ -2,7 +2,6 @@ package com.yenaly.han1meviewer.logic.network
 
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -26,9 +25,12 @@ import java.io.OutputStream
 import java.security.MessageDigest
 import java.util.zip.ZipFile
 import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.network.HanimeNetwork
+import dagger.Lazy
 
 @Singleton
-class HDeltaUpdater @Inject constructor() {
+class HDeltaUpdater @Inject constructor(
+    private val updateManager: Lazy<UpdateManager>,
+) {
 
     @Serializable
     data class DeltaInfo(
@@ -91,20 +93,20 @@ class HDeltaUpdater @Inject constructor() {
         val zipFile = File(context.cacheDir, "update.delta.zip")
         val patchFile = File(context.cacheDir, "update.patch")
         try {
-            UpdateManager.instance().onStage(UpdateStage.CHECKING_DELTA)
+            updateManager.get().onStage(UpdateStage.CHECKING_DELTA)
             val inspection = inspect(deltas)
-            UpdateManager.instance().onInstalledBuild(inspection.installedPrefix)
+            updateManager.get().onInstalledBuild(inspection.installedPrefix)
             val delta = inspection.delta
             if (delta == null) {
                 Log.i(TAG, "增量更新不可用：${inspection.reason} ${inspection.detail.orEmpty()}")
-                UpdateManager.instance().onDeltaUnavailable(inspection.reason!!, inspection.detail)
+                updateManager.get().onDeltaUnavailable(inspection.reason!!, inspection.detail)
                 return@withContext false
             }
             val installed = installedApk()!!
             val installedSha = installedSha(installed)
-            UpdateManager.instance().onDeltaSelected(delta)
+            updateManager.get().onDeltaSelected(delta)
 
-            UpdateManager.instance().onStage(UpdateStage.DOWNLOADING_DELTA)
+            updateManager.get().onStage(UpdateStage.DOWNLOADING_DELTA)
             downloadTo(zipFile, delta.downloadLink, progress)
             ensureActive()
 
@@ -114,12 +116,12 @@ class HDeltaUpdater @Inject constructor() {
                 info.newSize <= 0 || info.newSize > MAX_APK_SIZE
             ) {
                 Log.w(TAG, "增量包元数据无效：$info")
-                UpdateManager.instance().onDeltaUnavailable(DeltaUnavailableReason.BAD_METADATA, info.toString())
+                updateManager.get().onDeltaUnavailable(DeltaUnavailableReason.BAD_METADATA, info.toString())
                 return@withContext false
             }
             if (!info.baseSha256.equals(installedSha, ignoreCase = true)) {
                 Log.i(TAG, "补丁基线与当前安装的 APK 不一致，跳过增量更新")
-                UpdateManager.instance().onDeltaUnavailable(
+                updateManager.get().onDeltaUnavailable(
                     DeltaUnavailableReason.BASE_MISMATCH,
                     "installed=${installedSha.take(16)}, patch=${info.baseSha256.take(16)}",
                 )
@@ -127,18 +129,18 @@ class HDeltaUpdater @Inject constructor() {
             }
             ensureActive()
 
-            UpdateManager.instance().onStage(UpdateStage.APPLYING_PATCH)
+            updateManager.get().onStage(UpdateStage.APPLYING_PATCH)
             target.delete()
             Bspatch.apply(installed, patchFile, target)
             ensureActive()
 
-            UpdateManager.instance().onStage(UpdateStage.VERIFYING)
+            updateManager.get().onStage(UpdateStage.VERIFYING)
             if (target.length() != info.newSize ||
                 !target.sha256().equals(info.newSha256, ignoreCase = true)
             ) {
                 Log.w(TAG, "还原出的 APK 校验失败")
                 target.delete()
-                UpdateManager.instance().onDeltaUnavailable(
+                updateManager.get().onDeltaUnavailable(
                     DeltaUnavailableReason.VERIFY_FAILED,
                     "expected ${info.newSize} B / ${info.newSha256.take(16)}",
                 )
@@ -147,7 +149,7 @@ class HDeltaUpdater @Inject constructor() {
             if (!hasSameSigner(target)) {
                 Log.w(TAG, "还原出的 APK 签名与当前安装的不一致")
                 target.delete()
-                UpdateManager.instance().onDeltaUnavailable(DeltaUnavailableReason.SIGNER_MISMATCH)
+                updateManager.get().onDeltaUnavailable(DeltaUnavailableReason.SIGNER_MISMATCH)
                 return@withContext false
             }
 
@@ -161,12 +163,12 @@ class HDeltaUpdater @Inject constructor() {
             target.delete()
             val reason = when (e) {
                 is java.io.IOException, is com.yenaly.han1meviewer.logic.exception.HUpdaterException ->
-                    if (UpdateManager.instance().state.value.stage == UpdateStage.DOWNLOADING_DELTA)
+                    if (updateManager.get().state.value.stage == UpdateStage.DOWNLOADING_DELTA)
                         DeltaUnavailableReason.DOWNLOAD_FAILED
                     else DeltaUnavailableReason.PATCH_FAILED
                 else -> DeltaUnavailableReason.PATCH_FAILED
             }
-            UpdateManager.instance().onDeltaUnavailable(reason, e.message?.take(160))
+            updateManager.get().onDeltaUnavailable(reason, e.message?.take(160))
             false
         } finally {
             zipFile.delete()
@@ -401,7 +403,5 @@ class HDeltaUpdater @Inject constructor() {
         private const val INFO_NAME = "update.json"
         private const val PATCH_NAME = "update.patch"
         private const val MAX_APK_SIZE = 1L shl 30
-        /** Legacy static access for callers that cannot be injected yet. */
-        fun instance(): HDeltaUpdater = SiteObjectsEntryPoint.get(applicationContext).hDeltaUpdater()
     }
 }

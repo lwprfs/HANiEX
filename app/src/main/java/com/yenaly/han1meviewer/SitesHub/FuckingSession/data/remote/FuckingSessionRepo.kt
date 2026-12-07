@@ -12,12 +12,16 @@ import com.yenaly.han1meviewer.SitesHub.FuckingSession.data.parser.FuckingSessio
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import dagger.Lazy
 
 @Singleton
-class FuckingSessionRepo @Inject constructor() {
+class FuckingSessionRepo @Inject constructor(
+    private val fuckingSessionNetwork: Lazy<FuckingSessionNetwork>,
+    private val fuckingSessionStreamResolver: Lazy<FuckingSessionStreamResolver>,
+) {
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
-        val response = FuckingSessionNetwork.get().service.get(url)
+        val response = fuckingSessionNetwork.get().service.get(url)
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
         response.body()?.string().orEmpty()
     }
@@ -41,10 +45,10 @@ class FuckingSessionRepo @Inject constructor() {
                 ?: throw IOException("Could not read video page")
         }
         val sources = withContext(Dispatchers.IO) {
-            FuckingSessionStreamResolver.instance().resolve(parsed.embeds, parsed.pageUrl)
+            fuckingSessionStreamResolver.get().resolve(parsed.embeds, parsed.pageUrl)
         }
         sources.firstOrNull()?.referer?.takeIf { it.isNotBlank() }?.let {
-            FuckingSessionNetwork.get().rememberStreamReferer(code, it)
+            fuckingSessionNetwork.get().rememberStreamReferer(code, it)
         }
         parsed.copy(sources = sources)
     }

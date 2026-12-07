@@ -29,17 +29,12 @@ interface SiteObjectsEntryPoint {
     fun fapFolderProfileCache(): com.yenaly.han1meviewer.SitesHub.FapFolder.data.local.FapFolderProfileCache
     fun fapFolderProgressStore(): com.yenaly.han1meviewer.SitesHub.FapFolder.ui.video.FapFolderProgressStore
     fun fapFolderSessionCache(): com.yenaly.han1meviewer.SitesHub.FapFolder.data.local.FapFolderSessionCache
-    fun fuckingSessionStreamResolver(): com.yenaly.han1meviewer.SitesHub.FuckingSession.data.remote.FuckingSessionStreamResolver
     fun hCacheManager(): com.yenaly.han1meviewer.HCacheManager
-    fun hentaiMamaAccountRepo(): com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaAccountRepo
     fun hentaiMamaAuth(): com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaAuth
     fun hentaiMamaCardSettings(): com.yenaly.han1meviewer.SitesHub.HentaiMama.settings.HentaiMamaCardSettings
     fun hentaiMamaOptions(): com.yenaly.han1meviewer.SitesHub.HentaiMama.common.HentaiMamaOptions
-    fun hentaiMamaSeriesRepo(): com.yenaly.han1meviewer.SitesHub.HentaiMama.data.local.HentaiMamaSeriesRepo
     fun hornySimpRepo(): com.yenaly.han1meviewer.SitesHub.HornySimp.data.remote.HornySimpRepo
-    fun hornySimpStreamResolver(): com.yenaly.han1meviewer.SitesHub.HornySimp.data.remote.HornySimpStreamResolver
     fun javDockStreamResolver(): com.yenaly.han1meviewer.SitesHub.JavDock.data.remote.JavDockStreamResolver
-    fun javDockWebSniffer(): com.yenaly.han1meviewer.SitesHub.JavDock.data.remote.JavDockWebSniffer
     fun javGuruRepo(): com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote.JavGuruRepo
     fun javGuruStreamResolver(): com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote.JavGuruStreamResolver
     fun javMostStreamResolver(): com.yenaly.han1meviewer.SitesHub.JavMost.data.remote.JavMostStreamResolver
@@ -56,16 +51,11 @@ interface SiteObjectsEntryPoint {
     fun missAvStreamResolver(): com.yenaly.han1meviewer.SitesHub.MissAV.data.remote.MissAvStreamResolver
     fun onAirAuthProbe(): com.yenaly.han1meviewer.SitesHub.OnAir.data.remote.OnAirAuthProbe
     fun onAirAuthRepo(): com.yenaly.han1meviewer.SitesHub.OnAir.data.remote.OnAirAuthRepo
-    fun onAirChatRepo(): com.yenaly.han1meviewer.SitesHub.OnAir.data.remote.OnAirChatRepo
     fun onAirCookieManager(): com.yenaly.han1meviewer.SitesHub.OnAir.data.remote.OnAirCookieManager
-    fun onAirDownloadTags(): com.yenaly.han1meviewer.SitesHub.OnAir.ui.components.OnAirDownloadTags
-    fun onAirGithubApi(): com.yenaly.han1meviewer.SitesHub.OnAir.github.GithubApi
     fun onAirGithubDownloaderRepo(): com.yenaly.han1meviewer.SitesHub.OnAir.github.GithubDownloaderRepo
     fun onAirGithubDownloaderStore(): com.yenaly.han1meviewer.SitesHub.OnAir.github.GithubDownloaderStore
-    fun onAirMirrorStatusRepo(): com.yenaly.han1meviewer.SitesHub.OnAir.data.remote.OnAirMirrorStatusRepo
     fun onAirProfileCache(): com.yenaly.han1meviewer.SitesHub.OnAir.data.local.OnAirProfileCache
     fun onAirStreamFetcher(): com.yenaly.han1meviewer.SitesHub.OnAir.data.remote.OnAirStreamFetcher
-    fun onAirSubtitleHelper(): com.yenaly.han1meviewer.SitesHub.OnAir.ui.video.OnAirSubtitleHelper
     fun onAirThumbCache(): com.yenaly.han1meviewer.SitesHub.OnAir.common.OnAirThumbCache
     fun onAirTorChecker(): com.yenaly.han1meviewer.SitesHub.OnAir.data.remote.OnAirTorChecker
     fun perverZijaStreamResolver(): com.yenaly.han1meviewer.SitesHub.PerverZija.data.remote.PerverZijaStreamResolver
@@ -75,25 +65,20 @@ interface SiteObjectsEntryPoint {
     fun redGifsLoginFlow(): com.yenaly.han1meviewer.SitesHub.RedGifs.data.remote.RedGifsLoginFlow
     fun redGifsRepo(): com.yenaly.han1meviewer.SitesHub.RedGifs.data.remote.RedGifsRepo
     fun redGifsSession(): com.yenaly.han1meviewer.SitesHub.RedGifs.common.RedGifsSession
-    fun rouVideoAccountRepo(): com.yenaly.han1meviewer.SitesHub.RouVideo.data.remote.RouVideoAccountRepo
     fun rouVideoAuth(): com.yenaly.han1meviewer.SitesHub.RouVideo.data.remote.RouVideoAuth
     fun rouVideoRepo(): com.yenaly.han1meviewer.SitesHub.RouVideo.data.remote.RouVideoRepo
     fun shortsSessionCache(): com.yenaly.han1meviewer.ui.component.shorts.ShortsSessionCache
     fun strawberryAuthProbe(): com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryAuthProbe
     fun strawberryAuthRepo(): com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryAuthRepo
-    fun strawberryChatRepo(): com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryChatRepo
     fun strawberryCookieManager(): com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryCookieManager
     fun strawberryCredentialsStore(): com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryCredentialsStore
-    fun strawberryDownloadTags(): com.yenaly.han1meviewer.SitesHub.Strawberry.ui.components.StrawberryDownloadTags
     fun strawberryFieldsRepo(): com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.remote.StrawberryFieldsRepo
     fun strawberryFieldsStreamResolver(): com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.remote.StrawberryFieldsStreamResolver
     fun strawberryGithubApi(): com.yenaly.han1meviewer.SitesHub.Strawberry.github.GithubApi
     fun strawberryGithubDownloaderRepo(): com.yenaly.han1meviewer.SitesHub.Strawberry.github.GithubDownloaderRepo
     fun strawberryGithubDownloaderStore(): com.yenaly.han1meviewer.SitesHub.Strawberry.github.GithubDownloaderStore
-    fun strawberryMirrorStatusRepo(): com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryMirrorStatusRepo
     fun strawberryProfileCache(): com.yenaly.han1meviewer.SitesHub.Strawberry.data.local.StrawberryProfileCache
     fun strawberryStreamFetcher(): com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryStreamFetcher
-    fun strawberrySubtitleHelper(): com.yenaly.han1meviewer.SitesHub.Strawberry.ui.video.StrawberrySubtitleHelper
     fun strawberryThumbCache(): com.yenaly.han1meviewer.SitesHub.Strawberry.common.StrawberryThumbCache
     fun strawberryTorChecker(): com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryTorChecker
     fun supJavStreamResolver(): com.yenaly.han1meviewer.SitesHub.SupJav.data.remote.SupJavStreamResolver
@@ -107,7 +92,6 @@ interface SiteObjectsEntryPoint {
     fun appearancePreferences(): com.yenaly.han1meviewer.AppearancePreferences
     fun appDataStore(): com.yenaly.han1meviewer.logic.prefs.AppDataStore
     fun downloadedQueue(): com.yenaly.han1meviewer.util.offline.DownloadedQueue
-    fun imageDownloadTracker(): com.yenaly.han1meviewer.util.ImageDownloadTracker
     fun logRecorder(): com.yenaly.han1meviewer.util.LogRecorder
     fun mirrorLatency(): com.yenaly.han1meviewer.logic.network.MirrorLatency
     fun offlineDownloads(): com.yenaly.han1meviewer.util.offline.OfflineDownloads
@@ -115,21 +99,14 @@ interface SiteObjectsEntryPoint {
     fun offlineMigration(): com.yenaly.han1meviewer.util.offline.OfflineMigration
     fun offlinePlaybackGuard(): com.yenaly.han1meviewer.util.offline.OfflinePlaybackGuard
     fun storageManager(): com.yenaly.han1meviewer.util.storage.StorageManager
-    fun tagLocalizer(): com.yenaly.han1meviewer.util.TagLocalizer
-    fun hDeltaUpdater(): com.yenaly.han1meviewer.logic.network.HDeltaUpdater
-    fun missAvSubtitleHelper(): com.yenaly.han1meviewer.SitesHub.MissAV.ui.video.MissAvSubtitleHelper
     fun appTranslation(): com.yenaly.han1meviewer.util.translation.AppTranslation
-    fun downloadScanner(): com.yenaly.han1meviewer.util.DownloadScanner
     fun safFileManager(): com.yenaly.han1meviewer.util.SafFileManager
-    fun hUpdater(): com.yenaly.han1meviewer.logic.network.HUpdater
     fun playerOrientation(): com.yenaly.han1meviewer.util.PlayerOrientation
     fun playlistSources(): com.yenaly.han1meviewer.worker.PlaylistSources
     fun localDownloadedCodes(): com.yenaly.han1meviewer.util.offline.LocalDownloadedCodes
-    fun localVideoThumbnail(): com.yenaly.han1meviewer.ui.component.LocalVideoThumbnail
     fun fapFolderSessionGuard(): com.yenaly.han1meviewer.SitesHub.FapFolder.data.remote.FapFolderSessionGuard
     fun fapFolderSecurePrefs(): com.yenaly.han1meviewer.SitesHub.FapFolder.common.FapFolderSecurePrefs
     fun fapFolderVideoPlaylist(): com.yenaly.han1meviewer.SitesHub.FapFolder.ui.video.FapFolderVideoPlaylist
-    fun fapFolderLightboxChain(): com.yenaly.han1meviewer.SitesHub.FapFolder.ui.video.FapFolderLightboxChain
     fun fapFolderNavBridge(): com.yenaly.han1meviewer.SitesHub.FapFolder.ui.navigation.FapFolderNavBridge
     fun fapFolderImageLocation(): com.yenaly.han1meviewer.util.FapFolderImageLocation
     fun siteDownloadClients(): com.yenaly.han1meviewer.util.SiteDownloadClients
@@ -145,10 +122,7 @@ interface SiteObjectsEntryPoint {
     fun fullVideosRepo(): com.yenaly.han1meviewer.SitesHub.FullVideos.data.remote.FullVideosRepo
     fun thotvidRepo(): com.yenaly.han1meviewer.SitesHub.Thotvid.data.remote.ThotvidRepo
     fun fuckingSessionRepo(): com.yenaly.han1meviewer.SitesHub.FuckingSession.data.remote.FuckingSessionRepo
-    fun hentaiMamaPlaylistRepo(): com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaPlaylistRepo
     fun cosplayboobsStreamResolver(): com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.remote.CosplayboobsStreamResolver
-    fun xHamsterStreamResolver(): com.yenaly.han1meviewer.SitesHub.XHamster.data.remote.XHamsterStreamResolver
-    fun strawberryFieldsWebSniffer(): com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.remote.StrawberryFieldsWebSniffer
     fun strawberryNetworkRepo(): com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryNetworkRepo
     fun onAirNetworkRepo(): com.yenaly.han1meviewer.SitesHub.OnAir.data.remote.OnAirNetworkRepo
     fun hentaiMamaNetworkRepo(): com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaNetworkRepo
@@ -160,12 +134,7 @@ interface SiteObjectsEntryPoint {
     fun downloadedVideoCheck(): com.yenaly.han1meviewer.util.offline.DownloadedVideoCheck
     fun offlineFs(): com.yenaly.han1meviewer.util.offline.OfflineFs
     fun clipboardVideoLinkGuard(): com.yenaly.han1meviewer.util.ClipboardVideoLinkGuard
-    fun strawberryDailyViewLimit(): com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryDailyViewLimit
-    fun strawberryDownloadedIds(): com.yenaly.han1meviewer.SitesHub.Strawberry.github.StrawberryDownloadedIds
-    fun onAirDownloadedIds(): com.yenaly.han1meviewer.SitesHub.OnAir.github.OnAirDownloadedIds
     fun hentaiMamaHomeCategoryRepo(): com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.home.HentaiMamaHomeCategoryRepo
-    fun coserWebSniffer(): com.yenaly.han1meviewer.SitesHub.Coser.data.remote.CoserWebSniffer
-    fun cosplayteleWebSniffer(): com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.remote.CosplayteleWebSniffer
     fun crossSiteNavigator(): com.yenaly.han1meviewer.ui.navigation.CrossSiteNavigator
 
     companion object {

@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 data class FullVideosEntityUiState(
     val items: List<FullVideosEntity> = emptyList(),
@@ -23,7 +24,9 @@ data class FullVideosEntityUiState(
 )
 
 @HiltViewModel
-class FullVideosEntityViewModel @Inject constructor() : ViewModel() {
+class FullVideosEntityViewModel @Inject constructor(
+    private val fullVideosRepo: Lazy<FullVideosRepo>,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(FullVideosEntityUiState())
     val state: StateFlow<FullVideosEntityUiState> = _state.asStateFlow()
@@ -41,7 +44,7 @@ class FullVideosEntityViewModel @Inject constructor() : ViewModel() {
         job?.cancel()
         _state.value = FullVideosEntityUiState(isLoading = true)
         job = viewModelScope.launch {
-            FullVideosRepo.instance().entities(newKind, newSortPath, 1)
+            fullVideosRepo.get().entities(newKind, newSortPath, 1)
                 .onSuccess {
                     _state.value = FullVideosEntityUiState(
                         items = it.items,
@@ -65,7 +68,7 @@ class FullVideosEntityViewModel @Inject constructor() : ViewModel() {
         _state.update { it.copy(isLoadingMore = true) }
         job = viewModelScope.launch {
             val next = page + 1
-            FullVideosRepo.instance().entities(k, sortPath, next)
+            fullVideosRepo.get().entities(k, sortPath, next)
                 .onSuccess { result ->
                     page = next
                     _state.update { old ->

@@ -43,6 +43,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
+import dagger.Lazy
 
 private fun suffixOf(url: String): String {
     val path = (runCatching { java.net.URI(url).path }.getOrNull()
@@ -52,7 +53,11 @@ private fun suffixOf(url: String): String {
 }
 
 @Singleton
-class PlaylistDownloader @Inject constructor() {
+class PlaylistDownloader @Inject constructor(
+    private val hCacheManager: Lazy<HCacheManager>,
+    private val offlineFs: Lazy<OfflineFs>,
+    private val hentaiMamaNetwork: Lazy<com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaNetwork>,
+) {
 
 
     data class Item(
@@ -89,7 +94,7 @@ class PlaylistDownloader @Inject constructor() {
     fun start(context: Context, key: String, name: String, load: suspend () -> List<Item>) {
         if (jobs[key]?.isActive == true) return
         val app = context.applicationContext
-        if (!OfflineFs.instance().isReady(app)) {
+        if (!offlineFs.get().isReady(app)) {
             toast(app.getString(R.string.pl_dl_no_folder), GlobalToasts.ToastLevel.WARNING)
             return
         }
@@ -217,7 +222,7 @@ class PlaylistDownloader @Inject constructor() {
             )
         )
         video.info?.let {
-            HCacheManager.instance().saveHanimeVideoInfoDetached(context, video.videoCode, it)
+            hCacheManager.get().saveHanimeVideoInfoDetached(context, video.videoCode, it)
         }
         return true
     }
@@ -605,7 +610,7 @@ class PlaylistDownloader @Inject constructor() {
     }
 
     private suspend fun resolveHentaiMama(context: Context, item: Item): Pair<String, String> {
-        val network = com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaNetwork
+        val network = hentaiMamaNetwork.get()
         val repo = com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaNetworkRepo.instance()
         val settings = com.yenaly.han1meviewer.SitesHub.HentaiMama.settings.HentaiMamaVideoSettings
         val url = item.webUrl?.takeIf { it.contains("episode", ignoreCase = true) }

@@ -2,8 +2,6 @@ package com.yenaly.han1meviewer.SitesHub.OnAir.ui.video
 
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
-import com.yenaly.han1meviewer.util.applicationContext
 import android.content.Context
 import android.net.Uri
 import android.util.Log
@@ -119,7 +117,5 @@ class OnAirSubtitleHelper @Inject constructor() {
     companion object {
         private const val TAG = "OnAirSubtitleHelper"
 
-        /** Legacy static access for callers that cannot be injected yet. */
-        fun instance(): OnAirSubtitleHelper = SiteObjectsEntryPoint.get(applicationContext).onAirSubtitleHelper()
     }
 }

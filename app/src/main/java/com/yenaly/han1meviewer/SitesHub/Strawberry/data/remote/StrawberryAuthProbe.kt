@@ -12,6 +12,7 @@ import okhttp3.Request
 import org.jsoup.Jsoup
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
+import dagger.Lazy
 
 enum class StrawberryProbeFailure {
     NoCookies,
@@ -35,7 +36,10 @@ data class StrawberryProbeResult(
 )
 
 @Singleton
-class StrawberryAuthProbe @Inject constructor() {
+class StrawberryAuthProbe @Inject constructor(
+    private val strawberryCookieManager: Lazy<StrawberryCookieManager>,
+    private val strawberryNetwork: Lazy<StrawberryNetwork>,
+) {
 
 
     private val rateLimitPattern = Regex(
@@ -45,7 +49,7 @@ class StrawberryAuthProbe @Inject constructor() {
     )
 
     suspend fun probe(context: Context): StrawberryProbeResult = withContext(Dispatchers.IO) {
-        if (!StrawberryCookieManager.instance().hasCookies || !StrawberryCookieManager.instance().hasSessionCookie()) {
+        if (!strawberryCookieManager.get().hasCookies || !strawberryCookieManager.get().hasSessionCookie()) {
             return@withContext StrawberryProbeResult(
                 ok = false,
                 failure = StrawberryProbeFailure.NoCookies,
@@ -54,12 +58,12 @@ class StrawberryAuthProbe @Inject constructor() {
             )
         }
         try {
-            val url = StrawberryNetwork.get().baseUrl.trimEnd('/') + "/"
+            val url = strawberryNetwork.get().baseUrl.trimEnd('/') + "/"
             val request = Request.Builder()
                 .url(url)
                 .header("Accept", "text/html")
                 .build()
-            StrawberryNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
+            strawberryNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
                 val code = resp.code
                 val body = resp.body.string().orEmpty()
                 val finalUrl = resp.request.url.toString()
@@ -90,7 +94,7 @@ class StrawberryAuthProbe @Inject constructor() {
 
                 when {
                     code == 401 || redirectedToLogin || hasLoginForm -> {
-                        StrawberryCookieManager.instance().clearCookies()
+                        strawberryCookieManager.get().clearCookies()
                         StrawberryProbeResult(
                             ok = false,
                             failure = StrawberryProbeFailure.SessionExpired,
@@ -136,7 +140,7 @@ class StrawberryAuthProbe @Inject constructor() {
 
                     !hasAuthMarker -> {
 
-                        StrawberryCookieManager.instance().clearCookies()
+                        strawberryCookieManager.get().clearCookies()
                         StrawberryProbeResult(
                             ok = false,
                             failure = StrawberryProbeFailure.SessionExpired,

@@ -18,6 +18,8 @@ import com.yenaly.han1meviewer.SitesHub.MissAV.data.local.MissAvHistoryEntity
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.repository.MissAvHistoryRepo
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import com.yenaly.han1meviewer.util.offline.LocalWatchStore
+import dagger.Lazy
 data class MissAvHistoryItem(
     val videoInfo: HanimeInfo,
     val watchDate: Long,
@@ -55,6 +57,7 @@ data class MissAvHistoryItem(
 class MissAvHistoryViewModel @Inject constructor(
     private val repo: MissAvHistoryRepo,
     private val dao: MissAvHistoryDao,
+    private val localWatchStore: Lazy<LocalWatchStore>,
 ) : ViewModel() {
 
     private val _historyState =
@@ -166,7 +169,7 @@ class MissAvHistoryViewModel @Inject constructor(
         viewModelScope.launch {
             runCatching {
                 withContext(Dispatchers.IO) { repo.deleteAll() }
-                com.yenaly.han1meviewer.util.offline.LocalWatchStore.instance().clear(com.yenaly.han1meviewer.SiteType.MISSAV)
+                localWatchStore.get().clear(com.yenaly.han1meviewer.SiteType.MISSAV)
                 _historyItems.value = emptyList()
                 _historyState.value = PageLoadingState.NoMoreData
                 totalCount = 0
@@ -179,7 +182,7 @@ class MissAvHistoryViewModel @Inject constructor(
         viewModelScope.launch {
             runCatching {
                 withContext(Dispatchers.IO) { repo.deleteByVideoCode(videoCode) }
-                com.yenaly.han1meviewer.util.offline.LocalWatchStore.instance().forget(com.yenaly.han1meviewer.logic.SiteCheckIn.dishCode(com.yenaly.han1meviewer.SiteType.MISSAV, videoCode))
+                localWatchStore.get().forget(com.yenaly.han1meviewer.logic.SiteCheckIn.dishCode(com.yenaly.han1meviewer.SiteType.MISSAV, videoCode))
                 _historyItems.update { list -> list.filter { it.videoInfo.videoCode != videoCode } }
                 totalCount = _historyItems.value.size
                 if (_historyItems.value.isEmpty()) {

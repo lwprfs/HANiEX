@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 data class ThotvidEntitySource(
     val kind: ThotvidConstants.EntityKind,
@@ -29,7 +30,9 @@ data class ThotvidEntityUiState(
 )
 
 @HiltViewModel
-class ThotvidEntityViewModel @Inject constructor() : ViewModel() {
+class ThotvidEntityViewModel @Inject constructor(
+    private val thotvidRepo: Lazy<ThotvidRepo>,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(ThotvidEntityUiState())
     val state: StateFlow<ThotvidEntityUiState> = _state.asStateFlow()
@@ -45,7 +48,7 @@ class ThotvidEntityViewModel @Inject constructor() : ViewModel() {
         job?.cancel()
         _state.value = ThotvidEntityUiState(isLoading = true)
         job = viewModelScope.launch {
-            ThotvidRepo.instance().entities(firstUrl(newSource), newSource.kind)
+            thotvidRepo.get().entities(firstUrl(newSource), newSource.kind)
                 .onSuccess { applyFirst(it) }
                 .onFailure { e ->
                     _state.value = ThotvidEntityUiState(error = e.message ?: e.javaClass.simpleName)
@@ -64,7 +67,7 @@ class ThotvidEntityViewModel @Inject constructor() : ViewModel() {
         if (current.isLoading || current.isLoadingMore || !current.hasNext) return
         _state.update { it.copy(isLoadingMore = true) }
         job = viewModelScope.launch {
-            ThotvidRepo.instance().entities(url, kind)
+            thotvidRepo.get().entities(url, kind)
                 .onSuccess { result ->
                     nextUrl = result.nextUrl?.takeIf { it != url }
                     _state.update { old ->

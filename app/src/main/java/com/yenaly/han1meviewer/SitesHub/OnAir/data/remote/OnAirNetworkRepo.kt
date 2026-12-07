@@ -30,9 +30,14 @@ import kotlinx.coroutines.flow.flowOn
 import okhttp3.ResponseBody
 import org.jsoup.Jsoup
 import retrofit2.Response
+import dagger.Lazy
 
 @Singleton
-class OnAirNetworkRepo @Inject constructor() {
+class OnAirNetworkRepo @Inject constructor(
+    private val onAirCookieManager: Lazy<OnAirCookieManager>,
+    private val onAirNetwork: Lazy<OnAirNetwork>,
+    private val onAirProfileCache: Lazy<OnAirProfileCache>,
+) {
 
 
     private class OnAirHttpException(
@@ -73,7 +78,7 @@ class OnAirNetworkRepo @Inject constructor() {
                 "OnAir is rate limiting requests. Wait a minute and try again.",
             )
             code == 401 || code == 403 -> {
-                OnAirCookieManager.instance().clearCookies()
+                onAirCookieManager.get().clearCookies()
                 throw OnAirHttpException(code, "Session expired (HTTP $code). Log in again.")
             }
             code == 404 -> throw OnAirHttpException(
@@ -99,7 +104,7 @@ class OnAirNetworkRepo @Inject constructor() {
         emit(WebsiteState.Loading)
         try {
             val result = retryWithBackoff {
-                val response = OnAirNetwork.get().service.getHomePage(
+                val response = onAirNetwork.get().service.getHomePage(
                     page = page.takeIf { it > 1 },
                     query = query?.takeIf { it.isNotBlank() },
                     field = field?.takeIf { it.isNotBlank() },
@@ -108,9 +113,9 @@ class OnAirNetworkRepo @Inject constructor() {
                     sort = sort?.takeIf { it.isNotBlank() && it != OnAirConstants.SORT_NEWEST },
                 )
                 val html = response.toHtmlOrThrow()
-                OnAirListingParser.parseHomePage(html, OnAirNetwork.get().baseUrl)
+                OnAirListingParser.parseHomePage(html, onAirNetwork.get().baseUrl)
             }
-            result.currentUsername?.let(OnAirProfileCache.instance()::setCurrentUsername)
+            result.currentUsername?.let(onAirProfileCache.get()::setCurrentUsername)
             emit(WebsiteState.Success(result))
         } catch (e: Exception) {
             // 取消不是网络错误，直接抛出，不上报 / 不重试
@@ -131,7 +136,7 @@ class OnAirNetworkRepo @Inject constructor() {
         emit(PageLoadingState.Loading)
         try {
             val result = retryWithBackoff {
-                val response = OnAirNetwork.get().service.getHomePage(
+                val response = onAirNetwork.get().service.getHomePage(
                     page = page.takeIf { it > 1 },
                     query = query?.takeIf { it.isNotBlank() },
                     field = field?.takeIf { it.isNotBlank() },
@@ -140,9 +145,9 @@ class OnAirNetworkRepo @Inject constructor() {
                     sort = sort?.takeIf { it.isNotBlank() && it != OnAirConstants.SORT_NEWEST },
                 )
                 val html = response.toHtmlOrThrow()
-                val doc = Jsoup.parse(html, OnAirNetwork.get().baseUrl)
-                val cards = OnAirListingParser.parseVideoCards(doc, OnAirNetwork.get().baseUrl)
-                val pageInfo = OnAirListingParser.parsePaginator(doc, OnAirNetwork.get().baseUrl)
+                val doc = Jsoup.parse(html, onAirNetwork.get().baseUrl)
+                val cards = OnAirListingParser.parseVideoCards(doc, onAirNetwork.get().baseUrl)
+                val pageInfo = OnAirListingParser.parsePaginator(doc, onAirNetwork.get().baseUrl)
                 if (cards.isEmpty()) PageLoadingState.NoMoreData
                 else PageLoadingState.Success(cards to pageInfo)
             }
@@ -166,7 +171,7 @@ class OnAirNetworkRepo @Inject constructor() {
         emit(PageLoadingState.Loading)
         try {
             val result = retryWithBackoff {
-                val response = OnAirNetwork.get().service.getHomePage(
+                val response = onAirNetwork.get().service.getHomePage(
                     page = page.takeIf { it > 1 },
                     query = query.takeIf { it.isNotBlank() },
                     field = field.takeIf { it.isNotBlank() },
@@ -175,10 +180,10 @@ class OnAirNetworkRepo @Inject constructor() {
                     sort = sort.takeIf { it.isNotBlank() && it != OnAirConstants.SORT_NEWEST },
                 )
                 val html = response.toHtmlOrThrow()
-                val doc = Jsoup.parse(html, OnAirNetwork.get().baseUrl)
-                val cards = OnAirListingParser.parseVideoCards(doc, OnAirNetwork.get().baseUrl)
-                val pageInfo = OnAirListingParser.parsePaginator(doc, OnAirNetwork.get().baseUrl)
-                val heading = OnAirListingParser.parseHeading(html, OnAirNetwork.get().baseUrl)
+                val doc = Jsoup.parse(html, onAirNetwork.get().baseUrl)
+                val cards = OnAirListingParser.parseVideoCards(doc, onAirNetwork.get().baseUrl)
+                val pageInfo = OnAirListingParser.parsePaginator(doc, onAirNetwork.get().baseUrl)
+                val heading = OnAirListingParser.parseHeading(html, onAirNetwork.get().baseUrl)
                 if (cards.isEmpty()) PageLoadingState.NoMoreData
                 else PageLoadingState.Success(
                     OnAirSearchResult(
@@ -211,7 +216,7 @@ class OnAirNetworkRepo @Inject constructor() {
         emit(PageLoadingState.Loading)
         try {
             val result = retryWithBackoff {
-                val response = OnAirNetwork.get().service.getTagPage(
+                val response = onAirNetwork.get().service.getTagPage(
                     tagName = tagName,
                     page = page.takeIf { it > 1 },
                     query = query?.takeIf { it.isNotBlank() },
@@ -221,10 +226,10 @@ class OnAirNetworkRepo @Inject constructor() {
                     sort = sort?.takeIf { it.isNotBlank() && it != OnAirConstants.SORT_NEWEST },
                 )
                 val html = response.toHtmlOrThrow()
-                val doc = Jsoup.parse(html, OnAirNetwork.get().baseUrl)
-                val cards = OnAirListingParser.parseVideoCards(doc, OnAirNetwork.get().baseUrl)
-                val pageInfo = OnAirListingParser.parsePaginator(doc, OnAirNetwork.get().baseUrl)
-                val heading = OnAirListingParser.parseHeading(html, OnAirNetwork.get().baseUrl)
+                val doc = Jsoup.parse(html, onAirNetwork.get().baseUrl)
+                val cards = OnAirListingParser.parseVideoCards(doc, onAirNetwork.get().baseUrl)
+                val pageInfo = OnAirListingParser.parsePaginator(doc, onAirNetwork.get().baseUrl)
+                val heading = OnAirListingParser.parseHeading(html, onAirNetwork.get().baseUrl)
                 if (cards.isEmpty()) PageLoadingState.NoMoreData
                 else PageLoadingState.Success(
                     OnAirSearchResult(
@@ -253,15 +258,15 @@ class OnAirNetworkRepo @Inject constructor() {
         emit(PageLoadingState.Loading)
         try {
             val result = retryWithBackoff {
-                val response = OnAirNetwork.get().service.getTags(
+                val response = onAirNetwork.get().service.getTags(
                     page = page.takeIf { it > 1 },
                     query = query?.takeIf { it.isNotBlank() },
                     sort = sort?.takeIf { it.isNotBlank() },
                 )
                 val html = response.toHtmlOrThrow()
-                val doc = Jsoup.parse(html, OnAirNetwork.get().baseUrl)
+                val doc = Jsoup.parse(html, onAirNetwork.get().baseUrl)
                 val tags = OnAirListingParser.parseTagCloud(doc)
-                val pageInfo = OnAirListingParser.parsePaginator(doc, OnAirNetwork.get().baseUrl)
+                val pageInfo = OnAirListingParser.parsePaginator(doc, onAirNetwork.get().baseUrl)
                 if (tags.isEmpty()) PageLoadingState.NoMoreData
                 else PageLoadingState.Success(tags to pageInfo)
             }
@@ -281,15 +286,15 @@ class OnAirNetworkRepo @Inject constructor() {
         emit(PageLoadingState.Loading)
         try {
             val result = retryWithBackoff {
-                val response = OnAirNetwork.get().service.getPictures(
+                val response = onAirNetwork.get().service.getPictures(
                     page = page.takeIf { it > 1 },
                     query = query?.takeIf { it.isNotBlank() },
                 )
                 val html = response.toHtmlOrThrow()
-                val doc = Jsoup.parse(html, OnAirNetwork.get().baseUrl)
+                val doc = Jsoup.parse(html, onAirNetwork.get().baseUrl)
                 val cards: List<OnAirPictureCard> =
-                    OnAirListingParser.parsePictureCards(doc, OnAirNetwork.get().baseUrl)
-                val pageInfo = OnAirListingParser.parsePaginator(doc, OnAirNetwork.get().baseUrl)
+                    OnAirListingParser.parsePictureCards(doc, onAirNetwork.get().baseUrl)
+                val pageInfo = OnAirListingParser.parsePaginator(doc, onAirNetwork.get().baseUrl)
                 if (cards.isEmpty()) PageLoadingState.NoMoreData
                 else PageLoadingState.Success(cards to pageInfo)
             }
@@ -306,9 +311,9 @@ class OnAirNetworkRepo @Inject constructor() {
         emit(WebsiteState.Loading)
         try {
             val result = retryWithBackoff {
-                val response = OnAirNetwork.get().service.getAnnouncements()
+                val response = onAirNetwork.get().service.getAnnouncements()
                 val html = response.toHtmlOrThrow()
-                val doc = Jsoup.parse(html, OnAirNetwork.get().baseUrl)
+                val doc = Jsoup.parse(html, onAirNetwork.get().baseUrl)
                 OnAirListingParser.parseAnnouncementEntries(doc)
             }
             emit(WebsiteState.Success(result))
@@ -323,11 +328,11 @@ class OnAirNetworkRepo @Inject constructor() {
     fun getVideoDetail(videoId: String, quality: String? = null) = flow {
         emit(VideoLoadingState.Loading)
         try {
-            val watchUrl = OnAirNetwork.get().baseUrl.trimEnd('/') + "/watch/" + videoId +
+            val watchUrl = onAirNetwork.get().baseUrl.trimEnd('/') + "/watch/" + videoId +
                     (quality?.takeIf { it.isNotBlank() }?.let { "?quality=$it" } ?: "")
             val result = retryWithBackoff {
                 val firstDetail = runCatching {
-                    val response = OnAirNetwork.get().service.getWatchPage(
+                    val response = onAirNetwork.get().service.getWatchPage(
                         videoId = videoId,
                         quality = quality?.takeIf { it.isNotBlank() },
                     )
@@ -344,10 +349,10 @@ class OnAirNetworkRepo @Inject constructor() {
                     Log.w(
                         TAG,
                         "watch parse failed, retrying once with refreshed cookies. " +
-                                "jarChars=${OnAirCookieManager.instance().cookiesRaw.length}, " +
-                                "adPass=${OnAirCookieManager.instance().hasAdPass}",
+                                "jarChars=${onAirCookieManager.get().cookiesRaw.length}, " +
+                                "adPass=${onAirCookieManager.get().hasAdPass}",
                     )
-                    val retryResponse = OnAirNetwork.get().service.getWatchPage(
+                    val retryResponse = onAirNetwork.get().service.getWatchPage(
                         videoId = videoId,
                         quality = quality?.takeIf { it.isNotBlank() },
                     )
@@ -405,13 +410,13 @@ class OnAirNetworkRepo @Inject constructor() {
         }
         return try {
             retryWithBackoff {
-                val response = OnAirNetwork.get().service.getWatchPage(
+                val response = onAirNetwork.get().service.getWatchPage(
                     videoId = videoId,
                     quality = quality,
                 )
                 if (response.code() == 404) return@retryWithBackoff null
                 val html = response.toHtmlOrThrow()
-                OnAirWatchParser.parseStreamFromPage(html, OnAirNetwork.get().baseUrl, quality)
+                OnAirWatchParser.parseStreamFromPage(html, onAirNetwork.get().baseUrl, quality)
             }
         } catch (e: Exception) {
             // 取消不是网络错误，直接抛出，不上报 / 不重试
@@ -425,7 +430,7 @@ class OnAirNetworkRepo @Inject constructor() {
         emit(VideoLoadingState.Loading)
         try {
             val result = retryWithBackoff {
-                val response = OnAirNetwork.get().service.getUserProfile(
+                val response = onAirNetwork.get().service.getUserProfile(
                     username = username,
                     page = page.takeIf { it > 1 },
                 )
@@ -433,8 +438,8 @@ class OnAirNetworkRepo @Inject constructor() {
                     return@retryWithBackoff VideoLoadingState.NoContent
                 }
                 val html = response.toHtmlOrThrow()
-                val doc = Jsoup.parse(html, OnAirNetwork.get().baseUrl)
-                val profile = parseUserProfile(doc, OnAirNetwork.get().baseUrl, username)
+                val doc = Jsoup.parse(html, onAirNetwork.get().baseUrl)
+                val profile = parseUserProfile(doc, onAirNetwork.get().baseUrl, username)
                 if (profile == null) {
                     VideoLoadingState.Error(IllegalStateException("Could not parse the user profile."))
                 } else {
@@ -442,7 +447,7 @@ class OnAirNetworkRepo @Inject constructor() {
                 }
             }
             if (result is VideoLoadingState.Success && result.info.isCurrentUser) {
-                OnAirProfileCache.instance().put(result.info.username, result.info)
+                onAirProfileCache.get().put(result.info.username, result.info)
             }
             emit(result)
         } catch (e: Exception) {
@@ -464,7 +469,7 @@ class OnAirNetworkRepo @Inject constructor() {
         if (displayName.isBlank()) return null
 
         val currentUsername = OnAirListingParser.parseCurrentUsername(doc)
-            ?: OnAirProfileCache.instance().getCurrentUsername()
+            ?: onAirProfileCache.get().getCurrentUsername()
         val isCurrentUser = currentUsername != null &&
                 currentUsername.equals(displayName, ignoreCase = true)
 
@@ -482,7 +487,7 @@ class OnAirNetworkRepo @Inject constructor() {
         val pageInfo = OnAirListingParser.parsePaginator(doc, baseUrl)
 
         if (currentUsername == null && isCurrentUser) {
-            OnAirProfileCache.instance().setCurrentUsername(displayName)
+            onAirProfileCache.get().setCurrentUsername(displayName)
         }
 
         Log.d(

@@ -88,27 +88,34 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 @HiltViewModel
-class XHamsterChannelsViewModel @Inject constructor() : XHamsterPagedViewModel<XHamsterChannel>() {
+class XHamsterChannelsViewModel @Inject constructor(
+    private val xHamsterRepoLazyDep: Lazy<XHamsterRepo>,
+) : XHamsterPagedViewModel<XHamsterChannel>() {
     override suspend fun load(url: String): Result<XHamsterPage<XHamsterChannel>> =
-        XHamsterRepo.instance().channels(url)
+        xHamsterRepoLazyDep.get().channels(url)
 
     override fun keyOf(item: XHamsterChannel): Any = item.path
 }
 
 @HiltViewModel
-class XHamsterCreatorsViewModel @Inject constructor() : XHamsterPagedViewModel<XHamsterCreator>() {
+class XHamsterCreatorsViewModel @Inject constructor(
+    private val xHamsterRepoLazy: Lazy<XHamsterRepo>,
+) : XHamsterPagedViewModel<XHamsterCreator>() {
     override suspend fun load(url: String): Result<XHamsterPage<XHamsterCreator>> =
-        XHamsterRepo.instance().creators(url)
+        xHamsterRepoLazy.get().creators(url)
 
     override fun keyOf(item: XHamsterCreator): Any = item.path
 }
 
 @HiltViewModel
-class XHamsterPhotosViewModel @Inject constructor() : XHamsterPagedViewModel<XHamsterGallery>() {
+class XHamsterPhotosViewModel @Inject constructor(
+    private val xHamsterRepo: Lazy<XHamsterRepo>,
+) : XHamsterPagedViewModel<XHamsterGallery>() {
     override suspend fun load(url: String): Result<XHamsterPage<XHamsterGallery>> =
-        XHamsterRepo.instance().galleries(url)
+        xHamsterRepo.get().galleries(url)
 
     override fun keyOf(item: XHamsterGallery): Any = item.id
 }
@@ -647,9 +654,11 @@ fun XHamsterAccountSettingsScreen(
 }
 
 @HiltViewModel
-class XHamsterPhotoSearchViewModel @Inject constructor() : XHamsterPagedViewModel<XHamsterGallery>() {
+class XHamsterPhotoSearchViewModel @Inject constructor(
+    private val xHamsterUserRepo: Lazy<XHamsterUserRepo>,
+) : XHamsterPagedViewModel<XHamsterGallery>() {
     override suspend fun load(url: String): Result<XHamsterPage<XHamsterGallery>> =
-        XHamsterUserRepo.instance().photoSearch(url)
+        xHamsterUserRepo.get().photoSearch(url)
 
     override fun keyOf(item: XHamsterGallery): Any = item.id
 }

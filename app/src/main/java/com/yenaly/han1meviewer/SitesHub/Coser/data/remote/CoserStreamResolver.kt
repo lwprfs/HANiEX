@@ -13,9 +13,13 @@ import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
 import java.io.IOException
+import dagger.Lazy
 
 @Singleton
-class CoserStreamResolver @Inject constructor() {
+class CoserStreamResolver @Inject constructor(
+    private val coserNetwork: Lazy<CoserNetwork>,
+    private val coserWebSniffer: Lazy<CoserWebSniffer>,
+) {
 
     private val M3U8_REGEX = Regex("""https?:\\?/\\?/[^"'\s<>\\]+(?:\\/[^"'\s<>\\]+)*\.m3u8[^"'\s<>]*""")
     private val MP4_REGEX = Regex("""(?:https?:)?\\?/\\?/[^"'\s<>\\]+(?:\\/[^"'\s<>\\]+)*\.mp4[^"'\s<>]*""")
@@ -69,14 +73,14 @@ class CoserStreamResolver @Inject constructor() {
 
         val html = runCatching { get(embed, CoserConstants.STREAM_REFERER) }.getOrDefault("")
         var media: String? = if (html.isNotBlank()) findMedia(mirror.provider, html, embed) else null
-        if (media == null) media = CoserWebSniffer.instance().sniff(embed, CoserConstants.STREAM_REFERER)
+        if (media == null) media = coserWebSniffer.get().sniff(embed, CoserConstants.STREAM_REFERER)
         if (media == null) return emptyList()
         return expandPlaylist(CoserStream(media, "auto", embed, origin), alternates)
     }
 
     private fun get(url: String, referer: String): String {
         val request = Request.Builder().url(url).header("Referer", referer).get().build()
-        CoserNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
+        coserNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
             if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}")
             return resp.body.string()
         }

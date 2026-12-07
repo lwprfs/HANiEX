@@ -22,10 +22,12 @@ import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
 import java.util.concurrent.TimeUnit
+import dagger.Lazy
 
 @Singleton
 class WumaobiImageLoader @Inject constructor(
     private val wumaobiCloudflareCookieManager: WumaobiCloudflareCookieManager,
+    private val wumaobiNetwork: Lazy<WumaobiNetwork>,
 ) {
 
 
@@ -50,7 +52,7 @@ class WumaobiImageLoader @Inject constructor(
     }
 
     private val wumaobiClient: OkHttpClient by lazy {
-        val builder = WumaobiNetwork.get().sharedOkHttpClient.newBuilder()
+        val builder = wumaobiNetwork.get().sharedOkHttpClient.newBuilder()
             .connectTimeout(20, TimeUnit.SECONDS)
             .dispatcher(ImageHttp.dispatcher())
             .readTimeout(30, TimeUnit.SECONDS)

@@ -17,9 +17,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 @HiltViewModel
-class PreviewViewModel @Inject constructor(@ApplicationContext application: Context) : BaseViewModel(application) {
+class PreviewViewModel @Inject constructor(
+    @ApplicationContext application: Context,
+    private val tagLocalizer: Lazy<TagLocalizer>,
+) : BaseViewModel(application) {
 
     private val previewCache = linkedMapOf<String, WebsiteState<HanimePreview>>()
     private val enrichAttempted = mutableSetOf<String>()
@@ -88,7 +92,7 @@ class PreviewViewModel @Inject constructor(@ApplicationContext application: Cont
                     introduction = video.introduction,
                     brand = video.artist?.name?.takeIf { it.isNotBlank() },
                     releaseDate = video.uploadTime?.toString() ?: currentOldInfo.releaseDate,
-                    tags = TagLocalizer.instance().localizeTags(video.tags),
+                    tags = tagLocalizer.get().localizeTags(video.tags),
                 )
                 val newList = current.info.previewInfo.toMutableList().also {
                     it[currentIndex] = newInfo
@@ -129,7 +133,7 @@ class PreviewViewModel @Inject constructor(@ApplicationContext application: Cont
 
     private fun HanimePreview.withLocalizedTags(): HanimePreview {
         return copy(previewInfo = previewInfo.map { info ->
-            info.copy(tags = TagLocalizer.instance().localizeTags(info.tags))
+            info.copy(tags = tagLocalizer.get().localizeTags(info.tags))
         })
     }
 }

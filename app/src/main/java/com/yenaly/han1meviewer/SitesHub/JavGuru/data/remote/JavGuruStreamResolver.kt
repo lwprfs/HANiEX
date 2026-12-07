@@ -18,9 +18,12 @@ import okhttp3.Request
 import org.json.JSONObject
 import org.jsoup.Jsoup
 import java.net.URI
+import dagger.Lazy
 
 @Singleton
-class JavGuruStreamResolver @Inject constructor() {
+class JavGuruStreamResolver @Inject constructor(
+    private val javGuruNetwork: Lazy<JavGuruNetwork>,
+) {
 
 
     private val STREAMTAPE_REGEX = Regex(
@@ -158,7 +161,7 @@ class JavGuruStreamResolver @Inject constructor() {
 
     private fun redirectLocation(url: String, referer: String): String? = runCatching {
         val request = Request.Builder().url(url).header("Referer", referer).build()
-        JavGuruNetwork.get().noRedirectClient.newCall(request).execute().use { resp ->
+        javGuruNetwork.get().noRedirectClient.newCall(request).execute().use { resp ->
             val loc = resp.header("location")
             if (loc == null) Log.w(TAG, "no Location header (HTTP ${resp.code}) for ${url.substringBefore('?')}")
             loc
@@ -187,7 +190,7 @@ class JavGuruStreamResolver @Inject constructor() {
     private fun fetchFull(url: String, referer: String, origin: String? = null): Fetched {
         val builder = Request.Builder().url(url).header("Referer", referer)
         if (origin != null) builder.header("Origin", origin)
-        return JavGuruNetwork.get().sharedOkHttpClient.newCall(builder.build()).execute().use { resp ->
+        return javGuruNetwork.get().sharedOkHttpClient.newCall(builder.build()).execute().use { resp ->
             if (!resp.isSuccessful) error("HTTP ${resp.code} for $url")
             Fetched(resp.body.string(), resp.request.url.toString())
         }

@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 data class StrawberryFieldsListUiState(
     val cards: List<StrawberryFieldsCard> = emptyList(),
@@ -25,7 +26,9 @@ data class StrawberryFieldsListUiState(
 )
 
 @HiltViewModel
-class StrawberryFieldsListViewModel @Inject constructor() : ViewModel() {
+class StrawberryFieldsListViewModel @Inject constructor(
+    private val strawberryFieldsRepo: Lazy<StrawberryFieldsRepo>,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(StrawberryFieldsListUiState())
     val state: StateFlow<StrawberryFieldsListUiState> = _state.asStateFlow()
@@ -43,7 +46,7 @@ class StrawberryFieldsListViewModel @Inject constructor() : ViewModel() {
         val keptModel = _state.value.model.takeIf { newPath.startsWith("model.php") }
         _state.value = StrawberryFieldsListUiState(model = keptModel, isLoading = true)
         job = viewModelScope.launch {
-            StrawberryFieldsRepo.instance().page(StrawberryFieldsConstants.pageUrl(newPath))
+            strawberryFieldsRepo.get().page(StrawberryFieldsConstants.pageUrl(newPath))
                 .onSuccess { result ->
                     nextUrl = result.nextUrl
                     _state.value = StrawberryFieldsListUiState(
@@ -71,7 +74,7 @@ class StrawberryFieldsListViewModel @Inject constructor() : ViewModel() {
         if (current.isLoading || current.isLoadingMore || !current.hasNext) return
         _state.update { it.copy(isLoadingMore = true) }
         job = viewModelScope.launch {
-            StrawberryFieldsRepo.instance().page(url)
+            strawberryFieldsRepo.get().page(url)
                 .onSuccess { result ->
                     nextUrl = result.nextUrl
                     _state.update { old ->

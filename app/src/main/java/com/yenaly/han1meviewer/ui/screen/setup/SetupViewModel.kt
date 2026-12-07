@@ -44,6 +44,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 sealed interface BackupUiState {
     data object Idle : BackupUiState
@@ -65,6 +66,7 @@ data class SetupFinishResult(
 class SetupViewModel @Inject constructor(
     @ApplicationContext private val application: Context,
     private val savedState: SavedStateHandle,
+    private val appearancePreferences: Lazy<AppearancePreferences>,
 ) : ViewModel() {
 
     private val app: Context get() = application
@@ -122,7 +124,7 @@ class SetupViewModel @Inject constructor(
     }
 
     private fun loadAppearance(): AppearanceDraft {
-        val state = AppearancePreferences.instance().state.value
+        val state = appearancePreferences.get().state.value
         val prefs = Preferences.preferenceSp
         val systemScale = Resources.getSystem().configuration.fontScale
         val fontScale =
@@ -337,8 +339,8 @@ class SetupViewModel @Inject constructor(
             if (groups.isEmpty() || groups.containsAll(present)) null
             else { key -> SettingsGroup.of(key) in groups }
 
-        val languageBefore = AppearancePreferences.instance().state.value.language
-        val darkModeBefore = AppearancePreferences.instance().state.value.darkMode
+        val languageBefore = appearancePreferences.get().state.value.language
+        val darkModeBefore = appearancePreferences.get().state.value.darkMode
         backupState = BackupUiState.Restoring
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) {
@@ -346,7 +348,7 @@ class SetupViewModel @Inject constructor(
             }
             result.onSuccess {
                 val storageReset = withContext(Dispatchers.IO) { sanitizeRestoredStorage() }
-                val state = AppearancePreferences.instance().state.value
+                val state = appearancePreferences.get().state.value
                 if (state.language != languageBefore) AppLocale.applyAppLanguage(state.language)
                 if (state.darkMode != darkModeBefore) ThemeUtils.applyDarkModeFromPreferences(app)
                 reloadDrafts()

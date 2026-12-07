@@ -3,8 +3,6 @@ package com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote
 
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
-import com.yenaly.han1meviewer.util.applicationContext
 import org.jsoup.Jsoup
 
 @Singleton
@@ -20,10 +18,6 @@ class StrawberryDailyViewLimit @Inject constructor() {
              text.contains("views per day", ignoreCase = true))
     }
 
-    companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
-        fun instance(): StrawberryDailyViewLimit = SiteObjectsEntryPoint.get(applicationContext).strawberryDailyViewLimit()
-    }
 }
 
 class StrawberryDailyViewLimitException : IllegalStateException(

@@ -11,9 +11,12 @@ import com.yenaly.han1meviewer.logic.network.interceptor.UrlLoggingInterceptor
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
+import dagger.Lazy
 
 @Singleton
-class RedGifsNetwork @Inject constructor() {
+class RedGifsNetwork @Inject constructor(
+    private val redGifsAuth: Lazy<RedGifsAuth>,
+) {
 
     @Volatile
     private var _client: OkHttpClient? = null
@@ -47,20 +50,20 @@ class RedGifsNetwork @Inject constructor() {
     private val authInterceptor = Interceptor { chain ->
         val original = chain.request()
         val builder = original.newBuilder()
-        if (original.header("x-session-id") == null) builder.header("x-session-id", RedGifsAuth.instance().sessionId)
+        if (original.header("x-session-id") == null) builder.header("x-session-id", redGifsAuth.get().sessionId)
         if (original.header("Referer") == null) builder.header("Referer", RedGifsConstants.REFERER)
         if (original.header("Origin") == null) builder.header("Origin", RedGifsConstants.ORIGIN)
         if (original.header("Accept") == null) builder.header("Accept", "application/json")
-        val token = RedGifsAuth.instance().bearer()
+        val token = redGifsAuth.get().bearer()
         if (token != null) builder.header("Authorization", "Bearer $token")
         var response = chain.proceed(builder.build())
         if (response.code == 401 && token != null) {
             response.close()
-            val fresh = RedGifsAuth.instance().bearer(force = true) ?: token
+            val fresh = redGifsAuth.get().bearer(force = true) ?: token
             response = chain.proceed(builder.header("Authorization", "Bearer $fresh").build())
-            if (response.code == 401 && RedGifsAuth.instance().isLoggedIn) {
+            if (response.code == 401 && redGifsAuth.get().isLoggedIn) {
 
-                val guest = RedGifsAuth.instance().guestBearer(force = true)
+                val guest = redGifsAuth.get().guestBearer(force = true)
                 if (guest != null && guest != fresh) {
                     response.close()
                     response = chain.proceed(builder.header("Authorization", "Bearer $guest").build())

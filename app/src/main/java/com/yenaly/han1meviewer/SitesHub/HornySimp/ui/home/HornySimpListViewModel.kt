@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 sealed interface HornySimpListSource {
 
@@ -31,7 +32,9 @@ data class HornySimpListUiState(
 )
 
 @HiltViewModel
-class HornySimpListViewModel @Inject constructor() : ViewModel() {
+class HornySimpListViewModel @Inject constructor(
+    private val hornySimpRepo: Lazy<HornySimpRepo>,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(HornySimpListUiState())
     val state: StateFlow<HornySimpListUiState> = _state.asStateFlow()
@@ -93,7 +96,7 @@ class HornySimpListViewModel @Inject constructor() : ViewModel() {
     }
 
     private suspend fun fetch(src: HornySimpListSource, page: Int): Result<HornySimpListPage> = when (src) {
-        is HornySimpListSource.Path -> HornySimpRepo.instance().listing(src.path, page)
-        is HornySimpListSource.Search -> HornySimpRepo.instance().search(src.query, page)
+        is HornySimpListSource.Path -> hornySimpRepo.get().listing(src.path, page)
+        is HornySimpListSource.Search -> hornySimpRepo.get().search(src.query, page)
     }
 }

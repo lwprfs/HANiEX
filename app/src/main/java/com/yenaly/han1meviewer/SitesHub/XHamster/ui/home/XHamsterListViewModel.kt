@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
 import java.io.IOException
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 sealed interface XHamsterSource {
 
@@ -34,7 +35,10 @@ data class XHamsterListUiState(
 )
 
 @HiltViewModel
-class XHamsterListViewModel @Inject constructor() : ViewModel() {
+class XHamsterListViewModel @Inject constructor(
+    private val xHamsterAuth: Lazy<XHamsterAuth>,
+    private val xHamsterRepo: Lazy<XHamsterRepo>,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(XHamsterListUiState())
     val state: StateFlow<XHamsterListUiState> = _state.asStateFlow()
@@ -73,7 +77,7 @@ class XHamsterListViewModel @Inject constructor() : ViewModel() {
         if (current.isLoading || current.isLoadingMore || !current.hasNext) return
         _state.update { it.copy(isLoadingMore = true) }
         job = viewModelScope.launch {
-            XHamsterRepo.instance().list(url)
+            xHamsterRepo.get().list(url)
                 .onSuccess { result ->
                     _state.update { old ->
                         val merged = (old.items + result.items).distinctBy { it.videoCode }
@@ -101,11 +105,11 @@ class XHamsterListViewModel @Inject constructor() : ViewModel() {
 
     private suspend fun firstPage(src: XHamsterSource): Result<XHamsterListPage> = when (src) {
         is XHamsterSource.Path ->
-            if (src.path.startsWith("/my/") && !XHamsterAuth.instance().isLoggedIn) {
+            if (src.path.startsWith("/my/") && !xHamsterAuth.get().isLoggedIn) {
                 Result.failure(IOException(applicationContext.getString(R.string.xhamster_login_required)))
             } else {
-                XHamsterRepo.instance().list(XHamsterConstants.listUrl(src.path))
+                xHamsterRepo.get().list(XHamsterConstants.listUrl(src.path))
             }
-        is XHamsterSource.Search -> XHamsterRepo.instance().search(src.query)
+        is XHamsterSource.Search -> xHamsterRepo.get().search(src.query)
     }
 }

@@ -23,6 +23,7 @@ import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 data class HentaiMamaUpcomingUiState(
     val selectedMonth: UpcomingMonthOption? = null,
@@ -35,7 +36,10 @@ data class HentaiMamaUpcomingUiState(
 )
 
 @HiltViewModel
-class HentaiMamaUpcomingViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
+class HentaiMamaUpcomingViewModel @Inject constructor(
+    @ApplicationContext private val application: Context,
+    private val hentaiMamaNetwork: Lazy<HentaiMamaNetwork>,
+) : ViewModel() {
 
     companion object {
         private const val TAG = "HentaiMamaUpcomingVM"
@@ -70,9 +74,9 @@ class HentaiMamaUpcomingViewModel @Inject constructor(@ApplicationContext privat
         monthsJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoadingMonths = true, error = null) }
             try {
-                val url = "${HentaiMamaNetwork.get().baseUrl}/upcoming/"
+                val url = "${hentaiMamaNetwork.get().baseUrl}/upcoming/"
                 val body = withContext(Dispatchers.IO) {
-                    val response = HentaiMamaNetwork.get().service.getVideoDetail(url)
+                    val response = hentaiMamaNetwork.get().service.getVideoDetail(url)
                     if (response.isSuccessful) response.body()?.string().orEmpty() else ""
                 }
                 if (!isActive) return@launch
@@ -140,9 +144,9 @@ class HentaiMamaUpcomingViewModel @Inject constructor(@ApplicationContext privat
         loadJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
             try {
-                val url = "${HentaiMamaNetwork.get().baseUrl}/upcoming/$slug/"
+                val url = "${hentaiMamaNetwork.get().baseUrl}/upcoming/$slug/"
                 val body = withContext(Dispatchers.IO) {
-                    val response = HentaiMamaNetwork.get().service.getVideoDetail(url)
+                    val response = hentaiMamaNetwork.get().service.getVideoDetail(url)
                     if (response.isSuccessful) response.body()?.string().orEmpty() else ""
                 }
                 if (!isActive) return@launch

@@ -18,6 +18,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.Request
 import java.util.concurrent.TimeUnit
 import java.util.regex.Pattern
+import dagger.Lazy
 
 object MissAvVideoUtils {
 
@@ -146,7 +147,9 @@ data class MissAvStreams(
 }
 
 @Singleton
-class MissAvStreamResolver @Inject constructor() {
+class MissAvStreamResolver @Inject constructor(
+    private val missAvNetwork: Lazy<MissAvNetwork>,
+) {
 
     private val VARIANT_PATH = Regex("""^(.*)/(\d+)p/[^/?#]*\.m3u8(.*)$""")
     private val STREAM_INF_RESOLUTION = Regex("""RESOLUTION=(\d+)x(\d+)""", RegexOption.IGNORE_CASE)
@@ -199,7 +202,7 @@ class MissAvStreamResolver @Inject constructor() {
         val master = toMasterUrl(capturedUrl)
         runCatching {
             val base = Preferences.missAvBaseUrl.trimEnd('/')
-            val client = MissAvNetwork.get().downloadOkHttpClient.newBuilder()
+            val client = missAvNetwork.get().downloadOkHttpClient.newBuilder()
                 .callTimeout(8, TimeUnit.SECONDS)
                 .build()
             val request = Request.Builder()

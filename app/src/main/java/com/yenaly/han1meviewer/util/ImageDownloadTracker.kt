@@ -2,8 +2,6 @@ package com.yenaly.han1meviewer.util
 
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
-import com.yenaly.han1meviewer.util.applicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -49,8 +47,4 @@ class ImageDownloadTracker @Inject constructor() {
         }
     }
 
-    companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
-        fun instance(): ImageDownloadTracker = SiteObjectsEntryPoint.get(applicationContext).imageDownloadTracker()
-    }
 }

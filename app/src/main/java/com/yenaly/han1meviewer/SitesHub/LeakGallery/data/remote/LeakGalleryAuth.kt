@@ -10,10 +10,12 @@ import android.util.Base64
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.common.LeakGallerySession
 import com.yenaly.han1meviewer.util.applicationContext
 import org.json.JSONObject
+import dagger.Lazy
 
 @Singleton
 class LeakGalleryAuth @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val leakGallerySession: Lazy<LeakGallerySession>,
 ) {
 
 
@@ -46,7 +48,7 @@ class LeakGalleryAuth @Inject constructor(
         val e = sp.edit().putString(K_TOKEN, token)
         jwtClaim(token, "username")?.let { e.putString(K_USERNAME, it) }
         e.apply()
-        LeakGallerySession.instance().bump()
+        leakGallerySession.get().bump()
     }
 
     fun cacheProfile(name: String?, email: String?, avatar: String?) {
@@ -55,19 +57,19 @@ class LeakGalleryAuth @Inject constructor(
             .putString(K_EMAIL, email)
             .putString(K_AVATAR, avatar)
             .apply()
-        LeakGallerySession.instance().bump()
+        leakGallerySession.get().bump()
     }
 
     fun cachePremium(active: Boolean) {
         if (sp.getBoolean(K_PREMIUM, false) != active) {
             sp.edit().putBoolean(K_PREMIUM, active).apply()
-            LeakGallerySession.instance().bump()
+            leakGallerySession.get().bump()
         }
     }
 
     fun clear() {
         sp.edit().clear().apply()
-        LeakGallerySession.instance().bump()
+        leakGallerySession.get().bump()
     }
 
     private fun payload(token: String): JSONObject? = runCatching {

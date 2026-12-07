@@ -24,11 +24,15 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import retrofit2.Response
 import okhttp3.ResponseBody
+import dagger.Lazy
 
 @Singleton
-class MissAvAccountRepo @Inject constructor() {
+class MissAvAccountRepo @Inject constructor(
+    private val missAvAuth: Lazy<MissAvAuth>,
+    private val missAvNetwork: Lazy<MissAvNetwork>,
+) {
 
-    private val service get() = MissAvNetwork.get().missAvService
+    private val service get() = missAvNetwork.get().missAvService
     private fun base() = Preferences.missAvBaseUrl.trimEnd('/')
     private fun host() = base().toHttpUrl().host
     private fun xsrf() = MissAvCookieJar.xsrfToken(host())
@@ -44,7 +48,7 @@ class MissAvAccountRepo @Inject constructor() {
     private fun Response<ResponseBody>.checked(requireAuth: Boolean = false): String {
         val text = (if (isSuccessful) body() else errorBody())?.string().orEmpty()
         if (code() == 401 || code() == 419) {
-            if (requireAuth) MissAvAuth.instance().onSessionExpired()
+            if (requireAuth) missAvAuth.get().onSessionExpired()
             throw MissAvAuthException("Please log in again")
         }
         if (!isSuccessful) throw MissAvAuthException("Request failed (${code()})")
@@ -104,7 +108,7 @@ class MissAvAccountRepo @Inject constructor() {
 
     private suspend fun viewState(kind: String, id: String): MissAvSavedState = withContext(Dispatchers.IO) {
         val text = service.getJson("${base()}/api/$kind/$id/view", xsrf = xsrf()).checked()
-        MissAvAccountParser.parseViewState(text).also { MissAvAuth.instance().onServerUserSeen(it.loggedIn) }
+        MissAvAccountParser.parseViewState(text).also { missAvAuth.get().onServerUserSeen(it.loggedIn) }
     }
 
     suspend fun itemState(itemKey: String) = viewState("items", itemKey)

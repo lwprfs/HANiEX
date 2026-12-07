@@ -19,9 +19,12 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URI
+import dagger.Lazy
 
 @Singleton
-class SupJavStreamResolver @Inject constructor() {
+class SupJavStreamResolver @Inject constructor(
+    private val supJavNetwork: Lazy<SupJavNetwork>,
+) {
 
 
     private val STREAMTAPE_REGEX = Regex(
@@ -73,14 +76,14 @@ class SupJavStreamResolver @Inject constructor() {
             .header("Referer", "${SupJavConstants.PROTECTOR_URL}/")
             .build()
         return runCatching {
-            SupJavNetwork.get().noRedirectClient.newCall(request).execute().use { it.header("location") }
+            supJavNetwork.get().noRedirectClient.newCall(request).execute().use { it.header("location") }
         }.onFailure { Log.e(TAG, "protector failed", it) }.getOrNull()
     }
 
     private fun fetch(url: String, referer: String, origin: String? = null): String {
         val builder = Request.Builder().url(url).header("Referer", referer)
         if (origin != null) builder.header("Origin", origin)
-        return SupJavNetwork.get().sharedOkHttpClient.newCall(builder.build()).execute().use { resp ->
+        return supJavNetwork.get().sharedOkHttpClient.newCall(builder.build()).execute().use { resp ->
             if (!resp.isSuccessful) error("HTTP ${resp.code} for $url")
             resp.body.string()
         }
@@ -105,7 +108,7 @@ class SupJavStreamResolver @Inject constructor() {
             .header("Referer", clean)
             .post(body)
             .build()
-        val json = SupJavNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
+        val json = supJavNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
             if (!resp.isSuccessful) error("HTTP ${resp.code}")
             JSONObject(resp.body.string())
         }

@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 typealias JavDockPlayerState = SitePlayerState
 
@@ -36,7 +37,10 @@ sealed interface JavDockStreamState {
 }
 
 @HiltViewModel
-class JavDockVideoViewModel @Inject constructor() : ViewModel() {
+class JavDockVideoViewModel @Inject constructor(
+    private val javDockNetwork: Lazy<JavDockNetwork>,
+    private val javDockStreamResolver: Lazy<JavDockStreamResolver>,
+) : ViewModel() {
 
     private companion object {
         const val TAG = "JavDockVideoVM"
@@ -90,14 +94,14 @@ class JavDockVideoViewModel @Inject constructor() : ViewModel() {
         streamJob?.cancel()
         streamJob = viewModelScope.launch {
             _streamState.value = JavDockStreamState.Loading
-            val urls = JavDockStreamResolver.instance().playerUrls(detail)
+            val urls = javDockStreamResolver.get().playerUrls(detail)
             if (urls.isEmpty()) {
                 _streamState.value =
                     JavDockStreamState.Failed(applicationContext.getString(R.string.javdock_err_no_link))
                 return@launch
             }
             for (playerUrl in urls) {
-                val streams = runCatching { JavDockStreamResolver.instance().resolve(detail, playerUrl) }
+                val streams = runCatching { javDockStreamResolver.get().resolve(detail, playerUrl) }
                     .onFailure { Log.e(TAG, "resolve failed: $playerUrl", it) }
                     .getOrDefault(emptyList())
                 val chosen = streams.firstOrNull() ?: continue
@@ -112,7 +116,7 @@ class JavDockVideoViewModel @Inject constructor() : ViewModel() {
     private fun applyStreams(streams: List<JavDockStream>, chosen: JavDockStream) {
         currentSources = streams
         _referer.value = chosen.referer
-        JavDockNetwork.get().rememberStreamReferer(currentCode, chosen.referer)
+        javDockNetwork.get().rememberStreamReferer(currentCode, chosen.referer)
         _playerState.update {
             it.copy(
                 url = chosen.url,

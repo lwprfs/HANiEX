@@ -22,9 +22,14 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 @HiltViewModel
-class StrawberryHomeViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
+class StrawberryHomeViewModel @Inject constructor(
+    @ApplicationContext private val application: Context,
+    private val strawberryNetworkRepo: Lazy<StrawberryNetworkRepo>,
+    private val strawberryProfileCache: Lazy<StrawberryProfileCache>,
+) : ViewModel() {
 
     companion object {
         private const val TAG = "StrawberryHomeViewModel"
@@ -82,7 +87,7 @@ class StrawberryHomeViewModel @Inject constructor(@ApplicationContext private va
         moreJob?.cancel()
         _isLoadingMore.value = false
         homeJob = viewModelScope.launch {
-            StrawberryNetworkRepo.instance().getHomePage(
+            strawberryNetworkRepo.get().getHomePage(
                 page = page,
                 query = currentQuery,
                 field = currentField,
@@ -121,8 +126,8 @@ class StrawberryHomeViewModel @Inject constructor(@ApplicationContext private va
                         }
 
                         info.currentUsername?.let { name ->
-                            StrawberryProfileCache.instance().setCurrentUsername(name)
-                            val cached = StrawberryProfileCache.instance().get(name)
+                            strawberryProfileCache.get().setCurrentUsername(name)
+                            val cached = strawberryProfileCache.get().get(name)
                             if (cached != null) {
                                 _currentUser.value = cached
                             } else {
@@ -170,7 +175,7 @@ class StrawberryHomeViewModel @Inject constructor(@ApplicationContext private va
 
     fun refresh() {
         lastFetchAt = 0L
-        StrawberryProfileCache.instance().invalidate()
+        strawberryProfileCache.get().invalidate()
         _currentUser.value = null
         loadHomePage(force = true)
     }
@@ -185,7 +190,7 @@ class StrawberryHomeViewModel @Inject constructor(@ApplicationContext private va
 
         moreJob = viewModelScope.launch {
             _isLoadingMore.value = true
-            StrawberryNetworkRepo.instance().getHomePagePaged(
+            strawberryNetworkRepo.get().getHomePagePaged(
                 page = nextPage,
                 query = currentQuery,
                 field = currentField,
@@ -256,12 +261,12 @@ class StrawberryHomeViewModel @Inject constructor(@ApplicationContext private va
     }
 
     fun currentUsername(): String? =
-        _currentUser.value?.username ?: StrawberryProfileCache.instance().getCurrentUsername()
+        _currentUser.value?.username ?: strawberryProfileCache.get().getCurrentUsername()
 
     fun refreshCurrentUser(force: Boolean = false) {
-        val name = StrawberryProfileCache.instance().getCurrentUsername() ?: return
+        val name = strawberryProfileCache.get().getCurrentUsername() ?: return
         if (!force) {
-            val cached = StrawberryProfileCache.instance().get(name)
+            val cached = strawberryProfileCache.get().get(name)
             if (cached != null) {
                 _currentUser.value = cached
                 return
@@ -269,12 +274,12 @@ class StrawberryHomeViewModel @Inject constructor(@ApplicationContext private va
         }
         profileJob?.cancel()
         profileJob = viewModelScope.launch {
-            StrawberryNetworkRepo.instance().getUserProfile(name).collect { state ->
+            strawberryNetworkRepo.get().getUserProfile(name).collect { state ->
                 when (state) {
                     is VideoLoadingState.Success -> {
                         val profile = state.info
                         _currentUser.value = profile
-                        StrawberryProfileCache.instance().put(name, profile)
+                        strawberryProfileCache.get().put(name, profile)
                     }
 
                     is VideoLoadingState.Error -> {

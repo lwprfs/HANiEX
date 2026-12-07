@@ -14,6 +14,7 @@ import okhttp3.Cookie
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.json.JSONArray
 import org.json.JSONObject
+import dagger.Lazy
 
 data class StrawberryCookieValidationResult(
     val valid: Boolean,
@@ -22,7 +23,9 @@ data class StrawberryCookieValidationResult(
 )
 
 @Singleton
-class StrawberryCookieManager @Inject constructor() {
+class StrawberryCookieManager @Inject constructor(
+    private val strawberryNetwork: Lazy<StrawberryNetwork>,
+) {
 
 
 
@@ -46,7 +49,7 @@ class StrawberryCookieManager @Inject constructor() {
         get() {
             val raw = _cookiesFlow.value
             if (raw.isBlank()) return false
-            val cookies = runCatching { parseToCookies(raw, StrawberryNetwork.get().baseUrl) }
+            val cookies = runCatching { parseToCookies(raw, strawberryNetwork.get().baseUrl) }
                 .getOrDefault(emptyList())
             return requiredCookieNames.all { name ->
                 cookies.any { it.name == name && it.value.isNotBlank() }
@@ -58,7 +61,7 @@ class StrawberryCookieManager @Inject constructor() {
 
     fun hasSessionCookie(): Boolean {
         val now = System.currentTimeMillis()
-        val cookies = runCatching { parseToCookies(readRaw(), StrawberryNetwork.get().baseUrl) }
+        val cookies = runCatching { parseToCookies(readRaw(), strawberryNetwork.get().baseUrl) }
             .getOrDefault(emptyList())
         return requiredCookieNames.all { name ->
             cookies.any {
@@ -73,21 +76,21 @@ class StrawberryCookieManager @Inject constructor() {
             putString(PREF_STRAWBERRY_COOKIES, raw)
         }
         _cookiesFlow.value = raw
-        StrawberryNetwork.get().refreshCookieJar()
-        val parsed = parseToCookies(raw, StrawberryNetwork.get().baseUrl)
+        strawberryNetwork.get().refreshCookieJar()
+        val parsed = parseToCookies(raw, strawberryNetwork.get().baseUrl)
         Log.d(
             TAG,
             "saveCookies: ${raw.length} chars, parsed=${parsed.size} " +
                     "names=${parsed.map { "${it.name}@${it.path}" }} " +
-                    "jarNames=${StrawberryNetwork.get().snapshotCookies().length}",
+                    "jarNames=${strawberryNetwork.get().snapshotCookies().length}",
         )
     }
 
     fun syncFromJar() {
-        val snapshot = runCatching { StrawberryNetwork.get().snapshotCookies() }.getOrNull() ?: return
+        val snapshot = runCatching { strawberryNetwork.get().snapshotCookies() }.getOrNull() ?: return
         val count = runCatching { JSONArray(snapshot).length() }.getOrDefault(0)
         if (count == 0 || snapshot == _cookiesFlow.value) return
-        val current = parseToCookies(_cookiesFlow.value, StrawberryNetwork.get().baseUrl).size
+        val current = parseToCookies(_cookiesFlow.value, strawberryNetwork.get().baseUrl).size
         if (count < current && _cookiesFlow.value.isNotBlank()) return
         persistOnly(snapshot)
     }
@@ -101,7 +104,7 @@ class StrawberryCookieManager @Inject constructor() {
     }
 
     fun replaceWithJarSnapshot() {
-        val snapshot = StrawberryNetwork.get().snapshotCookies()
+        val snapshot = strawberryNetwork.get().snapshotCookies()
         if (snapshot.isBlank()) {
             Log.w(TAG, "replaceWithJarSnapshot: jar is empty, skipping")
             return
@@ -110,13 +113,13 @@ class StrawberryCookieManager @Inject constructor() {
         Log.d(
             TAG,
             "replaceWithJarSnapshot: wrote ${snapshot.length} chars " +
-                    "names=${parseToCookies(snapshot, StrawberryNetwork.get().baseUrl).map { it.name }}",
+                    "names=${parseToCookies(snapshot, strawberryNetwork.get().baseUrl).map { it.name }}",
         )
     }
 
     fun clearCookies() {
         Preferences.preferenceSp.edit { remove(PREF_STRAWBERRY_COOKIES) }
-        StrawberryNetwork.get().clearCookies()
+        strawberryNetwork.get().clearCookies()
         _cookiesFlow.value = ""
         Log.d(TAG, "clearCookies")
     }
@@ -136,7 +139,7 @@ class StrawberryCookieManager @Inject constructor() {
         if (raw.isBlank()) {
             return StrawberryCookieValidationResult(false, 0, "No cookies provided")
         }
-        val cookies = parseToCookies(raw, StrawberryNetwork.get().baseUrl)
+        val cookies = parseToCookies(raw, strawberryNetwork.get().baseUrl)
         if (cookies.isEmpty()) {
             return StrawberryCookieValidationResult(
                 false, 0, "Could not parse any cookies from the input"

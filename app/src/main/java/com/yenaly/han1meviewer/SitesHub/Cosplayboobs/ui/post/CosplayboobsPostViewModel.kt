@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 typealias CosplayboobsPlayerState = SitePlayerState
 
@@ -39,6 +40,9 @@ sealed interface CosplayboobsStreamState {
 @HiltViewModel
 class CosplayboobsPostViewModel @Inject constructor(
     private val cosplayboobsHistoryRepo: CosplayboobsHistoryRepo,
+    private val cosplayboobsNetwork: Lazy<CosplayboobsNetwork>,
+    private val cosplayboobsRepo: Lazy<CosplayboobsRepo>,
+    private val cosplayboobsStreamResolver: Lazy<CosplayboobsStreamResolver>,
 ) : ViewModel() {
 
     private companion object {
@@ -78,7 +82,7 @@ class CosplayboobsPostViewModel @Inject constructor(
             it.copy(url = "", quality = "", qualityOptions = emptyMap(), isReady = false, isPlaying = false)
         }
         loadJob = viewModelScope.launch {
-            CosplayboobsRepo.instance().detail(slug)
+            cosplayboobsRepo.get().detail(slug)
                 .onSuccess { detail ->
                     _detailState.value = CosplayboobsDetailState.Success(detail)
                     runCatching {
@@ -112,17 +116,17 @@ class CosplayboobsPostViewModel @Inject constructor(
             _streamState.value = CosplayboobsStreamState.Loading
             _playerState.update { it.copy(url = "", isReady = false) }
             val streams: List<CosplayboobsStream> =
-                runCatching { CosplayboobsStreamResolver.instance().resolve(ref, detail.pageUrl) }
+                runCatching { cosplayboobsStreamResolver.get().resolve(ref, detail.pageUrl) }
                     .onFailure { Log.e(TAG, "resolve failed", it) }
                     .getOrDefault(emptyList())
-            val stream = CosplayboobsStreamResolver.instance().choose(streams, CosplayboobsSettings.preferredQuality)
+            val stream = cosplayboobsStreamResolver.get().choose(streams, CosplayboobsSettings.preferredQuality)
             if (stream == null) {
                 _streamState.value = CosplayboobsStreamState.Failed(ref.url)
                 return@launch
             }
             _referer.value = stream.referer
             _origin.value = stream.origin
-            CosplayboobsNetwork.get().rememberStreamReferer(currentSlug, stream.referer)
+            cosplayboobsNetwork.get().rememberStreamReferer(currentSlug, stream.referer)
             _playerState.update {
                 it.copy(
                     url = stream.url,

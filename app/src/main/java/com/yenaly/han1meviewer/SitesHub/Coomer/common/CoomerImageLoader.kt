@@ -19,10 +19,12 @@ import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
 import java.util.concurrent.TimeUnit
+import dagger.Lazy
 
 @Singleton
 class CoomerImageLoader @Inject constructor(
     private val coomerNetwork: CoomerNetwork,
+    private val coomerThumbFallback: Lazy<CoomerThumbFallback>,
 ) {
 
     private fun isSiteHost(host: String): Boolean =
@@ -41,7 +43,7 @@ class CoomerImageLoader @Inject constructor(
         val request = builder.build()
         val response = chain.proceed(request)
         if (response.isSuccessful) return@Interceptor response
-        val fallback = CoomerThumbFallback.instance().get(request.url.toString())
+        val fallback = coomerThumbFallback.get().get(request.url.toString())
             ?: return@Interceptor response
         response.close()
         chain.proceed(request.newBuilder().url(fallback).build())

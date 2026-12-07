@@ -63,9 +63,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 @HiltViewModel
-class CoserPhotosViewModel @Inject constructor() : ViewModel() {
+class CoserPhotosViewModel @Inject constructor(
+    private val coserRepo: Lazy<CoserRepo>,
+) : ViewModel() {
     private val _state = MutableStateFlow<CoserDetailState>(CoserDetailState.Loading)
     val state: StateFlow<CoserDetailState> = _state.asStateFlow()
 
@@ -78,7 +81,7 @@ class CoserPhotosViewModel @Inject constructor() : ViewModel() {
         job?.cancel()
         _state.value = CoserDetailState.Loading
         job = viewModelScope.launch {
-            val result = if (force) CoserRepo.instance().detail(slug) else CoserRepo.instance().detailCached(slug)
+            val result = if (force) coserRepo.get().detail(slug) else coserRepo.get().detailCached(slug)
             result
                 .onSuccess { _state.value = CoserDetailState.Success(it) }
                 .onFailure { _state.value = CoserDetailState.Error(it.message ?: it.javaClass.simpleName) }

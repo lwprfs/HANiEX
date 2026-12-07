@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 data class FapFolderFollowedCommunitiesUiState(
     val username: String = "",
@@ -35,6 +36,8 @@ data class FapFolderFollowedCommunitiesUiState(
 @HiltViewModel
 class FapFolderFollowedCommunitiesViewModel @Inject constructor(
     @ApplicationContext private val application: Context,
+    private val fapFolderNetworkRepo: Lazy<FapFolderNetworkRepo>,
+    private val fapFolderSessionCache: Lazy<FapFolderSessionCache>,
 ) : ViewModel() {
 
     companion object {
@@ -69,7 +72,7 @@ class FapFolderFollowedCommunitiesViewModel @Inject constructor(
             )
         }
 
-        val cachedUsername = FapFolderSessionCache.instance().viewerUsername()
+        val cachedUsername = fapFolderSessionCache.get().viewerUsername()
         if (cachedUsername.isNullOrBlank()) {
             _uiState.update {
                 it.copy(
@@ -82,7 +85,7 @@ class FapFolderFollowedCommunitiesViewModel @Inject constructor(
         }
 
         headerJob = viewModelScope.launch {
-            FapFolderNetworkRepo.instance().getFollowedCommunitiesFirstPage(cachedUsername)
+            fapFolderNetworkRepo.get().getFollowedCommunitiesFirstPage(cachedUsername)
                 .collect { state ->
                     when (state) {
                         is VideoLoadingState.Loading -> Unit
@@ -148,7 +151,7 @@ class FapFolderFollowedCommunitiesViewModel @Inject constructor(
         moreJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoadingMore = true, errorMessage = null) }
 
-            FapFolderNetworkRepo.instance().loadMoreFollowedCommunities(uid, state.currentOffset)
+            fapFolderNetworkRepo.get().loadMoreFollowedCommunities(uid, state.currentOffset)
                 .collect { page ->
                     when (page) {
                         is PageLoadingState.Loading -> Unit

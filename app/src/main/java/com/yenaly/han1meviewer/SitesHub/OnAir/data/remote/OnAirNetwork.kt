@@ -14,10 +14,12 @@ import com.yenaly.han1meviewer.logic.network.interceptor.UserAgentInterceptor
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import java.util.concurrent.TimeUnit
+import dagger.Lazy
 
 @Singleton
 class OnAirNetwork @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val onAirCookieManager: Lazy<OnAirCookieManager>,
 ) {
 
     @Volatile
@@ -108,8 +110,8 @@ class OnAirNetwork @Inject constructor(
     private fun getOrCreateCookieJar(): OnAirCookieJar {
         return _cookieJar ?: synchronized(this) {
             _cookieJar ?: OnAirCookieJar().also {
-                val raw = OnAirCookieManager.instance().cookiesRaw
-                it.seed(OnAirCookieManager.instance().parseToCookies(raw, baseUrl))
+                val raw = onAirCookieManager.get().cookiesRaw
+                it.seed(onAirCookieManager.get().parseToCookies(raw, baseUrl))
                 lastSavedCookieSnapshot = raw
                 _cookieJar = it
             }
@@ -132,13 +134,13 @@ class OnAirNetwork @Inject constructor(
         if (snapshot.isBlank()) return
         if (snapshot == lastSavedCookieSnapshot) return
         lastSavedCookieSnapshot = snapshot
-        OnAirCookieManager.instance().persistOnly(snapshot)
+        onAirCookieManager.get().persistOnly(snapshot)
         android.util.Log.d("OnAirNetwork", "Persisted cookie jar (${snapshot.length} chars)")
     }
 
     fun refreshCookieJar() {
-        val raw = OnAirCookieManager.instance().cookiesRaw
-        val parsed = OnAirCookieManager.instance().parseToCookies(raw, baseUrl)
+        val raw = onAirCookieManager.get().cookiesRaw
+        val parsed = onAirCookieManager.get().parseToCookies(raw, baseUrl)
         if (parsed.isEmpty()) {
             android.util.Log.w(
                 "OnAirNetwork",
@@ -183,8 +185,8 @@ class OnAirNetwork @Inject constructor(
         _client = null
         _cookieJar?.let {
             it.clearCookies()
-            val raw = OnAirCookieManager.instance().cookiesRaw
-            val parsed = OnAirCookieManager.instance().parseToCookies(raw, baseUrl)
+            val raw = onAirCookieManager.get().cookiesRaw
+            val parsed = onAirCookieManager.get().parseToCookies(raw, baseUrl)
             if (parsed.isNotEmpty()) {
                 it.seed(parsed)
                 lastSavedCookieSnapshot = raw

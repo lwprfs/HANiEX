@@ -2,8 +2,6 @@ package com.yenaly.han1meviewer.SitesHub.Strawberry.ui.components
 
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
-import com.yenaly.han1meviewer.util.applicationContext
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
@@ -54,10 +52,6 @@ class StrawberryDownloadTags @Inject constructor() {
         }
     }
 
-    companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
-        fun instance(): StrawberryDownloadTags = SiteObjectsEntryPoint.get(applicationContext).strawberryDownloadTags()
-    }
 }
 
 @Composable

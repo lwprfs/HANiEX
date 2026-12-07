@@ -20,13 +20,16 @@ import com.yenaly.han1meviewer.util.runSuspendCatching
 import okio.use
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
 import java.io.File
 import java.util.zip.ZipInputStream
 import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.network.HanimeNetwork
+import dagger.Lazy
 
 @Singleton
-class HUpdater @Inject constructor() {
+class HUpdater @Inject constructor(
+    private val hDeltaUpdater: Lazy<HDeltaUpdater>,
+    private val updateManager: Lazy<UpdateManager>,
+) {
 
     private val linefeedRegex = Regex("\\n{2,}")
 
@@ -210,18 +213,18 @@ class HUpdater @Inject constructor() {
         fullSize: Long = 0L,
         progress: (suspend (Int, Long, Long) -> Unit)? = null,
     ) {
-        UpdateManager.instance().onFullApkInfo(fullName, fullSize)
+        updateManager.get().onFullApkInfo(fullName, fullSize)
         if (deltas.isNotEmpty()) {
             Log.d(TAG, "尝试增量更新，候选 ${deltas.size} 个")
-            if (HDeltaUpdater.instance().tryApply(this, deltas, progress)) return
+            if (hDeltaUpdater.get().tryApply(this, deltas, progress)) return
             Log.d(TAG, "增量更新不可用，回退到完整 APK")
             delete()
         } else {
-            UpdateManager.instance().onDeltaUnavailable(DeltaUnavailableReason.NO_DELTA_PUBLISHED)
+            updateManager.get().onDeltaUnavailable(DeltaUnavailableReason.NO_DELTA_PUBLISHED)
         }
         val isZip = url.endsWith("zip")
         Log.d(TAG, "开始下载更新包（${if (isZip) "CI zip" else "release"}）：${url.logHost()}")
-        UpdateManager.instance().onFullDownloadStarted()
+        updateManager.get().onFullDownloadStarted()
         downloadTo(url, isZip, progress)
     }
 
@@ -314,7 +317,5 @@ class HUpdater @Inject constructor() {
 
         private const val DELTA_ASSET_MARKER = "-delta-"
 
-        /** Legacy static access for callers that cannot be injected yet. */
-        fun instance(): HUpdater = SiteObjectsEntryPoint.get(applicationContext).hUpdater()
     }
 }

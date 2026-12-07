@@ -19,9 +19,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import dagger.Lazy
 
 @Singleton
-class RouVideoAuth @Inject constructor() {
+class RouVideoAuth @Inject constructor(
+    private val rouVideoAccountRepo: Lazy<RouVideoAccountRepo>,
+) {
 
 
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -77,7 +80,7 @@ class RouVideoAuth @Inject constructor() {
             clearLocal()
             return RouVideoSessionCheck.LoggedOut
         }
-        val check = RouVideoAccountRepo.instance().checkSession()
+        val check = rouVideoAccountRepo.get().checkSession()
         when (check) {
             is RouVideoSessionCheck.LoggedOut -> clearLocal()
             is RouVideoSessionCheck.LoggedIn -> {
@@ -95,14 +98,14 @@ class RouVideoAuth @Inject constructor() {
     }
 
     suspend fun logout() {
-        RouVideoAccountRepo.instance().signOutRemote()
+        rouVideoAccountRepo.get().signOutRemote()
         clearLocal()
         withContext(Dispatchers.Main) { clearWebCookies() }
     }
 
     suspend fun updateProfileName(name: String): Result<Unit> {
         val current = user ?: return Result.failure(RouVideoNotSignedInException())
-        val result = RouVideoAccountRepo.instance().updateProfile(current, name.trim())
+        val result = rouVideoAccountRepo.get().updateProfile(current, name.trim())
         if (result.isSuccess) logout()
         return result
     }

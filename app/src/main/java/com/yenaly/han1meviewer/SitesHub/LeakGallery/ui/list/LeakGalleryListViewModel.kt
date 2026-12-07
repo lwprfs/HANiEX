@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 sealed interface LeakGallerySource {
 
@@ -36,7 +37,9 @@ data class LeakGalleryListUiState(
 )
 
 @HiltViewModel
-class LeakGalleryListViewModel @Inject constructor() : ViewModel() {
+class LeakGalleryListViewModel @Inject constructor(
+    private val leakGalleryRepo: Lazy<LeakGalleryRepo>,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(LeakGalleryListUiState())
     val state: StateFlow<LeakGalleryListUiState> = _state.asStateFlow()
@@ -98,9 +101,9 @@ class LeakGalleryListViewModel @Inject constructor() : ViewModel() {
     }
 
     private suspend fun fetch(src: LeakGallerySource, n: Int): Result<LeakGalleryListPage> = when (src) {
-        is LeakGallerySource.Page -> LeakGalleryRepo.instance().page(src.path, n)
-        is LeakGallerySource.Search -> LeakGalleryRepo.instance().search(src.query, src.creators, n)
-        LeakGallerySource.Liked -> LeakGalleryRepo.instance().likedMedia(n)
-        LeakGallerySource.Following -> LeakGalleryRepo.instance().following(n)
+        is LeakGallerySource.Page -> leakGalleryRepo.get().page(src.path, n)
+        is LeakGallerySource.Search -> leakGalleryRepo.get().search(src.query, src.creators, n)
+        LeakGallerySource.Liked -> leakGalleryRepo.get().likedMedia(n)
+        LeakGallerySource.Following -> leakGalleryRepo.get().following(n)
     }
 }

@@ -25,6 +25,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 enum class PlaybackIntent { NotStarted, Playing, Paused }
 
@@ -68,7 +69,10 @@ data class OnAirPlayerState(
 @HiltViewModel
 class OnAirVideoViewModel @Inject constructor(
     private val onAirHistoryRepo: OnAirHistoryRepo,
-    @ApplicationContext private val application: Context) : ViewModel() {
+    @ApplicationContext private val application: Context,
+    private val onAirNetworkRepo: Lazy<OnAirNetworkRepo>,
+    private val onAirStreamFetcher: Lazy<OnAirStreamFetcher>,
+) : ViewModel() {
 
     companion object {
         private const val TAG = "OnAirVideoViewModel"
@@ -128,13 +132,13 @@ class OnAirVideoViewModel @Inject constructor(
             val wanted = preferredQuality?.takeIf { it.isNotBlank() }
                 ?: OnAirSitePreferences.preferredQuality
 
-            var first = OnAirNetworkRepo.instance().getVideoDetail(
+            var first = onAirNetworkRepo.get().getVideoDetail(
                 videoId,
                 quality = OnAirQuality.pageQuality(wanted),
             )
                 .first { it !is VideoLoadingState.Loading }
             if (first is VideoLoadingState.NoContent) {
-                first = OnAirNetworkRepo.instance().getVideoDetail(videoId, quality = null)
+                first = onAirNetworkRepo.get().getVideoDetail(videoId, quality = null)
                     .first { it !is VideoLoadingState.Loading }
             }
 
@@ -334,7 +338,7 @@ class OnAirVideoViewModel @Inject constructor(
         }
         val result: StreamResult? = try {
             withTimeoutOrNull(QUALITY_FETCH_TIMEOUT_MS) {
-                OnAirStreamFetcher.instance().fetch(detail.videoId, quality)
+                onAirStreamFetcher.get().fetch(detail.videoId, quality)
             }
         } catch (e: CancellationException) {
             _playerState.update { it.copy(pendingQuality = null) }
@@ -495,7 +499,7 @@ class OnAirVideoViewModel @Inject constructor(
                 }
                 val result: StreamResult? = try {
                     withTimeoutOrNull(QUALITY_FETCH_TIMEOUT_MS) {
-                        OnAirStreamFetcher.instance().fetch(detail.videoId, quality)
+                        onAirStreamFetcher.get().fetch(detail.videoId, quality)
                     }
                 } catch (e: CancellationException) {
                     _playerState.update { it.copy(pendingQuality = null) }

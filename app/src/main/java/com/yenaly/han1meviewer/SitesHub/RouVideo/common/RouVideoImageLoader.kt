@@ -19,9 +19,12 @@ import okhttp3.HttpUrl
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
+import dagger.Lazy
 
 @Singleton
-class RouVideoImageLoader @Inject constructor() {
+class RouVideoImageLoader @Inject constructor(
+    private val rouVideoNetwork: Lazy<RouVideoNetwork>,
+) {
 
     private val refererInterceptor = Interceptor { chain ->
         chain.proceed(
@@ -40,7 +43,7 @@ class RouVideoImageLoader @Inject constructor() {
 
     @Synchronized
     private fun imageClient(): OkHttpClient {
-        val base = RouVideoNetwork.get().sharedOkHttpClient
+        val base = rouVideoNetwork.get().sharedOkHttpClient
         val existing = cachedImageClient
         if (existing != null && base === cachedBase) return existing
         val builder = base.newBuilder().dispatcher(ImageHttp.dispatcher()).cookieJar(CookieJar.NO_COOKIES)

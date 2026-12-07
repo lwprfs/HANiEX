@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 data class StrawberryChatUiState(
     val messages: List<StrawberryChatMessage> = emptyList(),
@@ -29,7 +30,10 @@ data class StrawberryChatUiState(
 )
 
 @HiltViewModel
-class StrawberryChatViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
+class StrawberryChatViewModel @Inject constructor(
+    @ApplicationContext private val application: Context,
+    private val strawberryChatRepo: Lazy<StrawberryChatRepo>,
+) : ViewModel() {
 
     companion object {
         private const val TAG = "StrawberryChatViewModel"
@@ -55,7 +59,7 @@ class StrawberryChatViewModel @Inject constructor(@ApplicationContext private va
                     loadError = null,
                 )
             }
-            val result = StrawberryChatRepo.instance().fetchChatPage(1)
+            val result = strawberryChatRepo.get().fetchChatPage(1)
             result.onSuccess { page ->
                 _uiState.update {
                     it.copy(
@@ -87,7 +91,7 @@ class StrawberryChatViewModel @Inject constructor(@ApplicationContext private va
         sendJob?.cancel()
         sendJob = viewModelScope.launch {
             _uiState.update { it.copy(isSending = true, sendError = null) }
-            when (val result = StrawberryChatRepo.instance().postChatMessage(trimmed)) {
+            when (val result = strawberryChatRepo.get().postChatMessage(trimmed)) {
                 is StrawberryChatRepo.ChatPostResult.Success -> {
                     _uiState.update { it.copy(isSending = false, sendError = null) }
                     refresh(initial = false)

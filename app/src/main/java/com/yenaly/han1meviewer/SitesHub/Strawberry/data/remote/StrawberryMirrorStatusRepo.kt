@@ -2,8 +2,6 @@ package com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote
 
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
-import com.yenaly.han1meviewer.util.applicationContext
 import android.util.Log
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.model.StrawberryMirrorStatus
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.parser.TorWatchStatusParser
@@ -72,7 +70,5 @@ class StrawberryMirrorStatusRepo @Inject constructor() {
         private const val BASE = "https://tordotwatch.org"
         private const val PER_CHECK_TIMEOUT_MS = 40_000L
 
-        /** Legacy static access for callers that cannot be injected yet. */
-        fun instance(): StrawberryMirrorStatusRepo = SiteObjectsEntryPoint.get(applicationContext).strawberryMirrorStatusRepo()
     }
 }

@@ -2,17 +2,18 @@ package com.yenaly.han1meviewer.SitesHub.FuckingSession.data.remote
 
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
-import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.util.logHost
 
 import android.util.Log
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.data.model.FuckingSessionSource
 import okhttp3.Request
 import org.jsoup.Jsoup
+import dagger.Lazy
 
 @Singleton
-class FuckingSessionStreamResolver @Inject constructor() {
+class FuckingSessionStreamResolver @Inject constructor(
+    private val fuckingSessionNetwork: Lazy<FuckingSessionNetwork>,
+) {
 
 
     private val MEDIA_REGEX = Regex(
@@ -49,7 +50,7 @@ class FuckingSessionStreamResolver @Inject constructor() {
             .header("Referer", pageUrl)
             .header("Accept", "text/html,application/xhtml+xml,*/*;q=0.8")
             .build()
-        val html = FuckingSessionNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
+        val html = fuckingSessionNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
             if (!resp.isSuccessful) {
                 Log.w(TAG, "HTTP ${resp.code} for ${embedUrl.logHost()}")
                 return emptyList()
@@ -89,7 +90,5 @@ class FuckingSessionStreamResolver @Inject constructor() {
         private const val TAG = "FuckingSessionResolver"
         private const val MAX_EMBEDS = 3
 
-        /** Legacy static access for callers that cannot be injected yet. */
-        fun instance(): FuckingSessionStreamResolver = SiteObjectsEntryPoint.get(applicationContext).fuckingSessionStreamResolver()
     }
 }

@@ -13,12 +13,15 @@ import coil3.request.crossfade
 import com.yenaly.han1meviewer.SitesHub.RedGifs.data.remote.RedGifsNetwork
 import okhttp3.Call
 import okio.Path.Companion.toOkioPath
+import dagger.Lazy
 
 @Singleton
-class RedGifsImageLoader @Inject constructor() {
+class RedGifsImageLoader @Inject constructor(
+    private val redGifsNetwork: Lazy<RedGifsNetwork>,
+) {
 
     private val callFactory = Call.Factory { request ->
-        RedGifsNetwork.get().streamClient.newCall(request)
+        redGifsNetwork.get().streamClient.newCall(request)
     }
 
     @Volatile

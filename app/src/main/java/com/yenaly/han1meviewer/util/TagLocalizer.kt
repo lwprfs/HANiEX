@@ -2,8 +2,6 @@ package com.yenaly.han1meviewer.util
 
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
-import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.base.AppLocale
 import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.model.SearchOption
 
@@ -66,8 +64,4 @@ class TagLocalizer @Inject constructor() {
         return TagMappings(labels = labels, searchKeys = searchKeys)
     }
 
-    companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
-        fun instance(): TagLocalizer = SiteObjectsEntryPoint.get(applicationContext).tagLocalizer()
-    }
 }

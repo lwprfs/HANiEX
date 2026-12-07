@@ -75,6 +75,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 enum class XHamsterLibraryTab(val titleRes: Int) {
     HISTORY(R.string.xhamster_watch_history),
@@ -86,11 +87,13 @@ enum class XHamsterLibraryTab(val titleRes: Int) {
 }
 
 @HiltViewModel
-class XHamsterMyListViewModel @Inject constructor() : XHamsterPagedViewModel<HanimeInfo>() {
+class XHamsterMyListViewModel @Inject constructor(
+    private val xHamsterUserRepoLazyDep: Lazy<XHamsterUserRepo>,
+) : XHamsterPagedViewModel<HanimeInfo>() {
     var kind: XHamsterListKind = XHamsterListKind.FAVORITES
 
     override suspend fun load(url: String): Result<XHamsterPage<HanimeInfo>> =
-        XHamsterUserRepo.instance().myVideos(url, kind).map { XHamsterPage(it.items, it.nextUrl) }
+        xHamsterUserRepoLazyDep.get().myVideos(url, kind).map { XHamsterPage(it.items, it.nextUrl) }
 
     override fun keyOf(item: HanimeInfo): Any = item.videoCode
 }
@@ -103,14 +106,16 @@ data class XHamsterPlaylistsState(
 )
 
 @HiltViewModel
-class XHamsterPlaylistsViewModel @Inject constructor() : ViewModel() {
+class XHamsterPlaylistsViewModel @Inject constructor(
+    private val xHamsterUserRepoLazy: Lazy<XHamsterUserRepo>,
+) : ViewModel() {
     private val _state = MutableStateFlow(XHamsterPlaylistsState())
     val state: StateFlow<XHamsterPlaylistsState> = _state.asStateFlow()
 
     fun load() {
         _state.update { it.copy(loading = true, error = null) }
         viewModelScope.launch {
-            XHamsterUserRepo.instance().collections()
+            xHamsterUserRepoLazy.get().collections()
                 .onSuccess { list -> _state.update { XHamsterPlaylistsState(items = list) } }
                 .onFailure { e -> _state.update { it.copy(loading = false, error = e.message) } }
         }
@@ -123,14 +128,16 @@ class XHamsterPlaylistsViewModel @Inject constructor() : ViewModel() {
         }
     }
 
-    fun create(title: String) = act { XHamsterUserRepo.instance().createCollection(title) }
-    fun rename(id: String, title: String) = act { XHamsterUserRepo.instance().renameCollection(id, title) }
-    fun delete(id: String) = act { XHamsterUserRepo.instance().deleteCollection(id) }
+    fun create(title: String) = act { xHamsterUserRepoLazy.get().createCollection(title) }
+    fun rename(id: String, title: String) = act { xHamsterUserRepoLazy.get().renameCollection(id, title) }
+    fun delete(id: String) = act { xHamsterUserRepoLazy.get().deleteCollection(id) }
     fun clearActionError() = _state.update { it.copy(actionError = null) }
 }
 
 @HiltViewModel
-class XHamsterFeedViewModel @Inject constructor() : ViewModel() {
+class XHamsterFeedViewModel @Inject constructor(
+    private val xHamsterUserRepo: Lazy<XHamsterUserRepo>,
+) : ViewModel() {
     private val _state = MutableStateFlow<Triple<List<XHamsterFeedItem>, Boolean, String?>>(
         Triple(emptyList(), false, null),
     )
@@ -139,7 +146,7 @@ class XHamsterFeedViewModel @Inject constructor() : ViewModel() {
     fun load() {
         _state.value = Triple(emptyList(), true, null)
         viewModelScope.launch {
-            XHamsterUserRepo.instance().newsFeed()
+            xHamsterUserRepo.get().newsFeed()
                 .onSuccess { _state.value = Triple(it, false, null) }
                 .onFailure { _state.value = Triple(emptyList(), false, it.message) }
         }

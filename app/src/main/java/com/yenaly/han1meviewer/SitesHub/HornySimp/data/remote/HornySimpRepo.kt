@@ -17,12 +17,16 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.io.IOException
+import dagger.Lazy
 
 @Singleton
-class HornySimpRepo @Inject constructor() {
+class HornySimpRepo @Inject constructor(
+    private val hornySimpNetwork: Lazy<HornySimpNetwork>,
+    private val hornySimpStreamResolver: Lazy<HornySimpStreamResolver>,
+) {
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
-        val response = HornySimpNetwork.get().service.get(url)
+        val response = hornySimpNetwork.get().service.get(url)
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
         response.body()?.string().orEmpty()
     }
@@ -65,7 +69,7 @@ class HornySimpRepo @Inject constructor() {
         val key = q.lowercase()
         synchronized(suggestCache) { suggestCache[key] }?.let { return@runCatching it }
         val parsed = withContext(Dispatchers.IO) {
-            val response = HornySimpNetwork.get().service.getJson(HornySimpConstants.suggestUrl(q))
+            val response = hornySimpNetwork.get().service.getJson(HornySimpConstants.suggestUrl(q))
             if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
             HornySimpParser.parseSuggestions(response.body()?.string().orEmpty())
         }
@@ -89,10 +93,10 @@ class HornySimpRepo @Inject constructor() {
                 ?: throw IOException("Could not read video page")
         }
         val sources = withContext(Dispatchers.IO) {
-            HornySimpStreamResolver.instance().resolve(parsed.embeds, parsed.pageUrl)
+            hornySimpStreamResolver.get().resolve(parsed.embeds, parsed.pageUrl)
         }
         sources.firstOrNull()?.referer?.takeIf { it.isNotBlank() }?.let {
-            HornySimpNetwork.get().rememberStreamReferer(code, it)
+            hornySimpNetwork.get().rememberStreamReferer(code, it)
         }
         parsed.copy(sources = sources)
     }
@@ -103,7 +107,7 @@ class HornySimpRepo @Inject constructor() {
         nonce: String,
         pageUrl: String,
     ): HornySimpEngagement = withContext(Dispatchers.IO) {
-        val response = HornySimpNetwork.get().service.postJson(
+        val response = hornySimpNetwork.get().service.postJson(
             url = "${HornySimpConstants.BASE_URL}/wp-json/mng/v1/$endpoint",
             nonce = nonce,
             referer = pageUrl,

@@ -13,9 +13,13 @@ import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
 import java.io.IOException
+import dagger.Lazy
 
 @Singleton
-class CosplayteleStreamResolver @Inject constructor() {
+class CosplayteleStreamResolver @Inject constructor(
+    private val cosplayteleNetwork: Lazy<CosplayteleNetwork>,
+    private val cosplayteleWebSniffer: Lazy<CosplayteleWebSniffer>,
+) {
 
     private val M3U8_REGEX = Regex("""https?:\\?/\\?/[^"'\s<>\\]+(?:\\/[^"'\s<>\\]+)*\.m3u8[^"'\s<>]*""")
     private val FILE_REGEX = Regex("""file\s*[:=]\s*["']([^"']+)["']""")
@@ -38,7 +42,7 @@ class CosplayteleStreamResolver @Inject constructor() {
             val html = runCatching { get(embed, pageUrl) }.getOrDefault("")
             var playlist = if (html.isNotBlank()) findPlaylist(html, embed) else null
             if (playlist == null) playlist = guessApiPlaylist(embed, pageUrl, alternates)
-            if (playlist == null) playlist = CosplayteleWebSniffer.instance().sniff(embed, pageUrl)
+            if (playlist == null) playlist = cosplayteleWebSniffer.get().sniff(embed, pageUrl)
             if (playlist == null) throw IOException("No playable stream in embed page")
             expandPlaylist(CosplayteleStream(playlist, "auto", embed, origin), alternates)
         }
@@ -63,7 +67,7 @@ class CosplayteleStreamResolver @Inject constructor() {
 
     private fun get(url: String, referer: String): String {
         val request = Request.Builder().url(url).header("Referer", referer).get().build()
-        CosplayteleNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
+        cosplayteleNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
             if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}")
             return resp.body.string()
         }

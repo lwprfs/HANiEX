@@ -68,6 +68,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 data class JavGuruIndexUiState(
     val items: List<JavGuruEntity> = emptyList(),
@@ -78,7 +79,9 @@ data class JavGuruIndexUiState(
 )
 
 @HiltViewModel
-class JavGuruIndexViewModel @Inject constructor() : ViewModel() {
+class JavGuruIndexViewModel @Inject constructor(
+    private val javGuruRepo: Lazy<JavGuruRepo>,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(JavGuruIndexUiState())
     val state: StateFlow<JavGuruIndexUiState> = _state.asStateFlow()
@@ -94,7 +97,7 @@ class JavGuruIndexViewModel @Inject constructor() : ViewModel() {
         job?.cancel()
         _state.value = JavGuruIndexUiState(isLoading = true)
         job = viewModelScope.launch {
-            JavGuruRepo.instance().index(newPath, 1)
+            javGuruRepo.get().index(newPath, 1)
                 .onSuccess {
                     _state.value = JavGuruIndexUiState(items = it.items, hasNext = it.hasNext)
                 }
@@ -115,7 +118,7 @@ class JavGuruIndexViewModel @Inject constructor() : ViewModel() {
         _state.value = cur.copy(isLoadingMore = true)
         job = viewModelScope.launch {
             val next = page + 1
-            JavGuruRepo.instance().index(p, next)
+            javGuruRepo.get().index(p, next)
                 .onSuccess { result ->
                     page = next
                     val old = _state.value

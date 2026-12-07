@@ -45,12 +45,14 @@ import java.util.Locale
 import androidx.hilt.work.HiltWorker
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import dagger.Lazy
 
 @HiltWorker
 class HUpdateWorker @AssistedInject constructor(
     @Assisted private val context: Context,
     @Assisted workerParams: WorkerParameters,
     private val hUpdater: HUpdater,
+    private val updateManager: Lazy<UpdateManager>,
 ) : CoroutineWorker(context, workerParams), WorkerMixin {
     companion object {
         const val TAG = "HUpdateWorker"
@@ -128,7 +130,7 @@ class HUpdateWorker @AssistedInject constructor(
                 sizeBytes = deltaSizes.getOrNull(i) ?: 0L,
             )
         }
-        UpdateManager.instance().onWorkerStarted(
+        updateManager.get().onWorkerStarted(
             runId,
             Latest(
                 version = inputData.getString(VERSION).orEmpty(),
@@ -151,16 +153,16 @@ class HUpdateWorker @AssistedInject constructor(
                         inputData.getString(APK_NAME).orEmpty(),
                         inputData.getLong(APK_SIZE, 0L),
                     ) { progress, fileSize, downloadedSize ->
-                        UpdateManager.instance().onProgress(progress, fileSize, downloadedSize)
+                        updateManager.get().onProgress(progress, fileSize, downloadedSize)
                         updateNotification(progress, fileSize, downloadedSize)
                     }
                 }
             } catch (e: CancellationException) {
 
-                if (UpdateManager.instance().isCurrentRun(runId)) {
+                if (updateManager.get().isCurrentRun(runId)) {
                     file.delete()
                     cancelDownloadNotification()
-                    UpdateManager.instance().onCancelled()
+                    updateManager.get().onCancelled()
                 }
                 throw e
             }
@@ -169,7 +171,7 @@ class HUpdateWorker @AssistedInject constructor(
                 val outputData = workDataOf(UPDATE_APK to file.toUri().toString())
                 Preferences.updateNodeId = nodeId
                 cancelDownloadNotification()
-                UpdateManager.instance().onDownloaded(file.length())
+                updateManager.get().onDownloaded(file.length())
                 showInstallNotification(file)
                 return Result.success(outputData)
             }
@@ -184,7 +186,7 @@ class HUpdateWorker @AssistedInject constructor(
             val reason = hUpdater.errorMessage(error)?.toString()?.takeIf { it.isNotBlank() }
                 ?: error.localizedMessage?.takeIf { it.isNotBlank() }
                 ?: context.getString(R.string.update_download_failed_unknown)
-            UpdateManager.instance().onFailed(reason, diagnostic)
+            updateManager.get().onFailed(reason, diagnostic)
             showFailureNotification(error)
             return Result.failure()
         }
@@ -202,7 +204,7 @@ class HUpdateWorker @AssistedInject constructor(
     }
 
     private fun methodText(downloadedSizeMB: String, fileSizeMB: String): String {
-        val plan = UpdateManager.instance().state.value.plan
+        val plan = updateManager.get().state.value.plan
         val size = "$downloadedSizeMB MB / $fileSizeMB MB"
         return when (plan.method) {
             UpdateMethod.DELTA -> context.getString(R.string.upd_notif_delta_text, size)

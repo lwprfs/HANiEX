@@ -111,6 +111,7 @@ import java.text.DateFormat
 import java.util.Date
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 data class UnifiedHistoryItem(
     val site: SiteType,
@@ -170,6 +171,7 @@ class UnifiedHistoryViewModel @Inject constructor(
     private val wumaobiHistoryRepo: WumaobiHistoryRepo,
     private val xHamsterHistoryRepo: XHamsterHistoryRepo,
     private val xXXTubeHistoryRepo: XXXTubeHistoryRepo,
+    private val localWatchStore: Lazy<LocalWatchStore>,
 ) : ViewModel() {
 
     init {
@@ -611,7 +613,7 @@ class UnifiedHistoryViewModel @Inject constructor(
                         it.lastPosition >= it.totalDuration - 3_000L,
             )
         }).sortedByDescending { it.watchDate }
-    }.combine(LocalWatchStore.instance().entries) { base, local ->
+    }.combine(localWatchStore.get().entries) { base, local ->
         mergeHistory(base, local)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -629,7 +631,7 @@ class UnifiedHistoryViewModel @Inject constructor(
     )
 
     fun delete(item: UnifiedHistoryItem) {
-        LocalWatchStore.instance().forget(SiteCheckIn.dishCode(item.site, item.code))
+        localWatchStore.get().forget(SiteCheckIn.dishCode(item.site, item.code))
         viewModelScope.launch {
             runCatching {
                 when (item.site) {
@@ -673,7 +675,7 @@ class UnifiedHistoryViewModel @Inject constructor(
     }
 
     fun clear(site: SiteType?) {
-        LocalWatchStore.instance().clear(site)
+        localWatchStore.get().clear(site)
         viewModelScope.launch {
             runCatching {
                 if (site == null || site == SiteType.HANIME) DatabaseRepo.WatchHistory.deleteAll()

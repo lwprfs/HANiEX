@@ -37,7 +37,6 @@ import com.yenaly.han1meviewer.util.DownloadRepair
 import com.yenaly.han1meviewer.util.SafFileManager
 import com.yenaly.han1meviewer.util.ImportFailureReason
 import com.yenaly.han1meviewer.util.ImportResult
-import com.yenaly.han1meviewer.util.SafFileManager.instance().scanAndImportHanimeDownloads
 import com.yenaly.han1meviewer.util.application
 import com.yenaly.han1meviewer.util.openDownloadedHanimeVideoLocally
 import com.yenaly.han1meviewer.worker.HanimeDownloadManagerV2

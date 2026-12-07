@@ -57,10 +57,14 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
 import okhttp3.ResponseBody
 import retrofit2.Response
+import dagger.Lazy
 
 @Singleton
 class FapFolderNetworkRepo @Inject constructor(
     private val historyRepo: dagger.Lazy<com.yenaly.han1meviewer.SitesHub.FapFolder.data.local.FapFolderHistoryRepo>,
+    private val fapFolderNetwork: Lazy<FapFolderNetwork>,
+    private val fapFolderSessionCache: Lazy<FapFolderSessionCache>,
+    private val fapFolderSessionGuard: Lazy<FapFolderSessionGuard>,
 ) {
 
 
@@ -71,7 +75,7 @@ class FapFolderNetworkRepo @Inject constructor(
     ): Boolean {
         if (session.loggedIn) return false
         if (session.viewer.username != null) return false
-        return FapFolderNetwork.get().hasAuthCookies()
+        return fapFolderNetwork.get().hasAuthCookies()
     }
 
     private fun readText(response: Response<ResponseBody>): String {
@@ -87,7 +91,7 @@ class FapFolderNetworkRepo @Inject constructor(
     ): Pair<String, com.yenaly.han1meviewer.SitesHub.FapFolder.data.model.FapFolderSessionContext>? {
         delay(FapFolderConstants.SESSION_RECHECK_DELAY_MS)
         PageGetThrottle.await()
-        val response = FapFolderNetwork.get().service.getByUrl(url)
+        val response = fapFolderNetwork.get().service.getByUrl(url)
         val body = readText(response)
         if (!response.isSuccessful || body.isBlank()) return null
         if (FapFolderHtmlUtils.looksLikeCloudflareChallenge(body)) return null
@@ -167,7 +171,7 @@ class FapFolderNetworkRepo @Inject constructor(
         val doc = Jsoup.parse(html, pageUrl)
         val streamRoot = doc.selectFirst("div.js_posts_stream")
         val attrs = FapFolderGroupParser.parseStreamAttrs(doc)
-        val uploads = FapFolderSessionCache.instance().uploadsBase()
+        val uploads = fapFolderSessionCache.get().uploadsBase()
 
         val posts = FapFolderPostParser.parsePostsFromList(
             root = streamRoot ?: doc.body(),
@@ -198,14 +202,14 @@ class FapFolderNetworkRepo @Inject constructor(
     }
 
     private fun basePath(): String = FapFolderConstants.BASE_URL.trimEnd('/')
-    private fun uploadsBase(): String = FapFolderSessionCache.instance().uploadsBase()
+    private fun uploadsBase(): String = fapFolderSessionCache.get().uploadsBase()
 
     fun getPageWithExtras(path: String): Flow<WebsiteState<HomePageBundle>> = flow {
         emit(WebsiteState.Loading)
         val url = basePath() + path
         try {
             PageGetThrottle.await()
-            val response = FapFolderNetwork.get().service.getByUrl(url)
+            val response = fapFolderNetwork.get().service.getByUrl(url)
             var rawBody = readText(response)
             val code = response.code()
             if (!response.isSuccessful || rawBody.isNullOrBlank()) {
@@ -225,7 +229,7 @@ class FapFolderNetworkRepo @Inject constructor(
                 }
             }
             if (sessionLooksDead(session)) {
-                if (FapFolderSessionGuard.instance().recoverAfterDeadSession()) {
+                if (fapFolderSessionGuard.get().recoverAfterDeadSession()) {
                     emit(WebsiteState.Error(IllegalStateException("Signed in again. Please retry.")))
                     return@flow
                 }
@@ -279,7 +283,7 @@ class FapFolderNetworkRepo @Inject constructor(
         val url = basePath() + FapFolderConstants.PATH_SAVED
         try {
             PageGetThrottle.await()
-            val response = FapFolderNetwork.get().service.getByUrl(url)
+            val response = fapFolderNetwork.get().service.getByUrl(url)
             var rawBody = readText(response)
             val code = response.code()
             if (!response.isSuccessful || rawBody.isNullOrBlank()) {
@@ -299,7 +303,7 @@ class FapFolderNetworkRepo @Inject constructor(
                 }
             }
             if (sessionLooksDead(session)) {
-                if (FapFolderSessionGuard.instance().recoverAfterDeadSession()) {
+                if (fapFolderSessionGuard.get().recoverAfterDeadSession()) {
                     emit(WebsiteState.Error(IllegalStateException("Signed in again. Please retry.")))
                     return@flow
                 }
@@ -365,7 +369,7 @@ class FapFolderNetworkRepo @Inject constructor(
             while (true) {
                 attempt++
                 AjaxThrottle.await()
-                val response = FapFolderNetwork.get().service.loadMore(
+                val response = fapFolderNetwork.get().service.loadMore(
                     get = request.get,
                     offset = request.offset,
                     filter = request.filter,
@@ -406,7 +410,7 @@ class FapFolderNetworkRepo @Inject constructor(
                     return@flow
                 }
                 if (parsed.has("callback") && !parsed.isNull("callback")) {
-                    if (FapFolderSessionGuard.instance().recoverAfterDeadSession()) {
+                    if (fapFolderSessionGuard.get().recoverAfterDeadSession()) {
                         emit(PageLoadingState.Error(IllegalStateException("Signed in again. Please retry.")))
                         return@flow
                     }
@@ -439,7 +443,7 @@ class FapFolderNetworkRepo @Inject constructor(
         emit(PageLoadingState.Loading)
         try {
             AjaxThrottle.await()
-            val response = FapFolderNetwork.get().service.filterPosts(
+            val response = fapFolderNetwork.get().service.filterPosts(
                 get = FapFolderConstants.FEED_GET_NEWSFEED,
                 filter = filter,
                 id = id,
@@ -456,7 +460,7 @@ class FapFolderNetworkRepo @Inject constructor(
                 return@flow
             }
             if (parsed.has("callback") && !parsed.isNull("callback")) {
-                if (FapFolderSessionGuard.instance().recoverAfterDeadSession()) {
+                if (fapFolderSessionGuard.get().recoverAfterDeadSession()) {
                     emit(PageLoadingState.Error(IllegalStateException("Signed in again. Please retry.")))
                     return@flow
                 }
@@ -488,7 +492,7 @@ class FapFolderNetworkRepo @Inject constructor(
         val url = basePath() + path
         try {
             PageGetThrottle.await()
-            val response = FapFolderNetwork.get().service.getByUrl(url)
+            val response = fapFolderNetwork.get().service.getByUrl(url)
             var rawBody = readText(response)
             if (!response.isSuccessful || rawBody.isBlank()) {
                 emit(PageLoadingState.Error(IllegalStateException("HTTP ${response.code()}")))
@@ -507,7 +511,7 @@ class FapFolderNetworkRepo @Inject constructor(
                 }
             }
             if (sessionLooksDead(session)) {
-                if (FapFolderSessionGuard.instance().recoverAfterDeadSession()) {
+                if (fapFolderSessionGuard.get().recoverAfterDeadSession()) {
                     emit(PageLoadingState.Error(IllegalStateException("Signed in again. Please retry.")))
                     return@flow
                 }
@@ -687,7 +691,7 @@ class FapFolderNetworkRepo @Inject constructor(
         val url = basePath() + path
         try {
             PageGetThrottle.await()
-            val response = FapFolderNetwork.get().service.getByUrl(url)
+            val response = fapFolderNetwork.get().service.getByUrl(url)
             var rawBody = readText(response)
             if (!response.isSuccessful || rawBody.isBlank()) {
                 emit(errorState(response.code(), rawBody))
@@ -706,7 +710,7 @@ class FapFolderNetworkRepo @Inject constructor(
                 }
             }
             if (sessionLooksDead(session)) {
-                if (FapFolderSessionGuard.instance().recoverAfterDeadSession()) {
+                if (fapFolderSessionGuard.get().recoverAfterDeadSession()) {
                     emit(WebsiteState.Error(IllegalStateException("Signed in again. Please retry.")))
                     return@flow
                 }
@@ -729,7 +733,7 @@ class FapFolderNetworkRepo @Inject constructor(
     fun autocomplete(query: String): Flow<WebsiteState<String>> = flow {
         emit(WebsiteState.Loading)
         try {
-            val response = FapFolderNetwork.get().service.autocompleteSearch(query)
+            val response = fapFolderNetwork.get().service.autocompleteSearch(query)
             val rawBody = readText(response)
             if (!response.isSuccessful || rawBody.isBlank()) {
                 emit(WebsiteState.Error(IllegalStateException("HTTP ${response.code()}")))
@@ -764,7 +768,7 @@ class FapFolderNetworkRepo @Inject constructor(
         emit(WebsiteState.Loading)
         val base = basePath()
         try {
-            val response = FapFolderNetwork.get().service.autocompleteSearch(query)
+            val response = fapFolderNetwork.get().service.autocompleteSearch(query)
             val rawBody = readText(response)
             if (!response.isSuccessful || rawBody.isBlank()) {
                 emit(errorState(response.code(), rawBody))
@@ -800,7 +804,7 @@ class FapFolderNetworkRepo @Inject constructor(
         val url = if (slug.startsWith("http")) slug else basePath() + "/posts/$slug"
         try {
             PageGetThrottle.await()
-            val response = FapFolderNetwork.get().service.getPostUrl(url)
+            val response = fapFolderNetwork.get().service.getPostUrl(url)
 
             var rawBody = readText(response)
             if (!response.isSuccessful || rawBody.isBlank()) {
@@ -824,7 +828,7 @@ class FapFolderNetworkRepo @Inject constructor(
                 }
             }
             if (sessionLooksDead(session)) {
-                if (FapFolderSessionGuard.instance().recoverAfterDeadSession()) {
+                if (fapFolderSessionGuard.get().recoverAfterDeadSession()) {
                     emit(VideoLoadingState.Error(IllegalStateException("Signed in again. Please retry.")))
                     return@flow
                 }
@@ -907,7 +911,7 @@ class FapFolderNetworkRepo @Inject constructor(
                 .header("user-agent", FapFolderConstants.USER_AGENT_FAPFOLDER)
                 .build()
 
-            FapFolderNetwork.get().sharedOkHttpClient
+            fapFolderNetwork.get().sharedOkHttpClient
                 .newBuilder()
                 .followRedirects(false)
                 .followSslRedirects(false)
@@ -926,7 +930,7 @@ class FapFolderNetworkRepo @Inject constructor(
                                 FapFolderHtmlUtils.looksLikeCloudflareChallenge(errBody)
 
                         val isSessionExpired = !isChallenge &&
-                                FapFolderNetwork.get().hasAuthCookies() &&
+                                fapFolderNetwork.get().hasAuthCookies() &&
                                 (code == 401 || code == 200)
                         emit(
                             WebsiteState.Error(
@@ -954,7 +958,7 @@ class FapFolderNetworkRepo @Inject constructor(
         val url = basePath() + "/groups/${slug.trim('/')}"
         try {
             PageGetThrottle.await()
-            val response = FapFolderNetwork.get().service.getGroupUrl(url)
+            val response = fapFolderNetwork.get().service.getGroupUrl(url)
             var rawBody = readText(response)
             if (!response.isSuccessful || rawBody.isBlank()) {
                 emit(
@@ -976,7 +980,7 @@ class FapFolderNetworkRepo @Inject constructor(
                 }
             }
             if (sessionLooksDead(session)) {
-                if (FapFolderSessionGuard.instance().recoverAfterDeadSession()) {
+                if (fapFolderSessionGuard.get().recoverAfterDeadSession()) {
                     emit(VideoLoadingState.Error(IllegalStateException("Signed in again. Please retry.")))
                     return@flow
                 }
@@ -1002,7 +1006,7 @@ class FapFolderNetworkRepo @Inject constructor(
         val url = if (clean.startsWith("http")) clean else basePath() + "/$clean"
         try {
             PageGetThrottle.await()
-            val response = FapFolderNetwork.get().service.getProfileUrl(url)
+            val response = fapFolderNetwork.get().service.getProfileUrl(url)
             var rawBody = readText(response)
             if (!response.isSuccessful || rawBody.isBlank()) {
                 emit(
@@ -1024,7 +1028,7 @@ class FapFolderNetworkRepo @Inject constructor(
                 }
             }
             if (sessionLooksDead(session)) {
-                if (FapFolderSessionGuard.instance().recoverAfterDeadSession()) {
+                if (fapFolderSessionGuard.get().recoverAfterDeadSession()) {
                     emit(VideoLoadingState.Error(IllegalStateException("Signed in again. Please retry.")))
                     return@flow
                 }
@@ -1049,7 +1053,7 @@ class FapFolderNetworkRepo @Inject constructor(
         val url = basePath() + "/photos/${albumId.trim('/')}"
         try {
             PageGetThrottle.await()
-            val response = FapFolderNetwork.get().service.getAlbumUrl(url)
+            val response = fapFolderNetwork.get().service.getAlbumUrl(url)
             var rawBody = readText(response)
             if (!response.isSuccessful || rawBody.isBlank()) {
                 emit(
@@ -1071,7 +1075,7 @@ class FapFolderNetworkRepo @Inject constructor(
                 }
             }
             if (sessionLooksDead(session)) {
-                if (FapFolderSessionGuard.instance().recoverAfterDeadSession()) {
+                if (fapFolderSessionGuard.get().recoverAfterDeadSession()) {
                     emit(VideoLoadingState.Error(IllegalStateException("Signed in again. Please retry.")))
                     return@flow
                 }
@@ -1096,7 +1100,7 @@ class FapFolderNetworkRepo @Inject constructor(
         emit(WebsiteState.Loading)
         try {
             LightboxThrottle.await()
-            val response = FapFolderNetwork.get().service.lightbox(
+            val response = fapFolderNetwork.get().service.lightbox(
                 photoId = photoId.toString(),
                 context = context,
             )
@@ -1117,7 +1121,7 @@ class FapFolderNetworkRepo @Inject constructor(
                 return@flow
             }
             if (parsed.hasCallback) {
-                if (FapFolderSessionGuard.instance().recoverAfterDeadSession()) {
+                if (fapFolderSessionGuard.get().recoverAfterDeadSession()) {
                     emit(WebsiteState.Error(IllegalStateException("Signed in again. Please retry.")))
                     return@flow
                 }
@@ -1154,7 +1158,7 @@ class FapFolderNetworkRepo @Inject constructor(
         emit(PageLoadingState.Loading)
         try {
             AjaxThrottle.await()
-            val response = FapFolderNetwork.get().service.filterComments(
+            val response = fapFolderNetwork.get().service.filterComments(
                 get = filter,
                 id = postId.toString(),
                 offset = page.takeIf { it > 1 },
@@ -1170,7 +1174,7 @@ class FapFolderNetworkRepo @Inject constructor(
                 return@flow
             }
             if (parsed.has("callback") && !parsed.isNull("callback")) {
-                if (FapFolderSessionGuard.instance().recoverAfterDeadSession()) {
+                if (fapFolderSessionGuard.get().recoverAfterDeadSession()) {
                     emit(PageLoadingState.Error(IllegalStateException("Signed in again. Please retry.")))
                     return@flow
                 }
@@ -1216,7 +1220,7 @@ class FapFolderNetworkRepo @Inject constructor(
         emit(PageLoadingState.Loading)
         try {
             AjaxThrottle.await()
-            val response = FapFolderNetwork.get().service.filterComments(
+            val response = fapFolderNetwork.get().service.filterComments(
                 get = FapFolderCommentParser.FILTER_MOST_RECENT,
                 id = commentId.toString(),
                 offset = offset.takeIf { it > 1 },
@@ -1267,7 +1271,7 @@ class FapFolderNetworkRepo @Inject constructor(
                 if (page > 1) "/page/$page/" else ""
         try {
             PageGetThrottle.await()
-            val response = FapFolderNetwork.get().service.getByUrl(url)
+            val response = fapFolderNetwork.get().service.getByUrl(url)
             var rawBody = readText(response)
             if (!response.isSuccessful || rawBody.isBlank()) {
                 emit(PageLoadingState.Error(IllegalStateException("HTTP ${response.code()}")))
@@ -1282,7 +1286,7 @@ class FapFolderNetworkRepo @Inject constructor(
                 }
             }
             if (sessionLooksDead(session)) {
-                if (FapFolderSessionGuard.instance().recoverAfterDeadSession()) {
+                if (fapFolderSessionGuard.get().recoverAfterDeadSession()) {
                     emit(PageLoadingState.Error(IllegalStateException("Signed in again. Please retry.")))
                     return@flow
                 }
@@ -1325,7 +1329,7 @@ class FapFolderNetworkRepo @Inject constructor(
         val url = basePath() + "/$clean/groups"
         try {
             PageGetThrottle.await()
-            val response = FapFolderNetwork.get().service.getByUrl(url)
+            val response = fapFolderNetwork.get().service.getByUrl(url)
             var rawBody = readText(response)
             if (!response.isSuccessful || rawBody.isBlank()) {
                 emit(
@@ -1347,7 +1351,7 @@ class FapFolderNetworkRepo @Inject constructor(
                 }
             }
             if (sessionLooksDead(session)) {
-                if (FapFolderSessionGuard.instance().recoverAfterDeadSession()) {
+                if (fapFolderSessionGuard.get().recoverAfterDeadSession()) {
                     emit(VideoLoadingState.Error(IllegalStateException("Signed in again. Please retry.")))
                     return@flow
                 }
@@ -1375,7 +1379,7 @@ class FapFolderNetworkRepo @Inject constructor(
         }
         try {
             AjaxThrottle.await()
-            val response = FapFolderNetwork.get().service.loadMore(
+            val response = fapFolderNetwork.get().service.loadMore(
                 get = "profile_groups",
                 offset = offset,
                 filter = null,
@@ -1398,7 +1402,7 @@ class FapFolderNetworkRepo @Inject constructor(
                 return@flow
             }
             if (parsed.has("callback") && !parsed.isNull("callback")) {
-                if (FapFolderSessionGuard.instance().recoverAfterDeadSession()) {
+                if (fapFolderSessionGuard.get().recoverAfterDeadSession()) {
                     emit(PageLoadingState.Error(IllegalStateException("Signed in again. Please retry.")))
                     return@flow
                 }
@@ -1433,7 +1437,7 @@ class FapFolderNetworkRepo @Inject constructor(
     ): Flow<WebsiteState<Unit>> = flow {
         emit(WebsiteState.Loading)
         try {
-            val response = FapFolderNetwork.get().service.react(
+            val response = fapFolderNetwork.get().service.react(
                 action = action,
                 id = postId.toString(),
                 reaction = reaction,
@@ -1472,7 +1476,7 @@ class FapFolderNetworkRepo @Inject constructor(
     ): Flow<WebsiteState<Unit>> = flow {
         emit(WebsiteState.Loading)
         try {
-            val response = FapFolderNetwork.get().service.react(
+            val response = fapFolderNetwork.get().service.react(
                 action = action,
                 id = commentId.toString(),
                 reaction = reaction,
@@ -1507,7 +1511,7 @@ class FapFolderNetworkRepo @Inject constructor(
     fun joinGroup(groupId: Long): Flow<WebsiteState<Unit>> = flow {
         emit(WebsiteState.Loading)
         try {
-            val response = FapFolderNetwork.get().service.connectAction(
+            val response = fapFolderNetwork.get().service.connectAction(
                 action = FapFolderConstants.GROUP_ACTION_JOIN,
                 id = groupId.toString(),
             )
@@ -1537,7 +1541,7 @@ class FapFolderNetworkRepo @Inject constructor(
     fun leaveGroup(groupId: Long): Flow<WebsiteState<Unit>> = flow {
         emit(WebsiteState.Loading)
         try {
-            val response = FapFolderNetwork.get().service.connectAction(
+            val response = fapFolderNetwork.get().service.connectAction(
                 action = FapFolderConstants.GROUP_ACTION_LEAVE,
                 id = groupId.toString(),
             )
@@ -1558,7 +1562,7 @@ class FapFolderNetworkRepo @Inject constructor(
     fun followUser(uid: Long): Flow<WebsiteState<Unit>> = flow {
         emit(WebsiteState.Loading)
         try {
-            val response = FapFolderNetwork.get().service.connectAction(
+            val response = fapFolderNetwork.get().service.connectAction(
                 action = FapFolderConstants.FOLLOW_ACTION_FOLLOW,
                 id = uid.toString(),
             )
@@ -1579,7 +1583,7 @@ class FapFolderNetworkRepo @Inject constructor(
     fun unfollowUser(uid: Long): Flow<WebsiteState<Unit>> = flow {
         emit(WebsiteState.Loading)
         try {
-            val response = FapFolderNetwork.get().service.connectAction(
+            val response = fapFolderNetwork.get().service.connectAction(
                 action = FapFolderConstants.FOLLOW_ACTION_UNFOLLOW,
                 id = uid.toString(),
             )
@@ -1603,7 +1607,7 @@ class FapFolderNetworkRepo @Inject constructor(
     ): Flow<WebsiteState<FapFolderComment>> = flow {
         emit(WebsiteState.Loading)
         try {
-            val response = FapFolderNetwork.get().service.postComment(
+            val response = fapFolderNetwork.get().service.postComment(
                 handle = "post",
                 id = postId.toString(),
                 message = message,
@@ -1615,7 +1619,7 @@ class FapFolderNetworkRepo @Inject constructor(
             }
             val parsed = runCatching { JSONObject(rawBody) }.getOrNull()
             if (parsed != null && parsed.has("callback") && !parsed.isNull("callback")) {
-                if (FapFolderSessionGuard.instance().recoverAfterDeadSession()) {
+                if (fapFolderSessionGuard.get().recoverAfterDeadSession()) {
                     emit(WebsiteState.Error(IllegalStateException("Signed in again. Please retry.")))
                     return@flow
                 }

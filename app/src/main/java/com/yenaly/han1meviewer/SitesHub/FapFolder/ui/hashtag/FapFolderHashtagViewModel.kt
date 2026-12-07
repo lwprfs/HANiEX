@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 data class FapFolderHashtagUiState(
     val normalisedTag: String = "",
@@ -37,7 +38,10 @@ data class FapFolderHashtagUiState(
 )
 
 @HiltViewModel
-class FapFolderHashtagViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
+class FapFolderHashtagViewModel @Inject constructor(
+    @ApplicationContext private val application: Context,
+    private val fapFolderNetworkRepo: Lazy<FapFolderNetworkRepo>,
+) : ViewModel() {
 
     companion object {
         private const val TAG = "FapFolderHashtagVM"
@@ -76,7 +80,7 @@ class FapFolderHashtagViewModel @Inject constructor(@ApplicationContext private 
         }
 
         firstJob = viewModelScope.launch {
-            FapFolderNetworkRepo.instance().getSearchPage(
+            fapFolderNetworkRepo.get().getSearchPage(
                 query = normalised,
                 isHashtag = true,
                 tab = FapFolderSearchTab.POSTS,
@@ -125,7 +129,7 @@ class FapFolderHashtagViewModel @Inject constructor(@ApplicationContext private 
                 hashtag = true,
             )
 
-            FapFolderNetworkRepo.instance().loadMore(request).collect { pageState ->
+            fapFolderNetworkRepo.get().loadMore(request).collect { pageState ->
                 when (pageState) {
                     is PageLoadingState.Loading -> Unit
 

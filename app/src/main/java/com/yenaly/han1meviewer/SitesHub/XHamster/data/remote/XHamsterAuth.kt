@@ -24,17 +24,19 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
+import dagger.Lazy
 
 @Singleton
 class XHamsterAuth @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val xHamsterNetwork: Lazy<XHamsterNetwork>,
 ) {
 
 
     private val sp get() = Preferences.preferenceSp
 
     val isLoggedIn: Boolean
-        get() = cachedUser() != null && XHamsterNetwork.get().hasAuthCookies()
+        get() = cachedUser() != null && xHamsterNetwork.get().hasAuthCookies()
 
     fun cachedUser(): XHamsterUser? {
         val raw = runCatching { sp.getString(KEY_USER, null) }.getOrNull() ?: return null
@@ -56,7 +58,7 @@ class XHamsterAuth @Inject constructor(
     suspend fun login(username: String, password: String): Result<XHamsterUser> =
         withContext(Dispatchers.IO) {
             runCatching {
-                val client = XHamsterNetwork.get().sharedOkHttpClient
+                val client = xHamsterNetwork.get().sharedOkHttpClient
                 val base = XHamsterConstants.BASE_URL
                 val loginPage = "$base/login?source=menuSignup"
 
@@ -111,7 +113,7 @@ class XHamsterAuth @Inject constructor(
 
     suspend fun fetchCurrentUser(): Result<XHamsterUser?> = withContext(Dispatchers.IO) {
         runCatching {
-            val client = XHamsterNetwork.get().sharedOkHttpClient
+            val client = xHamsterNetwork.get().sharedOkHttpClient
             val html = client.newCall(Request.Builder().url("${XHamsterConstants.BASE_URL}/").build())
                 .execute().use { response ->
                     if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
@@ -126,7 +128,7 @@ class XHamsterAuth @Inject constructor(
         val result = fetchCurrentUser()
         val user = result.getOrNull()
         if (result.isSuccess && user == null) {
-            XHamsterNetwork.get().clearLoginCookies()
+            xHamsterNetwork.get().clearLoginCookies()
             cache(null)
             com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterSession.instance().bump()
             return null
@@ -140,9 +142,9 @@ class XHamsterAuth @Inject constructor(
             val request = Request.Builder()
                 .url("${XHamsterConstants.BASE_URL}/logout?yes")
                 .build()
-            XHamsterNetwork.get().sharedOkHttpClient.newCall(request).execute().close()
+            xHamsterNetwork.get().sharedOkHttpClient.newCall(request).execute().close()
         }
-        XHamsterNetwork.get().clearLoginCookies()
+        xHamsterNetwork.get().clearLoginCookies()
         cache(null)
         com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterSession.instance().bump()
     }

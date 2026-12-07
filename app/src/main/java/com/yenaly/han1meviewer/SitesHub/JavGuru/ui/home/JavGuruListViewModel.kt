@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 sealed interface JavGuruSource {
     data class Listing(val path: String, val sort: String = "") : JavGuruSource
@@ -28,7 +29,9 @@ data class JavGuruListUiState(
 )
 
 @HiltViewModel
-class JavGuruListViewModel @Inject constructor() : ViewModel() {
+class JavGuruListViewModel @Inject constructor(
+    private val javGuruRepo: Lazy<JavGuruRepo>,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(JavGuruListUiState())
     val state: StateFlow<JavGuruListUiState> = _state.asStateFlow()
@@ -87,7 +90,7 @@ class JavGuruListViewModel @Inject constructor() : ViewModel() {
     }
 
     private suspend fun fetch(src: JavGuruSource, page: Int): Result<JavGuruListPage> = when (src) {
-        is JavGuruSource.Listing -> JavGuruRepo.instance().listing(src.path, page, src.sort)
-        is JavGuruSource.Search -> JavGuruRepo.instance().search(src.query, page)
+        is JavGuruSource.Listing -> javGuruRepo.get().listing(src.path, page, src.sort)
+        is JavGuruSource.Search -> javGuruRepo.get().search(src.query, page)
     }
 }

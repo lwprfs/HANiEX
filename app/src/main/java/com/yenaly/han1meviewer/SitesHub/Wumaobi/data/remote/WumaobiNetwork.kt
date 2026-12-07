@@ -16,14 +16,13 @@ import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import java.util.concurrent.TimeUnit
+import dagger.Lazy
 
 @Singleton
 class WumaobiNetwork @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val wumaobiAuth: Lazy<WumaobiAuth>,
 ) {
-
-    const val HEADER_SORT = "X-Wmb-Sort"
-    const val HEADER_CATEGORY_SORT = "X-Wmb-Category-Sort"
 
     private val sortCookieInterceptor = Interceptor { chain ->
         val request = chain.request()
@@ -122,10 +121,13 @@ class WumaobiNetwork @Inject constructor(
     fun rebuildNetwork() {
         _service = null
         _client = null
-        runCatching { WumaobiAuth.instance().reload() }
+        runCatching { wumaobiAuth.get().reload() }
     }
 
     companion object {
+        const val HEADER_SORT = "X-Wmb-Sort"
+        const val HEADER_CATEGORY_SORT = "X-Wmb-Category-Sort"
+
         /** Legacy static access for callers that cannot be injected yet. */
         fun get(): WumaobiNetwork = SiteNetworkEntryPoint.get(applicationContext).wumaobiNetwork()
     }

@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 sealed interface RouVideoSource {
 
@@ -62,7 +63,11 @@ data class RouVideoListUiState(
 )
 
 @HiltViewModel
-class RouVideoListViewModel @Inject constructor() : ViewModel() {
+class RouVideoListViewModel @Inject constructor(
+    private val rouVideoAccountRepo: Lazy<RouVideoAccountRepo>,
+    private val rouVideoAuth: Lazy<RouVideoAuth>,
+    private val rouVideoRepo: Lazy<RouVideoRepo>,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(RouVideoListUiState())
     val state: StateFlow<RouVideoListUiState> = _state.asStateFlow()
@@ -122,7 +127,7 @@ class RouVideoListViewModel @Inject constructor() : ViewModel() {
 
     private fun failureState(e: Throwable): RouVideoListUiState {
         val signedOut = e is RouVideoNotSignedInException
-        if (signedOut) RouVideoAuth.instance().onSessionRejected()
+        if (signedOut) rouVideoAuth.get().onSessionRejected()
         return RouVideoListUiState(
             error = e.message ?: e.javaClass.simpleName,
             needsSignIn = signedOut,
@@ -130,27 +135,27 @@ class RouVideoListViewModel @Inject constructor() : ViewModel() {
     }
 
     private suspend fun accountId(): String? {
-        RouVideoAuth.instance().user?.id?.let { return it }
-        if (!RouVideoAuth.instance().isLoggedIn) return null
-        RouVideoAuth.instance().refresh()
-        return RouVideoAuth.instance().user?.id
+        rouVideoAuth.get().user?.id?.let { return it }
+        if (!rouVideoAuth.get().isLoggedIn) return null
+        rouVideoAuth.get().refresh()
+        return rouVideoAuth.get().user?.id
     }
 
     private suspend fun fetch(src: RouVideoSource, page: Int): Result<RouVideoListPage> =
         when (src) {
-            is RouVideoSource.Library -> RouVideoRepo.instance().library(src.sort, page)
-            is RouVideoSource.Tag -> RouVideoRepo.instance().tag(src.tag, src.sort, page)
+            is RouVideoSource.Library -> rouVideoRepo.get().library(src.sort, page)
+            is RouVideoSource.Tag -> rouVideoRepo.get().tag(src.tag, src.sort, page)
             is RouVideoSource.Search ->
-                RouVideoRepo.instance().search(src.query, src.tag, src.sort, page, src.series)
+                rouVideoRepo.get().search(src.query, src.tag, src.sort, page, src.series)
 
-            is RouVideoSource.Series -> RouVideoRepo.instance().series(src.tag, src.filter, src.sort, page)
+            is RouVideoSource.Series -> rouVideoRepo.get().series(src.tag, src.filter, src.sort, page)
 
             is RouVideoSource.Favorites -> accountId()
-                ?.let { RouVideoAccountRepo.instance().favorites(it, src.order, page) }
+                ?.let { rouVideoAccountRepo.get().favorites(it, src.order, page) }
                 ?: Result.failure(RouVideoNotSignedInException())
 
             is RouVideoSource.CloudHistory -> accountId()
-                ?.let { RouVideoAccountRepo.instance().history(it, page) }
+                ?.let { rouVideoAccountRepo.get().history(it, page) }
                 ?: Result.failure(RouVideoNotSignedInException())
         }
 }

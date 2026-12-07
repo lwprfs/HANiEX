@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 data class OnAirChatUiState(
     val messages: List<OnAirChatMessage> = emptyList(),
@@ -29,7 +30,10 @@ data class OnAirChatUiState(
 )
 
 @HiltViewModel
-class OnAirChatViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
+class OnAirChatViewModel @Inject constructor(
+    @ApplicationContext private val application: Context,
+    private val onAirChatRepo: Lazy<OnAirChatRepo>,
+) : ViewModel() {
 
     companion object {
         private const val TAG = "OnAirChatViewModel"
@@ -55,7 +59,7 @@ class OnAirChatViewModel @Inject constructor(@ApplicationContext private val app
                     loadError = null,
                 )
             }
-            val result = OnAirChatRepo.instance().fetchChatPage(1)
+            val result = onAirChatRepo.get().fetchChatPage(1)
             result.onSuccess { page ->
                 _uiState.update {
                     it.copy(
@@ -87,7 +91,7 @@ class OnAirChatViewModel @Inject constructor(@ApplicationContext private val app
         sendJob?.cancel()
         sendJob = viewModelScope.launch {
             _uiState.update { it.copy(isSending = true, sendError = null) }
-            when (val result = OnAirChatRepo.instance().postChatMessage(trimmed)) {
+            when (val result = onAirChatRepo.get().postChatMessage(trimmed)) {
                 is OnAirChatRepo.ChatPostResult.Success -> {
                     _uiState.update { it.copy(isSending = false, sendError = null) }
                     refresh(initial = false)

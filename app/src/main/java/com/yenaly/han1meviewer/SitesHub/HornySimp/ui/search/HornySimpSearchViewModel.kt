@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 data class HornySimpSuggestUiState(
     val forQuery: String = "",
@@ -21,7 +22,9 @@ data class HornySimpSuggestUiState(
 )
 
 @HiltViewModel
-class HornySimpSearchViewModel @Inject constructor() : ViewModel() {
+class HornySimpSearchViewModel @Inject constructor(
+    private val hornySimpRepo: Lazy<HornySimpRepo>,
+) : ViewModel() {
 
     private val _typing = MutableStateFlow(HornySimpSuggestUiState())
     val typing: StateFlow<HornySimpSuggestUiState> = _typing.asStateFlow()
@@ -42,7 +45,7 @@ class HornySimpSearchViewModel @Inject constructor() : ViewModel() {
         _typing.value = _typing.value.copy(forQuery = q, isLoading = true)
         typingJob = viewModelScope.launch {
             delay(DEBOUNCE_MS)
-            val items = HornySimpRepo.instance().suggest(q).getOrDefault(emptyList())
+            val items = hornySimpRepo.get().suggest(q).getOrDefault(emptyList())
             _typing.value = HornySimpSuggestUiState(forQuery = q, items = items)
         }
     }
@@ -62,7 +65,7 @@ class HornySimpSearchViewModel @Inject constructor() : ViewModel() {
         }
         _related.value = HornySimpSuggestUiState(forQuery = q, isLoading = true)
         relatedJob = viewModelScope.launch {
-            val items = HornySimpRepo.instance().suggest(q).getOrDefault(emptyList())
+            val items = hornySimpRepo.get().suggest(q).getOrDefault(emptyList())
             _related.value = HornySimpSuggestUiState(forQuery = q, items = items)
         }
     }

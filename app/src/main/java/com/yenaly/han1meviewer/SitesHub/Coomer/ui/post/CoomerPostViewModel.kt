@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 typealias CoomerPlayerState = SitePlayerState
 
@@ -28,6 +29,7 @@ sealed interface CoomerDetailState {
 @HiltViewModel
 class CoomerPostViewModel @Inject constructor(
     private val coomerHistoryRepo: CoomerHistoryRepo,
+    private val coomerRepo: Lazy<CoomerRepo>,
 ) : ViewModel() {
 
     private companion object {
@@ -59,7 +61,7 @@ class CoomerPostViewModel @Inject constructor(
             it.copy(url = "", quality = "", qualityOptions = emptyMap(), isReady = false, isPlaying = false)
         }
         loadJob = viewModelScope.launch {
-            CoomerRepo.instance().detail(slug)
+            coomerRepo.get().detail(slug)
                 .onSuccess { detail ->
                     _detailState.value = CoomerDetailState.Success(detail)
                     runCatching {

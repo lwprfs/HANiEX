@@ -3,8 +3,6 @@ package com.yenaly.han1meviewer.SitesHub.XHamster.data.remote
 
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
-import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterConstants
 import com.yenaly.han1meviewer.SitesHub.XHamster.data.model.XHamsterDetail
 import com.yenaly.han1meviewer.SitesHub.XHamster.data.model.XHamsterStream
@@ -15,9 +13,12 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import okhttp3.Request
 import java.net.URI
+import dagger.Lazy
 
 @Singleton
-class XHamsterStreamResolver @Inject constructor() {
+class XHamsterStreamResolver @Inject constructor(
+    private val xHamsterNetwork: Lazy<XHamsterNetwork>,
+) {
 
 
     private val HEIGHT = Regex("""(\d{3,4})""")
@@ -73,7 +74,7 @@ class XHamsterStreamResolver @Inject constructor() {
 
     private fun get(url: String): String? = runCatching {
         val request = Request.Builder().url(url).build()
-        XHamsterNetwork.get().streamClient.newCall(request).execute().use { response ->
+        xHamsterNetwork.get().streamClient.newCall(request).execute().use { response ->
             if (response.isSuccessful) response.body.string() else null
         }
     }.getOrNull()
@@ -111,11 +112,9 @@ class XHamsterStreamResolver @Inject constructor() {
         }
         return listOf(auto) + variants.distinctBy { it.url }
     }
-}
 
     companion object {
-    const val AUTO = "Auto"
-        /** Legacy static access for callers that cannot be injected yet. */
-        fun instance(): XHamsterStreamResolver = SiteObjectsEntryPoint.get(applicationContext).xHamsterStreamResolver()
+        const val AUTO = "Auto"
     }
+}
 

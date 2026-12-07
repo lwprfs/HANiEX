@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 data class HornySimpModelsUiState(
     val items: List<HornySimpModelCard> = emptyList(),
@@ -22,7 +23,9 @@ data class HornySimpModelsUiState(
 )
 
 @HiltViewModel
-class HornySimpModelsViewModel @Inject constructor() : ViewModel() {
+class HornySimpModelsViewModel @Inject constructor(
+    private val hornySimpRepo: Lazy<HornySimpRepo>,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(HornySimpModelsUiState())
     val state: StateFlow<HornySimpModelsUiState> = _state.asStateFlow()
@@ -42,7 +45,7 @@ class HornySimpModelsViewModel @Inject constructor() : ViewModel() {
         job?.cancel()
         _state.value = HornySimpModelsUiState(isLoading = true)
         job = viewModelScope.launch {
-            HornySimpRepo.instance().models(1, letter, query)
+            hornySimpRepo.get().models(1, letter, query)
                 .onSuccess {
                     _state.value = HornySimpModelsUiState(
                         items = it.items,
@@ -63,7 +66,7 @@ class HornySimpModelsViewModel @Inject constructor() : ViewModel() {
         _state.update { it.copy(isLoadingMore = true) }
         job = viewModelScope.launch {
             val next = page + 1
-            HornySimpRepo.instance().models(next, letter, query)
+            hornySimpRepo.get().models(next, letter, query)
                 .onSuccess { result ->
                     page = next
                     _state.update { old ->

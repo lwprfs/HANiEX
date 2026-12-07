@@ -24,11 +24,13 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 @HiltViewModel
 class StrawberrySearchViewModel @Inject constructor(
     @ApplicationContext private val application: Context,
     private val savedStateHandle: SavedStateHandle,
+    private val strawberryNetworkRepo: Lazy<StrawberryNetworkRepo>,
 ) : ViewModel() {
 
     private val _query = MutableStateFlow(savedStateHandle.get<String>("q") ?: "")
@@ -168,7 +170,7 @@ class StrawberrySearchViewModel @Inject constructor(
 
         searchJob = viewModelScope.launch {
             if (!tag.isNullOrBlank()) {
-                StrawberryNetworkRepo.instance().getTagPage(
+                strawberryNetworkRepo.get().getTagPage(
                     tagName = tag,
                     page = page,
                     query = q.takeIf { it.isNotBlank() },
@@ -178,7 +180,7 @@ class StrawberrySearchViewModel @Inject constructor(
                     sort = _sort.value,
                 ).collect { s -> handleState(s, page) }
             } else {
-                StrawberryNetworkRepo.instance().searchVideos(
+                strawberryNetworkRepo.get().searchVideos(
                     page = page,
                     query = q,
                     field = _field.value,
@@ -202,7 +204,7 @@ class StrawberrySearchViewModel @Inject constructor(
         _isLoadingMore.value = true
         searchJob = viewModelScope.launch {
             if (!tag.isNullOrBlank()) {
-                StrawberryNetworkRepo.instance().getTagPage(
+                strawberryNetworkRepo.get().getTagPage(
                     tagName = tag,
                     page = next,
                     query = q.takeIf { it.isNotBlank() },
@@ -212,7 +214,7 @@ class StrawberrySearchViewModel @Inject constructor(
                     sort = _sort.value,
                 ).collect { s -> handleState(s, next) }
             } else {
-                StrawberryNetworkRepo.instance().searchVideos(
+                strawberryNetworkRepo.get().searchVideos(
                     page = next,
                     query = q,
                     field = _field.value,

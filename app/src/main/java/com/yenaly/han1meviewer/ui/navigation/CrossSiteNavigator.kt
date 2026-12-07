@@ -27,6 +27,7 @@ import java.io.IOException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.util.concurrent.TimeUnit
+import dagger.Lazy
 
 data class PendingVideoOpen(
     val site: SiteType,
@@ -39,7 +40,9 @@ data class PendingVideoOpen(
 )
 
 @Singleton
-class CrossSiteNavigator @Inject constructor() {
+class CrossSiteNavigator @Inject constructor(
+    private val onAirTorChecker: Lazy<OnAirTorChecker>,
+) {
 
     sealed interface Validation {
         data object Ok : Validation
@@ -105,7 +108,7 @@ class CrossSiteNavigator @Inject constructor() {
     }
 
     private suspend fun validateOnAir(): Validation {
-        val tor = OnAirTorChecker.instance().check()
+        val tor = onAirTorChecker.get().check()
         if (tor.isTorExit) return Validation.Ok
         val message = when (tor.failure) {
             TorFailure.Timeout ->

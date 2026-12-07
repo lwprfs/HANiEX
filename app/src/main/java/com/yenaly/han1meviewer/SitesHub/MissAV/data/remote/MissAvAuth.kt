@@ -17,11 +17,14 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.json.JSONObject
+import dagger.Lazy
 
 class MissAvAuthException(message: String) : Exception(message)
 
 @Singleton
-class MissAvAuth @Inject constructor() {
+class MissAvAuth @Inject constructor(
+    private val missAvNetwork: Lazy<MissAvNetwork>,
+) {
 
 
     private val _user = MutableStateFlow<MissAvUser?>(null)
@@ -71,7 +74,7 @@ class MissAvAuth @Inject constructor() {
         withContext(Dispatchers.IO) {
             runCatching {
                 ensureRestored()
-                val service = MissAvNetwork.get().missAvService
+                val service = missAvNetwork.get().missAvService
                 val host = base().toHttpUrl().host
 
                 if (MissAvCookieJar.xsrfToken(host) == null) {

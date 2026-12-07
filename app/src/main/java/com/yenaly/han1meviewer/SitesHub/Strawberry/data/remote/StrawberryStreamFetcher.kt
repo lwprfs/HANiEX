@@ -15,9 +15,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.Request
 import org.jsoup.Jsoup
+import dagger.Lazy
 
 @Singleton
-class StrawberryStreamFetcher @Inject constructor() {
+class StrawberryStreamFetcher @Inject constructor(
+    private val strawberryCookieManager: Lazy<StrawberryCookieManager>,
+    private val strawberryDailyViewLimit: Lazy<StrawberryDailyViewLimit>,
+    private val strawberryNetwork: Lazy<StrawberryNetwork>,
+) {
 
 
     private val streamQualityRegex = Regex("""/streamq/\d+/(\d+)""")
@@ -37,19 +42,19 @@ class StrawberryStreamFetcher @Inject constructor() {
     private suspend fun fetchOnce(videoId: String, quality: String): StreamResult? {
         return try {
             val pageQuality = StrawberryQuality.pageQuality(quality)
-            val response = StrawberryNetwork.get().service.getWatchPage(
+            val response = strawberryNetwork.get().service.getWatchPage(
                 videoId = videoId,
                 quality = pageQuality,
             )
             if (response.code() == 404) return null
             val html = response.body()?.string().orEmpty()
             if (html.isBlank()) return null
-            if (StrawberryDailyViewLimit.instance().isLimitPage(html)) {
+            if (strawberryDailyViewLimit.get().isLimitPage(html)) {
                 Log.w(TAG, "daily 15-view limit page returned for ${videoId.logId()}; stopping stream extraction")
                 throw StrawberryDailyViewLimitException()
             }
 
-            val base = StrawberryNetwork.get().baseUrl
+            val base = strawberryNetwork.get().baseUrl
             val watchUrl = base.trimEnd('/') + "/file" + videoId +
                     "?quality=" + pageQuality
 
@@ -139,8 +144,8 @@ class StrawberryStreamFetcher @Inject constructor() {
             return@withContext true
         }
         runCatching {
-            val base = StrawberryNetwork.get().baseUrl
-            val cookie = StrawberryCookieManager.instance().cookiesRaw
+            val base = strawberryNetwork.get().baseUrl
+            val cookie = strawberryCookieManager.get().cookiesRaw
             val req = Request.Builder()
                 .url(url)
                 .get()
@@ -154,7 +159,7 @@ class StrawberryStreamFetcher @Inject constructor() {
                 )
                 .apply { if (cookie.isNotBlank()) header("Cookie", cookie) }
                 .build()
-            StrawberryNetwork.get().sharedOkHttpClient.newCall(req).execute().use { resp ->
+            strawberryNetwork.get().sharedOkHttpClient.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) return@use false
 
                 val ctype = resp.header("Content-Type").orEmpty().lowercase()

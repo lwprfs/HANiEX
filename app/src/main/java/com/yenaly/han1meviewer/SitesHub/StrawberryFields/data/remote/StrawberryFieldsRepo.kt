@@ -15,9 +15,12 @@ import okhttp3.FormBody
 import okhttp3.Request
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
+import dagger.Lazy
 
 @Singleton
-class StrawberryFieldsRepo @Inject constructor() {
+class StrawberryFieldsRepo @Inject constructor(
+    private val strawberryFieldsNetwork: Lazy<StrawberryFieldsNetwork>,
+) {
 
     private val detailCache = object : LinkedHashMap<String, StrawberryFieldsDetail>(8, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, StrawberryFieldsDetail>?) =
@@ -27,7 +30,7 @@ class StrawberryFieldsRepo @Inject constructor() {
     private val covers = ConcurrentHashMap<String, String>()
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
-        val response = StrawberryFieldsNetwork.get().service.get(url)
+        val response = strawberryFieldsNetwork.get().service.get(url)
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
         response.body()?.string().orEmpty()
     }
@@ -44,7 +47,7 @@ class StrawberryFieldsRepo @Inject constructor() {
                 .header("Referer", pageUrl)
                 .post(body)
                 .build()
-            StrawberryFieldsNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
+            strawberryFieldsNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
                 if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}")
                 resp.body.string()
             }

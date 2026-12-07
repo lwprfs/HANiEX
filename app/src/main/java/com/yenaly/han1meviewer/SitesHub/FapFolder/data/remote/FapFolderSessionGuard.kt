@@ -15,11 +15,14 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import dagger.Lazy
 
 @Singleton
-class FapFolderCredentialStore @Inject constructor() {
+class FapFolderCredentialStore @Inject constructor(
+    private val fapFolderSecurePrefs: Lazy<FapFolderSecurePrefs>,
+) {
 
-    fun canStore(): Boolean = FapFolderSecurePrefs.instance().isEncrypted
+    fun canStore(): Boolean = fapFolderSecurePrefs.get().isEncrypted
 
     fun save(username: String, password: String): Boolean {
         if (username.isBlank() || password.isEmpty()) return false
@@ -27,7 +30,7 @@ class FapFolderCredentialStore @Inject constructor() {
             clear()
             return false
         }
-        FapFolderSecurePrefs.instance().instance.edit(commit = true) {
+        fapFolderSecurePrefs.get().instance.edit(commit = true) {
             putString(KEY_USER, username.trim())
             putString(KEY_PASS, password)
             remove(KEY_REJECTED)
@@ -37,7 +40,7 @@ class FapFolderCredentialStore @Inject constructor() {
 
     fun load(): Pair<String, String>? {
         if (!canStore()) return null
-        val prefs = FapFolderSecurePrefs.instance().instance
+        val prefs = fapFolderSecurePrefs.get().instance
         if (prefs.getBoolean(KEY_REJECTED, false)) return null
         val user = prefs.getString(KEY_USER, null)?.takeIf { it.isNotBlank() } ?: return null
         val pass = prefs.getString(KEY_PASS, null)?.takeIf { it.isNotEmpty() } ?: return null
@@ -48,12 +51,12 @@ class FapFolderCredentialStore @Inject constructor() {
 
     internal fun markRejected() {
         if (!canStore()) return
-        FapFolderSecurePrefs.instance().instance.edit(commit = true) { putBoolean(KEY_REJECTED, true) }
+        fapFolderSecurePrefs.get().instance.edit(commit = true) { putBoolean(KEY_REJECTED, true) }
     }
 
     fun clear() {
         runCatching {
-            FapFolderSecurePrefs.instance().instance.edit(commit = true) {
+            fapFolderSecurePrefs.get().instance.edit(commit = true) {
                 remove(KEY_USER)
                 remove(KEY_PASS)
                 remove(KEY_REJECTED)
@@ -93,7 +96,11 @@ sealed interface FapFolderGuardResult {
 }
 
 @Singleton
-class FapFolderSessionGuard @Inject constructor() {
+class FapFolderSessionGuard @Inject constructor(
+    private val fapFolderAuthRepo: Lazy<FapFolderAuthRepo>,
+    private val fapFolderNetwork: Lazy<FapFolderNetwork>,
+    private val fapFolderSessionCache: Lazy<FapFolderSessionCache>,
+) {
 
     private val mutex = Mutex()
 
@@ -114,12 +121,12 @@ class FapFolderSessionGuard @Inject constructor() {
         mutex.withLock {
 
             if (System.currentTimeMillis() - lastReSignInOkAt < RECENT_RESIGNIN_WINDOW_MS &&
-                FapFolderNetwork.get().hasAuthCookies()
+                fapFolderNetwork.get().hasAuthCookies()
             ) {
                 return@withLock true
             }
             val result = runCatching {
-                validateLocked(FapFolderNetwork.get().context(), allowAutoLogin = true)
+                validateLocked(fapFolderNetwork.get().context(), allowAutoLogin = true)
             }.getOrNull()
             result is FapFolderGuardResult.Valid && result.reSignedIn
         }
@@ -129,7 +136,7 @@ class FapFolderSessionGuard @Inject constructor() {
         context: Context,
         allowAutoLogin: Boolean,
     ): FapFolderGuardResult {
-        val first = FapFolderAuthRepo.instance().probe(context).first()
+        val first = fapFolderAuthRepo.get().probe(context).first()
         if (first.ok) return FapFolderGuardResult.Valid(first)
 
         when (first.failure) {
@@ -141,8 +148,8 @@ class FapFolderSessionGuard @Inject constructor() {
 
         if (first.failure == FapFolderProbeFailure.SessionExpired) {
             Log.d(TAG, "session dead, clearing auth cookies (Cloudflare cookies kept)")
-            FapFolderNetwork.get().clearAuthCookies()
-            FapFolderSessionCache.instance().clear()
+            fapFolderNetwork.get().clearAuthCookies()
+            fapFolderSessionCache.get().clear()
         }
 
         if (!allowAutoLogin) return FapFolderGuardResult.NeedsManualLogin(deadMessage)
@@ -154,14 +161,14 @@ class FapFolderSessionGuard @Inject constructor() {
             return FapFolderGuardResult.NeedsManualLogin(deadMessage)
         }
 
-        val login = FapFolderAuthRepo.instance().login(credentials.first, credentials.second, remember = true)
+        val login = fapFolderAuthRepo.get().login(credentials.first, credentials.second, remember = true)
             .toList()
             .firstOrNull()
             ?: FapFolderAuthResult.NetworkError(IllegalStateException("No login response"))
 
         return when (login) {
             is FapFolderAuthResult.Success -> {
-                val second = FapFolderAuthRepo.instance().probe(context).first()
+                val second = fapFolderAuthRepo.get().probe(context).first()
                 when {
                     second.ok -> {
                         lastReSignInOkAt = System.currentTimeMillis()
@@ -171,8 +178,8 @@ class FapFolderSessionGuard @Inject constructor() {
                     second.failure == FapFolderProbeFailure.SessionExpired ||
                             second.failure == FapFolderProbeFailure.NoCookies -> {
                         lastReSignInFailAt = System.currentTimeMillis()
-                        FapFolderNetwork.get().clearAuthCookies()
-                        FapFolderSessionCache.instance().clear()
+                        fapFolderNetwork.get().clearAuthCookies()
+                        fapFolderSessionCache.get().clear()
                         FapFolderGuardResult.NeedsManualLogin(deadMessage)
                     }
                     else -> FapFolderGuardResult.Transient(second)

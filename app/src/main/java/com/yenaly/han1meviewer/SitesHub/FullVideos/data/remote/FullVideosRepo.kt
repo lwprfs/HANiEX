@@ -14,9 +14,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import dagger.Lazy
 
 @Singleton
-class FullVideosRepo @Inject constructor() {
+class FullVideosRepo @Inject constructor(
+    private val fullVideosNetwork: Lazy<FullVideosNetwork>,
+) {
 
     private val RETRYABLE_CODES = setOf(408, 425, 429, 500, 502, 503, 504, 520, 521, 522, 523, 524)
 
@@ -25,7 +28,7 @@ class FullVideosRepo @Inject constructor() {
         for (attempt in 1..MAX_ATTEMPTS) {
             if (attempt > 1) delay(500L * (attempt - 1))
             try {
-                val response = FullVideosNetwork.get().service.get(url)
+                val response = fullVideosNetwork.get().service.get(url)
                 if (response.isSuccessful) {
                     val body = response.body()?.string().orEmpty()
                     if (body.isNotBlank()) return@withContext body

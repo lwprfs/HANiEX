@@ -36,6 +36,7 @@ import kotlinx.coroutines.launch
 import org.jsoup.Jsoup
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 enum class FapFolderProfileTab(val label: String, val param: String) {
     TIMELINE("Timeline", "posts"),
@@ -115,7 +116,11 @@ data class FapFolderProfileUiState(
 }
 
 @HiltViewModel
-class FapFolderProfileViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
+class FapFolderProfileViewModel @Inject constructor(
+    @ApplicationContext private val application: Context,
+    private val fapFolderNetwork: Lazy<FapFolderNetwork>,
+    private val fapFolderNetworkRepo: Lazy<FapFolderNetworkRepo>,
+) : ViewModel() {
 
     companion object {
         private const val TAG = "FapFolderProfileVM"
@@ -184,7 +189,7 @@ class FapFolderProfileViewModel @Inject constructor(@ApplicationContext private 
         }
 
         headerJob = viewModelScope.launch {
-            FapFolderNetworkRepo.instance().getProfilePage(clean).collect { state ->
+            fapFolderNetworkRepo.get().getProfilePage(clean).collect { state ->
                 when (state) {
                     is VideoLoadingState.Loading -> Unit
                     is VideoLoadingState.Success -> {
@@ -268,7 +273,7 @@ class FapFolderProfileViewModel @Inject constructor(@ApplicationContext private 
             _uiState.update { it.copy(isLoadingMore = true, itemsError = null) }
 
             val request = buildStreamRequest(state, state.currentOffset)
-            FapFolderNetworkRepo.instance().loadMore(request).collect { page ->
+            fapFolderNetworkRepo.get().loadMore(request).collect { page ->
                 when (page) {
                     is PageLoadingState.Loading -> Unit
                     is PageLoadingState.Success -> {
@@ -330,9 +335,9 @@ class FapFolderProfileViewModel @Inject constructor(@ApplicationContext private 
         followJob?.cancel()
         followJob = viewModelScope.launch {
             val flow = if (wasFollowing) {
-                FapFolderNetworkRepo.instance().unfollowUser(uid)
+                fapFolderNetworkRepo.get().unfollowUser(uid)
             } else {
-                FapFolderNetworkRepo.instance().followUser(uid)
+                fapFolderNetworkRepo.get().followUser(uid)
             }
             flow.collect { result ->
                 when (result) {
@@ -359,7 +364,7 @@ class FapFolderProfileViewModel @Inject constructor(@ApplicationContext private 
         val username = state.username
         if (username.isBlank()) return
 
-        val base = FapFolderNetwork.get().baseUrl.trimEnd('/')
+        val base = fapFolderNetwork.get().baseUrl.trimEnd('/')
         val isGroupProfile = !profile.groupSlug.isNullOrBlank()
         val tabUrl = profile.tabUrls[tab.param] ?: when (tab) {
             FapFolderProfileTab.PHOTOS -> if (isGroupProfile) {
@@ -377,7 +382,7 @@ class FapFolderProfileViewModel @Inject constructor(@ApplicationContext private 
         itemsJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, itemsError = null) }
             try {
-                val response = FapFolderNetwork.get().service.getProfileUrl(tabUrl)
+                val response = fapFolderNetwork.get().service.getProfileUrl(tabUrl)
                 val rawBody = response.body()?.string().orEmpty()
                 if (!response.isSuccessful || rawBody.isBlank()) {
                     _uiState.update {
@@ -412,7 +417,7 @@ class FapFolderProfileViewModel @Inject constructor(@ApplicationContext private 
         tabUrl: String,
         profile: FapFolderUserProfile,
     ) {
-        val snapshot = FapFolderNetworkRepo.instance().parseFirstPageFromHtml(
+        val snapshot = fapFolderNetworkRepo.get().parseFirstPageFromHtml(
             html = html,
             pageUrl = tabUrl,
             filter = null,
@@ -534,7 +539,7 @@ class FapFolderProfileViewModel @Inject constructor(@ApplicationContext private 
                 fullUrl = image.fullUrl,
                 previewUrl = image.previewUrl,
                 pageUrl = image.photoId?.let {
-                    "${FapFolderNetwork.get().baseUrl.trimEnd('/')}/photos/$it"
+                    "${fapFolderNetwork.get().baseUrl.trimEnd('/')}/photos/$it"
                 },
                 alt = image.alt,
             )
@@ -558,7 +563,7 @@ class FapFolderProfileViewModel @Inject constructor(@ApplicationContext private 
             val post = item.post
             FapFolderProfileParser.VideoTile(
                 postId = post.postId,
-                postUrl = post.permalink ?: "${FapFolderNetwork.get().baseUrl.trimEnd('/')}/posts/${post.postId}",
+                postUrl = post.permalink ?: "${fapFolderNetwork.get().baseUrl.trimEnd('/')}/posts/${post.postId}",
                 thumbnailUrl = post.primaryVideo?.posterUrl
                     ?: post.primaryImage?.fullUrl,
                 title = post.bodyPlain.take(80).ifBlank { null },
@@ -587,7 +592,7 @@ class FapFolderProfileViewModel @Inject constructor(@ApplicationContext private 
             ?: return emptyList()
         val streamRoot = doc.selectFirst("div.js_posts_stream") ?: doc.body()
 
-        val snapshot = FapFolderNetworkRepo.instance().parseFirstPageFromHtml(
+        val snapshot = fapFolderNetworkRepo.get().parseFirstPageFromHtml(
             html = html,
             pageUrl = tabUrl,
             filter = null,

@@ -3,8 +3,6 @@ package com.yenaly.han1meviewer.SitesHub.OnAir.github
 
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
-import com.yenaly.han1meviewer.util.applicationContext
 import android.content.Context
 import com.yenaly.han1meviewer.logic.state.DownloadState
 import com.yenaly.han1meviewer.util.DownloadLayout
@@ -19,6 +17,7 @@ import dagger.Lazy
 @Singleton
 class OnAirDownloadedIds @Inject constructor(
     private val hanimeDownloadDao: Lazy<HanimeDownloadDao>,
+    private val offlineFs: Lazy<OfflineFs>,
 ) {
 
 
@@ -33,7 +32,7 @@ class OnAirDownloadedIds @Inject constructor(
     }
 
     private fun scanFolder(context: Context): Set<String> {
-        val root = runCatching { OfflineFs.instance().root(context) }.getOrNull() ?: return emptySet()
+        val root = runCatching { offlineFs.get().root(context) }.getOrNull() ?: return emptySet()
         val out = HashSet<String>()
         val queue = ArrayDeque<Pair<DownloadTreeNode, List<String>>>()
         queue.add(root to emptyList())
@@ -47,7 +46,7 @@ class OnAirDownloadedIds @Inject constructor(
             }
             if (hasVideo) {
                 val fromInfo = children.firstOrNull { !it.isDirectory && it.name.equals("info.json", true) }
-                    ?.let { OfflineFs.instance().readText(it) }
+                    ?.let { offlineFs.get().readText(it) }
                     ?.let { runCatching { JSONObject(it).optString("videoCode") }.getOrNull() }
                     ?.let(::idOf)
                 val legacy = if (segments.first().equals("OnAir", true))
@@ -70,7 +69,5 @@ class OnAirDownloadedIds @Inject constructor(
     private const val MIN_VIDEO_BYTES = 1024L
     private const val MAX_DEPTH = 6
     private const val MAX_NODES = 20_000
-        /** Legacy static access for callers that cannot be injected yet. */
-        fun instance(): OnAirDownloadedIds = SiteObjectsEntryPoint.get(applicationContext).onAirDownloadedIds()
     }
 }

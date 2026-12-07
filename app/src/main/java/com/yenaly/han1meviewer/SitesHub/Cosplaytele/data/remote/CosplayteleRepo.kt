@@ -16,16 +16,19 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Request
 import java.io.IOException
+import dagger.Lazy
 
 @Singleton
-class CosplayteleRepo @Inject constructor() {
+class CosplayteleRepo @Inject constructor(
+    private val cosplayteleNetwork: Lazy<CosplayteleNetwork>,
+) {
 
     private val detailCache = object : LinkedHashMap<String, CosplayteleDetail>(8, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, CosplayteleDetail>?) = size > 12
     }
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
-        val response = CosplayteleNetwork.get().service.get(url)
+        val response = cosplayteleNetwork.get().service.get(url)
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
         response.body()?.string().orEmpty()
     }
@@ -42,7 +45,7 @@ class CosplayteleRepo @Inject constructor() {
             .post(req.body.toRequestBody("application/json".toMediaType()))
             .build()
         val json = withContext(Dispatchers.IO) {
-            CosplayteleNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
+            cosplayteleNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
                 if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}")
                 resp.body.string()
             }
@@ -89,7 +92,7 @@ class CosplayteleRepo @Inject constructor() {
             .post(body)
             .build()
         withContext(Dispatchers.IO) {
-            CosplayteleNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
+            cosplayteleNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
                 if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}")
                 CosplayteleParser.parseAjaxSearch(resp.body.string())
             }

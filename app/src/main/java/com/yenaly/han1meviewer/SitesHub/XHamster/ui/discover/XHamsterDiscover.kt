@@ -49,6 +49,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 data class XHamsterDiscoverActions(
     val onOpenCreator: (path: String, title: String) -> Unit,
@@ -66,14 +67,19 @@ data class XHamsterDiscoverState(
 )
 
 @HiltViewModel
-class XHamsterDiscoverViewModel @Inject constructor() : ViewModel() {
+class XHamsterDiscoverViewModel @Inject constructor(
+    private val xHamsterAuth: Lazy<XHamsterAuth>,
+    private val xHamsterRepo: Lazy<XHamsterRepo>,
+    private val xHamsterSession: Lazy<XHamsterSession>,
+    private val xHamsterUserRepo: Lazy<XHamsterUserRepo>,
+) : ViewModel() {
     private val _state = MutableStateFlow(
-        if (cacheEpoch == XHamsterSession.instance().epoch.value) cache ?: XHamsterDiscoverState()
+        if (cacheEpoch == xHamsterSession.get().epoch.value) cache ?: XHamsterDiscoverState()
         else XHamsterDiscoverState()
     )
     val state: StateFlow<XHamsterDiscoverState> = _state.asStateFlow()
 
-    private var seenEpoch = XHamsterSession.instance().epoch.value
+    private var seenEpoch = xHamsterSession.get().epoch.value
 
     init {
         if (cache == null || cacheEpoch != seenEpoch) {
@@ -81,7 +87,7 @@ class XHamsterDiscoverViewModel @Inject constructor() : ViewModel() {
             load()
         }
         viewModelScope.launch {
-            XHamsterSession.instance().epoch.collect { epoch ->
+            xHamsterSession.get().epoch.collect { epoch ->
                 if (epoch != seenEpoch) {
                     seenEpoch = epoch
                     cache = null
@@ -95,17 +101,17 @@ class XHamsterDiscoverViewModel @Inject constructor() : ViewModel() {
     private fun load() {
         val epoch = seenEpoch
         viewModelScope.launch {
-            val creators = XHamsterRepo.instance().creators(XHamsterConstants.listUrl("/creators"))
+            val creators = xHamsterRepo.get().creators(XHamsterConstants.listUrl("/creators"))
                 .getOrNull()?.items.orEmpty().take(24)
             _state.value = _state.value.copy(creators = creators)
         }
         viewModelScope.launch {
-            val channels = XHamsterRepo.instance().channels(XHamsterConstants.listUrl("/channels"))
+            val channels = xHamsterRepo.get().channels(XHamsterConstants.listUrl("/channels"))
                 .getOrNull()?.items.orEmpty().take(24)
             _state.value = _state.value.copy(channels = channels)
         }
-        if (XHamsterAuth.instance().isLoggedIn) viewModelScope.launch {
-            val feed = XHamsterUserRepo.instance().newsFeed().getOrNull().orEmpty().take(12)
+        if (xHamsterAuth.get().isLoggedIn) viewModelScope.launch {
+            val feed = xHamsterUserRepo.get().newsFeed().getOrNull().orEmpty().take(12)
             _state.value = _state.value.copy(feed = feed)
             cache = _state.value
             cacheEpoch = epoch

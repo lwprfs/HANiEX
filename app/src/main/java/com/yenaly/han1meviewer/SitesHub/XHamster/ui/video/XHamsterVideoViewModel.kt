@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 typealias XHamsterPlayerState = SitePlayerState
 
@@ -74,7 +75,11 @@ enum class XHamsterMessage {
 data class XHamsterActionMessage(val type: XHamsterMessage, val detail: String? = null)
 
 @HiltViewModel
-class XHamsterVideoViewModel @Inject constructor() : ViewModel() {
+class XHamsterVideoViewModel @Inject constructor(
+    private val xHamsterAuth: Lazy<XHamsterAuth>,
+    private val xHamsterRepo: Lazy<XHamsterRepo>,
+    private val xHamsterUserRepo: Lazy<XHamsterUserRepo>,
+) : ViewModel() {
 
     private companion object {
         const val TAG = "XHamsterVideoVM"
@@ -128,7 +133,7 @@ class XHamsterVideoViewModel @Inject constructor() : ViewModel() {
             it.copy(url = "", quality = "", qualityOptions = emptyMap(), isReady = false, isPlaying = false)
         }
         loadJob = viewModelScope.launch {
-            XHamsterRepo.instance().detail(id)
+            xHamsterRepo.get().detail(id)
                 .onSuccess { detail ->
                     _detailState.value = XHamsterDetailState.Success(detail)
                     _subscribe.value = XHamsterSubscribeState(
@@ -139,7 +144,7 @@ class XHamsterVideoViewModel @Inject constructor() : ViewModel() {
                     loadCollections()
                     seedComments(detail)
                     loadMoreComments()
-                    val streams = XHamsterRepo.instance().resolveStreams(detail)
+                    val streams = xHamsterRepo.get().resolveStreams(detail)
                     if (streams.isEmpty()) {
                         _streamError.value =
                             applicationContext.getString(R.string.xhamster_err_no_stream)
@@ -173,7 +178,7 @@ class XHamsterVideoViewModel @Inject constructor() : ViewModel() {
         commentsJob?.cancel()
         _comments.update { it.copy(loading = true, error = null) }
         commentsJob = viewModelScope.launch {
-            XHamsterRepo.instance().comments(entityId, detail.code, nextPage)
+            xHamsterRepo.get().comments(entityId, detail.code, nextPage)
                 .onSuccess { page ->
                     _comments.update { cur ->
                         val merged = if (nextPage == 1) {
@@ -213,7 +218,7 @@ class XHamsterVideoViewModel @Inject constructor() : ViewModel() {
         _subscribe.value = current.copy(busy = true, message = null)
         subscribeJob?.cancel()
         subscribeJob = viewModelScope.launch {
-            XHamsterRepo.instance().setSubscribed(uploader, detail.code, target)
+            xHamsterRepo.get().setSubscribed(uploader, detail.code, target)
                 .onSuccess {
                     _subscribe.update {
                         it.copy(
@@ -283,7 +288,7 @@ class XHamsterVideoViewModel @Inject constructor() : ViewModel() {
         val target = if (old.ratingState == wanted) XHamsterEngagement.RATING_NONE else wanted
         _engagement.update { it.copy(engagement = withRating(old, target), busy = true) }
         viewModelScope.launch {
-            XHamsterUserRepo.instance().rate(old.entityId, like, old.watchId, detail.pageUrl)
+            xHamsterUserRepo.get().rate(old.entityId, like, old.watchId, detail.pageUrl)
                 .onSuccess { _engagement.update { it.copy(busy = false) } }
                 .onFailure { e ->
                     Log.e(TAG, "rate failed", e)
@@ -294,12 +299,12 @@ class XHamsterVideoViewModel @Inject constructor() : ViewModel() {
     }
 
     fun loadCollections(force: Boolean = false) {
-        if (!XHamsterAuth.instance().isLoggedIn) return
+        if (!xHamsterAuth.get().isLoggedIn) return
         val state = _engagement.value
         if (state.collectionsLoading || (!force && state.collections.isNotEmpty())) return
         _engagement.update { it.copy(collectionsLoading = true) }
         viewModelScope.launch {
-            XHamsterUserRepo.instance().collections()
+            xHamsterUserRepo.get().collections()
                 .onSuccess { list ->
                     _engagement.update { it.copy(collections = list, collectionsLoading = false) }
                 }
@@ -317,7 +322,7 @@ class XHamsterVideoViewModel @Inject constructor() : ViewModel() {
         if (state.busy) return
         _engagement.update { it.copy(busy = true) }
         viewModelScope.launch {
-            XHamsterUserRepo.instance().setVideoCollections(old.entityId, ids, old.watchId, detail.pageUrl)
+            xHamsterUserRepo.get().setVideoCollections(old.entityId, ids, old.watchId, detail.pageUrl)
                 .onSuccess { confirmed ->
                     _engagement.update {
                         it.copy(
@@ -381,7 +386,7 @@ class XHamsterVideoViewModel @Inject constructor() : ViewModel() {
         if (body.isEmpty() || _commentSending.value) return
         _commentSending.value = true
         viewModelScope.launch {
-            val result = XHamsterUserRepo.instance().postComment(
+            val result = xHamsterUserRepo.get().postComment(
                 entityModel = "videoModel",
                 entityId = entityId,
                 text = body,

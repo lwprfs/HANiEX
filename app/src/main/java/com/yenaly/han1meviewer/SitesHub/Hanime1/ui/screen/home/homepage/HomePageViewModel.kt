@@ -37,9 +37,12 @@ import kotlin.coroutines.resume
 import kotlin.time.Duration.Companion.milliseconds
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 @HiltViewModel
-class HomePageViewModel @Inject constructor(): ViewModel() {
+class HomePageViewModel @Inject constructor(
+    private val localWatchStore: Lazy<LocalWatchStore>,
+): ViewModel() {
     data class SessionExpiredMessage(
         val message: String?,
         @param:StringRes val fallbackResId: Int,
@@ -163,7 +166,7 @@ class HomePageViewModel @Inject constructor(): ViewModel() {
     fun deleteWatchHistory(history: WatchHistoryEntity) {
         viewModelScope.launch(Dispatchers.IO) {
             DatabaseRepo.WatchHistory.delete(history)
-            LocalWatchStore.instance().forget(history.videoCode)
+            localWatchStore.get().forget(history.videoCode)
             Log.d("delete_watch_hty", "DONE!")
         }
     }
@@ -171,7 +174,7 @@ class HomePageViewModel @Inject constructor(): ViewModel() {
     fun deleteAllWatchHistories() {
         viewModelScope.launch(Dispatchers.IO) {
             DatabaseRepo.WatchHistory.deleteAll()
-            LocalWatchStore.instance().clear(com.yenaly.han1meviewer.SiteType.HANIME)
+            localWatchStore.get().clear(com.yenaly.han1meviewer.SiteType.HANIME)
             Log.d("del_all_watch_hty", "DONE!")
         }
     }

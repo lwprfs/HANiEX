@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 data class WumaobiFavoritesUiState(
     val folders: List<WumaobiFavFolder> = emptyList(),
@@ -21,7 +22,9 @@ data class WumaobiFavoritesUiState(
 )
 
 @HiltViewModel
-class WumaobiFavoritesViewModel @Inject constructor() : ViewModel() {
+class WumaobiFavoritesViewModel @Inject constructor(
+    private val wumaobiAuth: Lazy<WumaobiAuth>,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(WumaobiFavoritesUiState())
     val state: StateFlow<WumaobiFavoritesUiState> = _state.asStateFlow()
@@ -32,7 +35,7 @@ class WumaobiFavoritesViewModel @Inject constructor() : ViewModel() {
             WumaobiRepo.favFolders()
                 .onSuccess { _state.value = WumaobiFavoritesUiState(folders = it) }
                 .onFailure { e ->
-                    if (e is WumaobiNotSignedInException) WumaobiAuth.instance().onSessionRejected()
+                    if (e is WumaobiNotSignedInException) wumaobiAuth.get().onSessionRejected()
                     _state.value = WumaobiFavoritesUiState(error = e.message ?: e.javaClass.simpleName)
                 }
         }

@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 sealed interface CoomerSource {
 
@@ -33,7 +34,9 @@ data class CoomerListUiState(
 )
 
 @HiltViewModel
-class CoomerListViewModel @Inject constructor() : ViewModel() {
+class CoomerListViewModel @Inject constructor(
+    private val coomerRepo: Lazy<CoomerRepo>,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(CoomerListUiState())
     val state: StateFlow<CoomerListUiState> = _state.asStateFlow()
@@ -53,7 +56,7 @@ class CoomerListViewModel @Inject constructor() : ViewModel() {
         job?.cancel()
         _state.value = CoomerListUiState(isLoading = true)
         job = viewModelScope.launch {
-            CoomerRepo.instance().page(firstUrl(newSource))
+            coomerRepo.get().page(firstUrl(newSource))
                 .onSuccess { applyFirst(it) }
                 .onFailure { e ->
                     _state.value = CoomerListUiState(error = e.message ?: e.javaClass.simpleName)
@@ -72,7 +75,7 @@ class CoomerListViewModel @Inject constructor() : ViewModel() {
         _state.update { it.copy(isLoadingMore = true) }
         job = viewModelScope.launch {
             val url = nextUrl ?: pagedUrl(src, page + 1)
-            CoomerRepo.instance().page(url)
+            coomerRepo.get().page(url)
                 .onSuccess { result ->
                     page++
                     nextUrl = result.nextUrl

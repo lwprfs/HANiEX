@@ -11,6 +11,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.Request
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
+import dagger.Lazy
 
 enum class OnAirProbeFailure {
     NoCookies,
@@ -34,11 +35,14 @@ data class OnAirProbeResult(
 )
 
 @Singleton
-class OnAirAuthProbe @Inject constructor() {
+class OnAirAuthProbe @Inject constructor(
+    private val onAirCookieManager: Lazy<OnAirCookieManager>,
+    private val onAirNetwork: Lazy<OnAirNetwork>,
+) {
 
 
     suspend fun probe(context: Context): OnAirProbeResult = withContext(Dispatchers.IO) {
-        if (!OnAirCookieManager.instance().hasCookies) {
+        if (!onAirCookieManager.get().hasCookies) {
             return@withContext OnAirProbeResult(
                 ok = false,
                 failure = OnAirProbeFailure.NoCookies,
@@ -47,12 +51,12 @@ class OnAirAuthProbe @Inject constructor() {
             )
         }
         try {
-            val url = OnAirNetwork.get().baseUrl.trimEnd('/') + "/settings"
+            val url = onAirNetwork.get().baseUrl.trimEnd('/') + "/settings"
             val request = Request.Builder()
                 .url(url)
                 .header("Accept", "text/html")
                 .build()
-            OnAirNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
+            onAirNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
                 val code = resp.code
                 val body = resp.body.string().orEmpty()
                 Log.d(TAG, "probe /settings: code=$code, htmlLen=${body.length}")
@@ -68,7 +72,7 @@ class OnAirAuthProbe @Inject constructor() {
                     )
 
                     code == 401 -> {
-                        OnAirCookieManager.instance().clearCookies()
+                        onAirCookieManager.get().clearCookies()
                         OnAirProbeResult(
                             ok = false,
                             failure = OnAirProbeFailure.SessionExpired,
@@ -124,7 +128,7 @@ class OnAirAuthProbe @Inject constructor() {
                             body.contains("nav-username", ignoreCase = true) ||
                                     body.contains("action=\"/logout\"", ignoreCase = true)
                         if (!hasAuthMarker || (looksLikeLogin && !hasAuthMarker)) {
-                            OnAirCookieManager.instance().clearCookies()
+                            onAirCookieManager.get().clearCookies()
                             OnAirProbeResult(
                                 ok = false,
                                 failure = OnAirProbeFailure.SessionExpired,

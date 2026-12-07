@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 data class FapFolderSavedUiState(
     val items: List<FapFolderFeedItem> = emptyList(),
@@ -35,7 +36,10 @@ data class FapFolderSavedUiState(
 )
 
 @HiltViewModel
-class FapFolderSavedViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
+class FapFolderSavedViewModel @Inject constructor(
+    @ApplicationContext private val application: Context,
+    private val fapFolderNetworkRepo: Lazy<FapFolderNetworkRepo>,
+) : ViewModel() {
 
     companion object {
         private const val TAG = "FapFolderSavedVM"
@@ -71,7 +75,7 @@ class FapFolderSavedViewModel @Inject constructor(@ApplicationContext private va
             )
         }
         firstJob = viewModelScope.launch {
-            FapFolderNetworkRepo.instance().getSavedPage().collect { state ->
+            fapFolderNetworkRepo.get().getSavedPage().collect { state ->
                 when (state) {
                     is WebsiteState.Loading -> Unit
                     is WebsiteState.Success -> {
@@ -129,7 +133,7 @@ class FapFolderSavedViewModel @Inject constructor(@ApplicationContext private va
                 time = FapFolderConstants.TIME_NO_FILTER,
             )
 
-            FapFolderNetworkRepo.instance().loadMore(request).collect { page ->
+            fapFolderNetworkRepo.get().loadMore(request).collect { page ->
                 when (page) {
                     is PageLoadingState.Loading -> Unit
                     is PageLoadingState.Success -> {

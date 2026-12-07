@@ -18,9 +18,12 @@ import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
 import java.util.concurrent.TimeUnit
+import dagger.Lazy
 
 @Singleton
-class LeakGalleryImageLoader @Inject constructor() {
+class LeakGalleryImageLoader @Inject constructor(
+    private val leakGalleryNetwork: Lazy<LeakGalleryNetwork>,
+) {
 
     private fun isSiteHost(host: String): Boolean =
         host == "cdn.leakgallery.com" || LeakGalleryConstants.HOSTNAME.any { host == it || host.endsWith(".$it") }
@@ -39,7 +42,7 @@ class LeakGalleryImageLoader @Inject constructor() {
     }
 
     private val siteClient: OkHttpClient by lazy {
-        LeakGalleryNetwork.get().sharedOkHttpClient.newBuilder()
+        leakGalleryNetwork.get().sharedOkHttpClient.newBuilder()
             .connectTimeout(20, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
             .cookieJar(CookieJar.NO_COOKIES)

@@ -16,10 +16,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
+import dagger.Lazy
 
 @Singleton
 class SettingsStore @Inject constructor(
     @ApplicationContext private val appContext: Context,
+    private val appDataStore: Lazy<AppDataStore>,
 ) {
 
     enum class Source { DATASTORE, SHARED_PREFERENCES }
@@ -86,7 +88,7 @@ class SettingsStore @Inject constructor(
         if (SEED_FROM_DATASTORE) {
             try {
                 val state = runBlocking(Dispatchers.IO) {
-                    withTimeoutOrNull(STARTUP_TIMEOUT_MS) { AppDataStore.instance().read() }
+                    withTimeoutOrNull(STARTUP_TIMEOUT_MS) { appDataStore.get().read() }
                 }
                 when {
                     state == null -> skipped = "timeout (${STARTUP_TIMEOUT_MS} ms) or store not initialised"

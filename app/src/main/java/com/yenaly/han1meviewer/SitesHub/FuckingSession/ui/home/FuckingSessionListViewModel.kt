@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 sealed interface FuckingSessionListSource {
 
@@ -29,7 +30,9 @@ data class FuckingSessionListUiState(
 )
 
 @HiltViewModel
-class FuckingSessionListViewModel @Inject constructor() : ViewModel() {
+class FuckingSessionListViewModel @Inject constructor(
+    private val fuckingSessionRepo: Lazy<FuckingSessionRepo>,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(FuckingSessionListUiState())
     val state: StateFlow<FuckingSessionListUiState> = _state.asStateFlow()
@@ -88,7 +91,7 @@ class FuckingSessionListViewModel @Inject constructor() : ViewModel() {
     }
 
     private suspend fun fetch(src: FuckingSessionListSource, page: Int): Result<FuckingSessionListPage> = when (src) {
-        is FuckingSessionListSource.Path -> FuckingSessionRepo.instance().listing(src.path, page)
-        is FuckingSessionListSource.Search -> FuckingSessionRepo.instance().search(src.query, page)
+        is FuckingSessionListSource.Path -> fuckingSessionRepo.get().listing(src.path, page)
+        is FuckingSessionListSource.Search -> fuckingSessionRepo.get().search(src.query, page)
     }
 }

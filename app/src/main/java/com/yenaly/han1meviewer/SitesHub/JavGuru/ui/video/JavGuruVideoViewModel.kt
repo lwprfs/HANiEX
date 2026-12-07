@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 typealias JavGuruPlayerState = SitePlayerState
 
@@ -44,7 +45,10 @@ data class JavGuruCommentsState(
 )
 
 @HiltViewModel
-class JavGuruVideoViewModel @Inject constructor() : ViewModel() {
+class JavGuruVideoViewModel @Inject constructor(
+    private val javGuruRepo: Lazy<JavGuruRepo>,
+    private val javGuruStreamResolver: Lazy<JavGuruStreamResolver>,
+) : ViewModel() {
 
     private companion object {
         const val TAG = "JavGuruVideoVM"
@@ -85,7 +89,7 @@ class JavGuruVideoViewModel @Inject constructor() : ViewModel() {
             it.copy(url = "", quality = "", qualityOptions = emptyMap(), isReady = false, isPlaying = false)
         }
         loadJob = viewModelScope.launch {
-            JavGuruRepo.instance().detail(code)
+            javGuruRepo.get().detail(code)
                 .onSuccess { detail ->
                     _detailState.value = JavGuruDetailState.Success(detail)
                     _comments.value = JavGuruCommentsState(comments = detail.comments)
@@ -139,7 +143,7 @@ class JavGuruVideoViewModel @Inject constructor() : ViewModel() {
             for (i in order) {
                 val server = detail.servers[i]
                 _selectedServer.value = i
-                val streams = runCatching { JavGuruStreamResolver.instance().resolve(detail, server) }
+                val streams = runCatching { javGuruStreamResolver.get().resolve(detail, server) }
                     .onFailure { Log.e(TAG, "resolve ${server.name} failed", it) }
                     .getOrDefault(emptyList())
                 val stream = streams.firstOrNull() ?: continue
@@ -157,7 +161,7 @@ class JavGuruVideoViewModel @Inject constructor() : ViewModel() {
                 _streamState.value = JavGuruStreamState.Success
                 return@launch
             }
-            val reason = JavGuruStreamResolver.instance().lastError
+            val reason = javGuruStreamResolver.get().lastError
             _streamState.value = JavGuruStreamState.Failed(
                 applicationContext.getString(R.string.javguru_err_no_link) +
                     if (reason.isNotBlank()) "\n$reason" else ""
@@ -171,11 +175,11 @@ class JavGuruVideoViewModel @Inject constructor() : ViewModel() {
         val before = _comments.value.comments
         viewModelScope.launch {
             _comments.update { it.copy(posting = true) }
-            JavGuruRepo.instance().postComment(code, name, email, text, parent, before.nonceName)
+            javGuruRepo.get().postComment(code, name, email, text, parent, before.nonceName)
                 .onSuccess {
                     JavGuruSettings.commentName = name
                     JavGuruSettings.commentEmail = email
-                    val refreshed = JavGuruRepo.instance().comments(code).getOrNull()
+                    val refreshed = javGuruRepo.get().comments(code).getOrNull()
                     val appeared = refreshed != null && refreshed.items.size > before.items.size
                     _comments.update { state ->
                         state.copy(

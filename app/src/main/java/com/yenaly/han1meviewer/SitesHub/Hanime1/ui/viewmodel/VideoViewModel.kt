@@ -55,12 +55,15 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import com.yenaly.han1meviewer.logic.dao.CheckInRecordDao
 import com.yenaly.han1meviewer.logic.dao.download.HanimeDownloadDao
+import dagger.Lazy
 
 @HiltViewModel
 class VideoViewModel @Inject constructor(
     @ApplicationContext application: Context,
     val hanimeDownloadDao: HanimeDownloadDao,
     val checkInRecordDao: CheckInRecordDao,
+    private val hCacheManager: Lazy<HCacheManager>,
+    private val tagLocalizer: Lazy<TagLocalizer>,
 ) : BaseViewModel(application) {
 
     data class IntroScrollState(
@@ -224,12 +227,12 @@ class VideoViewModel @Inject constructor(
         videoIntroUiStateMap[videoCode] = current.transform()
     }
 
-    fun resolveTagSearchKey(tag: String): String = TagLocalizer.instance().resolveSearchKey(tag)
+    fun resolveTagSearchKey(tag: String): String = tagLocalizer.get().resolveSearchKey(tag)
 
     private fun HanimeVideo.withLocalizedLabels(): HanimeVideo {
         return copy(
-            tags = TagLocalizer.instance().localizeTags(tags),
-            artist = artist?.copy(genre = TagLocalizer.instance().localizeTag(artist.genre)),
+            tags = tagLocalizer.get().localizeTags(tags),
+            artist = artist?.copy(genre = tagLocalizer.get().localizeTag(artist.genre)),
         )
     }
 
@@ -269,7 +272,7 @@ class VideoViewModel @Inject constructor(
         )
         viewModelScope.launch {
             val flow = if (fromDownload) {
-                HCacheManager.instance().loadHanimeVideoInfo(application,videoCode).map { hv ->
+                hCacheManager.get().loadHanimeVideoInfo(application,videoCode).map { hv ->
                     if (hv == null) {
                         VideoLoadingState.NoContent
                     } else {

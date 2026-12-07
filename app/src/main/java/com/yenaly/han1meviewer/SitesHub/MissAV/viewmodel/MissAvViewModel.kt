@@ -23,8 +23,12 @@ import com.yenaly.han1meviewer.SitesHub.MissAV.common.MissAvOptions
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.model.MissAvVideoInfo
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 @HiltViewModel
-class MissAvViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
+class MissAvViewModel @Inject constructor(
+    @ApplicationContext private val application: Context,
+    private val missAvNetworkRepo: Lazy<MissAvNetworkRepo>,
+) : ViewModel() {
 
     companion object {
         private const val TAG = "MissAvViewModel"
@@ -154,11 +158,11 @@ class MissAvViewModel @Inject constructor(@ApplicationContext private val applic
             runCatching {
                 val flow = when {
                     genreToUse != MissAvOptions.DEFAULT_GENRE_KEY && query.isBlank() ->
-                        MissAvNetworkRepo.instance().getGenreVideos(genreToUse, page, sort, filter)
+                        missAvNetworkRepo.get().getGenreVideos(genreToUse, page, sort, filter)
                     query.isNotBlank() ->
-                        MissAvNetworkRepo.instance().searchVideos(query, page, sort, filter)
+                        missAvNetworkRepo.get().searchVideos(query, page, sort, filter)
                     else ->
-                        MissAvNetworkRepo.instance().getGenreVideos(genreToUse, page, sort, filter)
+                        missAvNetworkRepo.get().getGenreVideos(genreToUse, page, sort, filter)
                 }
                 flow.collect { state ->
                     if (!isActive) return@collect
@@ -216,7 +220,7 @@ class MissAvViewModel @Inject constructor(@ApplicationContext private val applic
         viewModelScope.launch {
             runCatching {
                 _homePageFlow.value = WebsiteState.Loading
-                MissAvNetworkRepo.instance().getHomePage().collect { state ->
+                missAvNetworkRepo.get().getHomePage().collect { state ->
                     if (!isActive) return@collect
                     _homePageFlow.value = state
                 }
@@ -231,7 +235,7 @@ class MissAvViewModel @Inject constructor(@ApplicationContext private val applic
         viewModelScope.launch {
             runCatching {
                 _popularFlow.value = PageLoadingState.Loading
-                MissAvNetworkRepo.instance().getPopularVideos(page).collect { state ->
+                missAvNetworkRepo.get().getPopularVideos(page).collect { state ->
                     if (!isActive) return@collect
                     _popularFlow.value = state
                 }
@@ -251,7 +255,7 @@ class MissAvViewModel @Inject constructor(@ApplicationContext private val applic
     ) {
         viewModelScope.launch {
             runCatching {
-                onResult(MissAvNetworkRepo.instance().getGenreVideosSync(genrePath, page, sort, filter))
+                onResult(missAvNetworkRepo.get().getGenreVideosSync(genrePath, page, sort, filter))
             }.onFailure { e ->
                 Log.e(TAG, "Genre videos error", e)
                 onResult(emptyList())
@@ -275,7 +279,7 @@ class MissAvViewModel @Inject constructor(@ApplicationContext private val applic
         viewModelScope.launch {
             runCatching {
                 _videoFlow.value = VideoLoadingState.Loading
-                MissAvNetworkRepo.instance().getVideoDetail(path).collect { state ->
+                missAvNetworkRepo.get().getVideoDetail(path).collect { state ->
                     if (!isActive) return@collect
                     _videoFlow.value = state
                 }
@@ -291,7 +295,7 @@ class MissAvViewModel @Inject constructor(@ApplicationContext private val applic
         _relatedFlow.value = WebsiteState.Loading
         relatedJob = viewModelScope.launch {
             runCatching {
-                MissAvNetworkRepo.instance().getRelatedVideos(videoCode).collect { state ->
+                missAvNetworkRepo.get().getRelatedVideos(videoCode).collect { state ->
                     if (!isActive) return@collect
                     _relatedFlow.value = state
                 }

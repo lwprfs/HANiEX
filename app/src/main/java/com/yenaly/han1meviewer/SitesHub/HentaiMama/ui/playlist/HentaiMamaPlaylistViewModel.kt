@@ -21,6 +21,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 data class PlaylistsIndexUiState(
     val items: List<PlaylistCard> = emptyList(),
@@ -47,7 +48,10 @@ data class PlaylistDetailUiState(
 )
 
 @HiltViewModel
-class HentaiMamaPlaylistViewModel @Inject constructor(@ApplicationContext private val application: Context) :
+class HentaiMamaPlaylistViewModel @Inject constructor(
+    @ApplicationContext private val application: Context,
+    private val hentaiMamaPlaylistRepo: Lazy<HentaiMamaPlaylistRepo>,
+) :
     ViewModel() {
 
     companion object {
@@ -94,7 +98,7 @@ class HentaiMamaPlaylistViewModel @Inject constructor(@ApplicationContext privat
     private suspend fun collectIndexPage(page: Int, replace: Boolean) {
         val sortKey = _indexState.value.sortKey
         try {
-            HentaiMamaPlaylistRepo.instance().getPlaylistsIndex(page, sortKey).collect { state ->
+            hentaiMamaPlaylistRepo.get().getPlaylistsIndex(page, sortKey).collect { state ->
                 if (!viewModelScope.isActive) return@collect
                 when (state) {
                     is PageLoadingState.Loading -> Unit
@@ -171,7 +175,7 @@ class HentaiMamaPlaylistViewModel @Inject constructor(@ApplicationContext privat
 
     private suspend fun collectDetailPage(id: String, page: Int, replace: Boolean) {
         try {
-            HentaiMamaPlaylistRepo.instance().getPlaylistDetail(id, page).collect { state ->
+            hentaiMamaPlaylistRepo.get().getPlaylistDetail(id, page).collect { state ->
                 if (!viewModelScope.isActive) return@collect
                 when (state) {
                     is VideoLoadingState.Loading -> Unit

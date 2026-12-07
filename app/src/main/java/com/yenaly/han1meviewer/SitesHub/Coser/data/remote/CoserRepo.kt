@@ -11,16 +11,19 @@ import com.yenaly.han1meviewer.SitesHub.Coser.data.parser.CoserParser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import dagger.Lazy
 
 @Singleton
-class CoserRepo @Inject constructor() {
+class CoserRepo @Inject constructor(
+    private val coserNetwork: Lazy<CoserNetwork>,
+) {
 
     private val detailCache = object : LinkedHashMap<String, CoserDetail>(8, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, CoserDetail>?) = size > 12
     }
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
-        val response = CoserNetwork.get().service.get(url)
+        val response = coserNetwork.get().service.get(url)
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
         response.body()?.string().orEmpty()
     }

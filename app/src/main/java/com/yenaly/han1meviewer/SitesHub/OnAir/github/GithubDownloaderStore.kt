@@ -14,10 +14,13 @@ import kotlinx.coroutines.flow.StateFlow
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import dagger.Lazy
 
 @Singleton
 class GithubDownloaderStore @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val onAirCookieManager: Lazy<OnAirCookieManager>,
+    private val onAirNetwork: Lazy<OnAirNetwork>,
 ) {
 
 
@@ -97,7 +100,7 @@ class GithubDownloaderStore @Inject constructor(
             ?: line.trim().takeIf { it.matches(Regex("\\d{1,12}")) }
 
     fun linkFor(videoId: String): String =
-        "${OnAirNetwork.get().baseUrl.trimEnd('/')}/watch/$videoId?quality=original"
+        "${onAirNetwork.get().baseUrl.trimEnd('/')}/watch/$videoId?quality=original"
 
     fun readLinks(): List<String> = runCatching {
         localLinksFile().takeIf { it.exists() }?.readLines().orEmpty()
@@ -136,10 +139,10 @@ class GithubDownloaderStore @Inject constructor(
     }
 
     fun cookiesAsJson(): String? {
-        runCatching { OnAirCookieManager.instance().syncFromJar() }
-        val raw = OnAirCookieManager.instance().cookiesFlow.value.ifBlank { OnAirCookieManager.instance().cookiesRaw }.trim()
+        runCatching { onAirCookieManager.get().syncFromJar() }
+        val raw = onAirCookieManager.get().cookiesFlow.value.ifBlank { onAirCookieManager.get().cookiesRaw }.trim()
         if (raw.isBlank()) return null
-        val cookies = runCatching { OnAirCookieManager.instance().parseToCookies(raw, OnAirNetwork.get().baseUrl) }
+        val cookies = runCatching { onAirCookieManager.get().parseToCookies(raw, onAirNetwork.get().baseUrl) }
             .getOrDefault(emptyList())
         if (cookies.isEmpty()) return null
         val arr = JSONArray()

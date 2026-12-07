@@ -13,12 +13,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.Request
 import java.io.IOException
+import dagger.Lazy
 
 @Singleton
-class BuonduaRepo @Inject constructor() {
+class BuonduaRepo @Inject constructor(
+    private val buonduaNetwork: Lazy<BuonduaNetwork>,
+) {
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
-        val response = BuonduaNetwork.get().service.get(url)
+        val response = buonduaNetwork.get().service.get(url)
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
         response.body()?.string().orEmpty()
     }
@@ -81,9 +84,9 @@ class BuonduaRepo @Inject constructor() {
         runCatching {
             val request = Request.Builder().url(url).get()
                 .header("Range", "bytes=0-1")
-                .apply { BuonduaNetwork.get().mediaHeaders().forEach { (k, v) -> header(k, v) } }
+                .apply { buonduaNetwork.get().mediaHeaders().forEach { (k, v) -> header(k, v) } }
                 .build()
-            BuonduaNetwork.get().streamClient.newCall(request).execute().use { r ->
+            buonduaNetwork.get().streamClient.newCall(request).execute().use { r ->
                 if (!(r.code == 200 || r.code == 206)) return@use false
                 val type = r.header("Content-Type").orEmpty().lowercase()
                 val disposition = r.header("Content-Disposition").orEmpty().lowercase()

@@ -18,6 +18,7 @@ import okhttp3.Cookie
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.json.JSONArray
 import org.json.JSONObject
+import dagger.Lazy
 
 data class FapFolderCookieValidationResult(
     val valid: Boolean,
@@ -33,7 +34,11 @@ enum class FapFolderCookieFormat {
 }
 
 @Singleton
-class FapFolderCookieManager @Inject constructor() {
+class FapFolderCookieManager @Inject constructor(
+    private val fapFolderCredentialStore: Lazy<FapFolderCredentialStore>,
+    private val fapFolderNetwork: Lazy<FapFolderNetwork>,
+    private val fapFolderSecurePrefs: Lazy<FapFolderSecurePrefs>,
+) {
 
 
 
@@ -61,13 +66,13 @@ class FapFolderCookieManager @Inject constructor() {
 
     fun saveCookies(raw: String) {
         val jar = FapFolderCookieJar()
-        val parsed = parseToCookies(raw, FapFolderNetwork.get().baseUrl)
+        val parsed = parseToCookies(raw, fapFolderNetwork.get().baseUrl)
         if (parsed.isNotEmpty()) {
             jar.seed(parsed)
         }
         jar.persistToPreferences()
         _cookiesFlow.value = cookiesRaw
-        FapFolderNetwork.get().rebuildNetwork()
+        fapFolderNetwork.get().rebuildNetwork()
         Log.d(
             TAG,
             "saveCookies: ${raw.length} chars, parsed=${parsed.size} " +
@@ -77,7 +82,7 @@ class FapFolderCookieManager @Inject constructor() {
 
     fun persistOnly(raw: String) {
         val jar = FapFolderCookieJar()
-        val parsed = parseToCookies(raw, FapFolderNetwork.get().baseUrl)
+        val parsed = parseToCookies(raw, fapFolderNetwork.get().baseUrl)
         if (parsed.isNotEmpty()) {
             jar.seed(parsed)
         }
@@ -86,7 +91,7 @@ class FapFolderCookieManager @Inject constructor() {
     }
 
     fun replaceWithJarSnapshot() {
-        val snapshot = FapFolderNetwork.get().snapshotCookies()
+        val snapshot = fapFolderNetwork.get().snapshotCookies()
         if (snapshot.isBlank()) {
             Log.w(TAG, "replaceWithJarSnapshot: jar is empty, skipping")
             return
@@ -95,13 +100,13 @@ class FapFolderCookieManager @Inject constructor() {
     }
 
     fun clearCookies() {
-        FapFolderSecurePrefs.instance().instance.edit { remove(PREF_FAPFOLDER_COOKIES) }
+        fapFolderSecurePrefs.get().instance.edit { remove(PREF_FAPFOLDER_COOKIES) }
         Preferences.preferenceSp.edit { remove(PREF_FAPFOLDER_COOKIES) }
         FapFolderCookieJar().clearCookies()
         FapFolderCookieJar().clearPersistedPreferences()
-        FapFolderNetwork.get().clearCookies()
+        fapFolderNetwork.get().clearCookies()
 
-        FapFolderCredentialStore.instance().clear()
+        fapFolderCredentialStore.get().clear()
         _cookiesFlow.value = ""
         Log.d(TAG, "clearCookies")
     }
@@ -122,7 +127,7 @@ class FapFolderCookieManager @Inject constructor() {
             return FapFolderCookieValidationResult(false, 0, "No cookies provided")
         }
         val now = System.currentTimeMillis()
-        val usable = parseToCookies(raw, FapFolderNetwork.get().baseUrl)
+        val usable = parseToCookies(raw, fapFolderNetwork.get().baseUrl)
             .filter { it.name in recognizedCookieNames }
             .filter { it.value.isNotBlank() && !it.value.equals("deleted", ignoreCase = true) }
             .filter { it.expiresAt > now }

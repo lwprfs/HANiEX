@@ -134,6 +134,9 @@ class BackupManager @Inject constructor(
     private val downloadDatabase: Lazy<DownloadDatabase>,
     private val historyDatabase: Lazy<HistoryDatabase>,
     private val miscellanyDatabase: Lazy<MiscellanyDatabase>,
+    private val fapFolderSecurePrefs: Lazy<FapFolderSecurePrefs>,
+    private val localPlaylistStore: Lazy<LocalPlaylistStore>,
+    private val strawberryCookieManager: Lazy<StrawberryCookieManager>,
 ) {
     private val json = Json {
         ignoreUnknownKeys = true
@@ -442,7 +445,7 @@ class BackupManager @Inject constructor(
             }
         }
         backup.strawberryCookies?.takeIf { Section.COOKIES_STRAWBERRY in sections }?.let {
-            StrawberryCookieManager.instance().saveCookies(it)
+            strawberryCookieManager.get().saveCookies(it)
         }
         backup.fapFolderHistories?.takeIf { Section.FAPFOLDER_HISTORY in sections }?.let {
             fapFolderDatabase.get().fapFolderHistoryDao().apply {
@@ -556,7 +559,7 @@ class BackupManager @Inject constructor(
             }
         }
         backup.localPlaylists?.takeIf { Section.LOCAL_PLAYLISTS in sections }?.let {
-            LocalPlaylistStore.instance().replaceAll(it)
+            localPlaylistStore.get().replaceAll(it)
         }
 
         backup.settings?.takeIf { Section.SETTINGS in sections }?.let { settings ->
@@ -573,7 +576,7 @@ class BackupManager @Inject constructor(
 
         if (Section.COOKIES_FAPFOLDER in sections) {
             backup.fapFolderCookies?.takeIf { it.isNotBlank() }?.let { raw ->
-                FapFolderSecurePrefs.instance().instance.edit(commit = true) {
+                fapFolderSecurePrefs.get().instance.edit(commit = true) {
                     putString(FapFolderConstants.PREF_FAPFOLDER_COOKIES_RAW, raw)
                 }
                 runCatching { FapFolderCookieJar().restoreFromPreferences() }
@@ -632,9 +635,9 @@ class BackupManager @Inject constructor(
             cookies = cookies.takeIf { it.isNotEmpty() },
             fapFolderCookies = if (Section.COOKIES_FAPFOLDER in sections) {
                 runCatching {
-                    FapFolderSecurePrefs.instance().instance.getString(
+                    fapFolderSecurePrefs.get().instance.getString(
                         FapFolderConstants.PREF_FAPFOLDER_COOKIES_RAW, null
-                    ) ?: FapFolderSecurePrefs.instance().readFallback(
+                    ) ?: fapFolderSecurePrefs.get().readFallback(
                         FapFolderConstants.PREF_FAPFOLDER_COOKIES_RAW
                     )
                 }.getOrNull()
@@ -648,7 +651,7 @@ class BackupManager @Inject constructor(
             strawberryHistories = if (Section.STRAWBERRY_HISTORY in sections)
                 strawberryDatabase.get().strawberryHistoryDao().getAll() else null,
             strawberryCookies = if (Section.COOKIES_STRAWBERRY in sections)
-                StrawberryCookieManager.instance().cookiesRaw else null,
+                strawberryCookieManager.get().cookiesRaw else null,
             fapFolderHistories = if (Section.FAPFOLDER_HISTORY in sections)
                 fapFolderDatabase.get().fapFolderHistoryDao().getAll() else null,
             supJavHistories = if (Section.SUPJAV_HISTORY in sections)
@@ -694,7 +697,7 @@ class BackupManager @Inject constructor(
             javGuruHistories = if (Section.JAVGURU_HISTORY in sections)
                 javGuruDatabase.get().javGuruHistoryDao().getAllHistorySync() else null,
             localPlaylists = if (Section.LOCAL_PLAYLISTS in sections)
-                LocalPlaylistStore.instance().playlists.value else null,
+                localPlaylistStore.get().playlists.value else null,
         )
         outputStream.bufferedWriter().use { writer ->
             writer.write(json.encodeToString(backup))

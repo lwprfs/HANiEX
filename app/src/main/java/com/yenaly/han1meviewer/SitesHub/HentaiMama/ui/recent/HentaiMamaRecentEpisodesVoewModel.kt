@@ -22,6 +22,7 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlin.random.Random
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 data class HentaiMamaRecentUiState(
     val items: List<RecentEpisode> = emptyList(),
@@ -32,7 +33,10 @@ data class HentaiMamaRecentUiState(
 )
 
 @HiltViewModel
-class HentaiMamaRecentEpisodesViewModel @Inject constructor(@ApplicationContext private val application: Context)
+class HentaiMamaRecentEpisodesViewModel @Inject constructor(
+    @ApplicationContext private val application: Context,
+    private val hentaiMamaNetwork: Lazy<HentaiMamaNetwork>,
+)
     : ViewModel() {
 
     companion object {
@@ -85,7 +89,7 @@ class HentaiMamaRecentEpisodesViewModel @Inject constructor(@ApplicationContext 
             val url = buildUrl(pageNumber)
             try {
                 val body = withContext(Dispatchers.IO) {
-                    val response = HentaiMamaNetwork.get().service.getVideoDetail(url)
+                    val response = hentaiMamaNetwork.get().service.getVideoDetail(url)
                     if (response.isSuccessful) response.body()?.string().orEmpty() else ""
                 }
                 if (!isActive) return@launch
@@ -160,7 +164,7 @@ class HentaiMamaRecentEpisodesViewModel @Inject constructor(@ApplicationContext 
     }
 
     private fun buildUrl(pageNumber: Int): String {
-        val base = HentaiMamaNetwork.get().baseUrl.trimEnd('/')
+        val base = hentaiMamaNetwork.get().baseUrl.trimEnd('/')
         return if (pageNumber <= 1) "$base/recent-episodes/"
         else "$base/recent-episodes/page/$pageNumber/"
     }

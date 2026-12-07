@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 typealias CoserPlayerState = SitePlayerState
 
@@ -39,6 +40,9 @@ sealed interface CoserStreamState {
 @HiltViewModel
 class CoserPostViewModel @Inject constructor(
     private val coserHistoryRepo: CoserHistoryRepo,
+    private val coserNetwork: Lazy<CoserNetwork>,
+    private val coserRepo: Lazy<CoserRepo>,
+    private val coserStreamResolver: Lazy<CoserStreamResolver>,
 ) : ViewModel() {
 
     private companion object {
@@ -82,7 +86,7 @@ class CoserPostViewModel @Inject constructor(
             it.copy(url = "", quality = "", qualityOptions = emptyMap(), isReady = false, isPlaying = false)
         }
         loadJob = viewModelScope.launch {
-            CoserRepo.instance().detail(slug)
+            coserRepo.get().detail(slug)
                 .onSuccess { detail ->
                     _detailState.value = CoserDetailState.Success(detail)
                     runCatching {
@@ -125,17 +129,17 @@ class CoserPostViewModel @Inject constructor(
             _streamState.value = CoserStreamState.Loading
             _playerState.update { it.copy(url = "", isReady = false) }
             val streams: List<CoserStream> =
-                runCatching { CoserStreamResolver.instance().resolve(ref, detail.pageUrl, mirror) }
+                runCatching { coserStreamResolver.get().resolve(ref, detail.pageUrl, mirror) }
                     .onFailure { Log.e(TAG, "resolve failed", it) }
                     .getOrDefault(emptyList())
-            val stream = CoserStreamResolver.instance().choose(streams, CoserSettings.preferredQuality)
+            val stream = coserStreamResolver.get().choose(streams, CoserSettings.preferredQuality)
             if (stream == null) {
                 _streamState.value = CoserStreamState.Failed(ref.url)
                 return@launch
             }
             _referer.value = stream.referer
             _origin.value = stream.origin
-            CoserNetwork.get().rememberStreamReferer(currentSlug, stream.referer)
+            coserNetwork.get().rememberStreamReferer(currentSlug, stream.referer)
             _playerState.update {
                 it.copy(
                     url = stream.url,

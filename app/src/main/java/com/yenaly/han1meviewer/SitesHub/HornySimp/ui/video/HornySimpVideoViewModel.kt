@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 typealias HornySimpPlayerState = SitePlayerState
 
@@ -55,7 +56,9 @@ data class HornySimpEngagementState(
 )
 
 @HiltViewModel
-class HornySimpVideoViewModel @Inject constructor() : ViewModel() {
+class HornySimpVideoViewModel @Inject constructor(
+    private val hornySimpRepo: Lazy<HornySimpRepo>,
+) : ViewModel() {
 
     private companion object {
         const val TAG = "HornySimpVideoVM"
@@ -104,7 +107,7 @@ class HornySimpVideoViewModel @Inject constructor() : ViewModel() {
             it.copy(url = "", quality = "", qualityOptions = emptyMap(), isReady = false, isPlaying = false)
         }
         loadJob = viewModelScope.launch {
-            HornySimpRepo.instance().detail(code)
+            hornySimpRepo.get().detail(code)
                 .onSuccess { detail ->
                     currentDetail = detail
                     _engagement.value = HornySimpEngagementState(
@@ -130,7 +133,7 @@ class HornySimpVideoViewModel @Inject constructor() : ViewModel() {
         if (detail.postId <= 0L || detail.nonce.isBlank()) return
         syncJob?.cancel()
         syncJob = viewModelScope.launch {
-            HornySimpRepo.instance().syncEngagement(detail.postId, detail.nonce, detail.pageUrl)
+            hornySimpRepo.get().syncEngagement(detail.postId, detail.nonce, detail.pageUrl)
                 .onSuccess { applyEngagement(it) }
                 .onFailure { Log.w(TAG, "engagement sync failed", it) }
         }
@@ -153,7 +156,7 @@ class HornySimpVideoViewModel @Inject constructor() : ViewModel() {
         _engagement.update { it.copy(submitting = true) }
         voteJob?.cancel()
         voteJob = viewModelScope.launch {
-            HornySimpRepo.instance().vote(detail.postId, detail.nonce, detail.pageUrl, vote.wire)
+            hornySimpRepo.get().vote(detail.postId, detail.nonce, detail.pageUrl, vote.wire)
                 .onSuccess { applyEngagement(it) }
                 .onFailure {
                     Log.e(TAG, "vote failed", it)

@@ -20,9 +20,12 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Request
 import org.json.JSONObject
 import java.net.URI
+import dagger.Lazy
 
 @Singleton
-class JavMostStreamResolver @Inject constructor() {
+class JavMostStreamResolver @Inject constructor(
+    private val javMostNetwork: Lazy<JavMostNetwork>,
+) {
 
 
     private val STREAMTAPE_REGEX = Regex(
@@ -115,7 +118,7 @@ class JavMostStreamResolver @Inject constructor() {
             .post(body)
             .build()
         return runCatching {
-            JavMostNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
+            javMostNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
                 if (!resp.isSuccessful) error("HTTP ${resp.code}")
                 val text = resp.body.string()
                 val json = JSONObject(text)
@@ -139,7 +142,7 @@ class JavMostStreamResolver @Inject constructor() {
         val builder = Request.Builder().url(url).header("Referer", referer)
         if (origin != null) builder.header("Origin", origin)
         extraHeaders.forEach { (k, v) -> builder.header(k, v) }
-        return JavMostNetwork.get().sharedOkHttpClient.newCall(builder.build()).execute().use { resp ->
+        return javMostNetwork.get().sharedOkHttpClient.newCall(builder.build()).execute().use { resp ->
             if (!resp.isSuccessful) error("HTTP ${resp.code} for $url")
             Fetched(resp.body.string(), resp.request.url.toString())
         }
@@ -189,7 +192,7 @@ class JavMostStreamResolver @Inject constructor() {
                     .toRequestBody("application/json".toMediaType())
             )
             .build()
-        val body = JavMostNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
+        val body = javMostNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
             if (!resp.isSuccessful) error("HTTP ${resp.code}")
             resp.body.string()
         }
@@ -297,7 +300,7 @@ class JavMostStreamResolver @Inject constructor() {
             .header("Origin", origin)
             .post(FormBody.Builder().add("r", page).add("d", clean.toHttpUrlOrNull()?.host.orEmpty()).build())
             .build()
-        val json = JavMostNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
+        val json = javMostNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
             if (!resp.isSuccessful) error("HTTP ${resp.code}")
             JSONObject(resp.body.string())
         }

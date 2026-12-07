@@ -22,6 +22,7 @@ import okhttp3.HttpUrl
 import okhttp3.Request
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
+import dagger.Lazy
 
 enum class FapFolderProbeFailure {
     NoCookies,
@@ -57,7 +58,12 @@ sealed interface FapFolderAuthResult {
 }
 
 @Singleton
-class FapFolderAuthRepo @Inject constructor() {
+class FapFolderAuthRepo @Inject constructor(
+    private val fapFolderCookieManager: Lazy<FapFolderCookieManager>,
+    private val fapFolderCredentialStore: Lazy<FapFolderCredentialStore>,
+    private val fapFolderNetwork: Lazy<FapFolderNetwork>,
+    private val fapFolderSessionCache: Lazy<FapFolderSessionCache>,
+) {
 
 
     private val loginMutex = Mutex()
@@ -86,7 +92,7 @@ class FapFolderAuthRepo @Inject constructor() {
             .url(url)
             .get()
             .build()
-        FapFolderNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
+        fapFolderNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
             val body = resp.body.string().orEmpty()
             Log.d(TAG, "probe /: code=${resp.code} bodyLen=${body.length}")
             return ProbeFetch(resp.code, body)
@@ -97,7 +103,7 @@ class FapFolderAuthRepo @Inject constructor() {
         val code = fetch.code
         val body = fetch.body
 
-        if (FapFolderNetwork.get().isChallengeResponse(body)) {
+        if (fapFolderNetwork.get().isChallengeResponse(body)) {
             return FapFolderProbeResult(
                 ok = false,
                 failure = FapFolderProbeFailure.CloudflareChallenge,
@@ -125,7 +131,7 @@ class FapFolderAuthRepo @Inject constructor() {
             )
 
             code == 401 -> {
-                FapFolderSessionCache.instance().clear()
+                fapFolderSessionCache.get().clear()
                 FapFolderProbeResult(
                     ok = false,
                     failure = FapFolderProbeFailure.SessionExpired,
@@ -154,7 +160,7 @@ class FapFolderAuthRepo @Inject constructor() {
             code in 200..299 -> {
                 val session = FapFolderSessionParser.parse(body, url)
                 if (session.loggedIn) {
-                    FapFolderSessionCache.instance().update(session)
+                    fapFolderSessionCache.get().update(session)
                     FapFolderProbeResult(
                         ok = true,
                         httpCode = code,
@@ -163,7 +169,7 @@ class FapFolderAuthRepo @Inject constructor() {
                         viewerUserId = session.viewer.userId,
                     )
                 } else {
-                    FapFolderSessionCache.instance().clear()
+                    fapFolderSessionCache.get().clear()
                     FapFolderProbeResult(
                         ok = false,
                         failure = FapFolderProbeFailure.SessionExpired,
@@ -185,7 +191,7 @@ class FapFolderAuthRepo @Inject constructor() {
 
     fun probe(context: android.content.Context) = flow {
         try {
-            if (!FapFolderNetwork.get().hasAuthCookies()) {
+            if (!fapFolderNetwork.get().hasAuthCookies()) {
                 emit(
                     FapFolderProbeResult(
                         ok = false,
@@ -251,14 +257,14 @@ class FapFolderAuthRepo @Inject constructor() {
                     return@withLock
                 }
 
-                FapFolderNetwork.get().clearAuthCookies()
+                fapFolderNetwork.get().clearAuthCookies()
 
                 val priming = Request.Builder()
                     .url(FapFolderConstants.BASE_URL.trimEnd('/') + "/signin")
                     .get()
                     .build()
                 runCatching {
-                    FapFolderNetwork.get().sharedOkHttpClient.newCall(priming).execute().use { resp ->
+                    fapFolderNetwork.get().sharedOkHttpClient.newCall(priming).execute().use { resp ->
                         Log.d(TAG, "login priming /signin: ${resp.code}")
                     }
                 }
@@ -279,7 +285,7 @@ class FapFolderAuthRepo @Inject constructor() {
                     .header("accept", "application/json, text/javascript, */*; q=0.01")
                     .build()
 
-                FapFolderNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
+                fapFolderNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
                     val code = resp.code
                     val body = resp.body.string().orEmpty()
                     val setCookies = resp.headers("Set-Cookie").toList()
@@ -289,7 +295,7 @@ class FapFolderAuthRepo @Inject constructor() {
                         "login response: code=$code bodyLen=${body.length} cookies=${setCookies.size}"
                     )
 
-                    if (FapFolderNetwork.get().isChallengeResponse(body)) {
+                    if (fapFolderNetwork.get().isChallengeResponse(body)) {
                         emit(FapFolderAuthResult.CloudflareChallenge)
                         return@use
                     }
@@ -299,7 +305,7 @@ class FapFolderAuthRepo @Inject constructor() {
                     val jarHasAuth = FapFolderCookieJar.hasRequiredAuthCookie()
 
                     if (code in 200..399 && ((hasCUser && hasXs) || jarHasAuth)) {
-                        FapFolderNetwork.get().persistCookies()
+                        fapFolderNetwork.get().persistCookies()
                         emit(FapFolderAuthResult.Success)
                         return@use
                     }
@@ -322,7 +328,7 @@ class FapFolderAuthRepo @Inject constructor() {
                     }
 
                     if (body.contains("callback", ignoreCase = true) && jarHasAuth) {
-                        FapFolderNetwork.get().persistCookies()
+                        fapFolderNetwork.get().persistCookies()
                         emit(FapFolderAuthResult.Success)
                         return@use
                     }
@@ -343,7 +349,7 @@ class FapFolderAuthRepo @Inject constructor() {
                 .get()
                 .build()
             runCatching {
-                FapFolderNetwork.get().sharedOkHttpClient.newCall(request).execute().use {
+                fapFolderNetwork.get().sharedOkHttpClient.newCall(request).execute().use {
                     Log.d(TAG, "logout response: ${it.code}")
                 }
             }
@@ -351,20 +357,20 @@ class FapFolderAuthRepo @Inject constructor() {
         } catch (_: Exception) {
             FapFolderAuthResult.NetworkError(IllegalStateException("Logout failed"))
         } finally {
-            FapFolderNetwork.get().clearCookies()
-            FapFolderCredentialStore.instance().clear()
-            FapFolderSessionCache.instance().clear()
+            fapFolderNetwork.get().clearCookies()
+            fapFolderCredentialStore.get().clear()
+            fapFolderSessionCache.get().clear()
         }
     }
 
     suspend fun saveRawCookies(raw: String?): FapFolderCookieJar.ValidationResult =
         withContext(Dispatchers.IO) {
             val input = raw.orEmpty()
-            val validation = FapFolderCookieManager.instance().validate(input)
+            val validation = fapFolderCookieManager.get().validate(input)
             if (validation.valid) {
 
-                FapFolderCookieManager.instance().saveCookies(input)
-                FapFolderSessionCache.instance().clear()
+                fapFolderCookieManager.get().saveCookies(input)
+                fapFolderSessionCache.get().clear()
             }
             FapFolderCookieJar.ValidationResult(
                 valid = validation.valid,

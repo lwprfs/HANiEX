@@ -2,8 +2,6 @@ package com.yenaly.han1meviewer.util
 
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
-import com.yenaly.han1meviewer.util.applicationContext
 import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
@@ -352,8 +350,5 @@ class DownloadScanner @Inject constructor() {
             )
         }.getOrNull()
 
-        /** Legacy static access for callers that cannot be injected yet. */
-        fun instance(): DownloadScanner =
-            SiteObjectsEntryPoint.get(applicationContext).downloadScanner()
     }
 }

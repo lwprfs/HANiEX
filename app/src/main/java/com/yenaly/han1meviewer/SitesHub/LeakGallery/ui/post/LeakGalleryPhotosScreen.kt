@@ -63,9 +63,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 @HiltViewModel
-class LeakGalleryPhotosViewModel @Inject constructor() : ViewModel() {
+class LeakGalleryPhotosViewModel @Inject constructor(
+    private val leakGalleryRepo: Lazy<LeakGalleryRepo>,
+) : ViewModel() {
     private val _state = MutableStateFlow<LeakGalleryDetailState>(LeakGalleryDetailState.Loading)
     val state: StateFlow<LeakGalleryDetailState> = _state.asStateFlow()
 
@@ -78,7 +81,7 @@ class LeakGalleryPhotosViewModel @Inject constructor() : ViewModel() {
         job?.cancel()
         _state.value = LeakGalleryDetailState.Loading
         job = viewModelScope.launch {
-            val result = if (force) LeakGalleryRepo.instance().detail(slug) else LeakGalleryRepo.instance().detailCached(slug)
+            val result = if (force) leakGalleryRepo.get().detail(slug) else leakGalleryRepo.get().detailCached(slug)
             result
                 .onSuccess { _state.value = LeakGalleryDetailState.Success(it) }
                 .onFailure { _state.value = LeakGalleryDetailState.Error(it.message ?: it.javaClass.simpleName) }

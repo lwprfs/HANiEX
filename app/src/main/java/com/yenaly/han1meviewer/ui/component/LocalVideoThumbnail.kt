@@ -2,7 +2,6 @@ package com.yenaly.han1meviewer.ui.component
 
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
 import com.yenaly.han1meviewer.util.applicationContext
 import android.content.Context
 import android.graphics.Bitmap
@@ -80,8 +79,6 @@ class LocalVideoThumbnail @Inject constructor() {
 
     companion object {
         private const val MAX_EDGE = 480
-        /** Legacy static access for callers that cannot be injected yet. */
-        fun instance(): LocalVideoThumbnail = SiteObjectsEntryPoint.get(applicationContext).localVideoThumbnail()
     }
 }
 

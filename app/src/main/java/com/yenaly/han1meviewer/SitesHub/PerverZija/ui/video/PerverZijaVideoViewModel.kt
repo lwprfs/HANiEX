@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 typealias PerverZijaPlayerState = SitePlayerState
 
@@ -35,7 +36,9 @@ sealed interface PerverZijaStreamState {
 }
 
 @HiltViewModel
-class PerverZijaVideoViewModel @Inject constructor() : ViewModel() {
+class PerverZijaVideoViewModel @Inject constructor(
+    private val perverZijaNetwork: Lazy<PerverZijaNetwork>,
+) : ViewModel() {
 
     private companion object {
         const val TAG = "PerverZijaVideoVM"
@@ -103,7 +106,7 @@ class PerverZijaVideoViewModel @Inject constructor() : ViewModel() {
                 return@launch
             }
             _referer.value = chosen.referer
-            PerverZijaNetwork.get().rememberStreamReferer(currentCode, chosen.referer)
+            perverZijaNetwork.get().rememberStreamReferer(currentCode, chosen.referer)
             _playerState.update {
                 it.copy(
                     url = chosen.url,

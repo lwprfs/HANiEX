@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 typealias StrawberryFieldsPlayerState = SitePlayerState
 
@@ -38,6 +39,9 @@ sealed interface StrawberryFieldsStreamState {
 @HiltViewModel
 class StrawberryFieldsPostViewModel @Inject constructor(
     private val strawberryFieldsHistoryRepo: StrawberryFieldsHistoryRepo,
+    private val strawberryFieldsNetwork: Lazy<StrawberryFieldsNetwork>,
+    private val strawberryFieldsRepo: Lazy<StrawberryFieldsRepo>,
+    private val strawberryFieldsStreamResolver: Lazy<StrawberryFieldsStreamResolver>,
 ) : ViewModel() {
 
     private companion object {
@@ -77,7 +81,7 @@ class StrawberryFieldsPostViewModel @Inject constructor(
             it.copy(url = "", quality = "", qualityOptions = emptyMap(), isReady = false, isPlaying = false)
         }
         loadJob = viewModelScope.launch {
-            StrawberryFieldsRepo.instance().detail(slug)
+            strawberryFieldsRepo.get().detail(slug)
                 .onSuccess { detail ->
                     _detailState.value = StrawberryFieldsDetailState.Success(detail)
                     runCatching {
@@ -104,7 +108,7 @@ class StrawberryFieldsPostViewModel @Inject constructor(
         loadJob?.cancel()
         _detailState.value = StrawberryFieldsDetailState.Loading
         loadJob = viewModelScope.launch {
-            StrawberryFieldsRepo.instance().detail(currentSlug, mirrorId)
+            strawberryFieldsRepo.get().detail(currentSlug, mirrorId)
                 .onSuccess { _detailState.value = StrawberryFieldsDetailState.Success(it) }
                 .onFailure {
                     GlobalToasts.show(
@@ -134,8 +138,8 @@ class StrawberryFieldsPostViewModel @Inject constructor(
                 val ref = detail.videos[i]
                 _selectedVideo.value = i
                 val stream = try {
-                    val embed = ref.url.ifBlank { StrawberryFieldsRepo.instance().embedFor(detail, ref.mirrorId) }
-                    StrawberryFieldsStreamResolver.instance().resolve(embed, detail.pageUrl)
+                    val embed = ref.url.ifBlank { strawberryFieldsRepo.get().embedFor(detail, ref.mirrorId) }
+                    strawberryFieldsStreamResolver.get().resolve(embed, detail.pageUrl)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -144,7 +148,7 @@ class StrawberryFieldsPostViewModel @Inject constructor(
                 } ?: continue
                 _referer.value = stream.referer
                 _origin.value = stream.origin
-                StrawberryFieldsNetwork.get().rememberStreamReferer(currentSlug, stream.referer)
+                strawberryFieldsNetwork.get().rememberStreamReferer(currentSlug, stream.referer)
                 _playerState.update {
                     it.copy(
                         url = stream.url,

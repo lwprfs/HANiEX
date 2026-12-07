@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 sealed interface BuonduaSource {
     data class Category(val path: String) : BuonduaSource
@@ -40,7 +41,9 @@ data class BuonduaListUiState(
 }
 
 @HiltViewModel
-class BuonduaListViewModel @Inject constructor() : ViewModel() {
+class BuonduaListViewModel @Inject constructor(
+    private val buonduaRepo: Lazy<BuonduaRepo>,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(BuonduaListUiState())
     val state: StateFlow<BuonduaListUiState> = _state.asStateFlow()
@@ -54,7 +57,7 @@ class BuonduaListViewModel @Inject constructor() : ViewModel() {
         job?.cancel()
         _state.value = BuonduaListUiState(isLoading = true)
         job = viewModelScope.launch {
-            BuonduaRepo.instance().list(newSource.firstUrl())
+            buonduaRepo.get().list(newSource.firstUrl())
                 .onSuccess { applyFirst(it) }
                 .onFailure { e ->
                     _state.value = BuonduaListUiState(error = e.message ?: e.javaClass.simpleName)
@@ -72,7 +75,7 @@ class BuonduaListViewModel @Inject constructor() : ViewModel() {
         if (current.isLoading || current.isLoadingMore) return
         _state.update { it.copy(isLoadingMore = true) }
         job = viewModelScope.launch {
-            BuonduaRepo.instance().list(next)
+            buonduaRepo.get().list(next)
                 .onSuccess { result ->
                     _state.update { old ->
                         val merged = (old.items + result.items).distinctBy { it.videoCode }

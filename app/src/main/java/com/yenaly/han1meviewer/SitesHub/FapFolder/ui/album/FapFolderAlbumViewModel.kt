@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 data class FapFolderAlbumUiState(
     val albumId: String = "",
@@ -43,7 +44,10 @@ data class FapFolderAlbumUiState(
 )
 
 @HiltViewModel
-class FapFolderAlbumViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
+class FapFolderAlbumViewModel @Inject constructor(
+    @ApplicationContext private val application: Context,
+    private val fapFolderNetworkRepo: Lazy<FapFolderNetworkRepo>,
+) : ViewModel() {
 
     companion object {
         private const val TAG = "FapFolderAlbumVM"
@@ -92,7 +96,7 @@ class FapFolderAlbumViewModel @Inject constructor(@ApplicationContext private va
         }
 
         headerJob = viewModelScope.launch {
-            FapFolderNetworkRepo.instance().getAlbumPage(clean).collect { state ->
+            fapFolderNetworkRepo.get().getAlbumPage(clean).collect { state ->
                 when (state) {
                     is com.yenaly.han1meviewer.logic.state.VideoLoadingState.Loading -> Unit
                     is com.yenaly.han1meviewer.logic.state.VideoLoadingState.Success -> {
@@ -167,7 +171,7 @@ class FapFolderAlbumViewModel @Inject constructor(@ApplicationContext private va
                 time = FapFolderConstants.TIME_NO_FILTER,
             )
 
-            FapFolderNetworkRepo.instance().loadMore(request).collect { page ->
+            fapFolderNetworkRepo.get().loadMore(request).collect { page ->
                 when (page) {
                     is PageLoadingState.Loading -> Unit
                     is PageLoadingState.Success -> {

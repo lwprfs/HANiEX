@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import com.yenaly.han1meviewer.util.offline.LocalWatchStore
+import dagger.Lazy
 
 data class FapFolderHistoryUiState(
     val entries: List<FapFolderHistoryEntity> = emptyList(),
@@ -32,7 +34,9 @@ data class FapFolderHistoryUiState(
 @HiltViewModel
 class FapFolderHistoryViewModel @Inject constructor(
     val fapFolderHistoryRepo: FapFolderHistoryRepo,
-    @ApplicationContext private val application: Context) : ViewModel() {
+    @ApplicationContext private val application: Context,
+    private val localWatchStore: Lazy<LocalWatchStore>,
+) : ViewModel() {
 
     companion object {
         private const val TAG = "FapFolderHistoryVM"
@@ -111,7 +115,7 @@ class FapFolderHistoryViewModel @Inject constructor(
 
     fun deleteEntry(postId: Long) {
         viewModelScope.launch {
-            com.yenaly.han1meviewer.util.offline.LocalWatchStore.instance().forget(com.yenaly.han1meviewer.logic.SiteCheckIn.dishCode(com.yenaly.han1meviewer.SiteType.FAPFOLDER, postId.toString()))
+            localWatchStore.get().forget(com.yenaly.han1meviewer.logic.SiteCheckIn.dishCode(com.yenaly.han1meviewer.SiteType.FAPFOLDER, postId.toString()))
             runCatching { fapFolderHistoryRepo.deleteByPostId(postId) }
                 .onSuccess {
                     _uiState.update { current ->
@@ -130,7 +134,7 @@ class FapFolderHistoryViewModel @Inject constructor(
 
     fun clearAll() {
         viewModelScope.launch {
-            com.yenaly.han1meviewer.util.offline.LocalWatchStore.instance().clear(com.yenaly.han1meviewer.SiteType.FAPFOLDER)
+            localWatchStore.get().clear(com.yenaly.han1meviewer.SiteType.FAPFOLDER)
             runCatching { fapFolderHistoryRepo.deleteAll() }
                 .onSuccess {
                     _uiState.update {

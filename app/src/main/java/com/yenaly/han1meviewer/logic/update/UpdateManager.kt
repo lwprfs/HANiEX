@@ -28,6 +28,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.yenaly.han1meviewer.logic.network.HDeltaUpdater
+import dagger.Lazy
 
 enum class UpdatePhase { IDLE, DOWNLOADING, DOWNLOADED, INSTALLING, FAILED, CANCELLED }
 
@@ -108,6 +110,7 @@ data class UpdateUiState(
 @Singleton
 class UpdateManager @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val hDeltaUpdater: Lazy<HDeltaUpdater>,
 ) {
 
 
@@ -166,7 +169,7 @@ class UpdateManager @Inject constructor(
         scope.launch {
             val target = appContext.updateFile
             val result = try {
-                com.yenaly.han1meviewer.logic.network.HDeltaUpdater.instance().applyLocal(uri, displayName, target)
+                hDeltaUpdater.get().applyLocal(uri, displayName, target)
             } catch (e: Exception) {
                 com.yenaly.han1meviewer.logic.network.HDeltaUpdater.LocalResult.Invalid(
                     e.message ?: e::class.java.simpleName
@@ -193,7 +196,7 @@ class UpdateManager @Inject constructor(
 
                 is com.yenaly.han1meviewer.logic.network.HDeltaUpdater.LocalResult.Mismatch -> {
                     val matched = latest?.deltas?.let {
-                        com.yenaly.han1meviewer.logic.network.HDeltaUpdater.instance().inspect(it).delta
+                        hDeltaUpdater.get().inspect(it).delta
                     }?.takeIf { !it.baseSha256Prefix.isNullOrEmpty() }
                     LocalPatchState.Mismatch(result.patchBasePrefix, result.installedPrefix, matched)
                 }
@@ -212,7 +215,7 @@ class UpdateManager @Inject constructor(
         _localPatch.value = LocalPatchState.Downloading(0)
         scope.launch {
             _localPatch.value = try {
-                com.yenaly.han1meviewer.logic.network.HDeltaUpdater.instance().downloadToUri(
+                hDeltaUpdater.get().downloadToUri(
                     delta.downloadLink, uri
                 ) { percent, _, _ -> _localPatch.value = LocalPatchState.Downloading(percent.coerceIn(0, 100)) }
                 LocalPatchState.Saved(delta.name)
@@ -310,7 +313,7 @@ class UpdateManager @Inject constructor(
                     reason = DeltaUnavailableReason.NO_DELTA_PUBLISHED,
                 )
             }
-            val inspection = com.yenaly.han1meviewer.logic.network.HDeltaUpdater.instance().inspect(latest.deltas)
+            val inspection = hDeltaUpdater.get().inspect(latest.deltas)
             val delta = inspection.delta
             if (delta != null) {
                 base.copy(

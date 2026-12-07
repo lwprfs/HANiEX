@@ -47,6 +47,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import javax.inject.Singleton
+import dagger.Lazy
 
 private const val TAG = "HanimeDownloadManager"
 private const val USER_PAUSED_KEY = "download_user_paused"
@@ -64,6 +65,8 @@ class HanimeDownloadManagerV2 @Inject constructor(
     private val databaseRepo: DatabaseRepo,
     private val downloadDatabase: DownloadDatabase,
     private val globalToasts: GlobalToasts,
+    private val downloadFailureStore: Lazy<DownloadFailureStore>,
+    private val downloadSchedule: Lazy<DownloadSchedule>,
 ) {
 
     private sealed class DownloadMsg {
@@ -193,7 +196,7 @@ class HanimeDownloadManagerV2 @Inject constructor(
         }
     }
 
-    private fun scheduleBlocked() = !DownloadSchedule.instance().isAllowed(appContext)
+    private fun scheduleBlocked() = !downloadSchedule.get().isAllowed(appContext)
 
     private suspend fun onScheduleSettings() {
         if (scheduleBlocked()) {
@@ -205,18 +208,18 @@ class HanimeDownloadManagerV2 @Inject constructor(
         } else {
             pump()
         }
-        DownloadSchedule.instance().arm(appContext)
+        downloadSchedule.get().arm(appContext)
     }
 
     private fun showWaitingForSchedule() {
-        val text = DownloadSchedule.instance().waitingText(appContext) ?: return
+        val text = downloadSchedule.get().waitingText(appContext) ?: return
         val now = System.currentTimeMillis()
         if (now - lastWaitingToast < 10_000L) return
         lastWaitingToast = now
         scope.launch(Dispatchers.Main) {
             globalToasts.show(text, level = GlobalToasts.ToastLevel.INFO)
         }
-        DownloadSchedule.instance().arm(appContext)
+        downloadSchedule.get().arm(appContext)
     }
 
     private fun cancelRetry(code: String) {
@@ -235,7 +238,7 @@ class HanimeDownloadManagerV2 @Inject constructor(
 
     private fun scheduleRetry(args: HanimeDownloadWorker.Args) {
         val code = args.videoCode
-        val failure = DownloadFailureStore.instance().get(appContext, code) ?: return
+        val failure = downloadFailureStore.get().get(appContext, code) ?: return
         if (!DownloadRetry.willRetry(appContext, code, failure)) return
         val attempt = DownloadRetry.get(appContext, code).attempts + 1
         val wait = DownloadRetry.delayFor(attempt)
@@ -484,7 +487,7 @@ class HanimeDownloadManagerV2 @Inject constructor(
                 } else if (unfinished && scheduleBlocked()) {
                     waitingQueue.addLast(slot.args)
                     databaseRepo.hanimeDownload.markQueued(msg.videoCode)
-                    DownloadSchedule.instance().arm(appContext)
+                    downloadSchedule.get().arm(appContext)
                 } else if (unfinished) {
                     databaseRepo.hanimeDownload.markPaused(msg.videoCode)
                     DownloadNotificationActions.showPaused(
@@ -597,7 +600,7 @@ class HanimeDownloadManagerV2 @Inject constructor(
         runCatching {
             val receiver = object : BroadcastReceiver() {
                 override fun onReceive(context: Context, intent: Intent) {
-                    if (DownloadSchedule.instance().enabled) downloadChannel.trySend(DownloadMsg.ScheduleChanged)
+                    if (downloadSchedule.get().enabled) downloadChannel.trySend(DownloadMsg.ScheduleChanged)
                 }
             }
             val filter = IntentFilter().apply {
@@ -614,7 +617,7 @@ class HanimeDownloadManagerV2 @Inject constructor(
         }.onFailure { Log.e(TAG, "schedule receiver failed", it) }
         scope.launch {
             var blocked = scheduleBlocked()
-            if (blocked) DownloadSchedule.instance().arm(appContext)
+            if (blocked) downloadSchedule.get().arm(appContext)
             while (true) {
                 delay(20_000L)
                 val now = scheduleBlocked()

@@ -22,11 +22,15 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.io.IOException
+import dagger.Lazy
 
 class LeakGalleryApiException(val code: Int, val body: String) : IOException("HTTP $code")
 
 @Singleton
-class LeakGalleryRepo @Inject constructor() {
+class LeakGalleryRepo @Inject constructor(
+    private val leakGalleryAuth: Lazy<LeakGalleryAuth>,
+    private val leakGalleryNetwork: Lazy<LeakGalleryNetwork>,
+) {
 
     @Volatile private var token: String? = null
 
@@ -56,7 +60,7 @@ class LeakGalleryRepo @Inject constructor() {
             .url(LeakGalleryConstants.BASE_URL + "/")
             .header("Accept", "text/html,application/xhtml+xml")
             .build()
-        val html = LeakGalleryNetwork.get().sharedOkHttpClient.newCall(request).execute().use {
+        val html = leakGalleryNetwork.get().sharedOkHttpClient.newCall(request).execute().use {
             if (!it.isSuccessful) throw IOException("HTTP ${it.code}")
             it.body.string()
         }
@@ -69,7 +73,7 @@ class LeakGalleryRepo @Inject constructor() {
         val builder = pageHeaders(Request.Builder().url(url))
             .header("Accept", "application/json, text/plain, */*")
             .header("x-app-token", appToken)
-        LeakGalleryAuth.instance().token?.let { builder.header("Authorization", "Bearer $it") }
+        leakGalleryAuth.get().token?.let { builder.header("Authorization", "Bearer $it") }
         val jsonBody = (body ?: if (method == "POST") "{}" else null)
             ?.toRequestBody("application/json".toMediaType())
         when (method) {
@@ -82,7 +86,7 @@ class LeakGalleryRepo @Inject constructor() {
 
     private suspend fun api(url: String, body: String? = null, method: String? = null): String =
         withContext(Dispatchers.IO) {
-            val client = LeakGalleryNetwork.get().sharedOkHttpClient
+            val client = leakGalleryNetwork.get().sharedOkHttpClient
             var response = client.newCall(buildRequest(url, loadToken(false), body, method)).execute()
 
             if ((response.code == 401 || response.code == 403) && !url.contains("/auth/")) {
@@ -266,7 +270,7 @@ class LeakGalleryRepo @Inject constructor() {
         return if (LeakGalleryParser.requires2fa(json)) {
             LeakGalleryLoginResult.TwoFactor(t)
         } else {
-            LeakGalleryAuth.instance().saveToken(t)
+            leakGalleryAuth.get().saveToken(t)
             LeakGalleryLoginResult.Success(t)
         }
     }
@@ -333,7 +337,7 @@ class LeakGalleryRepo @Inject constructor() {
     private fun finishSecondFactor(json: String): LeakGalleryLoginResult {
         val t = LeakGalleryParser.parseToken(json)
             ?: return LeakGalleryLoginResult.Failure(LeakGalleryLoginResult.Kind.OTHER)
-        LeakGalleryAuth.instance().saveToken(t)
+        leakGalleryAuth.get().saveToken(t)
         return LeakGalleryLoginResult.Success(t)
     }
 
@@ -345,19 +349,19 @@ class LeakGalleryRepo @Inject constructor() {
         val json = try {
             api(endpoint("user/me"))
         } catch (e: LeakGalleryApiException) {
-            if (e.code == 401) LeakGalleryAuth.instance().clear()
+            if (e.code == 401) leakGalleryAuth.get().clear()
             throw e
         }
         val me = withContext(Dispatchers.Default) { LeakGalleryParser.parseMe(json) }
             ?: throw IOException("Could not read account")
-        LeakGalleryAuth.instance().cacheProfile(me.username, me.email, me.avatarUrl.ifBlank { null })
+        leakGalleryAuth.get().cacheProfile(me.username, me.email, me.avatarUrl.ifBlank { null })
         me
     }
 
     suspend fun premium(): Result<LeakGalleryPremium> = runCatching {
         val p = LeakGalleryParser.parsePremium(api(endpoint("premium/status")))
             ?: throw IOException("Could not read premium status")
-        LeakGalleryAuth.instance().cachePremium(p.active)
+        leakGalleryAuth.get().cachePremium(p.active)
         p
     }
 
@@ -379,7 +383,7 @@ class LeakGalleryRepo @Inject constructor() {
 
     suspend fun logout() {
         runCatching { api(endpoint("auth/logout")) }
-        LeakGalleryNetwork.get().clearCookies()
+        leakGalleryNetwork.get().clearCookies()
     }
 
     companion object {

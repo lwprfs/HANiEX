@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 enum class FapFolderHomeTab(
     val param: String,
@@ -109,7 +110,10 @@ sealed interface FapFolderHomeEvent {
 }
 
 @HiltViewModel
-class FapFolderHomeViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
+class FapFolderHomeViewModel @Inject constructor(
+    @ApplicationContext private val application: Context,
+    private val fapFolderNetworkRepo: Lazy<FapFolderNetworkRepo>,
+) : ViewModel() {
 
     companion object {
         private const val TAG = "FapFolderHomeVM"
@@ -234,7 +238,7 @@ class FapFolderHomeViewModel @Inject constructor(@ApplicationContext private val
                 time = currentTime(state),
             )
 
-            FapFolderNetworkRepo.instance().loadMore(request).collect { pageState ->
+            fapFolderNetworkRepo.get().loadMore(request).collect { pageState ->
                 when (pageState) {
                     is PageLoadingState.Loading -> Unit
                     is PageLoadingState.Success -> {
@@ -312,9 +316,9 @@ class FapFolderHomeViewModel @Inject constructor(@ApplicationContext private val
             return
         }
         val flow = when (tab) {
-            FapFolderHomeTab.MY_FEED -> FapFolderNetworkRepo.instance().getHomePageWithExtras()
-            FapFolderHomeTab.HOT -> FapFolderNetworkRepo.instance().getHotPageWithExtras()
-            FapFolderHomeTab.DISCOVER -> FapFolderNetworkRepo.instance().getDiscoverPageWithExtras()
+            FapFolderHomeTab.MY_FEED -> fapFolderNetworkRepo.get().getHomePageWithExtras()
+            FapFolderHomeTab.HOT -> fapFolderNetworkRepo.get().getHotPageWithExtras()
+            FapFolderHomeTab.DISCOVER -> fapFolderNetworkRepo.get().getDiscoverPageWithExtras()
         }
 
         flow.collect { state ->
@@ -380,7 +384,7 @@ class FapFolderHomeViewModel @Inject constructor(@ApplicationContext private val
             premfeed = FapFolderConstants.PREMFEED_OFF,
             time = range.time,
         )
-        FapFolderNetworkRepo.instance().loadMore(request).collect { pageState ->
+        fapFolderNetworkRepo.get().loadMore(request).collect { pageState ->
             when (pageState) {
                 is PageLoadingState.Loading -> Unit
                 is PageLoadingState.Success -> {

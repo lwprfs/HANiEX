@@ -2,8 +2,6 @@ package com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote
 
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
-import com.yenaly.han1meviewer.util.applicationContext
 import android.util.Log
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.model.StrawberryChatPage
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.parser.StrawberryChatParser
@@ -11,9 +9,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.FormBody
 import okhttp3.Request
+import dagger.Lazy
 
 @Singleton
-class StrawberryChatRepo @Inject constructor() {
+class StrawberryChatRepo @Inject constructor(
+    private val strawberryNetwork: Lazy<StrawberryNetwork>,
+) {
 
 
     sealed interface ChatPostResult {
@@ -29,13 +30,13 @@ class StrawberryChatRepo @Inject constructor() {
     suspend fun fetchChatPage(page: Int = 1): Result<StrawberryChatPage> =
         withContext(Dispatchers.IO) {
             runCatching {
-                val base = StrawberryNetwork.get().baseUrl.trimEnd('/')
+                val base = strawberryNetwork.get().baseUrl.trimEnd('/')
                 val request = Request.Builder()
                     .url(chatUrl(base, page))
                     .header("Accept", "text/html")
                     .header("Referer", "$base/chat/")
                     .build()
-                StrawberryNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
+                strawberryNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
                     if (!resp.isSuccessful) {
                         throw IllegalStateException("Chat load failed (HTTP ${resp.code})")
                     }
@@ -57,7 +58,7 @@ class StrawberryChatRepo @Inject constructor() {
                 return@withContext ChatPostResult.FormError("Message cannot be empty.")
             }
             try {
-                val base = StrawberryNetwork.get().baseUrl.trimEnd('/')
+                val base = strawberryNetwork.get().baseUrl.trimEnd('/')
                 val url = chatUrl(base, 1)
 
                 val chatPage = fetchChatPage(1).getOrElse { e ->
@@ -83,7 +84,7 @@ class StrawberryChatRepo @Inject constructor() {
                     .post(form)
                     .build()
 
-                StrawberryNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
+                strawberryNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
                     val code = resp.code
                     val finalHtml = resp.body.string()
 
@@ -123,7 +124,5 @@ class StrawberryChatRepo @Inject constructor() {
     companion object {
         private const val TAG = "StrawberryChatRepo"
 
-        /** Legacy static access for callers that cannot be injected yet. */
-        fun instance(): StrawberryChatRepo = SiteObjectsEntryPoint.get(applicationContext).strawberryChatRepo()
     }
 }

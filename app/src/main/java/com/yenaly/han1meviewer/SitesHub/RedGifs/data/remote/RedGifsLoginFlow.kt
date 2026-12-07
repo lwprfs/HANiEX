@@ -32,9 +32,12 @@ import java.security.SecureRandom
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
+import dagger.Lazy
 
 @Singleton
-class RedGifsLoginFlow @Inject constructor() {
+class RedGifsLoginFlow @Inject constructor(
+    private val redGifsAuth: Lazy<RedGifsAuth>,
+) {
 
     class FlowException(message: String) : Exception(message)
 
@@ -140,7 +143,7 @@ class RedGifsLoginFlow @Inject constructor() {
                 put("login", login.orEmpty())
             }
             put("captcha", captcha)
-            put("session_id", RedGifsAuth.instance().sessionId)
+            put("session_id", redGifsAuth.get().sessionId)
         }.toString()
         val apiReq = Request.Builder()
             .url("${RedGifsConstants.API_BASE}/v2/auth/${if (signup) "signup" else "login"}")
@@ -193,14 +196,14 @@ class RedGifsLoginFlow @Inject constructor() {
             .header("Accept", "application/json")
             .apply {
 
-                val cookies = RedGifsAuth.instance().webAuthCookies()
+                val cookies = redGifsAuth.get().webAuthCookies()
                 if (cookies.isNotBlank()) header("Cookie", cookies)
             }
             .build()
         val (idToken, refresh) = readTokens(client, tokenReq)
 
-        val refreshToken = refresh ?: RedGifsAuth.instance().refreshTokenFromWebView()
-        if (!RedGifsAuth.instance().completeLoginWithTokens(idToken, refreshToken)) {
+        val refreshToken = refresh ?: redGifsAuth.get().refreshTokenFromWebView()
+        if (!redGifsAuth.get().completeLoginWithTokens(idToken, refreshToken)) {
             throw FlowException("No id token received")
         }
     }
@@ -235,7 +238,7 @@ class RedGifsLoginFlow @Inject constructor() {
                 put("login", login.orEmpty())
             }
             put("captcha", captcha)
-            put("session_id", RedGifsAuth.instance().sessionId)
+            put("session_id", redGifsAuth.get().sessionId)
         }.toString()
         val apiReq = Request.Builder()
             .url("${RedGifsConstants.API_BASE}/v2/auth/${if (signup) "signup" else "login"}")
@@ -403,7 +406,7 @@ class RedGifsLoginFlow @Inject constructor() {
             .header("Accept", "application/json")
             .build()
         val (idToken, refresh) = readTokens(client, tokenReq)
-        if (!RedGifsAuth.instance().completeLoginWithTokens(idToken, refresh)) throw FlowException("No id token received")
+        if (!redGifsAuth.get().completeLoginWithTokens(idToken, refresh)) throw FlowException("No id token received")
     }
 
     companion object {

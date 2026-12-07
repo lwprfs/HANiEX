@@ -12,9 +12,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
+import dagger.Lazy
 
 @Singleton
-class OfflineRepository @Inject constructor() {
+class OfflineRepository @Inject constructor(
+    private val offlineFs: Lazy<OfflineFs>,
+    private val offlineGroups: Lazy<OfflineGroups>,
+) {
 
     val IMAGE_EXTENSIONS = setOf("jpg", "jpeg", "png", "webp", "gif", "bmp")
 
@@ -25,7 +29,7 @@ class OfflineRepository @Inject constructor() {
     fun isImage(name: String) = ext(name) in IMAGE_EXTENSIONS
 
     suspend fun scan(context: Context, kind: OfflineKind): List<OfflineItem> = withContext(Dispatchers.IO) {
-        val base = OfflineFs.instance().find(context, listOf(kind.folder)) ?: return@withContext emptyList()
+        val base = offlineFs.get().find(context, listOf(kind.folder)) ?: return@withContext emptyList()
         val out = ArrayList<OfflineItem>()
         for (site in base.children()) {
             if (!site.isDirectory || site.name.startsWith(".")) continue
@@ -44,7 +48,7 @@ class OfflineRepository @Inject constructor() {
     }
 
     private fun parse(node: DownloadTreeNode?) = node
-        ?.let { OfflineFs.instance().readText(it) }
+        ?.let { offlineFs.get().readText(it) }
         ?.let { runCatching { json.parseToJsonElement(it).jsonObject }.getOrNull() }
 
     private fun photoItem(site: String, folder: DownloadTreeNode, kids: List<DownloadTreeNode>): OfflineItem? {
@@ -112,19 +116,19 @@ class OfflineRepository @Inject constructor() {
         val touchedDirs = LinkedHashSet<List<String>>()
         for (item in items) {
             when (item.kind) {
-                OfflineKind.PHOTOS -> OfflineFs.instance().deleteDir(context, item.dirSegments)
+                OfflineKind.PHOTOS -> offlineFs.get().deleteDir(context, item.dirSegments)
                 OfflineKind.SHORTS -> {
-                    item.ownedUris.forEach { OfflineFs.instance().delete(context, it) }
+                    item.ownedUris.forEach { offlineFs.get().delete(context, it) }
                     touchedDirs += item.dirSegments
                 }
             }
         }
         touchedDirs.forEach { dir ->
-            val node = OfflineFs.instance().find(context, dir) ?: return@forEach
+            val node = offlineFs.get().find(context, dir) ?: return@forEach
             val hasClips = node.children().any { !it.isDirectory && DownloadLayout.isVideoFileName(it.name) }
-            if (!hasClips) OfflineFs.instance().delete(context, node.uriString)
+            if (!hasClips) offlineFs.get().delete(context, node.uriString)
         }
-        OfflineGroups.instance().forget(items.first().kind, items.map { it.key })
+        offlineGroups.get().forget(items.first().kind, items.map { it.key })
     }
 
     companion object {

@@ -15,9 +15,13 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 @HiltViewModel
-class OnAirMirrorStatusViewModel @Inject constructor() : ViewModel() {
+class OnAirMirrorStatusViewModel @Inject constructor(
+    private val onAirMirrorStatusRepo: Lazy<OnAirMirrorStatusRepo>,
+    private val onAirNetwork: Lazy<OnAirNetwork>,
+) : ViewModel() {
 
     val statuses = mutableStateMapOf<String, OnAirMirrorStatus>()
 
@@ -33,7 +37,7 @@ class OnAirMirrorStatusViewModel @Inject constructor() : ViewModel() {
         if (statuses[host] is OnAirMirrorStatus.Checking) return
         viewModelScope.launch {
             statuses[host] = OnAirMirrorStatus.Checking(host)
-            statuses[host] = OnAirMirrorStatusRepo.instance().check(host)
+            statuses[host] = onAirMirrorStatusRepo.get().check(host)
         }
     }
 
@@ -43,7 +47,7 @@ class OnAirMirrorStatusViewModel @Inject constructor() : ViewModel() {
         checkingAll = true
         bulkJob = viewModelScope.launch {
             try {
-                OnAirMirrorStatusRepo.instance().checkAll(OnAirConstants.ONAIR_HOSTNAME.toList()) { result ->
+                onAirMirrorStatusRepo.get().checkAll(OnAirConstants.ONAIR_HOSTNAME.toList()) { result ->
                     statuses[result.host] = result
                 }
             } finally {
@@ -59,7 +63,7 @@ class OnAirMirrorStatusViewModel @Inject constructor() : ViewModel() {
         }
         if (idx < 0) return
         OnAirSitePreferences.setMirrorIndex(idx)
-        OnAirNetwork.get().rebuildNetwork()
+        onAirNetwork.get().rebuildNetwork()
         statuses.clear()
         checkAll()
     }

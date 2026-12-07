@@ -63,9 +63,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 @HiltViewModel
-class CosplayboobsPhotosViewModel @Inject constructor() : ViewModel() {
+class CosplayboobsPhotosViewModel @Inject constructor(
+    private val cosplayboobsRepo: Lazy<CosplayboobsRepo>,
+) : ViewModel() {
     private val _state = MutableStateFlow<CosplayboobsDetailState>(CosplayboobsDetailState.Loading)
     val state: StateFlow<CosplayboobsDetailState> = _state.asStateFlow()
 
@@ -78,7 +81,7 @@ class CosplayboobsPhotosViewModel @Inject constructor() : ViewModel() {
         job?.cancel()
         _state.value = CosplayboobsDetailState.Loading
         job = viewModelScope.launch {
-            val result = if (force) CosplayboobsRepo.instance().detail(slug) else CosplayboobsRepo.instance().detailCached(slug)
+            val result = if (force) cosplayboobsRepo.get().detail(slug) else cosplayboobsRepo.get().detailCached(slug)
             result
                 .onSuccess { _state.value = CosplayboobsDetailState.Success(it) }
                 .onFailure { _state.value = CosplayboobsDetailState.Error(it.message ?: it.javaClass.simpleName) }

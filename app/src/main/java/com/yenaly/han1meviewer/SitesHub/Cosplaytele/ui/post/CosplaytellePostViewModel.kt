@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 typealias CosplaytellePlayerState = SitePlayerState
 
@@ -39,6 +40,9 @@ sealed interface CosplayteleStreamState {
 @HiltViewModel
 class CosplaytellePostViewModel @Inject constructor(
     private val cosplayteleHistoryRepo: CosplayteleHistoryRepo,
+    private val cosplayteleNetwork: Lazy<CosplayteleNetwork>,
+    private val cosplayteleRepo: Lazy<CosplayteleRepo>,
+    private val cosplayteleStreamResolver: Lazy<CosplayteleStreamResolver>,
 ) : ViewModel() {
 
     private companion object {
@@ -78,7 +82,7 @@ class CosplaytellePostViewModel @Inject constructor(
             it.copy(url = "", quality = "", qualityOptions = emptyMap(), isReady = false, isPlaying = false)
         }
         loadJob = viewModelScope.launch {
-            CosplayteleRepo.instance().detail(slug)
+            cosplayteleRepo.get().detail(slug)
                 .onSuccess { detail ->
                     _detailState.value = CosplayteleDetailState.Success(detail)
                     runCatching {
@@ -112,17 +116,17 @@ class CosplaytellePostViewModel @Inject constructor(
             _streamState.value = CosplayteleStreamState.Loading
             _playerState.update { it.copy(url = "", isReady = false) }
             val streams: List<CosplayteleStream> =
-                runCatching { CosplayteleStreamResolver.instance().resolve(ref, detail.pageUrl) }
+                runCatching { cosplayteleStreamResolver.get().resolve(ref, detail.pageUrl) }
                     .onFailure { Log.e(TAG, "resolve failed", it) }
                     .getOrDefault(emptyList())
-            val stream = CosplayteleStreamResolver.instance().choose(streams, CosplayteleSettings.preferredQuality)
+            val stream = cosplayteleStreamResolver.get().choose(streams, CosplayteleSettings.preferredQuality)
             if (stream == null) {
                 _streamState.value = CosplayteleStreamState.Failed(ref.url)
                 return@launch
             }
             _referer.value = stream.referer
             _origin.value = stream.origin
-            CosplayteleNetwork.get().rememberStreamReferer(currentSlug, stream.referer)
+            cosplayteleNetwork.get().rememberStreamReferer(currentSlug, stream.referer)
             _playerState.update {
                 it.copy(
                     url = stream.url,

@@ -2,8 +2,6 @@ package com.yenaly.han1meviewer.SitesHub.HentaiMama.data.local
 
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
-import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.SeriesCard
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -80,8 +78,4 @@ class HentaiMamaSeriesRepo @Inject constructor(
             fetchedAt = System.currentTimeMillis(),
         )
 
-    companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
-        fun instance(): HentaiMamaSeriesRepo = SiteObjectsEntryPoint.get(applicationContext).hentaiMamaSeriesRepo()
-    }
 }

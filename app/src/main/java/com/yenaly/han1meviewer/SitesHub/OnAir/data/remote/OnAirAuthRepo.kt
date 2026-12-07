@@ -13,9 +13,13 @@ import okhttp3.Request
 import okhttp3.ResponseBody
 import org.jsoup.Jsoup
 import retrofit2.Response
+import dagger.Lazy
 
 @Singleton
-class OnAirAuthRepo @Inject constructor() {
+class OnAirAuthRepo @Inject constructor(
+    private val onAirCookieManager: Lazy<OnAirCookieManager>,
+    private val onAirNetwork: Lazy<OnAirNetwork>,
+) {
 
 
     data class CaptchaChallenge(
@@ -34,7 +38,7 @@ class OnAirAuthRepo @Inject constructor() {
 
     fun fetchLoginCaptcha() = flow {
         try {
-            val response = OnAirNetwork.get().service.getRaw(OnAirNetwork.get().baseUrl.trimEnd('/') + "/login")
+            val response = onAirNetwork.get().service.getRaw(onAirNetwork.get().baseUrl.trimEnd('/') + "/login")
             val html = response.checkedHtml()
             emit(parseCaptchaChallenge(html, "login"))
         } catch (e: Exception) {
@@ -45,7 +49,7 @@ class OnAirAuthRepo @Inject constructor() {
 
     fun fetchRegisterCaptcha() = flow {
         try {
-            val response = OnAirNetwork.get().service.getRaw(OnAirNetwork.get().baseUrl.trimEnd('/') + "/register")
+            val response = onAirNetwork.get().service.getRaw(onAirNetwork.get().baseUrl.trimEnd('/') + "/register")
             val html = response.checkedHtml()
             emit(parseCaptchaChallenge(html, "register"))
         } catch (e: Exception) {
@@ -70,11 +74,11 @@ class OnAirAuthRepo @Inject constructor() {
                 .build()
 
             val request = Request.Builder()
-                .url(OnAirNetwork.get().baseUrl.trimEnd('/') + "/login")
+                .url(onAirNetwork.get().baseUrl.trimEnd('/') + "/login")
                 .post(body)
                 .build()
 
-            OnAirNetwork.get().sharedOkHttpClient.newCall(request).execute().use { res ->
+            onAirNetwork.get().sharedOkHttpClient.newCall(request).execute().use { res ->
                 val code = res.code
                 val location = res.header("Location").orEmpty()
                 val finalHtml = res.body.string().orEmpty()
@@ -137,11 +141,11 @@ class OnAirAuthRepo @Inject constructor() {
                 .build()
 
             val request = Request.Builder()
-                .url(OnAirNetwork.get().baseUrl.trimEnd('/') + "/register")
+                .url(onAirNetwork.get().baseUrl.trimEnd('/') + "/register")
                 .post(body)
                 .build()
 
-            OnAirNetwork.get().sharedOkHttpClient.newCall(request).execute().use { res ->
+            onAirNetwork.get().sharedOkHttpClient.newCall(request).execute().use { res ->
                 val code = res.code
                 val location = res.header("Location").orEmpty()
                 val finalHtml = res.body.string().orEmpty()
@@ -185,14 +189,14 @@ class OnAirAuthRepo @Inject constructor() {
     }.flowOn(Dispatchers.IO)
 
     suspend fun performLogout(): AuthResult {
-        OnAirCookieManager.instance().clearCookies()
+        onAirCookieManager.get().clearCookies()
         return AuthResult.Success
     }
 
     fun currentUsernameHint(): String? {
-        val raw = OnAirCookieManager.instance().cookiesRaw
+        val raw = onAirCookieManager.get().cookiesRaw
         if (raw.isBlank()) return null
-        val remember = OnAirCookieManager.instance().parseToCookies(raw, OnAirNetwork.get().baseUrl)
+        val remember = onAirCookieManager.get().parseToCookies(raw, onAirNetwork.get().baseUrl)
             .firstOrNull { it.name.startsWith("remember_web_") }
         if (remember != null) {
             val decoded = runCatching {
@@ -204,7 +208,7 @@ class OnAirAuthRepo @Inject constructor() {
         return null
     }
 
-    fun captchaImageUrl(): String = OnAirNetwork.get().baseUrl.trimEnd('/') + "/captcha.png"
+    fun captchaImageUrl(): String = onAirNetwork.get().baseUrl.trimEnd('/') + "/captcha.png"
 
     private class FormBuilder {
         private val inner = FormBody.Builder()
@@ -218,19 +222,19 @@ class OnAirAuthRepo @Inject constructor() {
     }
 
     private fun saveJarSnapshot() {
-        OnAirCookieManager.instance().replaceWithJarSnapshot()
+        onAirCookieManager.get().replaceWithJarSnapshot()
         Log.d(
             TAG,
             "saveJarSnapshot: names=${
-                OnAirCookieManager.instance().parseToCookies(
-                    OnAirCookieManager.instance().cookiesRaw, OnAirNetwork.get().baseUrl
+                onAirCookieManager.get().parseToCookies(
+                    onAirCookieManager.get().cookiesRaw, onAirNetwork.get().baseUrl
                 ).map { it.name }
             }",
         )
     }
 
     private fun parseCaptchaChallenge(html: String, kind: String): CaptchaChallenge {
-        val doc = Jsoup.parse(html, OnAirNetwork.get().baseUrl)
+        val doc = Jsoup.parse(html, onAirNetwork.get().baseUrl)
         val csrfToken = doc.selectFirst("form.stack-form input[name=csrf_token]")
             ?.attr("value")
             ?.takeIf { it.isNotBlank() }
@@ -250,7 +254,7 @@ class OnAirAuthRepo @Inject constructor() {
         return CaptchaChallenge(
             csrfToken = csrfToken,
             honeypotName = honeypot,
-            captchaImageUrl = OnAirNetwork.get().baseUrl.trimEnd('/') + "/captcha.png",
+            captchaImageUrl = onAirNetwork.get().baseUrl.trimEnd('/') + "/captcha.png",
             extraFields = extra,
         )
     }
@@ -291,7 +295,7 @@ class OnAirAuthRepo @Inject constructor() {
 
     private fun parseFormError(html: String): String? {
         if (html.isBlank()) return null
-        val doc = Jsoup.parse(html, OnAirNetwork.get().baseUrl)
+        val doc = Jsoup.parse(html, onAirNetwork.get().baseUrl)
         val selectors = listOf(
             ".form-error",
             "p.form-error",

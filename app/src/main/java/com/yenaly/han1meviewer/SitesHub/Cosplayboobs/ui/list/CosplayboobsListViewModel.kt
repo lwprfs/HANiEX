@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 sealed interface CosplayboobsSource {
 
@@ -36,7 +37,9 @@ data class CosplayboobsListUiState(
 )
 
 @HiltViewModel
-class CosplayboobsListViewModel @Inject constructor() : ViewModel() {
+class CosplayboobsListViewModel @Inject constructor(
+    private val cosplayboobsRepo: Lazy<CosplayboobsRepo>,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(CosplayboobsListUiState())
     val state: StateFlow<CosplayboobsListUiState> = _state.asStateFlow()
@@ -115,7 +118,7 @@ class CosplayboobsListViewModel @Inject constructor() : ViewModel() {
                 for (term in todo) {
                     launch {
                         gate.withPermit {
-                            val cover = CosplayboobsRepo.instance().page(
+                            val cover = cosplayboobsRepo.get().page(
                                 CosplayboobsConstants.pageUrl(term.path), collectTerms = false,
                             ).getOrNull()?.cards?.firstOrNull { it.coverUrl.isNotBlank() }?.coverUrl
                             if (!cover.isNullOrBlank()) {
@@ -150,7 +153,7 @@ class CosplayboobsListViewModel @Inject constructor() : ViewModel() {
     }
 
     private suspend fun fetch(src: CosplayboobsSource, url: String): Result<CosplayboobsListPage> =
-        CosplayboobsRepo.instance().page(url, collectTerms = (src as? CosplayboobsSource.Page)?.collectTerms == true)
+        cosplayboobsRepo.get().page(url, collectTerms = (src as? CosplayboobsSource.Page)?.collectTerms == true)
 
     private companion object {
         val thumbCache = ConcurrentHashMap<String, String>()

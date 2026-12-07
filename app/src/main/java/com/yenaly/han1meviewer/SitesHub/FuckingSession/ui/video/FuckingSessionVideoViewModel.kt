@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 typealias FuckingSessionPlayerState = SitePlayerState
 
@@ -33,7 +34,9 @@ sealed interface FuckingSessionStreamState {
 }
 
 @HiltViewModel
-class FuckingSessionVideoViewModel @Inject constructor() : ViewModel() {
+class FuckingSessionVideoViewModel @Inject constructor(
+    private val fuckingSessionRepo: Lazy<FuckingSessionRepo>,
+) : ViewModel() {
 
     private companion object {
         const val TAG = "FuckingSessionVideoVM"
@@ -68,7 +71,7 @@ class FuckingSessionVideoViewModel @Inject constructor() : ViewModel() {
             it.copy(url = "", quality = "", qualityOptions = emptyMap(), isReady = false, isPlaying = false)
         }
         loadJob = viewModelScope.launch {
-            FuckingSessionRepo.instance().detail(code)
+            fuckingSessionRepo.get().detail(code)
                 .onSuccess { detail ->
                     _detailState.value = FuckingSessionDetailState.Success(detail)
                     applySources(detail)

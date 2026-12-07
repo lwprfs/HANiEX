@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import dagger.Lazy
 
 sealed interface XXXTubeListSource {
 
@@ -30,7 +31,9 @@ data class XXXTubeListUiState(
 )
 
 @HiltViewModel
-class XXXTubeListViewModel @Inject constructor() : ViewModel() {
+class XXXTubeListViewModel @Inject constructor(
+    private val xXXTubeRepo: Lazy<XXXTubeRepo>,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(XXXTubeListUiState())
     val state: StateFlow<XXXTubeListUiState> = _state.asStateFlow()
@@ -46,7 +49,7 @@ class XXXTubeListViewModel @Inject constructor() : ViewModel() {
         job?.cancel()
         _state.value = XXXTubeListUiState(isLoading = true)
         job = viewModelScope.launch {
-            XXXTubeRepo.instance().videos(firstUrl(newSource))
+            xXXTubeRepo.get().videos(firstUrl(newSource))
                 .onSuccess { applyFirst(it) }
                 .onFailure { e ->
                     _state.value = XXXTubeListUiState(error = e.message ?: e.javaClass.simpleName)
@@ -64,7 +67,7 @@ class XXXTubeListViewModel @Inject constructor() : ViewModel() {
         if (current.isLoading || current.isLoadingMore || !current.hasNext) return
         _state.update { it.copy(isLoadingMore = true) }
         job = viewModelScope.launch {
-            XXXTubeRepo.instance().videos(url)
+            xXXTubeRepo.get().videos(url)
                 .onSuccess { result ->
                     nextUrl = result.nextUrl?.takeIf { it != url }
                     _state.update { old ->
