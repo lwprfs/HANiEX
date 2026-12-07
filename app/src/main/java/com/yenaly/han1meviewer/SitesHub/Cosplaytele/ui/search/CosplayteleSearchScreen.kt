@@ -82,7 +82,7 @@ fun CosplayteleSearchScreen(
             return@LaunchedEffect
         }
         delay(300)
-        suggestions = CosplayteleRepo.liveSearch(q).getOrDefault(emptyList())
+        suggestions = CosplayteleRepo.instance().liveSearch(q).getOrDefault(emptyList())
     }
 
     LaunchedEffect(submitted) {

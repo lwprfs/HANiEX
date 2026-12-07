@@ -53,7 +53,7 @@ class CoomerListViewModel @Inject constructor() : ViewModel() {
         job?.cancel()
         _state.value = CoomerListUiState(isLoading = true)
         job = viewModelScope.launch {
-            CoomerRepo.page(firstUrl(newSource))
+            CoomerRepo.instance().page(firstUrl(newSource))
                 .onSuccess { applyFirst(it) }
                 .onFailure { e ->
                     _state.value = CoomerListUiState(error = e.message ?: e.javaClass.simpleName)
@@ -72,7 +72,7 @@ class CoomerListViewModel @Inject constructor() : ViewModel() {
         _state.update { it.copy(isLoadingMore = true) }
         job = viewModelScope.launch {
             val url = nextUrl ?: pagedUrl(src, page + 1)
-            CoomerRepo.page(url)
+            CoomerRepo.instance().page(url)
                 .onSuccess { result ->
                     page++
                     nextUrl = result.nextUrl

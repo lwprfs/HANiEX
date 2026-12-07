@@ -1,8 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.OnAir.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.util.Log
-import com.yenaly.han1meviewer.SitesHub.OnAir.data.remote.OnAirNetwork.baseUrl
-import com.yenaly.han1meviewer.SitesHub.OnAir.data.remote.OnAirNetwork.service
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
@@ -12,9 +14,9 @@ import okhttp3.ResponseBody
 import org.jsoup.Jsoup
 import retrofit2.Response
 
-object OnAirAuthRepo {
+@Singleton
+class OnAirAuthRepo @Inject constructor() {
 
-    private const val TAG = "OnAirAuthRepo"
 
     data class CaptchaChallenge(
         val csrfToken: String,
@@ -32,7 +34,7 @@ object OnAirAuthRepo {
 
     fun fetchLoginCaptcha() = flow {
         try {
-            val response = service.getRaw(baseUrl.trimEnd('/') + "/login")
+            val response = OnAirNetwork.get().service.getRaw(OnAirNetwork.get().baseUrl.trimEnd('/') + "/login")
             val html = response.checkedHtml()
             emit(parseCaptchaChallenge(html, "login"))
         } catch (e: Exception) {
@@ -43,7 +45,7 @@ object OnAirAuthRepo {
 
     fun fetchRegisterCaptcha() = flow {
         try {
-            val response = service.getRaw(baseUrl.trimEnd('/') + "/register")
+            val response = OnAirNetwork.get().service.getRaw(OnAirNetwork.get().baseUrl.trimEnd('/') + "/register")
             val html = response.checkedHtml()
             emit(parseCaptchaChallenge(html, "register"))
         } catch (e: Exception) {
@@ -68,11 +70,11 @@ object OnAirAuthRepo {
                 .build()
 
             val request = Request.Builder()
-                .url(baseUrl.trimEnd('/') + "/login")
+                .url(OnAirNetwork.get().baseUrl.trimEnd('/') + "/login")
                 .post(body)
                 .build()
 
-            OnAirNetwork.sharedOkHttpClient.newCall(request).execute().use { res ->
+            OnAirNetwork.get().sharedOkHttpClient.newCall(request).execute().use { res ->
                 val code = res.code
                 val location = res.header("Location").orEmpty()
                 val finalHtml = res.body.string().orEmpty()
@@ -135,11 +137,11 @@ object OnAirAuthRepo {
                 .build()
 
             val request = Request.Builder()
-                .url(baseUrl.trimEnd('/') + "/register")
+                .url(OnAirNetwork.get().baseUrl.trimEnd('/') + "/register")
                 .post(body)
                 .build()
 
-            OnAirNetwork.sharedOkHttpClient.newCall(request).execute().use { res ->
+            OnAirNetwork.get().sharedOkHttpClient.newCall(request).execute().use { res ->
                 val code = res.code
                 val location = res.header("Location").orEmpty()
                 val finalHtml = res.body.string().orEmpty()
@@ -183,14 +185,14 @@ object OnAirAuthRepo {
     }.flowOn(Dispatchers.IO)
 
     suspend fun performLogout(): AuthResult {
-        OnAirCookieManager.clearCookies()
+        OnAirCookieManager.instance().clearCookies()
         return AuthResult.Success
     }
 
     fun currentUsernameHint(): String? {
-        val raw = OnAirCookieManager.cookiesRaw
+        val raw = OnAirCookieManager.instance().cookiesRaw
         if (raw.isBlank()) return null
-        val remember = OnAirCookieManager.parseToCookies(raw, baseUrl)
+        val remember = OnAirCookieManager.instance().parseToCookies(raw, OnAirNetwork.get().baseUrl)
             .firstOrNull { it.name.startsWith("remember_web_") }
         if (remember != null) {
             val decoded = runCatching {
@@ -202,7 +204,7 @@ object OnAirAuthRepo {
         return null
     }
 
-    fun captchaImageUrl(): String = baseUrl.trimEnd('/') + "/captcha.png"
+    fun captchaImageUrl(): String = OnAirNetwork.get().baseUrl.trimEnd('/') + "/captcha.png"
 
     private class FormBuilder {
         private val inner = FormBody.Builder()
@@ -216,19 +218,19 @@ object OnAirAuthRepo {
     }
 
     private fun saveJarSnapshot() {
-        OnAirCookieManager.replaceWithJarSnapshot()
+        OnAirCookieManager.instance().replaceWithJarSnapshot()
         Log.d(
             TAG,
             "saveJarSnapshot: names=${
-                OnAirCookieManager.parseToCookies(
-                    OnAirCookieManager.cookiesRaw, baseUrl
+                OnAirCookieManager.instance().parseToCookies(
+                    OnAirCookieManager.instance().cookiesRaw, OnAirNetwork.get().baseUrl
                 ).map { it.name }
             }",
         )
     }
 
     private fun parseCaptchaChallenge(html: String, kind: String): CaptchaChallenge {
-        val doc = Jsoup.parse(html, baseUrl)
+        val doc = Jsoup.parse(html, OnAirNetwork.get().baseUrl)
         val csrfToken = doc.selectFirst("form.stack-form input[name=csrf_token]")
             ?.attr("value")
             ?.takeIf { it.isNotBlank() }
@@ -248,7 +250,7 @@ object OnAirAuthRepo {
         return CaptchaChallenge(
             csrfToken = csrfToken,
             honeypotName = honeypot,
-            captchaImageUrl = baseUrl.trimEnd('/') + "/captcha.png",
+            captchaImageUrl = OnAirNetwork.get().baseUrl.trimEnd('/') + "/captcha.png",
             extraFields = extra,
         )
     }
@@ -289,7 +291,7 @@ object OnAirAuthRepo {
 
     private fun parseFormError(html: String): String? {
         if (html.isBlank()) return null
-        val doc = Jsoup.parse(html, baseUrl)
+        val doc = Jsoup.parse(html, OnAirNetwork.get().baseUrl)
         val selectors = listOf(
             ".form-error",
             "p.form-error",
@@ -316,5 +318,12 @@ object OnAirAuthRepo {
             if (txt.isNotBlank()) return txt
         }
         return null
+    }
+
+    companion object {
+        private const val TAG = "OnAirAuthRepo"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): OnAirAuthRepo = SiteObjectsEntryPoint.get(applicationContext).onAirAuthRepo()
     }
 }

@@ -82,7 +82,7 @@ class StrawberryHomeViewModel @Inject constructor(@ApplicationContext private va
         moreJob?.cancel()
         _isLoadingMore.value = false
         homeJob = viewModelScope.launch {
-            StrawberryNetworkRepo.getHomePage(
+            StrawberryNetworkRepo.instance().getHomePage(
                 page = page,
                 query = currentQuery,
                 field = currentField,
@@ -121,8 +121,8 @@ class StrawberryHomeViewModel @Inject constructor(@ApplicationContext private va
                         }
 
                         info.currentUsername?.let { name ->
-                            StrawberryProfileCache.setCurrentUsername(name)
-                            val cached = StrawberryProfileCache.get(name)
+                            StrawberryProfileCache.instance().setCurrentUsername(name)
+                            val cached = StrawberryProfileCache.instance().get(name)
                             if (cached != null) {
                                 _currentUser.value = cached
                             } else {
@@ -170,7 +170,7 @@ class StrawberryHomeViewModel @Inject constructor(@ApplicationContext private va
 
     fun refresh() {
         lastFetchAt = 0L
-        StrawberryProfileCache.invalidate()
+        StrawberryProfileCache.instance().invalidate()
         _currentUser.value = null
         loadHomePage(force = true)
     }
@@ -185,7 +185,7 @@ class StrawberryHomeViewModel @Inject constructor(@ApplicationContext private va
 
         moreJob = viewModelScope.launch {
             _isLoadingMore.value = true
-            StrawberryNetworkRepo.getHomePagePaged(
+            StrawberryNetworkRepo.instance().getHomePagePaged(
                 page = nextPage,
                 query = currentQuery,
                 field = currentField,
@@ -256,12 +256,12 @@ class StrawberryHomeViewModel @Inject constructor(@ApplicationContext private va
     }
 
     fun currentUsername(): String? =
-        _currentUser.value?.username ?: StrawberryProfileCache.getCurrentUsername()
+        _currentUser.value?.username ?: StrawberryProfileCache.instance().getCurrentUsername()
 
     fun refreshCurrentUser(force: Boolean = false) {
-        val name = StrawberryProfileCache.getCurrentUsername() ?: return
+        val name = StrawberryProfileCache.instance().getCurrentUsername() ?: return
         if (!force) {
-            val cached = StrawberryProfileCache.get(name)
+            val cached = StrawberryProfileCache.instance().get(name)
             if (cached != null) {
                 _currentUser.value = cached
                 return
@@ -269,12 +269,12 @@ class StrawberryHomeViewModel @Inject constructor(@ApplicationContext private va
         }
         profileJob?.cancel()
         profileJob = viewModelScope.launch {
-            StrawberryNetworkRepo.getUserProfile(name).collect { state ->
+            StrawberryNetworkRepo.instance().getUserProfile(name).collect { state ->
                 when (state) {
                     is VideoLoadingState.Success -> {
                         val profile = state.info
                         _currentUser.value = profile
-                        StrawberryProfileCache.put(name, profile)
+                        StrawberryProfileCache.instance().put(name, profile)
                     }
 
                     is VideoLoadingState.Error -> {

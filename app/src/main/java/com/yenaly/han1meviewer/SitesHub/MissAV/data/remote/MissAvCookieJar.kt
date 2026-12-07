@@ -117,7 +117,7 @@ class MissAvCookieJar : CookieJar {
                 ?.let { cookies.addAll(it) }
         }
 
-        val cfCookies = MissAvCloudflareCookieManager.getOkHttpCookies(host)
+        val cfCookies = MissAvCloudflareCookieManager.instance().getOkHttpCookies(host)
         cookies.addAll(cfCookies)
 
         Log.d(TAG, "loadForRequest: $host, cookies: ${cookies.size}")
@@ -146,7 +146,7 @@ class MissAvCookieJar : CookieJar {
         persist()
 
         validCookies.firstOrNull { it.name == CF_CLEARANCE }?.let { cf ->
-            MissAvCloudflareCookieManager.saveCloudflareCookie(
+            MissAvCloudflareCookieManager.instance().saveCloudflareCookie(
                 host,
                 "${cf.name}=${cf.value}"
             )
@@ -157,7 +157,7 @@ class MissAvCookieJar : CookieJar {
     fun clearCookies() {
         synchronized(lock) { cookieStore.clear() }
         Preferences.preferenceSp.edit().remove(PREF_SESSION_COOKIES).apply()
-        MissAvCloudflareCookieManager.clearAllCloudflareCookies()
+        MissAvCloudflareCookieManager.instance().clearAllCloudflareCookies()
         Log.d(TAG, "Cleared all MissAV cookies")
     }
 }

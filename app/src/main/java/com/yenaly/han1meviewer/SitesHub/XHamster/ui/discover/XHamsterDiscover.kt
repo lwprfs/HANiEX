@@ -68,12 +68,12 @@ data class XHamsterDiscoverState(
 @HiltViewModel
 class XHamsterDiscoverViewModel @Inject constructor() : ViewModel() {
     private val _state = MutableStateFlow(
-        if (cacheEpoch == XHamsterSession.epoch.value) cache ?: XHamsterDiscoverState()
+        if (cacheEpoch == XHamsterSession.instance().epoch.value) cache ?: XHamsterDiscoverState()
         else XHamsterDiscoverState()
     )
     val state: StateFlow<XHamsterDiscoverState> = _state.asStateFlow()
 
-    private var seenEpoch = XHamsterSession.epoch.value
+    private var seenEpoch = XHamsterSession.instance().epoch.value
 
     init {
         if (cache == null || cacheEpoch != seenEpoch) {
@@ -81,7 +81,7 @@ class XHamsterDiscoverViewModel @Inject constructor() : ViewModel() {
             load()
         }
         viewModelScope.launch {
-            XHamsterSession.epoch.collect { epoch ->
+            XHamsterSession.instance().epoch.collect { epoch ->
                 if (epoch != seenEpoch) {
                     seenEpoch = epoch
                     cache = null
@@ -95,17 +95,17 @@ class XHamsterDiscoverViewModel @Inject constructor() : ViewModel() {
     private fun load() {
         val epoch = seenEpoch
         viewModelScope.launch {
-            val creators = XHamsterRepo.creators(XHamsterConstants.listUrl("/creators"))
+            val creators = XHamsterRepo.instance().creators(XHamsterConstants.listUrl("/creators"))
                 .getOrNull()?.items.orEmpty().take(24)
             _state.value = _state.value.copy(creators = creators)
         }
         viewModelScope.launch {
-            val channels = XHamsterRepo.channels(XHamsterConstants.listUrl("/channels"))
+            val channels = XHamsterRepo.instance().channels(XHamsterConstants.listUrl("/channels"))
                 .getOrNull()?.items.orEmpty().take(24)
             _state.value = _state.value.copy(channels = channels)
         }
-        if (XHamsterAuth.isLoggedIn) viewModelScope.launch {
-            val feed = XHamsterUserRepo.newsFeed().getOrNull().orEmpty().take(12)
+        if (XHamsterAuth.instance().isLoggedIn) viewModelScope.launch {
+            val feed = XHamsterUserRepo.instance().newsFeed().getOrNull().orEmpty().take(12)
             _state.value = _state.value.copy(feed = feed)
             cache = _state.value
             cacheEpoch = epoch

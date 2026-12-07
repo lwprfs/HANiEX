@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.util
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.app.Activity
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
@@ -7,13 +11,8 @@ import android.os.Handler
 import android.os.Looper
 import com.yenaly.han1meviewer.Preferences
 
-object PlayerOrientation {
-
-    const val AUTO = "auto"
-    const val LANDSCAPE = "landscape"
-    const val PORTRAIT = "portrait"
-
-    private const val KEY = "player_fullscreen_orientation"
+@Singleton
+class PlayerOrientation @Inject constructor() {
 
     var mode: String
         get() = Preferences.preferenceSp.getString(KEY, AUTO).takeIf {
@@ -57,5 +56,14 @@ object PlayerOrientation {
                 activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
             }
         }
+    }
+
+    companion object {
+        const val AUTO = "auto"
+        const val LANDSCAPE = "landscape"
+        const val PORTRAIT = "portrait"
+        private const val KEY = "player_fullscreen_orientation"
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): PlayerOrientation = SiteObjectsEntryPoint.get(applicationContext).playerOrientation()
     }
 }

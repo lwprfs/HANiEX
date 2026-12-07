@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.HornySimp.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.util.Log
 import com.yenaly.han1meviewer.SitesHub.HornySimp.common.HornySimpConstants
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.model.HornySimpEmbed
@@ -18,10 +22,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URI
 
-object HornySimpStreamResolver {
+@Singleton
+class HornySimpStreamResolver @Inject constructor() {
 
-    private const val TAG = "HornySimpResolver"
-    private const val MAX_EMBEDS = 3
 
     private val MEDIA_REGEX = Regex(
         """https?://[^\s"'<>\\]+?\.(?:mp4|m3u8)(?:\?[^\s"'<>\\]*)?""",
@@ -261,4 +264,11 @@ object HornySimpStreamResolver {
         return WORD_REGEX.replace(payload) { lookup[it.value] ?: it.value }
     }
 
+    companion object {
+        private const val TAG = "HornySimpResolver"
+        private const val MAX_EMBEDS = 3
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): HornySimpStreamResolver = SiteObjectsEntryPoint.get(applicationContext).hornySimpStreamResolver()
+    }
 }

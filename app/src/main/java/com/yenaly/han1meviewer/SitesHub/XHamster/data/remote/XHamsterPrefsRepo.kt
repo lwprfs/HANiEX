@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.XHamster.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterConstants
 import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterSession
 import kotlinx.coroutines.Dispatchers
@@ -18,7 +22,8 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import java.io.IOException
 
-object XHamsterPrefsRepo {
+@Singleton
+class XHamsterPrefsRepo @Inject constructor() {
 
     data class Option(val value: String, val label: String)
 
@@ -50,7 +55,7 @@ object XHamsterPrefsRepo {
             .header("x-csrf-token", "1")
 
     private fun execute(request: Request): String =
-        XHamsterNetwork.sharedOkHttpClient.newCall(request).execute().use { response ->
+        XHamsterNetwork.get().sharedOkHttpClient.newCall(request).execute().use { response ->
             if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
             response.body.string()
         }
@@ -68,15 +73,15 @@ object XHamsterPrefsRepo {
                 Regex("\"$key\":(true|false)").find(html)?.groupValues?.get(1)?.toBooleanStrictOrNull()
 
             val orientation = Regex("\"preferredOrientation\":\"(\\w+)\"").find(html)
-                ?.groupValues?.get(1) ?: XHamsterSession.orientation
+                ?.groupValues?.get(1) ?: XHamsterSession.instance().orientation
             val geo = Regex("\"preferredGeo\":\"(\\w+)\"").find(html)?.groupValues?.get(1)
-                ?: XHamsterSession.geo
+                ?: XHamsterSession.instance().geo
             val langMatch = Regex(
                 "\"preferredLang\":\\{\"value\":\"([^\"]+)\",\"label\":\"((?:[^\"\\\\]|\\\\.)*)\""
             ).find(html)
             val langValue = langMatch?.groupValues?.get(1)
                 ?: Regex("\"preferredLang\":\"(\\w+)\"").find(html)?.groupValues?.get(1)
-                ?: XHamsterSession.lang
+                ?: XHamsterSession.instance().lang
 
             val languages = mutableListOf<Option>()
             val listStart = html.indexOf("\"langList\"")
@@ -93,12 +98,12 @@ object XHamsterPrefsRepo {
                 ?: langValue
 
             Regex("\"defaultCollectionId\":\"([^\"]+)\"").find(html)?.groupValues?.get(1)
-                ?.let { XHamsterSession.defaultCollectionId = it }
+                ?.let { XHamsterSession.instance().defaultCollectionId = it }
 
-            XHamsterSession.orientation = orientation
-            XHamsterSession.geo = geo
-            XHamsterSession.lang = langValue
-            XHamsterSession.langLabel = langLabel
+            XHamsterSession.instance().orientation = orientation
+            XHamsterSession.instance().geo = geo
+            XHamsterSession.instance().lang = langValue
+            XHamsterSession.instance().langLabel = langLabel
 
             Prefs(
                 orientation = orientation,
@@ -138,14 +143,14 @@ object XHamsterPrefsRepo {
                 else -> base() + "/?straight="
             }
             execute(Request.Builder().url(url).build())
-            XHamsterSession.orientation = value
+            XHamsterSession.instance().orientation = value
         }
     }
 
     suspend fun setCountry(code: String): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
             execute(Request.Builder().url("${base()}/?geo=$code").build())
-            XHamsterSession.geo = code
+            XHamsterSession.instance().geo = code
         }
     }
 
@@ -156,8 +161,8 @@ object XHamsterPrefsRepo {
                 builder("${base()}/api/front/settings/preferred-locale")
                     .post(payload.toRequestBody(JSON_TYPE)).build()
             )
-            XHamsterSession.lang = option.value
-            XHamsterSession.langLabel = option.label
+            XHamsterSession.instance().lang = option.value
+            XHamsterSession.instance().langLabel = option.label
         }
     }
 
@@ -173,7 +178,7 @@ object XHamsterPrefsRepo {
 
     suspend fun setTitlesTranslation(enabled: Boolean): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
-            if (XHamsterAuth.isLoggedIn) {
+            if (XHamsterAuth.instance().isLoggedIn) {
                 val payload = buildJsonObject { put("value", enabled) }.toString()
                 execute(
                     builder("${base()}/api/front/user-settings/video-titles-translation")
@@ -188,5 +193,10 @@ object XHamsterPrefsRepo {
             }
             Unit
         }
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): XHamsterPrefsRepo = SiteObjectsEntryPoint.get(applicationContext).xHamsterPrefsRepo()
     }
 }

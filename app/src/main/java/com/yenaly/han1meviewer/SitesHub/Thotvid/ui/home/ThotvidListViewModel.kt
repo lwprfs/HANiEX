@@ -46,7 +46,7 @@ class ThotvidListViewModel @Inject constructor() : ViewModel() {
         job?.cancel()
         _state.value = ThotvidListUiState(isLoading = true)
         job = viewModelScope.launch {
-            ThotvidRepo.videos(firstUrl(newSource))
+            ThotvidRepo.instance().videos(firstUrl(newSource))
                 .onSuccess { applyFirst(it) }
                 .onFailure { e ->
                     _state.value = ThotvidListUiState(error = e.message ?: e.javaClass.simpleName)
@@ -64,7 +64,7 @@ class ThotvidListViewModel @Inject constructor() : ViewModel() {
         if (current.isLoading || current.isLoadingMore || !current.hasNext) return
         _state.update { it.copy(isLoadingMore = true) }
         job = viewModelScope.launch {
-            ThotvidRepo.videos(url)
+            ThotvidRepo.instance().videos(url)
                 .onSuccess { result ->
                     nextUrl = result.nextUrl?.takeIf { it != url }
                     _state.update { old ->

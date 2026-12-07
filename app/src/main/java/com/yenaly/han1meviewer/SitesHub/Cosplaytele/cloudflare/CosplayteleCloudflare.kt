@@ -38,14 +38,23 @@ class CosplayteleCloudflareInterceptor(
     context = context,
     tag = "CTCloudflareInterceptor",
     cookieStore = CosplayteleCloudflareCookieManager.get(),
-    manager = CosplayteleCloudflareManager,
+    manager = CosplayteleCloudflareManager.get(),
     hostnames = { CosplayteleConstants.HOSTNAME },
     baseUrls = { listOf(CosplayteleConstants.BASE_URL) },
 )
 
-object CosplayteleCloudflareManager : CloudflareVerificationManager(
+@Singleton
+class CosplayteleCloudflareManager @Inject constructor(
+    cookieStore: CosplayteleCloudflareCookieManager,
+) : CloudflareVerificationManager(
     tag = "CTCloudflareManager",
-    cookieStore = CosplayteleCloudflareCookieManager.get(),
+    cookieStore = cookieStore,
     activityClass = CosplayteleCloudflareActivity::class.java,
     baseUrl = { CosplayteleConstants.BASE_URL },
-)
+) {
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): CosplayteleCloudflareManager = SiteNetworkEntryPoint.get(applicationContext).cosplayteleCloudflareManager()
+    }
+}

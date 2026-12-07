@@ -27,7 +27,7 @@ data class StrawberryHistoryUiState(
 
 @HiltViewModel
 class StrawberryHistoryViewModel @Inject constructor(
-    private val strawberryHistoryRepo: StrawberryHistoryRepo,
+    val strawberryHistoryRepo: StrawberryHistoryRepo,
     @ApplicationContext private val application: Context) : ViewModel() {
 
     companion object {

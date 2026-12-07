@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.StrawberryFields.ui.post
 
+import com.yenaly.han1meviewer.SitesHub.StrawberryFields.ui.history.StrawberryFieldsHistoryViewModel
 import androidx.compose.material.icons.rounded.Language
 import com.yenaly.han1meviewer.ui.component.ExpandableRichText
 import com.yenaly.han1meviewer.ui.component.SiteInfoRow
@@ -143,7 +144,7 @@ private tailrec fun Context.findHostActivity(): Activity? = when (this) {
 }
 
 private fun buildMediaSource(context: Context, url: String, referer: String, origin: String): MediaSource {
-    val http = OkHttpDataSource.Factory(StrawberryFieldsNetwork.sharedOkHttpClient)
+    val http = OkHttpDataSource.Factory(StrawberryFieldsNetwork.get().sharedOkHttpClient)
         .setDefaultRequestProperties(hashMapOf("Referer" to referer, "Origin" to origin))
     val dsFactory = DefaultDataSource.Factory(context, http)
     val item = MediaItem.Builder().setUri(url).build()
@@ -165,6 +166,7 @@ fun StrawberryFieldsPostScreen(
     resumePosition: Long = 0L,
     viewModel: StrawberryFieldsPostViewModel = hiltViewModel(),
 ) {
+    val historyRepo = hiltViewModel<StrawberryFieldsHistoryViewModel>().repo
     val context = LocalContext.current
     val activity = remember(context) { context.findHostActivity() }
 
@@ -187,7 +189,7 @@ fun StrawberryFieldsPostScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP && !PipSupport.inPip && viewModel.playerState.value.isPlaying) {
+            if (event == Lifecycle.Event.ON_STOP && !PipSupport.instance().inPip && viewModel.playerState.value.isPlaying) {
                 viewModel.setPlaying(false)
             }
         }
@@ -241,7 +243,7 @@ fun StrawberryFieldsPostScreen(
     }
 
     val playerConfig = SitePlayerSettings.config(SiteType.STRAWBERRYFIELDS)
-    val inPip = PipSupport.inPip
+    val inPip = PipSupport.instance().inPip
     SitePipEffect(site = SiteType.STRAWBERRYFIELDS, isPlaying = playerState.isPlaying)
     LaunchedEffect(playerConfig.defaultSpeed) { viewModel.setSpeed(playerConfig.defaultSpeed) }
     LaunchedEffect(playerState.isReady, playerState.url, playerConfig.autoPlay) {
@@ -258,7 +260,7 @@ fun StrawberryFieldsPostScreen(
     }
 
     LaunchedEffect(slug, resumePosition) {
-        val history = withContext(Dispatchers.IO) { StrawberryFieldsHistoryRepo.get().getByVideoCode(slug) }
+        val history = withContext(Dispatchers.IO) { historyRepo.getByVideoCode(slug) }
         pendingResume = when {
             resumePosition > 0L -> resumePosition
             history != null && history.lastPosition > RESUME_THRESHOLD_MS &&
@@ -290,7 +292,7 @@ fun StrawberryFieldsPostScreen(
             if (total > 0L && pos > 0L && delta in 0L..DELTA_GUARD_MS) {
                 withContext(Dispatchers.IO) {
                     runCatching {
-                        StrawberryFieldsHistoryRepo.get().upsertWatchProgress(
+                        historyRepo.upsertWatchProgress(
                             videoCode = slug,
                             title = detail.title,
                             coverUrl = detail.coverUrl,
@@ -306,7 +308,7 @@ fun StrawberryFieldsPostScreen(
     }
 
     fun enterFullscreen() {
-        activity?.requestedOrientation = PlayerOrientation.fullscreenRequest()
+        activity?.requestedOrientation = PlayerOrientation.instance().fullscreenRequest()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             activity?.window?.insetsController?.hide(
                 android.view.WindowInsets.Type.statusBars() or android.view.WindowInsets.Type.navigationBars()
@@ -487,7 +489,7 @@ private fun StrawberryFieldsPostContent(
         imageGate {
             savingAll = true
             scope.launch {
-                val result = SiteImageSaver.saveBatch(
+                val result = SiteImageSaver.instance().saveBatch(
                     context = context,
                     urls = info.photos,
                     segments = listOf("StrawberryFields", strawberryFieldsSafeName(info.title)),

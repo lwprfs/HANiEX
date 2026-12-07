@@ -127,7 +127,7 @@ fun BuonduaAlbumScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP && !PipSupport.inPip && viewModel.playerState.value.isPlaying) {
+            if (event == Lifecycle.Event.ON_STOP && !PipSupport.instance().inPip && viewModel.playerState.value.isPlaying) {
                 viewModel.setPlaying(false)
             }
         }
@@ -176,7 +176,7 @@ fun BuonduaAlbumScreen(
     }
 
     val playerConfig = SitePlayerSettings.config(SiteType.BUONDUA)
-    val inPip = PipSupport.inPip
+    val inPip = PipSupport.instance().inPip
     SitePipEffect(site = SiteType.BUONDUA, isPlaying = playerState.isPlaying)
     LaunchedEffect(playerConfig.defaultSpeed) { viewModel.setSpeed(playerConfig.defaultSpeed) }
     LaunchedEffect(playerState.isReady, playerState.url, playerConfig.autoPlay) {
@@ -187,7 +187,7 @@ fun BuonduaAlbumScreen(
     }
 
     fun enterFullscreen() {
-        activity?.requestedOrientation = PlayerOrientation.fullscreenRequest()
+        activity?.requestedOrientation = PlayerOrientation.instance().fullscreenRequest()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             activity?.window?.insetsController?.hide(
                 android.view.WindowInsets.Type.statusBars() or android.view.WindowInsets.Type.navigationBars()

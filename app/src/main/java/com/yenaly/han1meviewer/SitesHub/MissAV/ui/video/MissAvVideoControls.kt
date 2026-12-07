@@ -262,7 +262,7 @@ fun MissAvVideoPlayer(
         .config(com.yenaly.han1meviewer.SiteType.MISSAV)
 
     val hideChrome = com.yenaly.han1meviewer.ui.component.player.LocalPlayerCompact.current ||
-            com.yenaly.han1meviewer.ui.component.player.PipSupport.inPip
+            com.yenaly.han1meviewer.ui.component.player.PipSupport.instance().inPip
     val zoomState = remember { com.yenaly.han1meviewer.ui.component.player.PinchZoomState() }
 
     val zoomEnabled = isFullscreen && playerConfig.pinchZoom &&

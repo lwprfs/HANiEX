@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.JavDock.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.util.Base64
 import android.util.Log
 import com.yenaly.han1meviewer.SitesHub.JavDock.common.JavDockConstants
@@ -14,9 +18,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URI
 
-object JavDockStreamResolver {
+@Singleton
+class JavDockStreamResolver @Inject constructor() {
 
-    private const val TAG = "JavDockResolver"
 
     private val M3U8_REGEX = Regex(
         """https?:(?:\\?/){2}[^"'\s<>\\]+(?:\\?/)?[^"'\s<>]*?\.m3u8[^"'\s<>]*"""
@@ -90,7 +94,7 @@ object JavDockStreamResolver {
             }
             var streamReferer = referer
             if (master == null && fromPage.isEmpty()) {
-                val sniffed = JavDockWebSniffer.sniff(playerUrl, JavDockConstants.BASE_URL + "/") { s ->
+                val sniffed = JavDockWebSniffer.instance().sniff(playerUrl, JavDockConstants.BASE_URL + "/") { s ->
                     val pageReferer = s.referer?.let(::originOf)?.let { "$it/" }
                     val attempts = listOfNotNull(pageReferer, referer).distinct()
                     attempts.firstNotNullOfOrNull { ref ->
@@ -203,5 +207,12 @@ object JavDockStreamResolver {
             variants.distinctBy { it.label }.sortedByDescending { it.height } +
                 stream.copy(label = "Auto")
         }.onFailure { Log.w(TAG, "expandHls failed, using master", it) }.getOrDefault(single)
+    }
+
+    companion object {
+        private const val TAG = "JavDockResolver"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): JavDockStreamResolver = SiteObjectsEntryPoint.get(applicationContext).javDockStreamResolver()
     }
 }

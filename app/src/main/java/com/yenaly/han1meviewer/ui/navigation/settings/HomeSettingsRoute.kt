@@ -319,7 +319,7 @@ fun SettingsCategoryRouteScreen(
             if (value == UpdateInstaller.SHIZUKU) {
                 coroutineScope.launch {
 
-                    val msgRes = when (ShizukuUpdateInstaller.requestPermission(context)) {
+                    val msgRes = when (ShizukuUpdateInstaller.instance().requestPermission(context)) {
                         ShizukuInstallResult.Success -> null
                         ShizukuInstallResult.NotInstalled -> R.string.shizuku_not_installed_short
                         ShizukuInstallResult.NotRunning -> R.string.shizuku_not_running_short

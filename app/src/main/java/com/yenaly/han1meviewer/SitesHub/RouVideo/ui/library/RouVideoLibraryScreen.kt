@@ -87,7 +87,7 @@ fun RouVideoLibraryScreen(
     listViewModel: RouVideoListViewModel = hiltViewModel(),
     followsViewModel: RouVideoFollowsViewModel = hiltViewModel(),
 ) {
-    val auth by RouVideoAuth.state.collectAsStateWithLifecycle()
+    val auth by RouVideoAuth.instance().state.collectAsStateWithLifecycle()
     var tabName by rememberSaveable { mutableStateOf(initialTab.name) }
     val tab = runCatching { RouVideoLibraryTab.valueOf(tabName) }.getOrDefault(initialTab)
     var orderName by rememberSaveable { mutableStateOf(FavoriteOrder.SAVED.name) }
@@ -102,7 +102,7 @@ fun RouVideoLibraryScreen(
     val launchLogin = rememberRouVideoLoginLauncher { reloadKey++ }
 
     LaunchedEffect(Unit) {
-        if (RouVideoAuth.isLoggedIn) RouVideoAuth.refresh()
+        if (RouVideoAuth.instance().isLoggedIn) RouVideoAuth.instance().refresh()
     }
 
     LaunchedEffect(tab, order, onlyNew, auth.loggedIn, reloadKey) {
@@ -305,7 +305,7 @@ private fun FollowRowCard(
     onSeen: () -> Unit,
 ) {
     val context = LocalContext.current
-    val title = AppTranslation.title(RouVideoSettings.pick(row.title, row.titleZh))
+    val title = AppTranslation.instance().title(RouVideoSettings.pick(row.title, row.titleZh))
     val target = row.playVideoId
     val playLabel = when (row.playKind) {
         "resume" -> stringResource(R.string.rouvideo_play_resume, row.playNumber)

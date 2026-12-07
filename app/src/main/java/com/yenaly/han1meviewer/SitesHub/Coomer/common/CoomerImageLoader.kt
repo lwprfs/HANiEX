@@ -41,7 +41,7 @@ class CoomerImageLoader @Inject constructor(
         val request = builder.build()
         val response = chain.proceed(request)
         if (response.isSuccessful) return@Interceptor response
-        val fallback = CoomerThumbFallback.get(request.url.toString())
+        val fallback = CoomerThumbFallback.instance().get(request.url.toString())
             ?: return@Interceptor response
         response.close()
         chain.proceed(request.newBuilder().url(fallback).build())

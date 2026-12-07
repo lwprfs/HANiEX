@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.RouVideo.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.webkit.CookieManager
 import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.SitesHub.RouVideo.common.RouVideoConstants
@@ -16,11 +20,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
-object RouVideoAuth {
+@Singleton
+class RouVideoAuth @Inject constructor() {
 
-    private const val KEY_USER_ID = "rouvideo_user_id"
-    private const val KEY_USER_NAME = "rouvideo_user_name"
-    private const val KEY_USER_EMAIL = "rouvideo_user_email"
 
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val sp get() = Preferences.preferenceSp
@@ -75,7 +77,7 @@ object RouVideoAuth {
             clearLocal()
             return RouVideoSessionCheck.LoggedOut
         }
-        val check = RouVideoAccountRepo.checkSession()
+        val check = RouVideoAccountRepo.instance().checkSession()
         when (check) {
             is RouVideoSessionCheck.LoggedOut -> clearLocal()
             is RouVideoSessionCheck.LoggedIn -> {
@@ -93,14 +95,14 @@ object RouVideoAuth {
     }
 
     suspend fun logout() {
-        RouVideoAccountRepo.signOutRemote()
+        RouVideoAccountRepo.instance().signOutRemote()
         clearLocal()
         withContext(Dispatchers.Main) { clearWebCookies() }
     }
 
     suspend fun updateProfileName(name: String): Result<Unit> {
         val current = user ?: return Result.failure(RouVideoNotSignedInException())
-        val result = RouVideoAccountRepo.updateProfile(current, name.trim())
+        val result = RouVideoAccountRepo.instance().updateProfile(current, name.trim())
         if (result.isSuccess) logout()
         return result
     }
@@ -130,5 +132,14 @@ object RouVideoAuth {
             }
             manager.flush()
         }
+    }
+
+    companion object {
+        private const val KEY_USER_ID = "rouvideo_user_id"
+        private const val KEY_USER_NAME = "rouvideo_user_name"
+        private const val KEY_USER_EMAIL = "rouvideo_user_email"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): RouVideoAuth = SiteObjectsEntryPoint.get(applicationContext).rouVideoAuth()
     }
 }

@@ -38,14 +38,23 @@ class BlinkgirlCloudflareInterceptor(
     context = context,
     tag = "BLCloudflareInterceptor",
     cookieStore = BlinkgirlCloudflareCookieManager.get(),
-    manager = BlinkgirlCloudflareManager,
+    manager = BlinkgirlCloudflareManager.get(),
     hostnames = { BlinkgirlConstants.HOSTNAME },
     baseUrls = { listOf(BlinkgirlConstants.BASE_URL) },
 )
 
-object BlinkgirlCloudflareManager : CloudflareVerificationManager(
+@Singleton
+class BlinkgirlCloudflareManager @Inject constructor(
+    cookieStore: BlinkgirlCloudflareCookieManager,
+) : CloudflareVerificationManager(
     tag = "BLCloudflareManager",
-    cookieStore = BlinkgirlCloudflareCookieManager.get(),
+    cookieStore = cookieStore,
     activityClass = BlinkgirlCloudflareActivity::class.java,
     baseUrl = { BlinkgirlConstants.BASE_URL },
-)
+) {
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): BlinkgirlCloudflareManager = SiteNetworkEntryPoint.get(applicationContext).blinkgirlCloudflareManager()
+    }
+}

@@ -28,14 +28,14 @@ import kotlinx.coroutines.launch
 @Composable
 fun XHamsterPrivacyScreen(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
-    val loggedIn = XHamsterAuth.isLoggedIn
+    val loggedIn = XHamsterAuth.instance().isLoggedIn
     var historyActive by remember { mutableStateOf(true) }
     var translation by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
-        XHamsterPrefsRepo.load().onSuccess { p ->
+        XHamsterPrefsRepo.instance().load().onSuccess { p ->
             p.historyActive?.let { historyActive = it }
             p.titlesTranslation?.let { translation = it }
         }
@@ -65,8 +65,8 @@ fun XHamsterPrivacyScreen(onBack: () -> Unit) {
                         historyActive = on
                         busy = true
                         scope.launch {
-                            XHamsterPrefsRepo.setWatchHistoryActive(on)
-                                .onSuccess { error = null; XHamsterSession.bump() }
+                            XHamsterPrefsRepo.instance().setWatchHistoryActive(on)
+                                .onSuccess { error = null; XHamsterSession.instance().bump() }
                                 .onFailure { historyActive = previous; error = it.message }
                             busy = false
                         }
@@ -85,8 +85,8 @@ fun XHamsterPrivacyScreen(onBack: () -> Unit) {
                         translation = on
                         busy = true
                         scope.launch {
-                            XHamsterPrefsRepo.setTitlesTranslation(on)
-                                .onSuccess { error = null; XHamsterSession.bump() }
+                            XHamsterPrefsRepo.instance().setTitlesTranslation(on)
+                                .onSuccess { error = null; XHamsterSession.instance().bump() }
                                 .onFailure { translation = previous; error = it.message }
                             busy = false
                         }

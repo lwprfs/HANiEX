@@ -40,7 +40,7 @@ class XHamsterImageLoader @Inject constructor() {
 
     @Synchronized
     private fun imageClient(): OkHttpClient {
-        val base = XHamsterNetwork.sharedOkHttpClient
+        val base = XHamsterNetwork.get().sharedOkHttpClient
         val existing = cachedImageClient
         if (existing != null && base === cachedBase) return existing
         val builder = base.newBuilder().dispatcher(ImageHttp.dispatcher()).cookieJar(CookieJar.NO_COOKIES)

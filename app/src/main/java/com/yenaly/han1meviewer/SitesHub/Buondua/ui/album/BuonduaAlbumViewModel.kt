@@ -79,7 +79,7 @@ class BuonduaAlbumViewModel @Inject constructor(
         _player.value = SitePlayerState()
         _state.value = BuonduaAlbumUiState(code = albumCode)
         job = viewModelScope.launch {
-            BuonduaRepo.album(albumCode, 1)
+            BuonduaRepo.instance().album(albumCode, 1)
                 .onSuccess { page ->
                     apply(page, requested = 1, replace = true)
                     donePages += 1
@@ -126,7 +126,7 @@ class BuonduaAlbumViewModel @Inject constructor(
 
     private suspend fun fetchPage(page: Int): BuonduaAlbumPage? {
         repeat(3) { attempt ->
-            BuonduaRepo.album(code, page).onSuccess { return it }
+            BuonduaRepo.instance().album(code, page).onSuccess { return it }
             delay(400L * (attempt + 1))
         }
         return null
@@ -194,7 +194,7 @@ class BuonduaAlbumViewModel @Inject constructor(
         val expected = first.videoCount ?: 0
         if (expected <= first.videos.size || first.totalPages <= 1) return
         viewModelScope.launch {
-            val all = runCatching { BuonduaRepo.allVideos(code, first) }.getOrNull() ?: return@launch
+            val all = runCatching { BuonduaRepo.instance().allVideos(code, first) }.getOrNull() ?: return@launch
             _state.update { old -> old.copy(videos = (old.videos + all).distinctBy { it.url }) }
             selectFirstVideoIfNeeded()
         }

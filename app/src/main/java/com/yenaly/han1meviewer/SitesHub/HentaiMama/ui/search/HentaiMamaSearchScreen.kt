@@ -107,8 +107,8 @@ private fun rememberSearchCardWidth(
     availableWidthDp: androidx.compose.ui.unit.Dp,
     columns: Int,
 ): androidx.compose.ui.unit.Dp {
-    val cardMultiplier by HentaiMamaCardSettings.cardMultiplierState
-    val widthMultiplier by HentaiMamaCardSettings.widthMultiplierState
+    val cardMultiplier by HentaiMamaCardSettings.instance().cardMultiplierState
+    val widthMultiplier by HentaiMamaCardSettings.instance().widthMultiplierState
     val effectiveCount = (columns * cardMultiplier).coerceAtLeast(1f)
     val availableForCards =
         availableWidthDp - SpacingLarge * 2 - SpacingNormal * (effectiveCount - 1)
@@ -127,7 +127,7 @@ fun HentaiMamaSearchScreen(
     viewModel: HentaiMamaViewModel = hiltViewModel(),
 ) {
     LaunchedEffect(Unit) {
-        HentaiMamaCardSettings.load()
+        HentaiMamaCardSettings.instance().load()
     }
 
     val context = LocalContext.current
@@ -207,13 +207,13 @@ fun HentaiMamaSearchScreen(
 
         if (!initialCategoryKey.isNullOrBlank()) {
             val category = withContext(Dispatchers.IO) {
-                HentaiMamaHomeCategoryRepo.load(context)
+                HentaiMamaHomeCategoryRepo.instance().load(context)
                     .firstOrNull { it.key == initialCategoryKey }
             }
             if (category != null) {
                 val path = category.genrePath
-                if (HentaiMamaNetworkRepo.isGenrePath(path)) {
-                    val slug = HentaiMamaNetworkRepo.extractGenreSlug(path)
+                if (HentaiMamaNetworkRepo.instance().isGenrePath(path)) {
+                    val slug = HentaiMamaNetworkRepo.instance().extractGenreSlug(path)
                     viewModel.setGenreSlug(slug)
                     viewModel.setGenreSort(category.sort)
                     hasSearched = true

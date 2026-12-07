@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.SupJav.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.util.Base64
 import android.util.Log
 import com.yenaly.han1meviewer.SitesHub.SupJav.common.SupJavConstants
@@ -16,9 +20,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URI
 
-object SupJavStreamResolver {
+@Singleton
+class SupJavStreamResolver @Inject constructor() {
 
-    private const val TAG = "SupJavResolver"
 
     private val STREAMTAPE_REGEX = Regex(
         """getElementById\('robotlink'\)\.innerHTML\s*=\s*'([^']*)'\s*\+\s*\('([^']*)'\)((?:\.substring\(\d+\))*)"""
@@ -271,5 +275,12 @@ object SupJavStreamResolver {
             lookup[key] = dict.getOrNull(i)?.takeIf { it.isNotEmpty() } ?: key
         }
         return WORD_REGEX.replace(payload) { lookup[it.value] ?: it.value }
+    }
+
+    companion object {
+        private const val TAG = "SupJavResolver"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): SupJavStreamResolver = SiteObjectsEntryPoint.get(applicationContext).supJavStreamResolver()
     }
 }

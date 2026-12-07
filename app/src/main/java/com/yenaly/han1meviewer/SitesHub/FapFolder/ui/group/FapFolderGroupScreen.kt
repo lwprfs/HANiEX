@@ -201,7 +201,7 @@ fun FapFolderGroupScreen(
                                 }
                             },
                             onOpenVideoBySlug = { id ->
-                                FapFolderVideoPlaylist.set(
+                                FapFolderVideoPlaylist.instance().set(
                                     uiState.videoTiles.map {
                                         it.postId?.toString()
                                             ?: it.postUrl.trimEnd('/').substringAfterLast('/')
@@ -218,13 +218,13 @@ fun FapFolderGroupScreen(
                             onSwitchTab = { viewModel.switchTab(it) },
                             onToggleMembership = { viewModel.joinGroup() },
                             onOpenPost = { id ->
-                                FapFolderVideoPlaylist.set(groupVideoIds(uiState))
+                                FapFolderVideoPlaylist.instance().set(groupVideoIds(uiState))
                                 onOpenPost(id)
                             },
                             onOpenHashtag = onOpenHashtag,
                             onOpenProfile = onOpenProfile,
                             onOpenVideo = { post, _ ->
-                                FapFolderVideoPlaylist.set(groupVideoIds(uiState))
+                                FapFolderVideoPlaylist.instance().set(groupVideoIds(uiState))
                                 onOpenVideoPost(post.slug ?: post.postId.toString())
                             },
                             onOpenImage = { images, idx -> lightboxPayload = images to idx },

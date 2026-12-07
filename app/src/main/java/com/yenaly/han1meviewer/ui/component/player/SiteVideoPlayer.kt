@@ -95,12 +95,12 @@ fun SiteVideoPlayer(
     var isRebuffering by remember { mutableStateOf(false) }
     var playbackError by remember(state.url) { mutableStateOf<PlaybackException?>(null) }
     var useMpv by remember(state.url) {
-        mutableStateOf(mpvEnabled && StreamFallback.shouldUseMpv(state.url))
+        mutableStateOf(mpvEnabled && StreamFallback.instance().shouldUseMpv(state.url))
     }
     var resumeAtMs by remember(state.url) { mutableLongStateOf(0L) }
     val context = LocalContext.current
 
-    val hideChrome = LocalPlayerCompact.current || PipSupport.inPip
+    val hideChrome = LocalPlayerCompact.current || PipSupport.instance().inPip
     val zoomState = remember { PinchZoomState() }
     val zoomEnabled = isFullscreen && config.pinchZoom && !useMpv
     LaunchedEffect(isFullscreen, state.url) {
@@ -134,7 +134,7 @@ fun SiteVideoPlayer(
 
                     resumeAtMs = exo?.currentPosition ?: 0L
                     exo?.pause()
-                    StreamFallback.markMpv(state.url)
+                    StreamFallback.instance().markMpv(state.url)
                     useMpv = true
                 }
             }

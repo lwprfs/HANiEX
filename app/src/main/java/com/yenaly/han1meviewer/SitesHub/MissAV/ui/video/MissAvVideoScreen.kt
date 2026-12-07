@@ -141,7 +141,7 @@ fun MissAvVideoScreen(
             ?: if (capturedUrl.isBlank() || isExtractingUrl) {
                 emptyMap()
             } else {
-                linkedMapOf(MISSAV_QUALITY_AUTO to MissAvStreamResolver.toMasterUrl(capturedUrl))
+                linkedMapOf(MISSAV_QUALITY_AUTO to MissAvStreamResolver.instance().toMasterUrl(capturedUrl))
             }
     }
 
@@ -149,7 +149,7 @@ fun MissAvVideoScreen(
         extractionFailed = false
         val direct = (videoState as? VideoLoadingState.Success)?.info?.videoUrl
         if (!direct.isNullOrBlank() && capturedUrl.isBlank()) {
-            capturedUrl = MissAvStreamResolver.toMasterUrl(direct)
+            capturedUrl = MissAvStreamResolver.instance().toMasterUrl(direct)
         }
         isExtractingUrl = true
     }
@@ -161,7 +161,7 @@ fun MissAvVideoScreen(
     LaunchedEffect(qualityMap) {
         if (qualityMap.isNotEmpty() && selectedQuality !in qualityMap.keys) {
             selectedQuality = streams
-                ?.let { MissAvStreamResolver.pickLabel(Preferences.missAvPreferredQuality, it) }
+                ?.let { MissAvStreamResolver.instance().pickLabel(Preferences.missAvPreferredQuality, it) }
                 ?.takeIf { it in qualityMap.keys }
                 ?: qualityMap.keys.first()
         }
@@ -310,7 +310,7 @@ fun MissAvVideoScreen(
 
     fun enterFullscreen() {
         if (isFullscreen) return
-        activity?.requestedOrientation = PlayerOrientation.fullscreenRequest()
+        activity?.requestedOrientation = PlayerOrientation.instance().fullscreenRequest()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             activity?.window?.insetsController?.hide(
                 android.view.WindowInsets.Type.statusBars() or
@@ -486,9 +486,9 @@ fun MissAvVideoScreen(
 
     LaunchedEffect(capturedUrl, isExtractingUrl) {
         if (capturedUrl.isNotBlank() && isExtractingUrl) {
-            val resolved = MissAvStreamResolver.resolve(capturedUrl)
+            val resolved = MissAvStreamResolver.instance().resolve(capturedUrl)
             streams = resolved
-            selectedQuality = MissAvStreamResolver.pickLabel(
+            selectedQuality = MissAvStreamResolver.instance().pickLabel(
                 Preferences.missAvPreferredQuality, resolved
             )
             isExtractingUrl = false
@@ -574,7 +574,7 @@ fun MissAvVideoScreen(
 
     BackHandler(enabled = isFullscreen) { exitFullscreen() }
 
-    val inPip = com.yenaly.han1meviewer.ui.component.player.PipSupport.inPip
+    val inPip = com.yenaly.han1meviewer.ui.component.player.PipSupport.instance().inPip
     com.yenaly.han1meviewer.ui.component.player.SitePipEffect(
         site = com.yenaly.han1meviewer.SiteType.MISSAV,
         isPlaying = isPlaying,
@@ -765,7 +765,7 @@ fun MissAvVideoScreen(
                             onWebViewRefChange = { webViewRef = it },
                             onUrlCaptured = { url ->
                                 if (capturedUrl.isBlank()) {
-                                    capturedUrl = MissAvStreamResolver.toMasterUrl(url)
+                                    capturedUrl = MissAvStreamResolver.instance().toMasterUrl(url)
                                 }
                             },
                             title = info.title,
@@ -969,7 +969,7 @@ fun MissAvVideoScreen(
                     webViewRef = webViewRef,
                     onWebViewRefChange = { webViewRef = it },
                     onUrlCaptured = { url ->
-                        if (capturedUrl.isBlank()) capturedUrl = MissAvStreamResolver.toMasterUrl(url)
+                        if (capturedUrl.isBlank()) capturedUrl = MissAvStreamResolver.instance().toMasterUrl(url)
                     },
                     modifier = Modifier.fillMaxSize(),
                     title = info.title,

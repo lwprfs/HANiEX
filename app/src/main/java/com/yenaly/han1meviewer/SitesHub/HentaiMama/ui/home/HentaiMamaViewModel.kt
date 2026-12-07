@@ -71,7 +71,7 @@ class HentaiMamaViewModel @Inject constructor(@ApplicationContext private val ap
     val allCategories = _allCategories.asStateFlow()
 
     val hasUserCategoryOverride: Boolean
-        get() = HentaiMamaHomeCategoryRepo.hasOverride()
+        get() = HentaiMamaHomeCategoryRepo.instance().hasOverride()
 
     private val categoryJobs = ConcurrentHashMap<String, Job>()
     private val categoryFetchedAt = ConcurrentHashMap<String, Long>()
@@ -161,7 +161,6 @@ class HentaiMamaViewModel @Inject constructor(@ApplicationContext private val ap
     private var genreJob: Job? = null
 
     init {
-        HentaiMamaSeriesRepo.init(application)
         viewModelScope.launch {
             loadCategories()
             syncCategoryRows()
@@ -169,7 +168,7 @@ class HentaiMamaViewModel @Inject constructor(@ApplicationContext private val ap
     }
 
     private suspend fun loadCategories() {
-        _allCategories.value = HentaiMamaHomeCategoryRepo.load(application)
+        _allCategories.value = HentaiMamaHomeCategoryRepo.instance().load(application)
         categoriesLoaded = true
     }
 
@@ -178,7 +177,7 @@ class HentaiMamaViewModel @Inject constructor(@ApplicationContext private val ap
         val existing = _categoryRows.value.associateBy { it.category.key }
 
         val rebuilt = visible.map { cat ->
-            val isGenre = HentaiMamaNetworkRepo.isGenrePath(cat.genrePath)
+            val isGenre = HentaiMamaNetworkRepo.instance().isGenrePath(cat.genrePath)
             existing[cat.key]?.copy(category = cat, isGenre = isGenre)
                 ?: HentaiMamaCategoryRowState(category = cat, isGenre = isGenre)
         }
@@ -211,15 +210,15 @@ class HentaiMamaViewModel @Inject constructor(@ApplicationContext private val ap
 
         if (force) existing?.cancel()
 
-        val isGenre = HentaiMamaNetworkRepo.isGenrePath(category.genrePath)
+        val isGenre = HentaiMamaNetworkRepo.instance().isGenrePath(category.genrePath)
 
         categoryJobs[key] = viewModelScope.launch {
             updateRow(key) { it.copy(isLoading = true, error = null, isGenre = isGenre) }
             try {
                 if (isGenre) {
-                    val slug = HentaiMamaNetworkRepo.extractGenreSlug(category.genrePath)
+                    val slug = HentaiMamaNetworkRepo.instance().extractGenreSlug(category.genrePath)
                     val page: GenrePage? = withContext(Dispatchers.IO) {
-                        HentaiMamaNetworkRepo.fetchGenrePage(
+                        HentaiMamaNetworkRepo.instance().fetchGenrePage(
                             slug = slug,
                             sort = category.sort?.takeIf { it.isNotBlank() },
                             page = 1,
@@ -239,7 +238,7 @@ class HentaiMamaViewModel @Inject constructor(@ApplicationContext private val ap
                     val cards: List<SeriesCard> = page.series.toSeriesCards()
                     withContext(Dispatchers.IO) {
                         runCatching {
-                            HentaiMamaSeriesRepo.upsertAll(cards, "genre:$slug")
+                            HentaiMamaSeriesRepo.instance().upsertAll(cards, "genre:$slug")
                         }
                     }
                     updateRow(key) {
@@ -269,7 +268,7 @@ class HentaiMamaViewModel @Inject constructor(@ApplicationContext private val ap
                     val fullUrl = resolveCategoryUrl(category)
                     val body: String = withContext(Dispatchers.IO) {
                         runCatching {
-                            val resp = HentaiMamaNetwork.service.getVideoDetail(fullUrl)
+                            val resp = HentaiMamaNetwork.get().service.getVideoDetail(fullUrl)
                             if (resp.isSuccessful) resp.body()?.string().orEmpty() else ""
                         }.getOrDefault("")
                     }
@@ -299,7 +298,7 @@ class HentaiMamaViewModel @Inject constructor(@ApplicationContext private val ap
                         }
                     } else {
                         withContext(Dispatchers.IO) {
-                            HentaiMamaNetworkRepo.getCategoryVideos(category)
+                            HentaiMamaNetworkRepo.instance().getCategoryVideos(category)
                         }
                     }
 
@@ -328,7 +327,7 @@ class HentaiMamaViewModel @Inject constructor(@ApplicationContext private val ap
     }
 
     private fun resolveCategoryUrl(category: HentaiMamaHomeCategory): String {
-        val baseUrl = HentaiMamaNetwork.baseUrl
+        val baseUrl = HentaiMamaNetwork.get().baseUrl
         val rawPath = category.genrePath.trim()
         val relative = rawPath.trimStart('/')
         val fullUrl = if (relative.startsWith("http")) relative else "$baseUrl/$relative"
@@ -436,7 +435,7 @@ class HentaiMamaViewModel @Inject constructor(@ApplicationContext private val ap
 
     fun resetCategoriesToDefaults() {
         viewModelScope.launch {
-            HentaiMamaHomeCategoryRepo.resetToDefaults()
+            HentaiMamaHomeCategoryRepo.instance().resetToDefaults()
             categoryJobs.values.forEach { it.cancel() }
             categoryJobs.clear()
             categoryFetchedAt.clear()
@@ -448,14 +447,14 @@ class HentaiMamaViewModel @Inject constructor(@ApplicationContext private val ap
 
     private fun updateCategories(newList: List<HentaiMamaHomeCategory>) {
         _allCategories.value = newList
-        viewModelScope.launch { HentaiMamaHomeCategoryRepo.save(application, newList) }
+        viewModelScope.launch { HentaiMamaHomeCategoryRepo.instance().save(application, newList) }
         syncCategoryRows()
     }
 
     fun getHomePage(force: Boolean = false) {
         if (!force && _homeState.value is WebsiteState.Success) return
         viewModelScope.launch {
-            HentaiMamaNetworkRepo.getHomePage().collect { _homeState.value = it }
+            HentaiMamaNetworkRepo.instance().getHomePage().collect { _homeState.value = it }
         }
     }
 
@@ -544,7 +543,7 @@ class HentaiMamaViewModel @Inject constructor(@ApplicationContext private val ap
         }
 
         searchJob = viewModelScope.launch {
-            HentaiMamaNetworkRepo.searchVideos(page, query, _selectedOrder.value)
+            HentaiMamaNetworkRepo.instance().searchVideos(page, query, _selectedOrder.value)
                 .collect { state ->
                     if (!isActive) return@collect
                     handleSearchState(state, page)
@@ -552,7 +551,7 @@ class HentaiMamaViewModel @Inject constructor(@ApplicationContext private val ap
         }
 
         cardsJob = viewModelScope.launch {
-            HentaiMamaNetworkRepo.searchSeriesCards(page, query).collect { cards ->
+            HentaiMamaNetworkRepo.instance().searchSeriesCards(page, query).collect { cards ->
                 if (!isActive) return@collect
                 _searchSeriesCards.update { prev ->
                     if (page <= 1) cards
@@ -578,7 +577,7 @@ class HentaiMamaViewModel @Inject constructor(@ApplicationContext private val ap
         }
 
         searchJob = viewModelScope.launch {
-            HentaiMamaNetworkRepo.searchGenreVideos(
+            HentaiMamaNetworkRepo.instance().searchGenreVideos(
                 slug = slug,
                 query = query,
                 page = page,
@@ -644,7 +643,7 @@ class HentaiMamaViewModel @Inject constructor(@ApplicationContext private val ap
         }
 
         searchJob = viewModelScope.launch {
-            HentaiMamaNetworkRepo.filterVideos(
+            HentaiMamaNetworkRepo.instance().filterVideos(
                 page = page,
                 genre = _selectedGenre.value,
                 producer = _selectedProducer.value,
@@ -657,7 +656,7 @@ class HentaiMamaViewModel @Inject constructor(@ApplicationContext private val ap
         }
 
         cardsJob = viewModelScope.launch {
-            HentaiMamaNetworkRepo.filterSeriesCards(
+            HentaiMamaNetworkRepo.instance().filterSeriesCards(
                 page = page,
                 genre = _selectedGenre.value,
                 producer = _selectedProducer.value,
@@ -676,7 +675,7 @@ class HentaiMamaViewModel @Inject constructor(@ApplicationContext private val ap
     private suspend fun loadGenrePage(slug: String, page: Int) {
         try {
             val genrePage: GenrePage? = withContext(Dispatchers.IO) {
-                HentaiMamaNetworkRepo.fetchGenrePage(
+                HentaiMamaNetworkRepo.instance().fetchGenrePage(
                     slug = slug,
                     sort = _genreSort.value,
                     page = page,
@@ -697,7 +696,7 @@ class HentaiMamaViewModel @Inject constructor(@ApplicationContext private val ap
 
             withContext(Dispatchers.IO) {
                 runCatching {
-                    HentaiMamaSeriesRepo.upsertAll(
+                    HentaiMamaSeriesRepo.instance().upsertAll(
                         genrePage.series.toSeriesCards(),
                         "genre:$slug",
                     )
@@ -830,7 +829,7 @@ class HentaiMamaViewModel @Inject constructor(@ApplicationContext private val ap
         seriesJob?.cancel()
         seriesJob = viewModelScope.launch {
             _seriesState.value = VideoLoadingState.Loading
-            HentaiMamaNetworkRepo.getSeriesDetail(url).collect { state ->
+            HentaiMamaNetworkRepo.instance().getSeriesDetail(url).collect { state ->
                 if (!isActive) return@collect
                 _seriesState.value = state
             }
@@ -843,7 +842,7 @@ class HentaiMamaViewModel @Inject constructor(@ApplicationContext private val ap
         _genreSort.value = sort
         genreJob = viewModelScope.launch {
             _genrePageState.value = VideoLoadingState.Loading
-            HentaiMamaNetworkRepo.getGenrePageFlow(
+            HentaiMamaNetworkRepo.instance().getGenrePageFlow(
                 slug = slug,
                 sort = sort,
                 page = 1,
@@ -856,7 +855,7 @@ class HentaiMamaViewModel @Inject constructor(@ApplicationContext private val ap
                     _genrePaginator.value = state.info.paginator
                     withContext(Dispatchers.IO) {
                         runCatching {
-                            HentaiMamaSeriesRepo.upsertAll(
+                            HentaiMamaSeriesRepo.instance().upsertAll(
                                 state.info.series.toSeriesCards(),
                                 "genre:$slug",
                             )

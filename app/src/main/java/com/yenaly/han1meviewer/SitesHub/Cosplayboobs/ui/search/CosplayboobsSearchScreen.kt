@@ -82,7 +82,7 @@ fun CosplayboobsSearchScreen(
             return@LaunchedEffect
         }
         delay(300)
-        suggestions = CosplayboobsRepo.liveSearch(q).getOrDefault(emptyList())
+        suggestions = CosplayboobsRepo.instance().liveSearch(q).getOrDefault(emptyList())
     }
 
     LaunchedEffect(submitted) {

@@ -1,8 +1,11 @@
 package com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.content.Context
 import android.util.Log
-import com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryNetwork.baseUrl
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.Request
@@ -31,9 +34,9 @@ data class StrawberryProbeResult(
     val suggestRelogin: Boolean = false,
 )
 
-object StrawberryAuthProbe {
+@Singleton
+class StrawberryAuthProbe @Inject constructor() {
 
-    private const val TAG = "StrawberryAuthProbe"
 
     private val rateLimitPattern = Regex(
         "too many requests|too much request|rate.?limit|request limit exceeded|" +
@@ -42,7 +45,7 @@ object StrawberryAuthProbe {
     )
 
     suspend fun probe(context: Context): StrawberryProbeResult = withContext(Dispatchers.IO) {
-        if (!StrawberryCookieManager.hasCookies || !StrawberryCookieManager.hasSessionCookie()) {
+        if (!StrawberryCookieManager.instance().hasCookies || !StrawberryCookieManager.instance().hasSessionCookie()) {
             return@withContext StrawberryProbeResult(
                 ok = false,
                 failure = StrawberryProbeFailure.NoCookies,
@@ -51,12 +54,12 @@ object StrawberryAuthProbe {
             )
         }
         try {
-            val url = baseUrl.trimEnd('/') + "/"
+            val url = StrawberryNetwork.get().baseUrl.trimEnd('/') + "/"
             val request = Request.Builder()
                 .url(url)
                 .header("Accept", "text/html")
                 .build()
-            StrawberryNetwork.sharedOkHttpClient.newCall(request).execute().use { resp ->
+            StrawberryNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
                 val code = resp.code
                 val body = resp.body.string().orEmpty()
                 val finalUrl = resp.request.url.toString()
@@ -87,7 +90,7 @@ object StrawberryAuthProbe {
 
                 when {
                     code == 401 || redirectedToLogin || hasLoginForm -> {
-                        StrawberryCookieManager.clearCookies()
+                        StrawberryCookieManager.instance().clearCookies()
                         StrawberryProbeResult(
                             ok = false,
                             failure = StrawberryProbeFailure.SessionExpired,
@@ -133,7 +136,7 @@ object StrawberryAuthProbe {
 
                     !hasAuthMarker -> {
 
-                        StrawberryCookieManager.clearCookies()
+                        StrawberryCookieManager.instance().clearCookies()
                         StrawberryProbeResult(
                             ok = false,
                             failure = StrawberryProbeFailure.SessionExpired,
@@ -172,5 +175,12 @@ object StrawberryAuthProbe {
                 suggestSwitchSite = true,
             )
         }
+    }
+
+    companion object {
+        private const val TAG = "StrawberryAuthProbe"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): StrawberryAuthProbe = SiteObjectsEntryPoint.get(applicationContext).strawberryAuthProbe()
     }
 }

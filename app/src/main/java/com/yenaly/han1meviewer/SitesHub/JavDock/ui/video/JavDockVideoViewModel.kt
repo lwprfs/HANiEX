@@ -90,14 +90,14 @@ class JavDockVideoViewModel @Inject constructor() : ViewModel() {
         streamJob?.cancel()
         streamJob = viewModelScope.launch {
             _streamState.value = JavDockStreamState.Loading
-            val urls = JavDockStreamResolver.playerUrls(detail)
+            val urls = JavDockStreamResolver.instance().playerUrls(detail)
             if (urls.isEmpty()) {
                 _streamState.value =
                     JavDockStreamState.Failed(applicationContext.getString(R.string.javdock_err_no_link))
                 return@launch
             }
             for (playerUrl in urls) {
-                val streams = runCatching { JavDockStreamResolver.resolve(detail, playerUrl) }
+                val streams = runCatching { JavDockStreamResolver.instance().resolve(detail, playerUrl) }
                     .onFailure { Log.e(TAG, "resolve failed: $playerUrl", it) }
                     .getOrDefault(emptyList())
                 val chosen = streams.firstOrNull() ?: continue

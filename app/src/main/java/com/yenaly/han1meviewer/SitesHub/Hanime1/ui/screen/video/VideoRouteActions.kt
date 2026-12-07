@@ -307,7 +307,7 @@ class VideoRouteActions(
             level = GlobalToasts.ToastLevel.SUCCESS,
         )
 
-        HCacheManager.saveHanimeVideoInfoDetached(context, viewModel.videoCode, videoData)
+        HCacheManager.instance().saveHanimeVideoInfoDetached(context, viewModel.videoCode, videoData)
     }
 
     private data class ResolvedGroup(val id: Int, val createdName: String?)

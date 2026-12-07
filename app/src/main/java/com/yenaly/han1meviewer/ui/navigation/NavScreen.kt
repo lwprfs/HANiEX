@@ -72,7 +72,7 @@ fun SiteNavDisplay(
 }
 
 private fun AnimatedContentTransitionScope<Scene<NavKey>>.siteForwardTransform(): ContentTransform =
-    if (!AppearancePreferences.state.value.animationsEnabled) {
+    if (!AppearancePreferences.instance().state.value.animationsEnabled) {
         EnterTransition.None togetherWith ExitTransition.None
     } else slideIntoContainer(
         towards = AnimatedContentTransitionScope.SlideDirection.Start,
@@ -85,7 +85,7 @@ private fun AnimatedContentTransitionScope<Scene<NavKey>>.siteForwardTransform()
         ) + scaleOut(targetScale = 0.9f) + fadeOut(animationSpec = tween(300))
 
 private fun AnimatedContentTransitionScope<Scene<NavKey>>.siteBackTransform(): ContentTransform =
-    if (!AppearancePreferences.state.value.animationsEnabled) {
+    if (!AppearancePreferences.instance().state.value.animationsEnabled) {
         EnterTransition.None togetherWith ExitTransition.None
     } else slideIntoContainer(
         towards = AnimatedContentTransitionScope.SlideDirection.End,

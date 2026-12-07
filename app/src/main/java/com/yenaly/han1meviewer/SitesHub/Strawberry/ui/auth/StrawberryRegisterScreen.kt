@@ -83,7 +83,7 @@ fun StrawberryRegisterScreen(
         captchaAnswer = ""
         scope.launch {
             try {
-                StrawberryAuthRepo.fetchRegisterCaptcha().collect { ch ->
+                StrawberryAuthRepo.instance().fetchRegisterCaptcha().collect { ch ->
                     challenge = ch
                     captchaLoading = false
                 }
@@ -111,7 +111,7 @@ fun StrawberryRegisterScreen(
         scope.launch {
             submitting = true
             errorMessage = null
-            StrawberryAuthRepo.register(
+            StrawberryAuthRepo.instance().register(
                 challenge = challenge!!,
                 username = username.trim(),
                 password = password,

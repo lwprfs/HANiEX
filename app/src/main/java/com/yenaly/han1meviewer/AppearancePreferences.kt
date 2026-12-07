@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.logic.prefs.SettingsStore
 import android.content.Context
 import android.content.SharedPreferences
@@ -58,7 +62,8 @@ enum class UiDensity(val key: String, val scale: Float) {
     }
 }
 
-object AppearancePreferences {
+@Singleton
+class AppearancePreferences @Inject constructor() {
 
     private val keys = setOf(
         SettingsPreferenceKeys.USE_DARK_MODE,
@@ -110,4 +115,9 @@ object AppearancePreferences {
         uiDensity = UiDensity.fromKey(prefs.getString(SettingsPreferenceKeys.UI_DENSITY, null)),
         animationsEnabled = prefs.getBoolean(SettingsPreferenceKeys.UI_ANIMATIONS, true),
     )
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): AppearancePreferences = SiteObjectsEntryPoint.get(applicationContext).appearancePreferences()
+    }
 }

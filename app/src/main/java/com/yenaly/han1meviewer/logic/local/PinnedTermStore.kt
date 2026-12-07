@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.logic.local
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import dagger.hilt.android.qualifiers.ApplicationContext
 import android.content.Context
 import androidx.core.content.edit
 import com.yenaly.han1meviewer.util.applicationContext
@@ -9,12 +13,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
-object PinnedTermStore {
+@Singleton
+class PinnedTermStore @Inject constructor(
+    @ApplicationContext private val context: Context,
+) {
 
-    private const val PREFS = "pinned_terms"
-    private const val KEY = "pins_v1"
     private val json = Json { ignoreUnknownKeys = true }
-    private val sp by lazy { applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
+    private val sp by lazy { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
 
     private val _pins = MutableStateFlow(load())
     val pins: StateFlow<Map<String, List<String>>> = _pins.asStateFlow()
@@ -48,4 +53,12 @@ object PinnedTermStore {
     }
 
     fun replaceAll(pins: Map<String, List<String>>) = update { pins }
+
+    companion object {
+        private const val PREFS = "pinned_terms"
+        private const val KEY = "pins_v1"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): PinnedTermStore = SiteObjectsEntryPoint.get(applicationContext).pinnedTermStore()
+    }
 }

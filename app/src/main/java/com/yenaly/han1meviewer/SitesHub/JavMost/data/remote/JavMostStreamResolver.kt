@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.JavMost.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.util.Base64
 import android.util.Log
 import com.yenaly.han1meviewer.SitesHub.JavMost.common.JavMostConstants
@@ -17,9 +21,9 @@ import okhttp3.Request
 import org.json.JSONObject
 import java.net.URI
 
-object JavMostStreamResolver {
+@Singleton
+class JavMostStreamResolver @Inject constructor() {
 
-    private const val TAG = "JavMostResolver"
 
     private val STREAMTAPE_REGEX = Regex(
         """getElementById\('(?:robotlink|ideoooolink|norobotlink)'\)\.innerHTML\s*=\s*'([^']*)'\s*\+\s*\('([^']*)'\)((?:\.substring\(\d+\))*)"""
@@ -396,5 +400,12 @@ object JavMostStreamResolver {
             lookup[key] = dict.getOrNull(i)?.takeIf { it.isNotEmpty() } ?: key
         }
         return WORD_REGEX.replace(payload) { lookup[it.value] ?: it.value }
+    }
+
+    companion object {
+        private const val TAG = "JavMostResolver"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): JavMostStreamResolver = SiteObjectsEntryPoint.get(applicationContext).javMostStreamResolver()
     }
 }

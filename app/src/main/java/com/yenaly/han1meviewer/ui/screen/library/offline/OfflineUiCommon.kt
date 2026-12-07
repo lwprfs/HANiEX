@@ -65,8 +65,8 @@ fun OfflineMigrationGate(onMigrated: () -> Unit = {}) {
     var progress by remember { mutableStateOf(0 to 0) }
 
     LaunchedEffect(Unit) {
-        if (!OfflineMigration.isDone() && !OfflineMigration.postponedThisSession && OfflineFs.isReady(context)) {
-            plan = OfflineMigration.detect(context).takeIf { it.needed }
+        if (!OfflineMigration.instance().isDone() && !OfflineMigration.instance().postponedThisSession && OfflineFs.instance().isReady(context)) {
+            plan = OfflineMigration.instance().detect(context).takeIf { it.needed }
         }
     }
 
@@ -74,7 +74,7 @@ fun OfflineMigrationGate(onMigrated: () -> Unit = {}) {
     if (current != null && !running) {
         AlertDialog(
             onDismissRequest = {
-                OfflineMigration.postponedThisSession = true
+                OfflineMigration.instance().postponedThisSession = true
                 plan = null
             },
             title = { Text(stringResource(R.string.offl_migrate_title)) },
@@ -89,7 +89,7 @@ fun OfflineMigrationGate(onMigrated: () -> Unit = {}) {
             confirmButton = {
                 TextButton(onClick = {
                     running = true
-                    OfflineMigration.migrateAsync(
+                    OfflineMigration.instance().migrateAsync(
                         context,
                         onProgress = { d, t -> progress = d to t },
                         onDone = { report ->
@@ -111,7 +111,7 @@ fun OfflineMigrationGate(onMigrated: () -> Unit = {}) {
             },
             dismissButton = {
                 TextButton(onClick = {
-                    OfflineMigration.postponedThisSession = true
+                    OfflineMigration.instance().postponedThisSession = true
                     plan = null
                 }) { Text(stringResource(R.string.offl_migrate_later)) }
             },

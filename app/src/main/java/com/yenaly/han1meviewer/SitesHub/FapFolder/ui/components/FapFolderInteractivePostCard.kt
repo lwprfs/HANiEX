@@ -90,7 +90,7 @@ fun FapFolderInteractivePostCard(
         val reaction = if (wasReacted) null else targetReaction
 
         scope.launch {
-            FapFolderNetworkRepo.reactToPost(
+            FapFolderNetworkRepo.instance().reactToPost(
                 postId = localPost.postId,
                 action = action,
                 reaction = reaction,
@@ -114,7 +114,7 @@ fun FapFolderInteractivePostCard(
         savePending = true
         val action = if (willSave) ACTION_SAVE_POST else ACTION_UNSAVE_POST
         scope.launch {
-            FapFolderNetworkRepo.reactToPost(
+            FapFolderNetworkRepo.instance().reactToPost(
                 postId = localPost.postId,
                 action = action,
             ).collect { result ->

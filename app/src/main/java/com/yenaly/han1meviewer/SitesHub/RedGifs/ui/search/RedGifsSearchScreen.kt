@@ -128,12 +128,12 @@ fun RedGifsSearchScreen(
                     SearchTab.CREATORS -> RedGifsPagedList(
                         reloadKey = submitted,
                         load = { page ->
-                            val base = RedGifsRepo.creators("trending", page, submitted)
+                            val base = RedGifsRepo.instance().creators("trending", page, submitted)
                             if (page != 1) {
                                 base
                             } else {
 
-                                val exact = RedGifsRepo.user(submitted.removePrefix("@")).getOrNull()
+                                val exact = RedGifsRepo.instance().user(submitted.removePrefix("@")).getOrNull()
                                 base.map { result ->
                                     if (exact != null && result.items.none { it.username.equals(exact.username, true) }) {
                                         result.copy(items = listOf(exact) + result.items)
@@ -148,7 +148,7 @@ fun RedGifsSearchScreen(
                     ) { user -> RedGifsUserRow(user) { onOpenCreator(user) } }
                     SearchTab.NICHES -> RedGifsPagedList(
                         reloadKey = submitted,
-                        load = { page -> RedGifsRepo.niches("subscribers", page, null, submitted) },
+                        load = { page -> RedGifsRepo.instance().niches("subscribers", page, null, submitted) },
                         itemKey = { it.id },
                         emptyHint = stringResource(R.string.redgifs_empty),
                     ) { niche -> RedGifsNicheRow(niche) { onOpenNiche(niche) } }

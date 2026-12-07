@@ -186,7 +186,7 @@ object CrossSiteSearch {
         )
 
     private suspend fun searchJavGuru(code: String): CrossSiteState =
-        JavGuruRepo.search(code, 1).fold(
+        JavGuruRepo.instance().search(code, 1).fold(
             onSuccess = { page ->
                 CrossSiteState.Done(
                     page.items
@@ -217,7 +217,6 @@ object CrossSiteSearch {
     }
 
     private suspend fun searchMissAv(context: Context, code: String): CrossSiteState {
-        MissAvNetwork.init(context)
         val slug = code.lowercase()
         val variants = listOf("", "-uncensored-leak", "-chinese-subtitle", "-english-subtitle")
 
@@ -246,7 +245,7 @@ object CrossSiteSearch {
     private suspend fun probeMissAv(code: String, slug: String): Probe {
         return try {
             withTimeoutOrNull(MISSAV_PROBE_TIMEOUT_MS) {
-                val response = MissAvNetwork.missAvService.getVideoDetail("/en/$slug")
+                val response = MissAvNetwork.get().missAvService.getVideoDetail("/en/$slug")
                 when {
                     response.isSuccessful -> {
                         val doc = Jsoup.parse(response.body()?.string().orEmpty())
@@ -295,7 +294,7 @@ fun CrossSiteToggle(
     onToggle: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val label = otherSites.joinToString(", ") { CrossSiteNavigator.siteLabel(it) }
+    val label = otherSites.joinToString(", ") { CrossSiteNavigator.instance().siteLabel(it) }
     val loading = states.values.any { it is CrossSiteState.Loading }
     Row(
         modifier = modifier
@@ -373,7 +372,7 @@ fun CrossSiteSelector(
                     },
                     label = {
                         Text(
-                            CrossSiteNavigator.siteLabel(site) +
+                            CrossSiteNavigator.instance().siteLabel(site) +
                                 if (isOn && site != own && count != null) " ($count)" else ""
                         )
                     },
@@ -467,7 +466,7 @@ fun CrossSiteResultsGrid(
         if (ownSelected) {
             item(key = "own") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SiteHeader("${CrossSiteNavigator.siteLabel(ownSite)} (${ownHits.size})")
+                    SiteHeader("${CrossSiteNavigator.instance().siteLabel(ownSite)} (${ownHits.size})")
                     HitRow(
                         hits = ownHits,
                         rowState = ownRowState,
@@ -479,7 +478,7 @@ fun CrossSiteResultsGrid(
 
         items(otherSites, key = { "other_$it" }) { site ->
             val state = otherStates[site] ?: CrossSiteState.Idle
-            val label = CrossSiteNavigator.siteLabel(site)
+            val label = CrossSiteNavigator.instance().siteLabel(site)
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val count = (state as? CrossSiteState.Done)?.hits?.size
                 SiteHeader(label + if (count != null) " ($count)" else "")

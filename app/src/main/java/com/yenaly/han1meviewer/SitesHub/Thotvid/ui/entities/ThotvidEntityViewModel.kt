@@ -45,7 +45,7 @@ class ThotvidEntityViewModel @Inject constructor() : ViewModel() {
         job?.cancel()
         _state.value = ThotvidEntityUiState(isLoading = true)
         job = viewModelScope.launch {
-            ThotvidRepo.entities(firstUrl(newSource), newSource.kind)
+            ThotvidRepo.instance().entities(firstUrl(newSource), newSource.kind)
                 .onSuccess { applyFirst(it) }
                 .onFailure { e ->
                     _state.value = ThotvidEntityUiState(error = e.message ?: e.javaClass.simpleName)
@@ -64,7 +64,7 @@ class ThotvidEntityViewModel @Inject constructor() : ViewModel() {
         if (current.isLoading || current.isLoadingMore || !current.hasNext) return
         _state.update { it.copy(isLoadingMore = true) }
         job = viewModelScope.launch {
-            ThotvidRepo.entities(url, kind)
+            ThotvidRepo.instance().entities(url, kind)
                 .onSuccess { result ->
                     nextUrl = result.nextUrl?.takeIf { it != url }
                     _state.update { old ->

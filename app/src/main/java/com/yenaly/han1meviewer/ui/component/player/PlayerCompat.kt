@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.ui.component.player
 
+
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -36,7 +41,8 @@ fun PlaybackException.isDecoderProblem(): Boolean = when (errorCode) {
     else -> false
 }
 
-object StreamFallback {
+@Singleton
+class StreamFallback @Inject constructor() {
     private val mpvUrls = ConcurrentHashMap.newKeySet<String>()
     private val referers = ConcurrentHashMap<String, String>()
 
@@ -56,6 +62,11 @@ object StreamFallback {
             VideoRoute(videoCode = "-1", localUri = url, autoPlay = true)
         )
         return true
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): StreamFallback = SiteObjectsEntryPoint.get(applicationContext).streamFallback()
     }
 }
 

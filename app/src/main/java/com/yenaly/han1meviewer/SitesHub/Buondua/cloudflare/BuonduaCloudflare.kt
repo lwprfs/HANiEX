@@ -38,14 +38,23 @@ class BuonduaCloudflareInterceptor(
     context = context,
     tag = "BDCloudflareInterceptor",
     cookieStore = BuonduaCloudflareCookieManager.get(),
-    manager = BuonduaCloudflareManager,
+    manager = BuonduaCloudflareManager.get(),
     hostnames = { BuonduaConstants.HOSTNAME },
     baseUrls = { listOf(BuonduaConstants.BASE_URL) },
 )
 
-object BuonduaCloudflareManager : CloudflareVerificationManager(
+@Singleton
+class BuonduaCloudflareManager @Inject constructor(
+    cookieStore: BuonduaCloudflareCookieManager,
+) : CloudflareVerificationManager(
     tag = "BDCloudflareManager",
-    cookieStore = BuonduaCloudflareCookieManager.get(),
+    cookieStore = cookieStore,
     activityClass = BuonduaCloudflareActivity::class.java,
     baseUrl = { BuonduaConstants.BASE_URL },
-)
+) {
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): BuonduaCloudflareManager = SiteNetworkEntryPoint.get(applicationContext).buonduaCloudflareManager()
+    }
+}

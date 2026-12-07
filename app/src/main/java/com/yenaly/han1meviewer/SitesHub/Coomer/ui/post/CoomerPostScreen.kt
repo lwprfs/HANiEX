@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Coomer.ui.post
 
+import com.yenaly.han1meviewer.SitesHub.Coomer.ui.history.CoomerHistoryViewModel
 import androidx.compose.material.icons.rounded.Language
 import com.yenaly.han1meviewer.ui.component.ExpandableRichText
 import com.yenaly.han1meviewer.ui.component.SiteInfoRow
@@ -165,6 +166,7 @@ fun CoomerPostScreen(
     resumePosition: Long = 0L,
     viewModel: CoomerPostViewModel = hiltViewModel(),
 ) {
+    val historyRepo = hiltViewModel<CoomerHistoryViewModel>().repo
     val context = LocalContext.current
     val activity = remember(context) { context.findHostActivity() }
 
@@ -186,7 +188,7 @@ fun CoomerPostScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP && !PipSupport.inPip && viewModel.playerState.value.isPlaying) {
+            if (event == Lifecycle.Event.ON_STOP && !PipSupport.instance().inPip && viewModel.playerState.value.isPlaying) {
                 viewModel.setPlaying(false)
             }
         }
@@ -240,7 +242,7 @@ fun CoomerPostScreen(
     }
 
     val playerConfig = SitePlayerSettings.config(SiteType.COOMER)
-    val inPip = PipSupport.inPip
+    val inPip = PipSupport.instance().inPip
     SitePipEffect(site = SiteType.COOMER, isPlaying = playerState.isPlaying)
     LaunchedEffect(playerConfig.defaultSpeed) { viewModel.setSpeed(playerConfig.defaultSpeed) }
     LaunchedEffect(playerState.isReady, playerState.url, playerConfig.autoPlay) {
@@ -257,7 +259,7 @@ fun CoomerPostScreen(
     }
 
     LaunchedEffect(slug, resumePosition) {
-        val history = withContext(Dispatchers.IO) { CoomerHistoryRepo.get().getByVideoCode(slug) }
+        val history = withContext(Dispatchers.IO) { historyRepo.getByVideoCode(slug) }
         pendingResume = when {
             resumePosition > 0L -> resumePosition
             history != null && history.lastPosition > RESUME_THRESHOLD_MS &&
@@ -289,7 +291,7 @@ fun CoomerPostScreen(
             if (total > 0L && pos > 0L && delta in 0L..DELTA_GUARD_MS) {
                 withContext(Dispatchers.IO) {
                     runCatching {
-                        CoomerHistoryRepo.get().upsertWatchProgress(
+                        historyRepo.upsertWatchProgress(
                             videoCode = slug,
                             title = detail.title,
                             coverUrl = detail.coverUrl,
@@ -305,7 +307,7 @@ fun CoomerPostScreen(
     }
 
     fun enterFullscreen() {
-        activity?.requestedOrientation = PlayerOrientation.fullscreenRequest()
+        activity?.requestedOrientation = PlayerOrientation.instance().fullscreenRequest()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             activity?.window?.insetsController?.hide(
                 android.view.WindowInsets.Type.statusBars() or android.view.WindowInsets.Type.navigationBars()
@@ -483,7 +485,7 @@ private fun CoomerPostContent(
         imageGate {
             savingAll = true
             scope.launch {
-                val result = SiteImageSaver.saveBatch(
+                val result = SiteImageSaver.instance().saveBatch(
                     context = context,
                     urls = info.photos,
                     segments = listOf("Coomer", coomerSafeName(info.creator?.name.orEmpty().ifBlank { info.title })),

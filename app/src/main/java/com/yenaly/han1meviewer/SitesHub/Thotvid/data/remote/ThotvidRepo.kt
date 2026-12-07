@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.Thotvid.data.remote
 
+
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.Thotvid.common.ThotvidConstants
 import com.yenaly.han1meviewer.SitesHub.Thotvid.data.model.ThotvidDetail
 import com.yenaly.han1meviewer.SitesHub.Thotvid.data.model.ThotvidEntityPage
@@ -9,7 +14,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
 
-object ThotvidRepo {
+@Singleton
+class ThotvidRepo @Inject constructor() {
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
         val response = ThotvidNetwork.get().service.get(url)
@@ -36,5 +42,10 @@ object ThotvidRepo {
             ThotvidNetwork.get().rememberStreamReferer(code, it)
         }
         parsed
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): ThotvidRepo = SiteObjectsEntryPoint.get(applicationContext).thotvidRepo()
     }
 }

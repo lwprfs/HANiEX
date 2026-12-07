@@ -33,7 +33,7 @@ class StrawberryMirrorStatusViewModel @Inject constructor() : ViewModel() {
         if (statuses[host] is StrawberryMirrorStatus.Checking) return
         viewModelScope.launch {
             statuses[host] = StrawberryMirrorStatus.Checking(host)
-            statuses[host] = StrawberryMirrorStatusRepo.check(host)
+            statuses[host] = StrawberryMirrorStatusRepo.instance().check(host)
         }
     }
 
@@ -43,7 +43,7 @@ class StrawberryMirrorStatusViewModel @Inject constructor() : ViewModel() {
         checkingAll = true
         bulkJob = viewModelScope.launch {
             try {
-                StrawberryMirrorStatusRepo.checkAll(StrawberryConstants.STRAWBERRY_HOSTNAME.toList()) { result ->
+                StrawberryMirrorStatusRepo.instance().checkAll(StrawberryConstants.STRAWBERRY_HOSTNAME.toList()) { result ->
                     statuses[result.host] = result
                 }
             } finally {
@@ -59,7 +59,7 @@ class StrawberryMirrorStatusViewModel @Inject constructor() : ViewModel() {
         }
         if (idx < 0) return
         StrawberrySitePreferences.setMirrorIndex(idx)
-        StrawberryNetwork.rebuildNetwork()
+        StrawberryNetwork.get().rebuildNetwork()
         statuses.clear()
         checkAll()
     }

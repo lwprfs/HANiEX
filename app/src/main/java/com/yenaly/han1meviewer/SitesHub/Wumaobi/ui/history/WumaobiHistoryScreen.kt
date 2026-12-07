@@ -1,6 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Wumaobi.ui.history
 
 import androidx.compose.runtime.Composable
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.yenaly.han1meviewer.R
@@ -18,14 +19,15 @@ fun WumaobiHistoryScreen(
     onNavigateToVideo: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    val entries = remember { WumaobiHistoryRepo.get().loadAll().map { list -> list.map { it.toEntry() } } }
+    val repo = hiltViewModel<WumaobiHistoryViewModel>().repo
+    val entries = remember { repo.loadAll().map { list -> list.map { it.toEntry() } } }
     SiteHistoryScreen(
         site = SiteType.WUMAOBI,
         entries = entries,
         emptyHint = R.string.wumaobi_no_history,
         imageLoader = { WumaobiImageLoader.get(it) },
-        onDeleteAll = { WumaobiHistoryRepo.get().deleteAll() },
-        onDelete = { WumaobiHistoryRepo.get().deleteByVideoCode(it) },
+        onDeleteAll = { repo.deleteAll() },
+        onDelete = { repo.deleteByVideoCode(it) },
         onNavigateToVideo = onNavigateToVideo,
         onBack = onBack,
         titleOf = { WumaobiTranslation.title(it) },

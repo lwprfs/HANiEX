@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.HentaiMama.common
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.util.loadAssetAs
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -15,9 +19,9 @@ data class HentaiMamaOrder(
     @SerialName("value") val value: String,
 )
 
-object HentaiMamaOptions {
+@Singleton
+class HentaiMamaOptions @Inject constructor() {
 
-    const val OTHER_GROUP = "Other"
 
     private val json = Json {
         ignoreUnknownKeys = true
@@ -85,4 +89,11 @@ object HentaiMamaOptions {
 
     private fun kotlinx.serialization.json.JsonPrimitive.contentOrNull(): String? =
         runCatching { content }.getOrNull()
+
+    companion object {
+        const val OTHER_GROUP = "Other"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): HentaiMamaOptions = SiteObjectsEntryPoint.get(applicationContext).hentaiMamaOptions()
+    }
 }

@@ -42,7 +42,7 @@ fun StorageStep(vm: SetupViewModel, showMessage: (String) -> Unit) {
             showMessage(cancelled)
         }
     }
-    val launchPicker = { picker.launch(SafFileManager.buildOpenDirectoryIntent()) }
+    val launchPicker = { picker.launch(SafFileManager.instance().buildOpenDirectoryIntent()) }
     val draft = vm.storage
     val defaultPath = remember(context) { context.getExternalFilesDir(null)?.absolutePath.orEmpty() }
 

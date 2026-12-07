@@ -109,7 +109,7 @@ fun WumaobiSettingsScreen(onBack: () -> Unit) {
                     else stringResource(R.string.wumaobi_cf_clear),
                     icon = Icons.Filled.CleaningServices,
                     onClick = {
-                        WumaobiNetwork.clearCookies()
+                        WumaobiNetwork.get().clearCookies()
                         cookiesCleared = true
                     },
                 )

@@ -68,7 +68,7 @@ object FapFolderSessionParser {
     ): FapFolderSessionContext {
         val parsed = parse(html, baseUrl)
         if (parsed.loggedIn || parsed.viewer.username != null) {
-            FapFolderSessionCache.update(parsed)
+            FapFolderSessionCache.instance().update(parsed)
         }
         return parsed
     }

@@ -114,7 +114,7 @@ internal fun LazyListScope.fapFolderImagePostItems(
                         applicationContext.getString(R.string.fap_downloading_image_s, images.size),
                         level = GlobalToasts.ToastLevel.INFO,
                     )
-                    SiteImageSaver.saveBatchInBackground(
+                    SiteImageSaver.instance().saveBatchInBackground(
                         context = context,
                         urls = images.map { it.fullUrl },
                         segments = DownloadLayout.fapFolderPhotoSegments(

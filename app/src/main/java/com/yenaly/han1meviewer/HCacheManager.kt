@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.util.logId
 
 import android.content.Context
@@ -28,10 +32,9 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.io.OutputStream
 
-object HCacheManager {
+@Singleton
+class HCacheManager @Inject constructor() {
 
-    private const val CACHE_INFO_FILE = "info.json"
-    private const val TAG = "HanimeDownload"
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -51,7 +54,7 @@ object HCacheManager {
     fun saveHanimeVideoInfo(context: Context, videoCode: String, info: HanimeVideo) {
         val folder = HFileManager.getDownloadVideoFolder(context, videoCode)
         val cacheFile = File(folder, CACHE_INFO_FILE)
-        val cacheUri = SafFileManager.getDownloadVideoFileUri(context, videoCode, CACHE_INFO_FILE)
+        val cacheUri = SafFileManager.instance().getDownloadVideoFileUri(context, videoCode, CACHE_INFO_FILE)
 
         try {
             if (cacheUri != null) {
@@ -142,7 +145,7 @@ object HCacheManager {
             if (entity != null) {
                 val folder = HFileManager.getDownloadVideoFolder(context, videoCode)
                 val cacheFile = File(folder, CACHE_INFO_FILE)
-                val cacheUri = SafFileManager.getDownloadVideoFileUri(context, videoCode, CACHE_INFO_FILE)
+                val cacheUri = SafFileManager.instance().getDownloadVideoFileUri(context, videoCode, CACHE_INFO_FILE)
                 val info = kotlin.runCatching {
                     when {
                         cacheUri != null -> context.contentResolver.openInputStream(cacheUri)?.use {
@@ -178,5 +181,13 @@ object HCacheManager {
                 emit(null)
             }
         }.flowOn(Dispatchers.IO)
+    }
+
+    companion object {
+        private const val CACHE_INFO_FILE = "info.json"
+        private const val TAG = "HanimeDownload"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): HCacheManager = SiteObjectsEntryPoint.get(applicationContext).hCacheManager()
     }
 }

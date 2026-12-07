@@ -38,14 +38,23 @@ class XHamsterCloudflareInterceptor(
     context = context,
     tag = "XHCloudflareInterceptor",
     cookieStore = XHamsterCloudflareCookieManager.get(),
-    manager = XHamsterCloudflareManager,
+    manager = XHamsterCloudflareManager.get(),
     hostnames = { XHamsterConstants.HOSTNAME },
     baseUrls = { listOf(XHamsterConstants.BASE_URL) },
 )
 
-object XHamsterCloudflareManager : CloudflareVerificationManager(
+@Singleton
+class XHamsterCloudflareManager @Inject constructor(
+    cookieStore: XHamsterCloudflareCookieManager,
+) : CloudflareVerificationManager(
     tag = "XHCloudflareManager",
-    cookieStore = XHamsterCloudflareCookieManager.get(),
+    cookieStore = cookieStore,
     activityClass = XHamsterCloudflareActivity::class.java,
     baseUrl = { XHamsterConstants.BASE_URL },
-)
+) {
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): XHamsterCloudflareManager = SiteNetworkEntryPoint.get(applicationContext).xHamsterCloudflareManager()
+    }
+}

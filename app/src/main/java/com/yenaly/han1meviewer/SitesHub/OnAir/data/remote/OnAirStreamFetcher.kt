@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.OnAir.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.util.logId
 import com.yenaly.han1meviewer.util.logHost
 
@@ -12,9 +16,9 @@ import kotlinx.coroutines.withContext
 import okhttp3.Request
 import org.jsoup.Jsoup
 
-object OnAirStreamFetcher {
+@Singleton
+class OnAirStreamFetcher @Inject constructor() {
 
-    private const val TAG = "OnAirStreamFetcher"
 
     private val streamQualityRegex = Regex("""/streamq/\d+/(\d+)""")
     private val hlsQualityRegex = Regex("""/hls/\d+/master\.m3u8""", RegexOption.IGNORE_CASE)
@@ -32,7 +36,7 @@ object OnAirStreamFetcher {
     private suspend fun fetchOnce(videoId: String, quality: String): StreamResult? {
         return try {
             val pageQuality = OnAirQuality.pageQuality(quality)
-            val response = OnAirNetwork.service.getWatchPage(
+            val response = OnAirNetwork.get().service.getWatchPage(
                 videoId = videoId,
                 quality = pageQuality,
             )
@@ -40,7 +44,7 @@ object OnAirStreamFetcher {
             val html = response.body()?.string().orEmpty()
             if (html.isBlank()) return null
 
-            val base = OnAirNetwork.baseUrl
+            val base = OnAirNetwork.get().baseUrl
             val watchUrl = base.trimEnd('/') + "/watch/" + videoId +
                     "?quality=" + pageQuality
 
@@ -125,8 +129,8 @@ object OnAirStreamFetcher {
             return@withContext true
         }
         runCatching {
-            val base = OnAirNetwork.baseUrl
-            val cookie = OnAirCookieManager.cookiesRaw
+            val base = OnAirNetwork.get().baseUrl
+            val cookie = OnAirCookieManager.instance().cookiesRaw
             val req = Request.Builder()
                 .url(url)
                 .get()
@@ -140,7 +144,7 @@ object OnAirStreamFetcher {
                 )
                 .apply { if (cookie.isNotBlank()) header("Cookie", cookie) }
                 .build()
-            OnAirNetwork.sharedOkHttpClient.newCall(req).execute().use { resp ->
+            OnAirNetwork.get().sharedOkHttpClient.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) return@use false
 
                 val ctype = resp.header("Content-Type").orEmpty().lowercase()
@@ -218,5 +222,12 @@ object OnAirStreamFetcher {
         url.contains(".mp4", ignoreCase = true) -> "video/mp4"
         url.contains("/streamq/", ignoreCase = true) -> "video/mp4"
         else -> null
+    }
+
+    companion object {
+        private const val TAG = "OnAirStreamFetcher"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): OnAirStreamFetcher = SiteObjectsEntryPoint.get(applicationContext).onAirStreamFetcher()
     }
 }

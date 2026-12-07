@@ -167,7 +167,7 @@ class MissAvHomeViewModel @Inject constructor(@ApplicationContext private val ap
         homeJob = viewModelScope.launch {
             runCatching {
                 _homePageFlow.value = WebsiteState.Loading
-                MissAvNetworkRepo.getHomePage().collect { state ->
+                MissAvNetworkRepo.instance().getHomePage().collect { state ->
                     if (!isActive) return@collect
                     _homePageFlow.value = state
                     if (state is WebsiteState.Success) {
@@ -199,7 +199,7 @@ class MissAvHomeViewModel @Inject constructor(@ApplicationContext private val ap
         categoryJobs[category.key] = viewModelScope.launch {
             updateRow(category.key) { it.copy(isLoading = true, error = null) }
             runCatching {
-                MissAvNetworkRepo.getGenreVideosSync(
+                MissAvNetworkRepo.instance().getGenreVideosSync(
                     genrePath = category.genrePath,
                     page = 1,
                     sort = category.sort,

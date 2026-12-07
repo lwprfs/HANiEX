@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.XXXTube.ui.home
 
+import com.yenaly.han1meviewer.SitesHub.XXXTube.ui.history.XXXTubeHistoryViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -13,8 +15,9 @@ import kotlinx.coroutines.flow.map
 @Composable
 fun rememberXXXTubeWatched(): Set<String> {
     val context = LocalContext.current
+    val repo = hiltViewModel<XXXTubeHistoryViewModel>().repo
     val flow = remember {
-        XXXTubeHistoryRepo.get().loadAll()
+        repo.loadAll()
             .map { list -> list.map { it.videoCode }.toSet() }
             .catch { emit(emptySet()) }
     }

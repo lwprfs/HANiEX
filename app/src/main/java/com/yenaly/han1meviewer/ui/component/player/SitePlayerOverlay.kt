@@ -160,14 +160,14 @@ fun SitePlayerOverlay(
     }
     LaunchedEffect(isPlaying, title, durationMs) { PlayerMediaControl.update() }
     DisposableEffect(Unit) {
-        PlayerOrientation.overlayEntered()
-        onDispose { PlayerOrientation.overlayLeft(activity) }
+        PlayerOrientation.instance().overlayEntered()
+        onDispose { PlayerOrientation.instance().overlayLeft(activity) }
     }
     val rotateAction: () -> Unit = onRotate ?: {
         activity?.let { act ->
 
             if (!isFullscreen) onToggleFullscreen()
-            PlayerOrientation.rotate(act)
+            PlayerOrientation.instance().rotate(act)
         }
     }
 

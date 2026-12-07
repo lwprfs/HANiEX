@@ -38,14 +38,23 @@ class WumaobiCloudflareInterceptor(
     context = context,
     tag = "WMBCloudflareInterceptor",
     cookieStore = WumaobiCloudflareCookieManager.get(),
-    manager = WumaobiCloudflareManager,
+    manager = WumaobiCloudflareManager.get(),
     hostnames = { WumaobiConstants.HOSTNAME },
     baseUrls = { listOf(WumaobiConstants.BASE_URL) },
 )
 
-object WumaobiCloudflareManager : CloudflareVerificationManager(
+@Singleton
+class WumaobiCloudflareManager @Inject constructor(
+    cookieStore: WumaobiCloudflareCookieManager,
+) : CloudflareVerificationManager(
     tag = "WMBCloudflareManager",
-    cookieStore = WumaobiCloudflareCookieManager.get(),
+    cookieStore = cookieStore,
     activityClass = WumaobiCloudflareActivity::class.java,
     baseUrl = { WumaobiConstants.BASE_URL },
-)
+) {
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): WumaobiCloudflareManager = SiteNetworkEntryPoint.get(applicationContext).wumaobiCloudflareManager()
+    }
+}

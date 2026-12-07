@@ -17,7 +17,7 @@ object BlinkgirlDownloads {
             context.getString(R.string.blinkgirl_photos_download_started),
             level = GlobalToasts.ToastLevel.INFO,
         )
-        SiteImageSaver.saveBatchInBackground(
+        SiteImageSaver.instance().saveBatchInBackground(
             context = context,
             urls = urls,
             segments = photoSegments(title),
@@ -39,7 +39,7 @@ object BlinkgirlDownloads {
     }
 
     suspend fun savePhoto(context: Context, title: String, url: String, index: Int): SiteImageSaver.SaveResult =
-        SiteImageSaver.saveOne(
+        SiteImageSaver.instance().saveOne(
             context = context,
             url = url,
             segments = photoSegments(title),

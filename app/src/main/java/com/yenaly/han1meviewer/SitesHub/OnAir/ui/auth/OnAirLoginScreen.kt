@@ -87,7 +87,7 @@ fun OnAirLoginScreen(
         captchaAnswer = ""
         scope.launch {
             try {
-                OnAirAuthRepo.fetchLoginCaptcha().collect { ch ->
+                OnAirAuthRepo.instance().fetchLoginCaptcha().collect { ch ->
                     challenge = ch
                     captchaLoading = false
                 }
@@ -105,7 +105,7 @@ fun OnAirLoginScreen(
         scope.launch {
             submitting = true
             errorMessage = null
-            OnAirAuthRepo.login(
+            OnAirAuthRepo.instance().login(
                 challenge = challenge!!,
                 username = username.trim(),
                 password = password,
@@ -265,7 +265,7 @@ fun OnAirLoginScreen(
                 Text(stringResource(R.string.onair_no_account_yet_sign_up))
             }
 
-            if (OnAirCookieManager.hasCookies) {
+            if (OnAirCookieManager.instance().hasCookies) {
                 Text(
                     text = stringResource(R.string.onair_you_already_have_cookies_saved_logging),
                     style = MaterialTheme.typography.bodySmall,

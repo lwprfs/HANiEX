@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.XHamster.data.remote
 
+
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterConstants
 import com.yenaly.han1meviewer.SitesHub.XHamster.data.model.XHamsterCollection
 import com.yenaly.han1meviewer.SitesHub.XHamster.data.model.XHamsterCommentResult
@@ -29,9 +34,9 @@ import java.io.IOException
 import java.net.URLEncoder
 import java.util.UUID
 
-object XHamsterUserRepo {
+@Singleton
+class XHamsterUserRepo @Inject constructor() {
 
-    const val LOGIN_REQUIRED = "LOGIN_REQUIRED"
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
     private val TEXT_PLAIN = "text/plain;charset=UTF-8".toMediaType()
@@ -45,11 +50,11 @@ object XHamsterUserRepo {
     )
 
     private fun requireLogin() {
-        if (!XHamsterNetwork.hasAuthCookies()) throw IOException(LOGIN_REQUIRED)
+        if (!XHamsterNetwork.get().hasAuthCookies()) throw IOException(LOGIN_REQUIRED)
     }
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
-        val response = XHamsterNetwork.service.get(url)
+        val response = XHamsterNetwork.get().service.get(url)
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
         response.body()?.string() ?: throw IOException("Empty response")
     }
@@ -60,7 +65,7 @@ object XHamsterUserRepo {
 
     private suspend fun post(url: String, body: String, referer: String): RawResponse =
         withContext(Dispatchers.IO) {
-            val response = XHamsterNetwork.service.post(
+            val response = XHamsterNetwork.get().service.post(
                 url, body.toRequestBody(TEXT_PLAIN), ajaxHeaders(referer),
             )
             val text = (if (response.isSuccessful) response.body()?.string()
@@ -189,7 +194,7 @@ object XHamsterUserRepo {
         engagement: XHamsterEngagement?,
         referer: String,
     ): XHamsterCommentResult = withContext(Dispatchers.IO) {
-        if (!XHamsterNetwork.hasAuthCookies()) return@withContext XHamsterCommentResult.LoginRequired
+        if (!XHamsterNetwork.get().hasAuthCookies()) return@withContext XHamsterCommentResult.LoginRequired
         val type = when (entityModel) {
             "photoModel" -> "photo"
             else -> "video"
@@ -256,7 +261,7 @@ object XHamsterUserRepo {
             }.toString()
             val url = "${XHamsterConstants.BASE_URL}/x-api?r=" +
                     URLEncoder.encode(request, "UTF-8") + "&_=" + Math.random()
-            val response = XHamsterNetwork.service.getJson(
+            val response = XHamsterNetwork.get().service.getJson(
                 url, ajaxHeaders(XHamsterConstants.listUrl("/my/subscriptions/news")),
             )
             if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
@@ -272,5 +277,11 @@ object XHamsterUserRepo {
         XHamsterListsParser.parseStarCountries(
             fetchHtml(XHamsterConstants.listUrl("/pornstars/all/countries")),
         )
+    }
+
+    companion object {
+    const val LOGIN_REQUIRED = "LOGIN_REQUIRED"
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): XHamsterUserRepo = SiteObjectsEntryPoint.get(applicationContext).xHamsterUserRepo()
     }
 }

@@ -184,7 +184,7 @@ class FapFolderSearchViewModel @Inject constructor(@ApplicationContext private v
         }
 
         searchJob = viewModelScope.launch {
-            FapFolderNetworkRepo.getSearchPage(
+            FapFolderNetworkRepo.instance().getSearchPage(
                 query = query.removePrefix("#"),
                 isHashtag = state.isHashtag,
                 tab = state.activeTab,
@@ -244,7 +244,7 @@ class FapFolderSearchViewModel @Inject constructor(@ApplicationContext private v
                 )
             }
 
-            FapFolderNetworkRepo.loadMore(req).collect { page ->
+            FapFolderNetworkRepo.instance().loadMore(req).collect { page ->
                 when (page) {
                     is PageLoadingState.Loading -> Unit
                     is PageLoadingState.Success -> {
@@ -350,7 +350,7 @@ class FapFolderSearchViewModel @Inject constructor(@ApplicationContext private v
         }
         autocompleteJob = viewModelScope.launch {
             delay(AUTOCOMPLETE_DEBOUNCE_MS)
-            FapFolderNetworkRepo.autocompleteRows(trimmed).collect { state ->
+            FapFolderNetworkRepo.instance().autocompleteRows(trimmed).collect { state ->
                 when (state) {
                     is WebsiteState.Loading -> Unit
                     is WebsiteState.Success -> {

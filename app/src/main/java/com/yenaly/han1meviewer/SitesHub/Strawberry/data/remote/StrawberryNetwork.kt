@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote
 
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteNetworkEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.content.Context
 import com.yenaly.han1meviewer.SitesHub.Strawberry.common.StrawberrySitePreferences
 import com.yenaly.han1meviewer.logic.network.HDns
@@ -10,7 +15,10 @@ import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import java.util.concurrent.TimeUnit
 
-object StrawberryNetwork {
+@Singleton
+class StrawberryNetwork @Inject constructor(
+    @ApplicationContext private val context: Context,
+) {
 
     @Volatile
     private var _service: StrawberryService? = null
@@ -21,37 +29,13 @@ object StrawberryNetwork {
     @Volatile
     private var _cookieJar: StrawberryCookieJar? = null
     @Volatile
-    private var appContext: Context? = null
-    @Volatile
-    private var isInitialized = false
-
-    @Volatile
     private var lastSavedCookieSnapshot: String? = null
-
-    fun init(context: Context) {
-        if (isInitialized) return
-        synchronized(this) {
-            if (isInitialized) return
-            appContext = context.applicationContext
-            isInitialized = true
-            android.util.Log.d("StrawberryNetwork", "Initialized")
-        }
-    }
-
-    private val context: Context
-        get() {
-            if (!isInitialized) {
-                throw IllegalStateException("StrawberryNetwork not initialized.")
-            }
-            return appContext ?: throw IllegalStateException("StrawberryNetwork context is null")
-        }
 
     val baseUrl: String
         get() = com.yenaly.han1meviewer.Preferences.strawberryBaseUrl
 
     val service: StrawberryService
         get() {
-            if (!isInitialized) throw IllegalStateException("StrawberryNetwork not initialized.")
             val current = baseUrl
             if (_service == null || _baseUrl != current) {
                 _baseUrl = current
@@ -178,8 +162,8 @@ object StrawberryNetwork {
     private fun getOrCreateCookieJar(): StrawberryCookieJar {
         return _cookieJar ?: synchronized(this) {
             _cookieJar ?: StrawberryCookieJar().also {
-                val raw = StrawberryCookieManager.cookiesRaw
-                it.seed(StrawberryCookieManager.parseToCookies(raw, baseUrl))
+                val raw = StrawberryCookieManager.instance().cookiesRaw
+                it.seed(StrawberryCookieManager.instance().parseToCookies(raw, baseUrl))
                 lastSavedCookieSnapshot = raw
                 _cookieJar = it
             }
@@ -203,13 +187,13 @@ object StrawberryNetwork {
         if (snapshot.isBlank()) return
         if (snapshot == lastSavedCookieSnapshot) return
         lastSavedCookieSnapshot = snapshot
-        StrawberryCookieManager.persistOnly(snapshot)
+        StrawberryCookieManager.instance().persistOnly(snapshot)
         android.util.Log.d("StrawberryNetwork", "Persisted cookie jar (${snapshot.length} chars)")
     }
 
     fun refreshCookieJar() {
-        val raw = StrawberryCookieManager.cookiesRaw
-        val parsed = StrawberryCookieManager.parseToCookies(raw, baseUrl)
+        val raw = StrawberryCookieManager.instance().cookiesRaw
+        val parsed = StrawberryCookieManager.instance().parseToCookies(raw, baseUrl)
         if (parsed.isEmpty()) {
             android.util.Log.w(
                 "StrawberryNetwork",
@@ -254,12 +238,17 @@ object StrawberryNetwork {
         _client = null
         _cookieJar?.let {
             it.clearCookies()
-            val raw = StrawberryCookieManager.cookiesRaw
-            val parsed = StrawberryCookieManager.parseToCookies(raw, baseUrl)
+            val raw = StrawberryCookieManager.instance().cookiesRaw
+            val parsed = StrawberryCookieManager.instance().parseToCookies(raw, baseUrl)
             if (parsed.isNotEmpty()) {
                 it.seed(parsed)
                 lastSavedCookieSnapshot = raw
             }
         }
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): StrawberryNetwork = SiteNetworkEntryPoint.get(applicationContext).strawberryNetwork()
     }
 }

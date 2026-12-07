@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.ui.navigation
 
+
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
 import androidx.navigation3.runtime.NavKey
 import com.yenaly.han1meviewer.SitesHub.FapFolder.common.FapFolderConstants
 import com.yenaly.han1meviewer.HanimeConstants
@@ -34,7 +38,8 @@ data class PendingVideoOpen(
     val route: NavKey? = null,
 )
 
-object CrossSiteNavigator {
+@Singleton
+class CrossSiteNavigator @Inject constructor() {
 
     sealed interface Validation {
         data object Ok : Validation
@@ -100,7 +105,7 @@ object CrossSiteNavigator {
     }
 
     private suspend fun validateOnAir(): Validation {
-        val tor = OnAirTorChecker.check()
+        val tor = OnAirTorChecker.instance().check()
         if (tor.isTorExit) return Validation.Ok
         val message = when (tor.failure) {
             TorFailure.Timeout ->
@@ -155,5 +160,10 @@ object CrossSiteNavigator {
     private fun targetUrl(site: SiteType): String = when (site) {
         SiteType.ONAIR, SiteType.STRAWBERRY -> "https://check.torproject.org/"
         else -> com.yenaly.han1meviewer.logic.network.SiteNetworkPrefs.homeUrl(site)
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): CrossSiteNavigator = SiteObjectsEntryPoint.get(applicationContext).crossSiteNavigator()
     }
 }

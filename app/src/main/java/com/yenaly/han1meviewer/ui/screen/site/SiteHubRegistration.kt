@@ -206,7 +206,7 @@ fun EntryProviderScope<NavKey>.siteHubEntries(
         val context = LocalContext.current
         val status = siteLoginStatus(context, site)
         val account = SiteAccountHeader(
-            siteLabel = CrossSiteNavigator.siteLabel(site),
+            siteLabel = CrossSiteNavigator.instance().siteLabel(site),
             title = status.title,
             subtitle = status.subtitle,
             avatarUrl = status.avatarUrl,
@@ -239,7 +239,7 @@ fun standardSiteHubConfig(
     subscriptionContent: (@Composable () -> Unit)? = null,
 ): SiteHubConfig {
     val common = rememberCommonProfileEntries(navigator, activity)
-    val label = CrossSiteNavigator.siteLabel(site)
+    val label = CrossSiteNavigator.instance().siteLabel(site)
     val onDevice = buildList {
         add(common.offlinePlaylist)
         if (includeDownloads) add(common.downloads)

@@ -31,8 +31,8 @@ fun LeakGalleryCollectionScreen(
     onNavigateToTerm: (LeakGalleryTerm) -> Unit,
     viewModel: LeakGalleryListViewModel = hiltViewModel(),
 ) {
-    val epoch by LeakGallerySession.epoch.collectAsStateWithLifecycle()
-    val loggedIn = remember(epoch) { LeakGalleryAuth.isLoggedIn }
+    val epoch by LeakGallerySession.instance().epoch.collectAsStateWithLifecycle()
+    val loggedIn = remember(epoch) { LeakGalleryAuth.instance().isLoggedIn }
     LoginGate(loggedIn = loggedIn, title = title, onBack = onBack, onSignIn = onLogin) {
         val state by viewModel.state.collectAsStateWithLifecycle()
         LaunchedEffect(source) { viewModel.setSource(source) }

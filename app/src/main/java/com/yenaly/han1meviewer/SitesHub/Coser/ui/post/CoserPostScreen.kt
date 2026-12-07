@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Coser.ui.post
 
+import com.yenaly.han1meviewer.SitesHub.Coser.ui.history.CoserHistoryViewModel
 import androidx.compose.material.icons.rounded.Language
 import com.yenaly.han1meviewer.ui.component.ExpandableRichText
 import com.yenaly.han1meviewer.ui.component.SiteInfoRow
@@ -167,6 +168,7 @@ fun CoserPostScreen(
     resumePosition: Long = 0L,
     viewModel: CoserPostViewModel = hiltViewModel(),
 ) {
+    val historyRepo = hiltViewModel<CoserHistoryViewModel>().repo
     val context = LocalContext.current
     val activity = remember(context) { context.findHostActivity() }
 
@@ -190,7 +192,7 @@ fun CoserPostScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP && !PipSupport.inPip && viewModel.playerState.value.isPlaying) {
+            if (event == Lifecycle.Event.ON_STOP && !PipSupport.instance().inPip && viewModel.playerState.value.isPlaying) {
                 viewModel.setPlaying(false)
             }
         }
@@ -244,7 +246,7 @@ fun CoserPostScreen(
     }
 
     val playerConfig = SitePlayerSettings.config(SiteType.COSER)
-    val inPip = PipSupport.inPip
+    val inPip = PipSupport.instance().inPip
     SitePipEffect(site = SiteType.COSER, isPlaying = playerState.isPlaying)
     LaunchedEffect(playerConfig.defaultSpeed) { viewModel.setSpeed(playerConfig.defaultSpeed) }
     LaunchedEffect(playerState.isReady, playerState.url, playerConfig.autoPlay) {
@@ -261,7 +263,7 @@ fun CoserPostScreen(
     }
 
     LaunchedEffect(slug, resumePosition) {
-        val history = withContext(Dispatchers.IO) { CoserHistoryRepo.get().getByVideoCode(slug) }
+        val history = withContext(Dispatchers.IO) { historyRepo.getByVideoCode(slug) }
         pendingResume = when {
             resumePosition > 0L -> resumePosition
             history != null && history.lastPosition > RESUME_THRESHOLD_MS &&
@@ -293,7 +295,7 @@ fun CoserPostScreen(
             if (total > 0L && pos > 0L && delta in 0L..DELTA_GUARD_MS) {
                 withContext(Dispatchers.IO) {
                     runCatching {
-                        CoserHistoryRepo.get().upsertWatchProgress(
+                        historyRepo.upsertWatchProgress(
                             videoCode = slug,
                             title = detail.title,
                             coverUrl = detail.coverUrl,
@@ -309,7 +311,7 @@ fun CoserPostScreen(
     }
 
     fun enterFullscreen() {
-        activity?.requestedOrientation = PlayerOrientation.fullscreenRequest()
+        activity?.requestedOrientation = PlayerOrientation.instance().fullscreenRequest()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             activity?.window?.insetsController?.hide(
                 android.view.WindowInsets.Type.statusBars() or android.view.WindowInsets.Type.navigationBars()
@@ -494,7 +496,7 @@ private fun CoserPostContent(
         imageGate {
             savingAll = true
             scope.launch {
-                val result = SiteImageSaver.saveBatch(
+                val result = SiteImageSaver.instance().saveBatch(
                     context = context,
                     urls = info.photos,
                     segments = listOf("Coser", coserSafeName(info.title)),

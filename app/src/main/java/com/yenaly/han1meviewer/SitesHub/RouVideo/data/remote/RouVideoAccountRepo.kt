@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.RouVideo.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.RouVideo.common.RouVideoConstants
 import com.yenaly.han1meviewer.SitesHub.RouVideo.common.RouVideoConstants.FavoriteOrder
 import com.yenaly.han1meviewer.SitesHub.RouVideo.data.model.RouVideoFollowsPage
@@ -27,7 +31,8 @@ import java.io.IOException
 
 class RouVideoNotSignedInException : IOException("Not signed in")
 
-object RouVideoAccountRepo {
+@Singleton
+class RouVideoAccountRepo @Inject constructor() {
 
     private val JSON_TYPE = "application/json".toMediaType()
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
@@ -35,7 +40,7 @@ object RouVideoAccountRepo {
     private class Reply(val code: Int, val body: String)
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
-        val response = RouVideoNetwork.service.get(url)
+        val response = RouVideoNetwork.get().service.get(url)
         if (response.code() == 401 || response.code() == 403) throw RouVideoNotSignedInException()
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
         response.body()?.string().orEmpty()
@@ -57,7 +62,7 @@ object RouVideoAccountRepo {
             "PUT" -> builder.put(payload)
             else -> error("Unsupported method $method")
         }
-        RouVideoNetwork.sharedOkHttpClient.newCall(builder.build()).execute().use {
+        RouVideoNetwork.get().sharedOkHttpClient.newCall(builder.build()).execute().use {
             Reply(it.code, it.body.string())
         }
     }
@@ -196,5 +201,10 @@ object RouVideoAccountRepo {
             if (seriesId != null) put("seriesId", seriesId) else put("all", true)
         }.toString()
         send(RouVideoConstants.followSeenApiUrl(), "POST", body).requireOk()
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): RouVideoAccountRepo = SiteObjectsEntryPoint.get(applicationContext).rouVideoAccountRepo()
     }
 }

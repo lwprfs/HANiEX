@@ -93,7 +93,7 @@ class MissAvCloudflareActivity : AppCompatActivity() {
                             if (cookies.contains("cf_clearance")) {
                                 val host = loadedUrl?.toHttpUrlOrNull()?.host
                                 if (host != null) {
-                                    MissAvCloudflareCookieManager.saveCloudflareCookie(host, cookies)
+                                    MissAvCloudflareCookieManager.instance().saveCloudflareCookie(host, cookies)
                                 }
                                 cookieMgr.flush()
                                 onFinished?.invoke()
@@ -119,7 +119,7 @@ class MissAvCloudflareActivity : AppCompatActivity() {
                                     if (cookies.contains("cf_clearance")) {
                                         val host = url.toHttpUrlOrNull()?.host
                                         if (host != null) {
-                                            MissAvCloudflareCookieManager.saveCloudflareCookie(host, cookies)
+                                            MissAvCloudflareCookieManager.instance().saveCloudflareCookie(host, cookies)
                                         }
                                         cookieMgr.flush()
                                         onFinished?.invoke()

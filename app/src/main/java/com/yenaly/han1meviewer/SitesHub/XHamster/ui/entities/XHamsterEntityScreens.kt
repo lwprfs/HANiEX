@@ -92,7 +92,7 @@ import javax.inject.Inject
 @HiltViewModel
 class XHamsterChannelsViewModel @Inject constructor() : XHamsterPagedViewModel<XHamsterChannel>() {
     override suspend fun load(url: String): Result<XHamsterPage<XHamsterChannel>> =
-        XHamsterRepo.channels(url)
+        XHamsterRepo.instance().channels(url)
 
     override fun keyOf(item: XHamsterChannel): Any = item.path
 }
@@ -100,7 +100,7 @@ class XHamsterChannelsViewModel @Inject constructor() : XHamsterPagedViewModel<X
 @HiltViewModel
 class XHamsterCreatorsViewModel @Inject constructor() : XHamsterPagedViewModel<XHamsterCreator>() {
     override suspend fun load(url: String): Result<XHamsterPage<XHamsterCreator>> =
-        XHamsterRepo.creators(url)
+        XHamsterRepo.instance().creators(url)
 
     override fun keyOf(item: XHamsterCreator): Any = item.path
 }
@@ -108,7 +108,7 @@ class XHamsterCreatorsViewModel @Inject constructor() : XHamsterPagedViewModel<X
 @HiltViewModel
 class XHamsterPhotosViewModel @Inject constructor() : XHamsterPagedViewModel<XHamsterGallery>() {
     override suspend fun load(url: String): Result<XHamsterPage<XHamsterGallery>> =
-        XHamsterRepo.galleries(url)
+        XHamsterRepo.instance().galleries(url)
 
     override fun keyOf(item: XHamsterGallery): Any = item.id
 }
@@ -331,7 +331,7 @@ fun XHamsterTopCreatorVideosScreen(
     var periods by remember { mutableStateOf<List<XHamsterOption>>(emptyList()) }
 
     LaunchedEffect(Unit) {
-        XHamsterRepo.topCreatorPeriods(XHamsterConstants.listUrl(path)).onSuccess { list ->
+        XHamsterRepo.instance().topCreatorPeriods(XHamsterConstants.listUrl(path)).onSuccess { list ->
             periods = list
             list.firstOrNull { it.selected }?.let { path = it.path }
         }
@@ -362,7 +362,7 @@ fun XHamsterPhotosScreen(
     var path by remember { mutableStateOf("/photos") }
     var filters by remember { mutableStateOf<List<XHamsterOption>>(emptyList()) }
     LaunchedEffect(Unit) {
-        XHamsterRepo.photoFilters().onSuccess { filters = it }
+        XHamsterRepo.instance().photoFilters().onSuccess { filters = it }
     }
     LaunchedEffect(path) { viewModel.setUrl(XHamsterConstants.listUrl(path)) }
     val gridState = rememberLazyGridState()
@@ -459,7 +459,7 @@ fun XHamsterProfileScreen(
     LaunchedEffect(path, reload) {
         loading = true
         error = null
-        XHamsterRepo.profile(path)
+        XHamsterRepo.instance().profile(path)
             .onSuccess { profile = it }
             .onFailure { error = it.message ?: it.javaClass.simpleName }
         loading = false
@@ -562,10 +562,10 @@ fun XHamsterCreatorDashboardScreen(
     LaunchedEffect(reload) {
         loading = true
         error = null
-        if (!XHamsterAuth.isLoggedIn) {
+        if (!XHamsterAuth.instance().isLoggedIn) {
             error = loginRequired
         } else {
-            XHamsterRepo.dashboard()
+            XHamsterRepo.instance().dashboard()
                 .onSuccess { dash = it }
                 .onFailure { error = it.message ?: it.javaClass.simpleName }
         }
@@ -649,7 +649,7 @@ fun XHamsterAccountSettingsScreen(
 @HiltViewModel
 class XHamsterPhotoSearchViewModel @Inject constructor() : XHamsterPagedViewModel<XHamsterGallery>() {
     override suspend fun load(url: String): Result<XHamsterPage<XHamsterGallery>> =
-        XHamsterUserRepo.photoSearch(url)
+        XHamsterUserRepo.instance().photoSearch(url)
 
     override fun keyOf(item: XHamsterGallery): Any = item.id
 }
@@ -732,7 +732,7 @@ fun XHamsterStarsScreen(
     var countryPath by rememberSaveable { mutableStateOf("") }
     LaunchedEffect(tab) {
         if (tab == StarTab.COUNTRIES && countries.isEmpty()) {
-            XHamsterUserRepo.starCountries().onSuccess {
+            XHamsterUserRepo.instance().starCountries().onSuccess {
                 countries = it
                 if (countryPath.isBlank()) countryPath = it.firstOrNull()?.path.orEmpty()
             }

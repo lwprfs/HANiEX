@@ -57,7 +57,7 @@ class HentaiMamaLoginActivity : AppCompatActivity() {
             Intent(context, HentaiMamaLoginActivity::class.java).putExtra(EXTRA_MODE, mode.name)
 
         fun urlFor(mode: HentaiMamaLoginMode): String {
-            val base = HentaiMamaNetwork.baseUrl.trimEnd('/')
+            val base = HentaiMamaNetwork.get().baseUrl.trimEnd('/')
             return if (mode == HentaiMamaLoginMode.ACCOUNT) "$base/my-account/#settings"
             else "$base/my-account/?action=${mode.action}"
         }
@@ -94,7 +94,7 @@ class HentaiMamaLoginActivity : AppCompatActivity() {
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun createWebView(mode: HentaiMamaLoginMode): WebView {
-        val baseUrl = HentaiMamaNetwork.baseUrl
+        val baseUrl = HentaiMamaNetwork.get().baseUrl
         val siteHost = baseUrl.toHttpUrlOrNull()?.host
         return WebView(this).apply {
             val wv = this
@@ -124,7 +124,7 @@ class HentaiMamaLoginActivity : AppCompatActivity() {
                     if (header.contains(HentaiMamaCookieJar.SESSION_COOKIE_PREFIX)) {
                         finished = true
                         cookies.flush()
-                        HentaiMamaAuth.onWebLoginFinished(header)
+                        HentaiMamaAuth.instance().onWebLoginFinished(header)
                         setResult(Activity.RESULT_OK)
                         finish()
                     }
@@ -200,8 +200,8 @@ fun rememberHentaiMamaLoginLauncher(
 ): (HentaiMamaLoginMode) -> Unit {
     val context = LocalContext.current
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        HentaiMamaAuth.reload()
-        onFinished(HentaiMamaAuth.isLoggedIn)
+        HentaiMamaAuth.instance().reload()
+        onFinished(HentaiMamaAuth.instance().isLoggedIn)
     }
     return remember(launcher, context) {
         { mode: HentaiMamaLoginMode ->

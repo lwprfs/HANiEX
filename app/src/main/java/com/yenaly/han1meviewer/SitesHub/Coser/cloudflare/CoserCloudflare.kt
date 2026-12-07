@@ -38,14 +38,23 @@ class CoserCloudflareInterceptor(
     context = context,
     tag = "CoserCFInterceptor",
     cookieStore = CoserCloudflareCookieManager.get(),
-    manager = CoserCloudflareManager,
+    manager = CoserCloudflareManager.get(),
     hostnames = { CoserConstants.HOSTNAME },
     baseUrls = { listOf(CoserConstants.BASE_URL) },
 )
 
-object CoserCloudflareManager : CloudflareVerificationManager(
+@Singleton
+class CoserCloudflareManager @Inject constructor(
+    cookieStore: CoserCloudflareCookieManager,
+) : CloudflareVerificationManager(
     tag = "CoserCFManager",
-    cookieStore = CoserCloudflareCookieManager.get(),
+    cookieStore = cookieStore,
     activityClass = CoserCloudflareActivity::class.java,
     baseUrl = { CoserConstants.BASE_URL },
-)
+) {
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): CoserCloudflareManager = SiteNetworkEntryPoint.get(applicationContext).coserCloudflareManager()
+    }
+}

@@ -18,7 +18,7 @@ object MissAvCloudflareSolver {
 
     fun hasClearance(): Boolean {
         val host = MissAvConstants.getPrimaryUrl().toHttpUrlOrNull()?.host ?: return false
-        return MissAvCloudflareCookieManager.hasValidCookieForHost(host)
+        return MissAvCloudflareCookieManager.instance().hasValidCookieForHost(host)
     }
 
     suspend fun solve(context: Context): Boolean {

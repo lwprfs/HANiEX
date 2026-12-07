@@ -26,7 +26,7 @@ import com.yenaly.han1meviewer.ui.screen.site.standardSiteHubConfig
 
 @Composable
 fun hentaiMamaHubConfig(navigator: Navigator, activity: MainActivity): SiteHubConfig {
-    val loggedIn = HentaiMamaAuth.isLoggedIn
+    val loggedIn = HentaiMamaAuth.instance().isLoggedIn
     val onLogin = { navigator.navigateSafely(HentaiMamaAccountRoute) }
     fun library(tab: HentaiMamaLibraryTab) =
         { navigator.navigateSafely(HentaiMamaLibraryRoute(tab.name)) }

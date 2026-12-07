@@ -1,4 +1,8 @@
 package com.yenaly.han1meviewer.SitesHub.MissAV.common
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.util.loadAssetAs
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -22,7 +26,8 @@ enum class MissAvGroup(val jsonKey: String, val displayName: String) {
     GENRE("genre", "Genre"),
 }
 
-object MissAvOptions {
+@Singleton
+class MissAvOptions @Inject constructor() {
 
     val tags: MissAvTags by lazy {
         loadAssetAs<MissAvTags>("missav_options/tags.json") ?: MissAvTags()
@@ -35,8 +40,6 @@ object MissAvOptions {
     val sortOptions: List<MissAvTag> get() = tags.sort
     val filterOptions: List<MissAvTag> get() = tags.filter
 
-    const val DEFAULT_GENRE_KEY = "en/release"
-    const val OTHER_GROUP = "Other"
 
     val genreGroupNames: List<String> by lazy {
         val present = genreOptions.mapNotNull { it.group }.distinct()
@@ -61,5 +64,13 @@ object MissAvOptions {
         if (searchKey.isNullOrBlank()) return null
         val tag = genreOptions.firstOrNull { it.searchKey == searchKey } ?: return searchKey
         return tag.group?.let { "$it › ${tag.name}" } ?: tag.name
+    }
+
+    companion object {
+        const val DEFAULT_GENRE_KEY = "en/release"
+        const val OTHER_GROUP = "Other"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): MissAvOptions = SiteObjectsEntryPoint.get(applicationContext).missAvOptions()
     }
 }

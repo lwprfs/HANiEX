@@ -52,12 +52,12 @@ internal object LeakGalleryShortsSource : SiteShortsSource {
     override val site: SiteType = SiteType.LEAKGALLERY
 
     override val streamClient: OkHttpClient?
-        get() = LeakGalleryNetwork.streamClient
+        get() = LeakGalleryNetwork.get().streamClient
 
     override fun imageLoader(context: Context): ImageLoader? = LeakGalleryImageLoader.get(context)
 
     override val isLoggedIn: Boolean
-        get() = LeakGalleryAuth.isLoggedIn
+        get() = LeakGalleryAuth.instance().isLoggedIn
 
     override val supportsRating: Boolean = true
 
@@ -66,7 +66,7 @@ internal object LeakGalleryShortsSource : SiteShortsSource {
     override suspend fun loadMetas(shorts: List<SiteShort>): Result<Map<String, SiteShortMeta>> =
         runCatching {
             shorts.mapNotNull { s ->
-                val item = LeakGalleryRepo.cachedShort(s.id) ?: return@mapNotNull null
+                val item = LeakGalleryRepo.instance().cachedShort(s.id) ?: return@mapNotNull null
                 val owner = item.username.takeIf { it.isNotBlank() }?.let { name ->
                     SiteShortOwner(
                         name = name,
@@ -83,18 +83,18 @@ internal object LeakGalleryShortsSource : SiteShortsSource {
     override val supportsDownload: Boolean = true
 
     override suspend fun downloadShort(context: Context, short: SiteShort, creator: String?): Result<Unit> =
-        SiteImageSaver.saveGif(
+        SiteImageSaver.instance().saveGif(
             context = context,
             site = SiteType.LEAKGALLERY,
             url = short.videoUrl,
-            creator = creator ?: LeakGalleryRepo.cachedShort(short.id)?.username,
+            creator = creator ?: LeakGalleryRepo.instance().cachedShort(short.id)?.username,
             baseName = short.id,
             title = short.title,
             coverUrl = short.coverUrl,
             pageUrl = short.pageUrl.ifBlank { null },
             views = short.views,
             durationSeconds = short.durationSeconds,
-            client = LeakGalleryNetwork.streamClient,
+            client = LeakGalleryNetwork.get().streamClient,
             headers = mapOf(
                 "Referer" to "${LeakGalleryConstants.BASE_URL}/",
                 "Origin" to LeakGalleryConstants.BASE_URL,
@@ -107,8 +107,8 @@ internal object LeakGalleryShortsSource : SiteShortsSource {
 
     private suspend fun setLiked(short: SiteShort, like: Boolean): Result<Unit> {
         if (!isLoggedIn) return Result.failure(Exception(SiteShortsSource.LOGIN_REQUIRED))
-        return LeakGalleryRepo.setLiked(short.id, like).map { count ->
-            LeakGalleryRepo.updateShort(short.id) {
+        return LeakGalleryRepo.instance().setLiked(short.id, like).map { count ->
+            LeakGalleryRepo.instance().updateShort(short.id) {
                 it.copy(liked = like, likes = count ?: (it.likes + if (like) 1 else -1).coerceAtLeast(0))
             }
         }
@@ -120,12 +120,12 @@ internal object LeakGalleryShortsSource : SiteShortsSource {
         follow: Boolean,
     ): Result<Unit> {
         if (!isLoggedIn) return Result.failure(Exception(SiteShortsSource.LOGIN_REQUIRED))
-        val cached = LeakGalleryRepo.cachedShort(short.id)
+        val cached = LeakGalleryRepo.instance().cachedShort(short.id)
         val profileId = cached?.profileId?.takeIf { it > 0L }
-            ?: LeakGalleryRepo.profileInfo(owner.name).getOrNull()?.id
+            ?: LeakGalleryRepo.instance().profileInfo(owner.name).getOrNull()?.id
             ?: return Result.failure(Exception("Profile not found"))
-        return LeakGalleryRepo.setFollowing(profileId, follow).onSuccess {
-            LeakGalleryRepo.markFollowing(owner.name, follow)
+        return LeakGalleryRepo.instance().setFollowing(profileId, follow).onSuccess {
+            LeakGalleryRepo.instance().markFollowing(owner.name, follow)
         }
     }
 }
@@ -139,8 +139,8 @@ fun LeakGalleryShortsScreen(
     onOpenCreator: (String) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
-    val epoch by LeakGallerySession.epoch.collectAsStateWithLifecycle()
-    val loggedIn = remember(epoch) { LeakGalleryAuth.isLoggedIn }
+    val epoch by LeakGallerySession.instance().epoch.collectAsStateWithLifecycle()
+    val loggedIn = remember(epoch) { LeakGalleryAuth.instance().isLoggedIn }
     val blocked = mode == LeakGalleryConstants.SHORTS_FOLLOWED && !loggedIn
 
     var shorts by remember(mode, startId) { mutableStateOf<List<LeakGalleryShort>>(emptyList()) }
@@ -159,7 +159,7 @@ fun LeakGalleryShortsScreen(
         }
         loading = true
         error = null
-        LeakGalleryRepo.shorts(mode, 0)
+        LeakGalleryRepo.instance().shorts(mode, 0)
             .onSuccess { page ->
                 var list = page.shorts
                 if (startId != null) {
@@ -167,7 +167,7 @@ fun LeakGalleryShortsScreen(
                     list = when {
                         at > 0 -> listOf(list[at]) + list.filterIndexed { i, _ -> i != at }
                         at == 0 -> list
-                        else -> LeakGalleryRepo.shortById(startId).getOrNull()
+                        else -> LeakGalleryRepo.instance().shortById(startId).getOrNull()
                             ?.let { first -> listOf(first) + list.filter { it.id != first.id } }
                             ?: list
                     }
@@ -178,7 +178,7 @@ fun LeakGalleryShortsScreen(
             }
             .onFailure {
 
-                val only = startId?.let { id -> LeakGalleryRepo.shortById(id).getOrNull() }
+                val only = startId?.let { id -> LeakGalleryRepo.instance().shortById(id).getOrNull() }
                 if (only != null) {
                     shorts = listOf(only)
                     hasNext = false
@@ -195,7 +195,7 @@ fun LeakGalleryShortsScreen(
         if (!hasNext || loadingMore || loading) return
         loadingMore = true
         scope.launch {
-            LeakGalleryRepo.shorts(mode, nextPage)
+            LeakGalleryRepo.instance().shorts(mode, nextPage)
                 .onSuccess { page ->
                     val known = shorts.map { it.id }.toHashSet()
                     val fresh = page.shorts.filter { it.id !in known }

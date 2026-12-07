@@ -128,13 +128,13 @@ class OnAirVideoViewModel @Inject constructor(
             val wanted = preferredQuality?.takeIf { it.isNotBlank() }
                 ?: OnAirSitePreferences.preferredQuality
 
-            var first = OnAirNetworkRepo.getVideoDetail(
+            var first = OnAirNetworkRepo.instance().getVideoDetail(
                 videoId,
                 quality = OnAirQuality.pageQuality(wanted),
             )
                 .first { it !is VideoLoadingState.Loading }
             if (first is VideoLoadingState.NoContent) {
-                first = OnAirNetworkRepo.getVideoDetail(videoId, quality = null)
+                first = OnAirNetworkRepo.instance().getVideoDetail(videoId, quality = null)
                     .first { it !is VideoLoadingState.Loading }
             }
 
@@ -334,7 +334,7 @@ class OnAirVideoViewModel @Inject constructor(
         }
         val result: StreamResult? = try {
             withTimeoutOrNull(QUALITY_FETCH_TIMEOUT_MS) {
-                OnAirStreamFetcher.fetch(detail.videoId, quality)
+                OnAirStreamFetcher.instance().fetch(detail.videoId, quality)
             }
         } catch (e: CancellationException) {
             _playerState.update { it.copy(pendingQuality = null) }
@@ -495,7 +495,7 @@ class OnAirVideoViewModel @Inject constructor(
                 }
                 val result: StreamResult? = try {
                     withTimeoutOrNull(QUALITY_FETCH_TIMEOUT_MS) {
-                        OnAirStreamFetcher.fetch(detail.videoId, quality)
+                        OnAirStreamFetcher.instance().fetch(detail.videoId, quality)
                     }
                 } catch (e: CancellationException) {
                     _playerState.update { it.copy(pendingQuality = null) }

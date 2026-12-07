@@ -2,8 +2,6 @@ package com.yenaly.han1meviewer.SitesHub.LeakGallery.data.repository
 
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.yenaly.han1meviewer.di.SiteRepoEntryPoint
-import com.yenaly.han1meviewer.util.applicationContext
 
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.data.local.LeakGalleryDatabase
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.data.local.LeakGalleryHistoryDao
@@ -97,8 +95,4 @@ class LeakGalleryHistoryRepo @Inject constructor(
         }
     }
 
-    companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
-        fun get(): LeakGalleryHistoryRepo = SiteRepoEntryPoint.get(applicationContext).leakGalleryHistoryRepo()
-    }
 }

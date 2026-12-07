@@ -157,7 +157,7 @@ class FapFolderGroupViewModel @Inject constructor(@ApplicationContext private va
 
     private suspend fun runHeaderRequest(cleanSlug: String): Boolean {
         val groupState = runCatching {
-            FapFolderNetworkRepo.getGroupPage(cleanSlug).firstTerminalGroupState()
+            FapFolderNetworkRepo.instance().getGroupPage(cleanSlug).firstTerminalGroupState()
         }.getOrNull()
 
         return when (groupState) {
@@ -206,9 +206,9 @@ class FapFolderGroupViewModel @Inject constructor(@ApplicationContext private va
     }
 
     private suspend fun loadFirstPostPage(cleanSlug: String) {
-        val groupUrl = FapFolderNetwork.baseUrl.trimEnd('/') + "/groups/${cleanSlug.trim('/')}"
+        val groupUrl = FapFolderNetwork.get().baseUrl.trimEnd('/') + "/groups/${cleanSlug.trim('/')}"
         try {
-            val response = FapFolderNetwork.service.getGroupUrl(groupUrl)
+            val response = FapFolderNetwork.get().service.getGroupUrl(groupUrl)
             val rawBody = response.body()?.string().orEmpty()
             if (!response.isSuccessful || rawBody.isBlank()) {
                 _uiState.update {
@@ -219,7 +219,7 @@ class FapFolderGroupViewModel @Inject constructor(@ApplicationContext private va
                 }
                 return
             }
-            val snapshot = FapFolderNetworkRepo.parseFirstPageFromHtml(
+            val snapshot = FapFolderNetworkRepo.instance().parseFirstPageFromHtml(
                 html = rawBody,
                 pageUrl = groupUrl,
                 filter = null,
@@ -255,10 +255,10 @@ class FapFolderGroupViewModel @Inject constructor(@ApplicationContext private va
     }
 
     private suspend fun loadFirstMediaPage(cleanSlug: String, tab: FapFolderGroupTab) {
-        val tabUrl = FapFolderNetwork.baseUrl.trimEnd('/') +
+        val tabUrl = FapFolderNetwork.get().baseUrl.trimEnd('/') +
                 "/groups/${cleanSlug.trim('/')}/${tab.param}"
         try {
-            val response = FapFolderNetwork.service.getByUrl(tabUrl)
+            val response = FapFolderNetwork.get().service.getByUrl(tabUrl)
             val rawBody = response.body()?.string().orEmpty()
             if (!response.isSuccessful || rawBody.isBlank()) {
                 _uiState.update {
@@ -350,7 +350,7 @@ class FapFolderGroupViewModel @Inject constructor(@ApplicationContext private va
             _uiState.update { it.copy(isLoadingMore = true, itemsError = null) }
 
             val request = buildStreamRequest(state, state.currentOffset)
-            FapFolderNetworkRepo.loadMore(request).collect { page ->
+            FapFolderNetworkRepo.instance().loadMore(request).collect { page ->
                 when (page) {
                     is PageLoadingState.Loading -> Unit
                     is PageLoadingState.Success ->
@@ -384,11 +384,11 @@ class FapFolderGroupViewModel @Inject constructor(@ApplicationContext private va
             _uiState.update { it.copy(joining = true, joinError = null) }
 
             val flow = when (group.membership) {
-                GroupMembership.NOT_MEMBER -> FapFolderNetworkRepo.joinGroup(groupId)
+                GroupMembership.NOT_MEMBER -> FapFolderNetworkRepo.instance().joinGroup(groupId)
                 GroupMembership.MEMBER, GroupMembership.ADMIN, GroupMembership.OWNER ->
-                    FapFolderNetworkRepo.leaveGroup(groupId)
-                GroupMembership.PENDING -> FapFolderNetworkRepo.leaveGroup(groupId)
-                GroupMembership.UNKNOWN -> FapFolderNetworkRepo.joinGroup(groupId)
+                    FapFolderNetworkRepo.instance().leaveGroup(groupId)
+                GroupMembership.PENDING -> FapFolderNetworkRepo.instance().leaveGroup(groupId)
+                GroupMembership.UNKNOWN -> FapFolderNetworkRepo.instance().joinGroup(groupId)
             }
 
             flow.collect { result ->
@@ -503,7 +503,7 @@ class FapFolderGroupViewModel @Inject constructor(@ApplicationContext private va
                         fullUrl = image.fullUrl,
                         previewUrl = image.previewUrl,
                         pageUrl = image.photoId?.let {
-                            "${FapFolderNetwork.baseUrl.trimEnd('/')}/photos/$it"
+                            "${FapFolderNetwork.get().baseUrl.trimEnd('/')}/photos/$it"
                         },
                         alt = image.alt,
                     )
@@ -537,7 +537,7 @@ class FapFolderGroupViewModel @Inject constructor(@ApplicationContext private va
                         FapFolderProfileParser.VideoTile(
                             postId = post.postId,
                             postUrl = post.permalink
-                                ?: "${FapFolderNetwork.baseUrl.trimEnd('/')}/posts/${post.postId}",
+                                ?: "${FapFolderNetwork.get().baseUrl.trimEnd('/')}/posts/${post.postId}",
                             thumbnailUrl = post.primaryVideo?.posterUrl
                                 ?: post.primaryImage?.fullUrl,
                             title = post.bodyPlain.take(80).ifBlank { null },

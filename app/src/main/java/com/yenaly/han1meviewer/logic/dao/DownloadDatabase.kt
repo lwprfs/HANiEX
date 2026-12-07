@@ -11,8 +11,6 @@ import com.yenaly.han1meviewer.logic.entity.download.DownloadGroupEntity
 import com.yenaly.han1meviewer.logic.entity.download.HanimeCategoryCrossRef
 import com.yenaly.han1meviewer.logic.entity.download.HanimeDownloadEntity
 import com.yenaly.han1meviewer.logic.state.DownloadState
-import com.yenaly.han1meviewer.di.DatabaseEntryPoint
-import com.yenaly.han1meviewer.util.applicationContext
 
 @Database(
     entities = [HanimeDownloadEntity::class, DownloadCategoryEntity::class, HanimeCategoryCrossRef::class, DownloadGroupEntity::class],
@@ -23,11 +21,6 @@ abstract class DownloadDatabase : RoomDatabase() {
     abstract val hanimeDownloadDao: HanimeDownloadDao
     abstract val downloadCategoryDao: DownloadCategoryDao
     abstract val downloadGroupDao: DownloadGroupDao
-
-    companion object {
-        val instance: DownloadDatabase
-            get() = DatabaseEntryPoint.get(applicationContext).downloadDatabase()
-    }
 
     object Migration1To2 : Migration(1, 2) {
         override fun migrate(db: SupportSQLiteDatabase) {

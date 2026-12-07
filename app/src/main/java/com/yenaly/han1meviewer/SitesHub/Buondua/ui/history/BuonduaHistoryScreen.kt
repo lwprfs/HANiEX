@@ -1,6 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Buondua.ui.history
 
 import androidx.compose.runtime.Composable
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.yenaly.han1meviewer.SitesHub.Buondua.common.BuonduaImageLoader
@@ -17,14 +18,15 @@ fun BuonduaHistoryScreen(
     onNavigateToAlbum: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    val entries = remember { BuonduaHistoryRepo.get().loadAll().map { list -> list.map { it.toEntry() } } }
+    val repo = hiltViewModel<BuonduaHistoryViewModel>().repo
+    val entries = remember { repo.loadAll().map { list -> list.map { it.toEntry() } } }
     SiteHistoryScreen(
         site = SiteType.BUONDUA,
         entries = entries,
         emptyHint = R.string.buondua_no_history,
         imageLoader = { BuonduaImageLoader.get(it) },
-        onDeleteAll = { BuonduaHistoryRepo.get().deleteAll() },
-        onDelete = { BuonduaHistoryRepo.get().deleteByVideoCode(it) },
+        onDeleteAll = { repo.deleteAll() },
+        onDelete = { repo.deleteByVideoCode(it) },
         onNavigateToVideo = onNavigateToAlbum,
         onBack = onBack,
     )

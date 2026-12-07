@@ -40,8 +40,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun LeakGalleryNotificationsScreen(onBack: () -> Unit, onLogin: () -> Unit) {
     val scope = rememberCoroutineScope()
-    val epoch by LeakGallerySession.epoch.collectAsStateWithLifecycle()
-    val loggedIn = remember(epoch) { LeakGalleryAuth.isLoggedIn }
+    val epoch by LeakGallerySession.instance().epoch.collectAsStateWithLifecycle()
+    val loggedIn = remember(epoch) { LeakGalleryAuth.instance().isLoggedIn }
     var items by remember { mutableStateOf<List<LeakGalleryNotification>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var reload by remember { mutableIntStateOf(0) }
@@ -50,7 +50,7 @@ fun LeakGalleryNotificationsScreen(onBack: () -> Unit, onLogin: () -> Unit) {
         if (!loggedIn) return@LaunchedEffect
         items = null
         error = null
-        LeakGalleryRepo.notifications(1)
+        LeakGalleryRepo.instance().notifications(1)
             .onSuccess { items = it }
             .onFailure { error = it.message ?: it.javaClass.simpleName }
     }
@@ -65,7 +65,7 @@ fun LeakGalleryNotificationsScreen(onBack: () -> Unit, onLogin: () -> Unit) {
                     if (loggedIn) {
                         TextButton(onClick = {
                             scope.launch {
-                                LeakGalleryRepo.markAllNotificationsRead()
+                                LeakGalleryRepo.instance().markAllNotificationsRead()
                                 reload++
                             }
                         }) { Text(stringResource(R.string.leakgallery_mark_all_read)) }

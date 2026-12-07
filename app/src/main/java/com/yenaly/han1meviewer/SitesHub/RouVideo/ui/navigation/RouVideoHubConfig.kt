@@ -26,7 +26,7 @@ import com.yenaly.han1meviewer.ui.screen.site.standardSiteHubConfig
 
 @Composable
 fun rouVideoHubConfig(navigator: Navigator, activity: MainActivity): SiteHubConfig {
-    val loggedIn = RouVideoAuth.isLoggedIn
+    val loggedIn = RouVideoAuth.instance().isLoggedIn
     val onLogin = { navigator.navigateSafely(RouVideoAccountRoute) }
     fun library(tab: RouVideoLibraryTab) = { navigator.navigateSafely(RouVideoLibraryRoute(tab.name)) }
     val follows = SiteHubEntry(

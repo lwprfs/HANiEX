@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.logic.update
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import dagger.hilt.android.qualifiers.ApplicationContext
 import android.app.NotificationManager
 import android.content.Context
 import android.net.Uri
@@ -101,11 +105,12 @@ data class UpdateUiState(
         get() = phase == UpdatePhase.DOWNLOADING || phase == UpdatePhase.INSTALLING
 }
 
-object UpdateManager {
+@Singleton
+class UpdateManager @Inject constructor(
+    @ApplicationContext private val context: Context,
+) {
 
-    private const val TAG = "UpdateManager"
 
-    private const val INSTALL_WAIT_MS = 25_000L
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
@@ -128,7 +133,7 @@ object UpdateManager {
     private var lastSpeedBytes = 0L
 
     private fun str(id: Int, vararg args: Any): String =
-        applicationContext.getString(id, *args)
+        context.getString(id, *args)
 
     fun start(context: Context, latest: Latest) {
         installWatchdog?.cancel()
@@ -161,7 +166,7 @@ object UpdateManager {
         scope.launch {
             val target = appContext.updateFile
             val result = try {
-                com.yenaly.han1meviewer.logic.network.HDeltaUpdater.applyLocal(uri, displayName, target)
+                com.yenaly.han1meviewer.logic.network.HDeltaUpdater.instance().applyLocal(uri, displayName, target)
             } catch (e: Exception) {
                 com.yenaly.han1meviewer.logic.network.HDeltaUpdater.LocalResult.Invalid(
                     e.message ?: e::class.java.simpleName
@@ -188,7 +193,7 @@ object UpdateManager {
 
                 is com.yenaly.han1meviewer.logic.network.HDeltaUpdater.LocalResult.Mismatch -> {
                     val matched = latest?.deltas?.let {
-                        com.yenaly.han1meviewer.logic.network.HDeltaUpdater.inspect(it).delta
+                        com.yenaly.han1meviewer.logic.network.HDeltaUpdater.instance().inspect(it).delta
                     }?.takeIf { !it.baseSha256Prefix.isNullOrEmpty() }
                     LocalPatchState.Mismatch(result.patchBasePrefix, result.installedPrefix, matched)
                 }
@@ -207,7 +212,7 @@ object UpdateManager {
         _localPatch.value = LocalPatchState.Downloading(0)
         scope.launch {
             _localPatch.value = try {
-                com.yenaly.han1meviewer.logic.network.HDeltaUpdater.downloadToUri(
+                com.yenaly.han1meviewer.logic.network.HDeltaUpdater.instance().downloadToUri(
                     delta.downloadLink, uri
                 ) { percent, _, _ -> _localPatch.value = LocalPatchState.Downloading(percent.coerceIn(0, 100)) }
                 LocalPatchState.Saved(delta.name)
@@ -305,7 +310,7 @@ object UpdateManager {
                     reason = DeltaUnavailableReason.NO_DELTA_PUBLISHED,
                 )
             }
-            val inspection = com.yenaly.han1meviewer.logic.network.HDeltaUpdater.inspect(latest.deltas)
+            val inspection = com.yenaly.han1meviewer.logic.network.HDeltaUpdater.instance().inspect(latest.deltas)
             val delta = inspection.delta
             if (delta != null) {
                 base.copy(
@@ -449,5 +454,13 @@ object UpdateManager {
         nm?.cancel(HUpdateWorker.NOTIFICATION_ID)
         nm?.cancel(HUpdateWorker.NOTIFICATION_ID + 1)
         nm?.cancel(HUpdateWorker.NOTIFICATION_ID + 2)
+    }
+
+    companion object {
+        private const val TAG = "UpdateManager"
+        private const val INSTALL_WAIT_MS = 25_000L
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): UpdateManager = SiteObjectsEntryPoint.get(applicationContext).updateManager()
     }
 }

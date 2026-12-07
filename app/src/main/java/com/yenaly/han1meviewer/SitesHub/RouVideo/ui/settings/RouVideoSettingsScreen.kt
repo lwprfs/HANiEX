@@ -129,7 +129,7 @@ fun RouVideoSettingsScreen(onBack: () -> Unit) {
                     else stringResource(R.string.rouvideo_cf_clear),
                     icon = Icons.Filled.CleaningServices,
                     onClick = {
-                        RouVideoNetwork.clearCookies()
+                        RouVideoNetwork.get().clearCookies()
                         cookiesCleared = true
                     },
                 )

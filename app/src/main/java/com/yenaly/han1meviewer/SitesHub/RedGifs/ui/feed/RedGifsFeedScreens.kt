@@ -78,7 +78,7 @@ fun RedGifsGifScreen(id: String, onBack: () -> Unit) {
 
     LaunchedEffect(id, reload) {
         error = null
-        RedGifsRepo.gif(id)
+        RedGifsRepo.instance().gif(id)
             .onSuccess { gif = it }
             .onFailure { error = it.message ?: it.javaClass.simpleName }
     }

@@ -84,6 +84,7 @@ import com.yenaly.han1meviewer.logic.entity.download.HanimeDownloadEntity
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.OutputStream
+import dagger.Lazy
 
 data class BackupInfo(
     val version: Int,
@@ -102,7 +103,38 @@ class BackupInvalidException(
 }
 
 @Singleton
-class BackupManager @Inject constructor() {
+class BackupManager @Inject constructor(
+    private val blinkgirlDatabase: Lazy<BlinkgirlDatabase>,
+    private val buonduaDatabase: Lazy<BuonduaDatabase>,
+    private val coomerDatabase: Lazy<CoomerDatabase>,
+    private val coserDatabase: Lazy<CoserDatabase>,
+    private val cosplayboobsDatabase: Lazy<CosplayboobsDatabase>,
+    private val cosplayteleDatabase: Lazy<CosplayteleDatabase>,
+    private val fapFolderDatabase: Lazy<FapFolderDatabase>,
+    private val fuckingSessionDatabase: Lazy<FuckingSessionDatabase>,
+    private val fullVideosDatabase: Lazy<FullVideosDatabase>,
+    private val hentaiMamaDatabase: Lazy<HentaiMamaDatabase>,
+    private val hornySimpDatabase: Lazy<HornySimpDatabase>,
+    private val javDockDatabase: Lazy<JavDockDatabase>,
+    private val javGuruDatabase: Lazy<JavGuruDatabase>,
+    private val javMostDatabase: Lazy<JavMostDatabase>,
+    private val leakGalleryDatabase: Lazy<LeakGalleryDatabase>,
+    private val missAvDatabase: Lazy<MissAvDatabase>,
+    private val onAirDatabase: Lazy<OnAirDatabase>,
+    private val perverZijaDatabase: Lazy<PerverZijaDatabase>,
+    private val rouVideoDatabase: Lazy<RouVideoDatabase>,
+    private val strawberryDatabase: Lazy<StrawberryDatabase>,
+    private val strawberryFieldsDatabase: Lazy<StrawberryFieldsDatabase>,
+    private val supJavDatabase: Lazy<SupJavDatabase>,
+    private val thotvidDatabase: Lazy<ThotvidDatabase>,
+    private val wumaobiDatabase: Lazy<WumaobiDatabase>,
+    private val xHamsterDatabase: Lazy<XHamsterDatabase>,
+    private val xXXTubeDatabase: Lazy<XXXTubeDatabase>,
+    private val checkInRecordDatabase: Lazy<CheckInRecordDatabase>,
+    private val downloadDatabase: Lazy<DownloadDatabase>,
+    private val historyDatabase: Lazy<HistoryDatabase>,
+    private val miscellanyDatabase: Lazy<MiscellanyDatabase>,
+) {
     private val json = Json {
         ignoreUnknownKeys = true
         prettyPrint = true
@@ -328,28 +360,28 @@ class BackupManager @Inject constructor() {
         val backup = decode(context, uri)
 
         backup.hKeyframes?.takeIf { Section.KEYFRAMES in sections }?.let { hKeyframes ->
-            MiscellanyDatabase.instance.hKeyframeDao.apply {
+            miscellanyDatabase.get().hKeyframeDao.apply {
                 deleteAll()
                 insertAll(hKeyframes)
             }
         }
 
         backup.checkInRecords?.takeIf { Section.CHECK_IN in sections }?.let { checkInRecords ->
-            CheckInRecordDatabase.getDatabase(context).checkInDao().apply {
+            checkInRecordDatabase.get().checkInDao().apply {
                 deleteAll()
                 insertAll(checkInRecords.map { it.normalizeSideDishes() })
             }
         }
 
         backup.sideDishes?.takeIf { Section.CHECK_IN in sections }?.let { sideDishes ->
-            CheckInRecordDatabase.getDatabase(context).sideDishDao().apply {
+            checkInRecordDatabase.get().sideDishDao().apply {
                 deleteAll()
                 insertAll(sideDishes)
             }
         }
 
         backup.watchHistories?.takeIf { Section.HANIME_HISTORY in sections }?.let { watchHistories ->
-            HistoryDatabase.instance.watchHistory.apply {
+            historyDatabase.get().watchHistory.apply {
                 deleteAll()
                 insertAll(watchHistories)
             }
@@ -376,7 +408,7 @@ class BackupManager @Inject constructor() {
                 crossRef.videoId in downloadIds && crossRef.categoryId in categoryIds
             }
 
-            DownloadDatabase.instance.apply {
+            downloadDatabase.get().apply {
                 downloadCategoryDao.deleteAllCrossRefs()
                 hanimeDownloadDao.deleteAll()
                 downloadCategoryDao.deleteAllCategories()
@@ -390,141 +422,141 @@ class BackupManager @Inject constructor() {
         }
 
         backup.missAvHistories?.takeIf { Section.MISSAV_HISTORY in sections }?.let {
-            MissAvDatabase.getInstance(context).missAvHistoryDao().apply {
+            missAvDatabase.get().missAvHistoryDao().apply {
                 deleteAll(); insertAll(it)
             }
         }
         backup.hentaiMamaHistories?.takeIf { Section.HENTAIMAMA_HISTORY in sections }?.let {
-            HentaiMamaDatabase.getInstance(context).historyDao().apply {
+            hentaiMamaDatabase.get().historyDao().apply {
                 deleteAll(); insertAll(it)
             }
         }
         backup.onAirHistories?.takeIf { Section.ONAIR_HISTORY in sections }?.let {
-            OnAirDatabase.getInstance(context).onAirHistoryDao().apply {
+            onAirDatabase.get().onAirHistoryDao().apply {
                 deleteAll(); insertAll(it)
             }
         }
         backup.strawberryHistories?.takeIf { Section.STRAWBERRY_HISTORY in sections }?.let {
-            StrawberryDatabase.getInstance(context).strawberryHistoryDao().apply {
+            strawberryDatabase.get().strawberryHistoryDao().apply {
                 deleteAll(); insertAll(it)
             }
         }
         backup.strawberryCookies?.takeIf { Section.COOKIES_STRAWBERRY in sections }?.let {
-            StrawberryCookieManager.saveCookies(it)
+            StrawberryCookieManager.instance().saveCookies(it)
         }
         backup.fapFolderHistories?.takeIf { Section.FAPFOLDER_HISTORY in sections }?.let {
-            FapFolderDatabase.getInstance(context).fapFolderHistoryDao().apply {
+            fapFolderDatabase.get().fapFolderHistoryDao().apply {
                 deleteAll(); insertAll(it)
             }
         }
 
         backup.supJavHistories?.takeIf { Section.SUPJAV_HISTORY in sections }?.let {
-            SupJavDatabase.getInstance(context).supJavHistoryDao().apply {
+            supJavDatabase.get().supJavHistoryDao().apply {
                 deleteAll(); insertAll(it)
             }
         }
         backup.rouVideoHistories?.takeIf { Section.ROUVIDEO_HISTORY in sections }?.let {
-            RouVideoDatabase.getInstance(context).rouVideoHistoryDao().apply {
+            rouVideoDatabase.get().rouVideoHistoryDao().apply {
                 deleteAll(); insertAll(it)
             }
         }
         backup.xHamsterHistories?.takeIf { Section.XHAMSTER_HISTORY in sections }?.let {
-            XHamsterDatabase.getInstance(context).xHamsterHistoryDao().apply {
+            xHamsterDatabase.get().xHamsterHistoryDao().apply {
                 deleteAll(); insertAll(it)
             }
         }
         backup.buonduaHistories?.takeIf { Section.BUONDUA_HISTORY in sections }?.let {
-            BuonduaDatabase.getInstance(context).buonduaHistoryDao().apply {
+            buonduaDatabase.get().buonduaHistoryDao().apply {
                 deleteAll(); insertAll(it)
             }
         }
         backup.blinkgirlHistories?.takeIf { Section.BLINKGIRL_HISTORY in sections }?.let {
-            BlinkgirlDatabase.getInstance(context).blinkgirlHistoryDao().apply {
+            blinkgirlDatabase.get().blinkgirlHistoryDao().apply {
                 deleteAll(); insertAll(it)
             }
         }
         backup.cosplayteleHistories?.takeIf { Section.COSPLAYTELE_HISTORY in sections }?.let {
-            CosplayteleDatabase.getInstance(context).cosplayteleHistoryDao().apply {
+            cosplayteleDatabase.get().cosplayteleHistoryDao().apply {
                 deleteAll(); insertAll(it)
             }
         }
         backup.cosplayboobsHistories?.takeIf { Section.COSPLAYBOOBS_HISTORY in sections }?.let {
-            CosplayboobsDatabase.getInstance(context).cosplayboobsHistoryDao().apply {
+            cosplayboobsDatabase.get().cosplayboobsHistoryDao().apply {
                 deleteAll(); insertAll(it)
             }
         }
         backup.strawberryFieldsHistories?.takeIf { Section.STRAWBERRYFIELDS_HISTORY in sections }?.let {
-            StrawberryFieldsDatabase.getInstance(context).strawberryFieldsHistoryDao().apply {
+            strawberryFieldsDatabase.get().strawberryFieldsHistoryDao().apply {
                 deleteAll(); insertAll(it)
             }
         }
         backup.coserHistories?.takeIf { Section.COSER_HISTORY in sections }?.let {
-            CoserDatabase.getInstance(context).coserHistoryDao().apply {
+            coserDatabase.get().coserHistoryDao().apply {
                 deleteAll(); insertAll(it)
             }
         }
         backup.fullVideosHistories?.takeIf { Section.FULLVIDEOS_HISTORY in sections }?.let {
-            FullVideosDatabase.getInstance(context).fullVideosHistoryDao().apply {
+            fullVideosDatabase.get().fullVideosHistoryDao().apply {
                 deleteAll(); insertAll(it)
             }
         }
         backup.fuckingSessionHistories?.takeIf { Section.FUCKINGSESSION_HISTORY in sections }?.let {
-            FuckingSessionDatabase.getInstance(context).fuckingSessionHistoryDao().apply {
+            fuckingSessionDatabase.get().fuckingSessionHistoryDao().apply {
                 deleteAll(); insertAll(it)
             }
         }
         backup.hornySimpHistories?.takeIf { Section.HORNYSIMP_HISTORY in sections }?.let {
-            HornySimpDatabase.getInstance(context).hornySimpHistoryDao().apply {
+            hornySimpDatabase.get().hornySimpHistoryDao().apply {
                 deleteAll(); insertAll(it)
             }
         }
         backup.wumaobiHistories?.takeIf { Section.WUMAOBI_HISTORY in sections }?.let {
-            WumaobiDatabase.getInstance(context).wumaobiHistoryDao().apply {
+            wumaobiDatabase.get().wumaobiHistoryDao().apply {
                 deleteAll(); insertAll(it)
             }
         }
         backup.coomerHistories?.takeIf { Section.COOMER_HISTORY in sections }?.let {
-            CoomerDatabase.getInstance(context).coomerHistoryDao().apply {
+            coomerDatabase.get().coomerHistoryDao().apply {
                 deleteAll(); insertAll(it)
             }
         }
         backup.leakgalleryHistories?.takeIf { Section.LEAKGALLERY_HISTORY in sections }?.let {
-            LeakGalleryDatabase.getInstance(context).leakgalleryHistoryDao().apply {
+            leakGalleryDatabase.get().leakgalleryHistoryDao().apply {
                 deleteAll(); insertAll(it)
             }
         }
         backup.xxxTubeHistories?.takeIf { Section.XXXTUBE_HISTORY in sections }?.let {
-            XXXTubeDatabase.getInstance(context).xxxTubeHistoryDao().apply {
+            xXXTubeDatabase.get().xxxTubeHistoryDao().apply {
                 deleteAll(); insertAll(it)
             }
         }
         backup.thotvidHistories?.takeIf { Section.THOTVID_HISTORY in sections }?.let {
-            ThotvidDatabase.getInstance(context).thotvidHistoryDao().apply {
+            thotvidDatabase.get().thotvidHistoryDao().apply {
                 deleteAll(); insertAll(it)
             }
         }
         backup.javMostHistories?.takeIf { Section.JAVMOST_HISTORY in sections }?.let {
-            JavMostDatabase.getInstance(context).javMostHistoryDao().apply {
+            javMostDatabase.get().javMostHistoryDao().apply {
                 deleteAll(); insertAll(it)
             }
         }
         backup.perverZijaHistories?.takeIf { Section.PERVERZIJA_HISTORY in sections }?.let {
-            PerverZijaDatabase.getInstance(context).perverZijaHistoryDao().apply {
+            perverZijaDatabase.get().perverZijaHistoryDao().apply {
                 deleteAll(); insertAll(it)
             }
         }
         backup.javDockHistories?.takeIf { Section.JAVDOCK_HISTORY in sections }?.let {
-            JavDockDatabase.getInstance(context).javDockHistoryDao().apply {
+            javDockDatabase.get().javDockHistoryDao().apply {
                 deleteAll(); insertAll(it)
             }
         }
         backup.javGuruHistories?.takeIf { Section.JAVGURU_HISTORY in sections }?.let {
-            JavGuruDatabase.getInstance(context).javGuruHistoryDao().apply {
+            javGuruDatabase.get().javGuruHistoryDao().apply {
                 deleteAll(); insertAll(it)
             }
         }
         backup.localPlaylists?.takeIf { Section.LOCAL_PLAYLISTS in sections }?.let {
-            LocalPlaylistStore.replaceAll(it)
+            LocalPlaylistStore.instance().replaceAll(it)
         }
 
         backup.settings?.takeIf { Section.SETTINGS in sections }?.let { settings ->
@@ -541,7 +573,7 @@ class BackupManager @Inject constructor() {
 
         if (Section.COOKIES_FAPFOLDER in sections) {
             backup.fapFolderCookies?.takeIf { it.isNotBlank() }?.let { raw ->
-                FapFolderSecurePrefs.instance.edit(commit = true) {
+                FapFolderSecurePrefs.instance().instance.edit(commit = true) {
                     putString(FapFolderConstants.PREF_FAPFOLDER_COOKIES_RAW, raw)
                 }
                 runCatching { FapFolderCookieJar().restoreFromPreferences() }
@@ -578,91 +610,91 @@ class BackupManager @Inject constructor() {
             .associate { section ->
                 section.name to allPrefs.filterKeys { cookieSectionOfKey(it) == section }
             }
-        val checkInDb = CheckInRecordDatabase.getDatabase(context)
+        val checkInDb = checkInRecordDatabase.get()
         val backup = BackupData(
             settings = if (Section.SETTINGS in sections) settings else null,
             hKeyframes = if (Section.KEYFRAMES in sections)
-                MiscellanyDatabase.instance.hKeyframeDao.getAll() else null,
+                miscellanyDatabase.get().hKeyframeDao.getAll() else null,
             checkInRecords = if (Section.CHECK_IN in sections)
                 checkInDb.checkInDao().getAllRecords() else null,
             sideDishes = if (Section.CHECK_IN in sections)
                 checkInDb.sideDishDao().getAll() else null,
             watchHistories = if (Section.HANIME_HISTORY in sections)
-                HistoryDatabase.instance.watchHistory.getAll() else null,
+                historyDatabase.get().watchHistory.getAll() else null,
             downloadGroups = if (Section.DOWNLOADS in sections)
-                DownloadDatabase.instance.downloadGroupDao.getAllGroupsOnce() else null,
+                downloadDatabase.get().downloadGroupDao.getAllGroupsOnce() else null,
             downloads = if (Section.DOWNLOADS in sections)
-                DownloadDatabase.instance.hanimeDownloadDao.getAll() else null,
+                downloadDatabase.get().hanimeDownloadDao.getAll() else null,
             downloadCategories = if (Section.DOWNLOADS in sections)
-                DownloadDatabase.instance.downloadCategoryDao.getAllCategoriesOnce() else null,
+                downloadDatabase.get().downloadCategoryDao.getAllCategoriesOnce() else null,
             downloadCategoryCrossRefs = if (Section.DOWNLOADS in sections)
-                DownloadDatabase.instance.downloadCategoryDao.getAllCrossRefs() else null,
+                downloadDatabase.get().downloadCategoryDao.getAllCrossRefs() else null,
             cookies = cookies.takeIf { it.isNotEmpty() },
             fapFolderCookies = if (Section.COOKIES_FAPFOLDER in sections) {
                 runCatching {
-                    FapFolderSecurePrefs.instance.getString(
+                    FapFolderSecurePrefs.instance().instance.getString(
                         FapFolderConstants.PREF_FAPFOLDER_COOKIES_RAW, null
-                    ) ?: FapFolderSecurePrefs.readFallback(
+                    ) ?: FapFolderSecurePrefs.instance().readFallback(
                         FapFolderConstants.PREF_FAPFOLDER_COOKIES_RAW
                     )
                 }.getOrNull()
             } else null,
             missAvHistories = if (Section.MISSAV_HISTORY in sections)
-                MissAvDatabase.getInstance(context).missAvHistoryDao().getAllHistorySync() else null,
+                missAvDatabase.get().missAvHistoryDao().getAllHistorySync() else null,
             hentaiMamaHistories = if (Section.HENTAIMAMA_HISTORY in sections)
-                HentaiMamaDatabase.getInstance(context).historyDao().getAll() else null,
+                hentaiMamaDatabase.get().historyDao().getAll() else null,
             onAirHistories = if (Section.ONAIR_HISTORY in sections)
-                OnAirDatabase.getInstance(context).onAirHistoryDao().getAll() else null,
+                onAirDatabase.get().onAirHistoryDao().getAll() else null,
             strawberryHistories = if (Section.STRAWBERRY_HISTORY in sections)
-                StrawberryDatabase.getInstance(context).strawberryHistoryDao().getAll() else null,
+                strawberryDatabase.get().strawberryHistoryDao().getAll() else null,
             strawberryCookies = if (Section.COOKIES_STRAWBERRY in sections)
-                StrawberryCookieManager.cookiesRaw else null,
+                StrawberryCookieManager.instance().cookiesRaw else null,
             fapFolderHistories = if (Section.FAPFOLDER_HISTORY in sections)
-                FapFolderDatabase.getInstance(context).fapFolderHistoryDao().getAll() else null,
+                fapFolderDatabase.get().fapFolderHistoryDao().getAll() else null,
             supJavHistories = if (Section.SUPJAV_HISTORY in sections)
-                SupJavDatabase.getInstance(context).supJavHistoryDao().getAllHistorySync() else null,
+                supJavDatabase.get().supJavHistoryDao().getAllHistorySync() else null,
             rouVideoHistories = if (Section.ROUVIDEO_HISTORY in sections)
-                RouVideoDatabase.getInstance(context).rouVideoHistoryDao().getAllHistorySync() else null,
+                rouVideoDatabase.get().rouVideoHistoryDao().getAllHistorySync() else null,
             xHamsterHistories = if (Section.XHAMSTER_HISTORY in sections)
-                XHamsterDatabase.getInstance(context).xHamsterHistoryDao().getAllHistorySync() else null,
+                xHamsterDatabase.get().xHamsterHistoryDao().getAllHistorySync() else null,
             buonduaHistories = if (Section.BUONDUA_HISTORY in sections)
-                BuonduaDatabase.getInstance(context).buonduaHistoryDao().getAllHistorySync() else null,
+                buonduaDatabase.get().buonduaHistoryDao().getAllHistorySync() else null,
             blinkgirlHistories = if (Section.BLINKGIRL_HISTORY in sections)
-                BlinkgirlDatabase.getInstance(context).blinkgirlHistoryDao().getAllHistorySync() else null,
+                blinkgirlDatabase.get().blinkgirlHistoryDao().getAllHistorySync() else null,
             cosplayteleHistories = if (Section.COSPLAYTELE_HISTORY in sections)
-                CosplayteleDatabase.getInstance(context).cosplayteleHistoryDao().getAllHistorySync() else null,
+                cosplayteleDatabase.get().cosplayteleHistoryDao().getAllHistorySync() else null,
             cosplayboobsHistories = if (Section.COSPLAYBOOBS_HISTORY in sections)
-                CosplayboobsDatabase.getInstance(context).cosplayboobsHistoryDao().getAllHistorySync() else null,
+                cosplayboobsDatabase.get().cosplayboobsHistoryDao().getAllHistorySync() else null,
             strawberryFieldsHistories = if (Section.STRAWBERRYFIELDS_HISTORY in sections)
-                StrawberryFieldsDatabase.getInstance(context).strawberryFieldsHistoryDao().getAllHistorySync() else null,
+                strawberryFieldsDatabase.get().strawberryFieldsHistoryDao().getAllHistorySync() else null,
             coserHistories = if (Section.COSER_HISTORY in sections)
-                CoserDatabase.getInstance(context).coserHistoryDao().getAllHistorySync() else null,
+                coserDatabase.get().coserHistoryDao().getAllHistorySync() else null,
             fullVideosHistories = if (Section.FULLVIDEOS_HISTORY in sections)
-                FullVideosDatabase.getInstance(context).fullVideosHistoryDao().getAllHistorySync() else null,
+                fullVideosDatabase.get().fullVideosHistoryDao().getAllHistorySync() else null,
             fuckingSessionHistories = if (Section.FUCKINGSESSION_HISTORY in sections)
-                FuckingSessionDatabase.getInstance(context).fuckingSessionHistoryDao().getAllHistorySync() else null,
+                fuckingSessionDatabase.get().fuckingSessionHistoryDao().getAllHistorySync() else null,
             hornySimpHistories = if (Section.HORNYSIMP_HISTORY in sections)
-                HornySimpDatabase.getInstance(context).hornySimpHistoryDao().getAllHistorySync() else null,
+                hornySimpDatabase.get().hornySimpHistoryDao().getAllHistorySync() else null,
             wumaobiHistories = if (Section.WUMAOBI_HISTORY in sections)
-                WumaobiDatabase.getInstance(context).wumaobiHistoryDao().getAllHistorySync() else null,
+                wumaobiDatabase.get().wumaobiHistoryDao().getAllHistorySync() else null,
             coomerHistories = if (Section.COOMER_HISTORY in sections)
-                CoomerDatabase.getInstance(context).coomerHistoryDao().getAllHistorySync() else null,
+                coomerDatabase.get().coomerHistoryDao().getAllHistorySync() else null,
             leakgalleryHistories = if (Section.LEAKGALLERY_HISTORY in sections)
-                LeakGalleryDatabase.getInstance(context).leakgalleryHistoryDao().getAllHistorySync() else null,
+                leakGalleryDatabase.get().leakgalleryHistoryDao().getAllHistorySync() else null,
             xxxTubeHistories = if (Section.XXXTUBE_HISTORY in sections)
-                XXXTubeDatabase.getInstance(context).xxxTubeHistoryDao().getAllHistorySync() else null,
+                xXXTubeDatabase.get().xxxTubeHistoryDao().getAllHistorySync() else null,
             thotvidHistories = if (Section.THOTVID_HISTORY in sections)
-                ThotvidDatabase.getInstance(context).thotvidHistoryDao().getAllHistorySync() else null,
+                thotvidDatabase.get().thotvidHistoryDao().getAllHistorySync() else null,
             javMostHistories = if (Section.JAVMOST_HISTORY in sections)
-                JavMostDatabase.getInstance(context).javMostHistoryDao().getAllHistorySync() else null,
+                javMostDatabase.get().javMostHistoryDao().getAllHistorySync() else null,
             perverZijaHistories = if (Section.PERVERZIJA_HISTORY in sections)
-                PerverZijaDatabase.getInstance(context).perverZijaHistoryDao().getAllHistorySync() else null,
+                perverZijaDatabase.get().perverZijaHistoryDao().getAllHistorySync() else null,
             javDockHistories = if (Section.JAVDOCK_HISTORY in sections)
-                JavDockDatabase.getInstance(context).javDockHistoryDao().getAllHistorySync() else null,
+                javDockDatabase.get().javDockHistoryDao().getAllHistorySync() else null,
             javGuruHistories = if (Section.JAVGURU_HISTORY in sections)
-                JavGuruDatabase.getInstance(context).javGuruHistoryDao().getAllHistorySync() else null,
+                javGuruDatabase.get().javGuruHistoryDao().getAllHistorySync() else null,
             localPlaylists = if (Section.LOCAL_PLAYLISTS in sections)
-                LocalPlaylistStore.playlists.value else null,
+                LocalPlaylistStore.instance().playlists.value else null,
         )
         outputStream.bufferedWriter().use { writer ->
             writer.write(json.encodeToString(backup))

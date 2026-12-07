@@ -10,6 +10,10 @@ import com.yenaly.han1meviewer.logic.network.HDns
 import com.yenaly.han1meviewer.logic.network.HProxySelector
 import com.yenaly.han1meviewer.logic.network.interceptor.UrlLoggingInterceptor
 import com.yenaly.han1meviewer.util.applicationContext
+import com.yenaly.han1meviewer.di.SiteNetworkEntryPoint
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import okhttp3.Dns
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
@@ -20,9 +24,10 @@ import retrofit2.Retrofit
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
-object FapFolderNetwork {
-
-    private const val TAG = "FapFolderNetwork"
+@Singleton
+class FapFolderNetwork @Inject constructor(
+    @ApplicationContext private val context: Context,
+) {
 
     private val RETRYABLE_POST_PATHS = listOf(
         "/includes/ajax/data/load.php",
@@ -47,14 +52,11 @@ object FapFolderNetwork {
     @Volatile
     private var isInitialized = false
 
-    @Volatile
-    private var appContext: Context? = null
-
-    fun init(context: Context) {
+    /** Restores persisted cookies once; safe to call repeatedly. */
+    fun initialize() {
         if (isInitialized) return
         synchronized(this) {
             if (isInitialized) return
-            appContext = context.applicationContext
             val jar = getOrCreateCookieJar()
             runCatching { jar.restoreFromPreferences() }
                 .onFailure { Log.e(TAG, "init: cookie restore failed", it) }
@@ -65,17 +67,6 @@ object FapFolderNetwork {
             )
         }
     }
-
-    private fun ensureInitialized() {
-        if (isInitialized) return
-        init(applicationContext)
-    }
-
-    private val context: Context
-        get() {
-            ensureInitialized()
-            return appContext ?: throw IllegalStateException("FapFolderNetwork context is null")
-        }
 
     val baseUrl: String
         get() = FapFolderConstants.BASE_URL
@@ -88,13 +79,13 @@ object FapFolderNetwork {
 
     val cookieJar: FapFolderCookieJar
         get() {
-            ensureInitialized()
+            initialize()
             return getOrCreateCookieJar()
         }
 
     val service: FapFolderService
         get() {
-            ensureInitialized()
+            initialize()
             val current = _service
             if (current != null) return current
             synchronized(this) {
@@ -109,7 +100,7 @@ object FapFolderNetwork {
 
     val sharedOkHttpClient: OkHttpClient
         get() {
-            ensureInitialized()
+            initialize()
             val current = _client
             if (current != null) return current
             synchronized(this) {
@@ -123,7 +114,7 @@ object FapFolderNetwork {
 
     val playbackOkHttpClient: OkHttpClient
         get() {
-            ensureInitialized()
+            initialize()
             val current = _playbackClient
             if (current != null) return current
             synchronized(this) {
@@ -280,7 +271,7 @@ object FapFolderNetwork {
 
     fun rebuildNetwork() {
         Log.d(TAG, "Refreshing cookie jar and client")
-        ensureInitialized()
+        initialize()
         val jar = getOrCreateCookieJar()
 
         jar.restoreFromPreferences()
@@ -304,7 +295,7 @@ object FapFolderNetwork {
     }
 
     fun snapshotCookies(): String {
-        ensureInitialized()
+        initialize()
         val snap = FapFolderCookieJar.snapshot()
         if (snap.isEmpty()) return ""
         return snap.entries.joinToString("; ") { "${it.key}=${it.value}" }
@@ -315,7 +306,7 @@ object FapFolderNetwork {
     }
 
     fun hasAuthCookies(): Boolean {
-        ensureInitialized()
+        initialize()
         return FapFolderCookieJar.hasRequiredAuthCookie()
     }
 
@@ -323,4 +314,11 @@ object FapFolderNetwork {
         cookieJar.isCloudflareChallengeBody(body)
 
     fun context(): Context = context
+
+    companion object {
+        private const val TAG = "FapFolderNetwork"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): FapFolderNetwork = SiteNetworkEntryPoint.get(applicationContext).fapFolderNetwork()
+    }
 }

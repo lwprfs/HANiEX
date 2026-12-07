@@ -192,7 +192,7 @@ fun RedGifsNichesScreen(
     val pins = rememberTermPins("RedGifs:niches")
 
     LaunchedEffect(following) {
-        if (!following) RedGifsRepo.nicheCategories().onSuccess { categories = it }
+        if (!following) RedGifsRepo.instance().nicheCategories().onSuccess { categories = it }
     }
 
     Scaffold(
@@ -224,9 +224,9 @@ fun RedGifsNichesScreen(
                 reloadKey = Triple(category, following, nicheOrder),
                 load = { page ->
                     if (following) {
-                        RedGifsRepo.followedNiches().map { RedGifsListPage(it, 1, 1) }
+                        RedGifsRepo.instance().followedNiches().map { RedGifsListPage(it, 1, 1) }
                     } else {
-                        RedGifsRepo.niches(nicheOrder, page, category.ifEmpty { null })
+                        RedGifsRepo.instance().niches(nicheOrder, page, category.ifEmpty { null })
                     }
                 },
                 itemKey = { it.id },
@@ -290,9 +290,9 @@ fun RedGifsUsersScreen(
                 reloadKey = mode to orderKey,
                 load = { page ->
                     when (mode) {
-                        RedGifsUsersMode.CREATORS -> RedGifsRepo.creators(orderKey, page)
-                        RedGifsUsersMode.FOLLOWING -> RedGifsRepo.myFollowing(page)
-                        RedGifsUsersMode.FOLLOWERS -> RedGifsRepo.myFollowers(page)
+                        RedGifsUsersMode.CREATORS -> RedGifsRepo.instance().creators(orderKey, page)
+                        RedGifsUsersMode.FOLLOWING -> RedGifsRepo.instance().myFollowing(page)
+                        RedGifsUsersMode.FOLLOWERS -> RedGifsRepo.instance().myFollowers(page)
                     }
                 },
                 itemKey = { it.username },

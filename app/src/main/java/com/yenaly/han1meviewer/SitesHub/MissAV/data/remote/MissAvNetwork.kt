@@ -1,4 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.MissAV.data.remote
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteNetworkEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.content.Context
 import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.logic.network.HDns
@@ -10,7 +15,10 @@ import retrofit2.Retrofit
 import java.util.concurrent.TimeUnit
 
 import com.yenaly.han1meviewer.SitesHub.MissAV.cloudflare.MissAvCloudflareInterceptor
-object MissAvNetwork {
+@Singleton
+class MissAvNetwork @Inject constructor(
+    @ApplicationContext private val context: Context,
+) {
 
     @Volatile
     private var _missAvService: MissAvService? = null
@@ -19,34 +27,8 @@ object MissAvNetwork {
     @Volatile
     private var _okHttpClient: OkHttpClient? = null
 
-    @Volatile
-    private var isInitialized = false
-    @Volatile
-    private var appContext: Context? = null
-
-    fun init(context: Context) {
-        if (isInitialized) return
-        synchronized(this) {
-            if (isInitialized) return
-            appContext = context.applicationContext
-            isInitialized = true
-            android.util.Log.d("MissAvNetwork", "Initialized")
-        }
-    }
-
-    private val context: Context
-        get() {
-            if (!isInitialized) {
-                throw IllegalStateException("MissAvNetwork not initialized. Call MissAvNetwork.init() first.")
-            }
-            return appContext ?: throw IllegalStateException("MissAvNetwork context is null")
-        }
-
     val missAvService: MissAvService
         get() {
-            if (!isInitialized) {
-                throw IllegalStateException("MissAvNetwork not initialized. Call MissAvNetwork.init() first.")
-            }
             val currentBaseUrl = Preferences.missAvBaseUrl
             if (_missAvService == null || _baseUrl != currentBaseUrl) {
                 _baseUrl = currentBaseUrl
@@ -110,5 +92,10 @@ object MissAvNetwork {
         _missAvService = null
         _baseUrl = null
         _okHttpClient = null
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): MissAvNetwork = SiteNetworkEntryPoint.get(applicationContext).missAvNetwork()
     }
 }

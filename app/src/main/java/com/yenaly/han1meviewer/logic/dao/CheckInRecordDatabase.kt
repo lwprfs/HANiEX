@@ -1,9 +1,7 @@
 package com.yenaly.han1meviewer.logic.dao
 
-import android.content.Context
 import androidx.room.Database
 import androidx.room.RoomDatabase
-import com.yenaly.han1meviewer.di.DatabaseEntryPoint
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.yenaly.han1meviewer.logic.entity.CheckInRecordEntity
@@ -72,7 +70,5 @@ abstract class CheckInRecordDatabase : RoomDatabase() {
             }
         }
 
-        fun getDatabase(context: Context): CheckInRecordDatabase =
-            DatabaseEntryPoint.get(context).checkInRecordDatabase()
     }
 }

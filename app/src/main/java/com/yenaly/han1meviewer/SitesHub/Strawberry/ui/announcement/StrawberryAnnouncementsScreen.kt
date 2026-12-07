@@ -51,7 +51,7 @@ fun StrawberryAnnouncementsScreen(
     var state by remember { mutableStateOf<WebsiteState<List<StrawberryAnnouncementEntry>>>(WebsiteState.Loading) }
 
     LaunchedEffect(Unit) {
-        StrawberryNetworkRepo.getAnnouncements().collect { s -> state = s }
+        StrawberryNetworkRepo.instance().getAnnouncements().collect { s -> state = s }
     }
 
     Scaffold(

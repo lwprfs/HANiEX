@@ -187,7 +187,7 @@ fun SiteVideoActionBar(
                 }
             },
         )
-        if (com.yenaly.han1meviewer.logic.local.LocalPlaylistStore.usesLocalPlaylists(site)) {
+        if (com.yenaly.han1meviewer.logic.local.LocalPlaylistStore.instance().usesLocalPlaylists(site)) {
             SiteVideoActionButton(
                 iconRes = R.drawable.ic_baseline_list_24,
                 label = stringResource(R.string.local_playlist_add),

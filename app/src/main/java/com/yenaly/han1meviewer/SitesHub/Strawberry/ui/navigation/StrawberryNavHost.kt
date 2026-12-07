@@ -87,12 +87,10 @@ fun StrawberryNavHost(
     var torModalReason by rememberSaveable { mutableStateOf("") }
 
     LaunchedEffect(retryTick) {
-        StrawberryNetwork.init(activity.applicationContext)
-
         gateState = StrawberryGateState.CheckingTor
         delay(16)
 
-        val tor = StrawberryTorChecker.check()
+        val tor = StrawberryTorChecker.instance().check()
         if (!tor.isTorExit) {
             val message = when (tor.failure) {
                 TorFailure.Timeout ->
@@ -120,7 +118,7 @@ fun StrawberryNavHost(
 
         gateState = StrawberryGateState.Probing
         delay(16)
-        val probe = StrawberryAuthProbe.probe(activity)
+        val probe = StrawberryAuthProbe.instance().probe(activity)
         gateState = if (probe.ok) {
             StrawberryGateState.Passed
         } else {
@@ -171,9 +169,9 @@ fun StrawberryNavHost(
     val activeState = gateState
 
     DisposableEffect(gatePassed) {
-        SiteChromeVisibility.navigationSuiteSuppressed = !gatePassed
+        SiteChromeVisibility.instance().navigationSuiteSuppressed = !gatePassed
         navigator.goHome()
-        onDispose { SiteChromeVisibility.navigationSuiteSuppressed = false }
+        onDispose { SiteChromeVisibility.instance().navigationSuiteSuppressed = false }
     }
 
     val openPath: (String, String?) -> Unit = { target, label ->
@@ -254,8 +252,8 @@ fun StrawberryNavHost(
                 val homeViewModel: StrawberryHomeViewModel = hiltViewModel()
 
                 LaunchedEffect(Unit) {
-                    if (StrawberryProfileCache.getCurrentUsername() != null &&
-                        StrawberryProfileCache.current() == null
+                    if (StrawberryProfileCache.instance().getCurrentUsername() != null &&
+                        StrawberryProfileCache.instance().current() == null
                     ) {
                         homeViewModel.refreshCurrentUser()
                     }
@@ -387,7 +385,7 @@ fun StrawberryNavHost(
                 onOpenChat = { navigator.navigateSafely(StrawberryChatRoute) },
                 onOpenTags = { navigator.navigateSafely(StrawberryCategoriesRoute) },
                 onLoggedOut = {
-                    StrawberryProfileCache.invalidate()
+                    StrawberryProfileCache.instance().invalidate()
                     gateState = StrawberryGateState.ContentError(
                         reason = applicationContext.getString(R.string.strawberry_signed_out),
                         suggestRelogin = true,
@@ -436,7 +434,7 @@ fun StrawberryNavHost(
                 },
                 onSuccess = {
                     if (gatePassed) {
-                        StrawberryProfileCache.invalidate()
+                        StrawberryProfileCache.instance().invalidate()
                         retryTick = System.currentTimeMillis()
                         navigator.goHome()
                     } else {
@@ -455,7 +453,7 @@ fun StrawberryNavHost(
                 },
                 onSuccess = {
                     if (gatePassed) {
-                        StrawberryProfileCache.invalidate()
+                        StrawberryProfileCache.instance().invalidate()
                         retryTick = System.currentTimeMillis()
                         navigator.goHome()
                     } else {

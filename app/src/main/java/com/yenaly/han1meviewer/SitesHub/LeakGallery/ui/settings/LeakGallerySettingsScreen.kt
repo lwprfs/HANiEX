@@ -103,7 +103,7 @@ fun LeakGallerySettingsScreen(onBack: () -> Unit) {
                     ),
                     icon = Icons.Filled.CleaningServices,
                     onClick = {
-                        LeakGalleryNetwork.clearCookies()
+                        LeakGalleryNetwork.get().clearCookies()
                         cookiesCleared = true
                     },
                 )

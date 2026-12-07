@@ -88,7 +88,7 @@ class FuckingSessionListViewModel @Inject constructor() : ViewModel() {
     }
 
     private suspend fun fetch(src: FuckingSessionListSource, page: Int): Result<FuckingSessionListPage> = when (src) {
-        is FuckingSessionListSource.Path -> FuckingSessionRepo.listing(src.path, page)
-        is FuckingSessionListSource.Search -> FuckingSessionRepo.search(src.query, page)
+        is FuckingSessionListSource.Path -> FuckingSessionRepo.instance().listing(src.path, page)
+        is FuckingSessionListSource.Search -> FuckingSessionRepo.instance().search(src.query, page)
     }
 }

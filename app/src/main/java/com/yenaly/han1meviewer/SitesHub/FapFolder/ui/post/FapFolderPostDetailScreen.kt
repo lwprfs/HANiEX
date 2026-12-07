@@ -79,7 +79,7 @@ fun FapFolderPostDetailScreen(
 
     var playing by remember(slugOrId) { mutableStateOf(false) }
     var videoPlaying by remember(slugOrId) { mutableStateOf(false) }
-    val inPip = com.yenaly.han1meviewer.ui.component.player.PipSupport.inPip
+    val inPip = com.yenaly.han1meviewer.ui.component.player.PipSupport.instance().inPip
     com.yenaly.han1meviewer.ui.component.player.SitePipEffect(
         site = com.yenaly.han1meviewer.SiteType.FAPFOLDER,
         isPlaying = playing && videoPlaying,
@@ -182,9 +182,9 @@ fun FapFolderPostDetailScreen(
                                     playing = playing,
                                     onPlayingChange = { playing = it },
                                     onPlayingChanged = { videoPlaying = it },
-                                    onPrevious = FapFolderVideoPlaylist.previous(slugOrId)
+                                    onPrevious = FapFolderVideoPlaylist.instance().previous(slugOrId)
                                         ?.let { id -> { onReplaceVideo(id) } },
-                                    onNext = FapFolderVideoPlaylist.next(slugOrId)
+                                    onNext = FapFolderVideoPlaylist.instance().next(slugOrId)
                                         ?.let { id -> { onReplaceVideo(id) } },
                                     onExpired = {
                                         val pid = video.videoId ?: video.onPlayId

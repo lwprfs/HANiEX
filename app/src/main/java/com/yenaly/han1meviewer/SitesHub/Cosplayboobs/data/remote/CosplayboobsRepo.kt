@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.common.CosplayboobsConstants
 import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.model.CosplayboobsAlbumMeta
 import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.model.CosplayboobsCard
@@ -14,9 +18,9 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.io.IOException
 
-object CosplayboobsRepo {
+@Singleton
+class CosplayboobsRepo @Inject constructor() {
 
-    private const val MAX_CHUNK_REQUESTS = 80
 
     private val detailCache = object : LinkedHashMap<String, CosplayboobsDetail>(8, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, CosplayboobsDetail>?) = size > 12
@@ -106,5 +110,12 @@ object CosplayboobsRepo {
     suspend fun detailCached(slug: String): Result<CosplayboobsDetail> {
         val hit = synchronized(detailCache) { detailCache[slug] }
         return if (hit != null) Result.success(hit) else detail(slug)
+    }
+
+    companion object {
+        private const val MAX_CHUNK_REQUESTS = 80
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): CosplayboobsRepo = SiteObjectsEntryPoint.get(applicationContext).cosplayboobsRepo()
     }
 }

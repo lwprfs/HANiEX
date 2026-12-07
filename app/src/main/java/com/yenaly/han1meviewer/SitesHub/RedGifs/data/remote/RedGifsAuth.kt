@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.RedGifs.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import dagger.hilt.android.qualifiers.ApplicationContext
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Base64
@@ -24,25 +28,17 @@ import okhttp3.Request
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
-object RedGifsAuth {
+@Singleton
+class RedGifsAuth @Inject constructor(
+    @ApplicationContext private val context: Context,
+) {
 
-    private const val PREFS = "redgifs_auth"
 
-    private const val K_ID = "id_token"
-    private const val K_ID_EXP = "id_exp"
-    private const val K_LEGACY_ACCESS = "access_token"
-    private const val K_LEGACY_ACCESS_EXP = "access_exp"
-    private const val K_REFRESH = "refresh_token"
-    private const val K_GUEST = "guest_token"
-    private const val K_GUEST_EXP = "guest_exp"
-    private const val K_USERNAME = "username"
-    private const val K_AVATAR = "avatar"
-    private const val K_SESSION = "session_id"
 
     private val lock = Any()
 
     private val sp: SharedPreferences
-        get() = applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        get() = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -265,8 +261,8 @@ object RedGifsAuth {
     }
 
     private fun onLoggedIn() {
-        RedGifsRepo.clearCaches()
-        RedGifsSession.bump()
+        RedGifsRepo.instance().clearCaches()
+        RedGifsSession.instance().bump()
     }
 
     private fun clearUserTokens(bump: Boolean) {
@@ -275,14 +271,14 @@ object RedGifsAuth {
             .remove(K_LEGACY_ACCESS).remove(K_LEGACY_ACCESS_EXP)
             .remove(K_USERNAME).remove(K_AVATAR)
             .apply()
-        RedGifsRepo.clearCaches()
-        if (bump) RedGifsSession.bump()
+        RedGifsRepo.instance().clearCaches()
+        if (bump) RedGifsSession.instance().bump()
     }
 
     fun logout() {
         synchronized(lock) { clearUserTokens(bump = false) }
         clearWebSession()
-        RedGifsSession.bump()
+        RedGifsSession.instance().bump()
     }
 
     fun clearWebSession() {
@@ -330,5 +326,22 @@ object RedGifsAuth {
         val idToken = Regex("eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+").findAll(text)
             .map { it.value }.firstOrNull { isRedGifsIdToken(it) }
         return idToken != null && completeLoginWithIdToken(idToken)
+    }
+
+    companion object {
+        private const val PREFS = "redgifs_auth"
+        private const val K_ID = "id_token"
+        private const val K_ID_EXP = "id_exp"
+        private const val K_LEGACY_ACCESS = "access_token"
+        private const val K_LEGACY_ACCESS_EXP = "access_exp"
+        private const val K_REFRESH = "refresh_token"
+        private const val K_GUEST = "guest_token"
+        private const val K_GUEST_EXP = "guest_exp"
+        private const val K_USERNAME = "username"
+        private const val K_AVATAR = "avatar"
+        private const val K_SESSION = "session_id"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): RedGifsAuth = SiteObjectsEntryPoint.get(applicationContext).redGifsAuth()
     }
 }

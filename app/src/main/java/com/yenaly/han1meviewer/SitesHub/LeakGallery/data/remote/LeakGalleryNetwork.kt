@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.LeakGallery.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteNetworkEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.common.LeakGalleryConstants
 import com.yenaly.han1meviewer.logic.network.HDns
 import com.yenaly.han1meviewer.logic.network.HProxySelector
@@ -8,7 +12,8 @@ import com.yenaly.han1meviewer.logic.network.interceptor.UserAgentInterceptor
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
 
-object LeakGalleryNetwork {
+@Singleton
+class LeakGalleryNetwork @Inject constructor() {
 
     @Volatile private var _client: OkHttpClient? = null
     @Volatile private var _cookieJar: LeakGalleryCookieJar? = null
@@ -66,13 +71,18 @@ object LeakGalleryNetwork {
     fun clearCookies() {
         _cookieJar?.clearCookies()
         _cookieJar = null
-        LeakGalleryRepo.clearToken()
-        LeakGalleryAuth.clear()
+        LeakGalleryRepo.instance().clearToken()
+        LeakGalleryAuth.instance().clear()
         rebuildNetwork()
     }
 
     fun rebuildNetwork() {
         _client = null
         _streamClient = null
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): LeakGalleryNetwork = SiteNetworkEntryPoint.get(applicationContext).leakGalleryNetwork()
     }
 }

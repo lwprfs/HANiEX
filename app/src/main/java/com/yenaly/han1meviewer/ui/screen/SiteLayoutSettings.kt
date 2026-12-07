@@ -250,7 +250,7 @@ object SiteSearchSettings {
             .map { it.label to it.value }
         SiteType.STRAWBERRY -> com.yenaly.han1meviewer.SitesHub.Strawberry.data.model.StrawberryOptions.sorts
             .map { it.label to it.value }
-        SiteType.MISSAV -> com.yenaly.han1meviewer.SitesHub.MissAV.common.MissAvOptions.sortOptions
+        SiteType.MISSAV -> com.yenaly.han1meviewer.SitesHub.MissAV.common.MissAvOptions.instance().sortOptions
             .map { it.name to it.searchKey }
         SiteType.ROUVIDEO -> com.yenaly.han1meviewer.SitesHub.RouVideo.common.RouVideoConstants.Sort.entries
             .map { applicationContext.getString(it.labelRes) to it.name }

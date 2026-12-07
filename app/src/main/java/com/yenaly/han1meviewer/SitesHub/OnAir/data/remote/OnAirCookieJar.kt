@@ -138,7 +138,7 @@ class OnAirCookieJar : CookieJar {
     private object OnAirNetworkSafe {
         fun baseHost(): String? =
             runCatching {
-                OnAirNetwork.baseUrl
+                OnAirNetwork.get().baseUrl
                     .substringAfter("://")
                     .substringBefore("/")
                     .substringBefore(":")

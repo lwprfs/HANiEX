@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.Strawberry.github
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
@@ -13,9 +17,9 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 import java.util.zip.ZipInputStream
 
-object GithubApi {
+@Singleton
+class GithubApi @Inject constructor() {
 
-    private const val API = "https://api.github.com"
     private val JSON = "application/json; charset=utf-8".toMediaType()
 
     private val client by lazy {
@@ -158,5 +162,12 @@ object GithubApi {
             JSONObject().put("sha", commit.getString("sha")), method = "PATCH",
         )
         commit.optString("html_url").ifBlank { "https://github.com/$owner/$repo/commit/${commit.getString("sha")}" }
+    }
+
+    companion object {
+        private const val API = "https://api.github.com"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): GithubApi = SiteObjectsEntryPoint.get(applicationContext).strawberryGithubApi()
     }
 }

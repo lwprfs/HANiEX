@@ -1,8 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.MissAV.data.local
-import android.content.Context
 import androidx.room.Database
 import androidx.room.RoomDatabase
-import com.yenaly.han1meviewer.di.DatabaseEntryPoint
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
@@ -30,7 +28,5 @@ abstract class MissAvDatabase : RoomDatabase() {
             }
         }
 
-        fun getInstance(context: Context): MissAvDatabase =
-            DatabaseEntryPoint.get(context).missAvDatabase()
     }
 }

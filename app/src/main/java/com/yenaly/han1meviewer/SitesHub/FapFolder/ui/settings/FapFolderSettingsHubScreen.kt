@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.FapFolder.ui.settings
 
+import com.yenaly.han1meviewer.SitesHub.FapFolder.ui.history.FapFolderHistoryViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.ui.component.SiteIconBadge
 import com.yenaly.han1meviewer.ui.component.SiteBackButton
 import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
@@ -82,6 +84,7 @@ fun FapFolderSettingsHubScreen(
     onOpenSaved: () -> Unit = {},
     isLoggedIn: Boolean = false,
 ) {
+    val historyRepo = hiltViewModel<FapFolderHistoryViewModel>().fapFolderHistoryRepo
     val scope = rememberCoroutineScope()
     var showClearHistoryDialog by remember { mutableStateOf(false) }
     var showClearSearchDialog by remember { mutableStateOf(false) }
@@ -233,7 +236,7 @@ fun FapFolderSettingsHubScreen(
                 TextButton(onClick = {
                     showClearHistoryDialog = false
                     scope.launch {
-                        runCatching { FapFolderHistoryRepo.get().deleteAll() }
+                        runCatching { historyRepo.deleteAll() }
                         GlobalToasts.show(
                             applicationContext.getString(R.string.fap_watch_history_cleared),
                             level = GlobalToasts.ToastLevel.SUCCESS,

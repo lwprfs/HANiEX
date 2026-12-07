@@ -90,11 +90,11 @@ fun FapFolderAccountScreen(
 
     LaunchedEffect(Unit) {
         loading = true
-        viewer = FapFolderAccountRepo.fetchViewer()
+        viewer = FapFolderAccountRepo.instance().fetchViewer()
         loading = false
     }
 
-    val loggedIn = viewer?.loggedIn == true || (viewer == null && FapFolderNetwork.hasAuthCookies())
+    val loggedIn = viewer?.loggedIn == true || (viewer == null && FapFolderNetwork.get().hasAuthCookies())
 
     Scaffold(
         topBar = {
@@ -191,7 +191,7 @@ fun FapFolderAccountScreen(
                                 if (signingOut) return@OutlinedButton
                                 signingOut = true
                                 scope.launch {
-                                    FapFolderAuthRepo.logout()
+                                    FapFolderAuthRepo.instance().logout()
                                     signingOut = false
                                     onLoggedOut()
                                 }

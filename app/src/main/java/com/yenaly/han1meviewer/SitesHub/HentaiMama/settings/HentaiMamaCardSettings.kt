@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.HentaiMama.settings
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
@@ -7,41 +11,17 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.core.content.edit
 import com.yenaly.han1meviewer.Preferences
 
-object HentaiMamaCardSettings {
+@Singleton
+class HentaiMamaCardSettings @Inject constructor() {
 
-    const val MIN_CARD_MULTIPLIER = 0.5f
-    const val MAX_CARD_MULTIPLIER = 10.0f
-    const val DEFAULT_CARD_MULTIPLIER = 1.46f
 
-    const val MIN_HEIGHT_MULTIPLIER = 0.5f
-    const val MAX_HEIGHT_MULTIPLIER = 10.0f
-    const val DEFAULT_HEIGHT_MULTIPLIER = 2.5f
 
-    const val MIN_WIDTH_MULTIPLIER = 0.5f
-    const val MAX_WIDTH_MULTIPLIER = 5.0f
-    const val DEFAULT_WIDTH_MULTIPLIER = 1.31f
 
-    const val DEFAULT_RECENT_CARD_MULTIPLIER = DEFAULT_CARD_MULTIPLIER
-    const val DEFAULT_RECENT_HEIGHT_MULTIPLIER = DEFAULT_HEIGHT_MULTIPLIER
-    const val DEFAULT_RECENT_WIDTH_MULTIPLIER = DEFAULT_WIDTH_MULTIPLIER
 
-    const val DEFAULT_UPCOMING_CARD_MULTIPLIER = DEFAULT_CARD_MULTIPLIER
-    const val DEFAULT_UPCOMING_HEIGHT_MULTIPLIER = DEFAULT_HEIGHT_MULTIPLIER
-    const val DEFAULT_UPCOMING_WIDTH_MULTIPLIER = DEFAULT_WIDTH_MULTIPLIER
 
-    private const val PREF_CARD_MULT = "hentaimama_card_count_multiplier"
-    private const val PREF_HEIGHT_MULT = "hentaimama_card_height_multiplier"
-    private const val PREF_WIDTH_MULT = "hentaimama_card_width_multiplier"
 
-    private const val PREF_RECENT_CARD_MULT = "hentaimama_recent_card_count_multiplier"
-    private const val PREF_RECENT_HEIGHT_MULT = "hentaimama_recent_card_height_multiplier"
-    private const val PREF_RECENT_WIDTH_MULT = "hentaimama_recent_card_width_multiplier"
 
-    private const val PREF_UPCOMING_CARD_MULT = "hentaimama_upcoming_card_count_multiplier"
-    private const val PREF_UPCOMING_HEIGHT_MULT = "hentaimama_upcoming_card_height_multiplier"
-    private const val PREF_UPCOMING_WIDTH_MULT = "hentaimama_upcoming_card_width_multiplier"
 
-    private const val BASE_HEIGHT_PER_WIDTH = 9f / 16f
 
     private val _cardMultiplier = mutableFloatStateOf(DEFAULT_CARD_MULTIPLIER)
     private val _heightMultiplier = mutableFloatStateOf(DEFAULT_HEIGHT_MULTIPLIER)
@@ -234,5 +214,36 @@ object HentaiMamaCardSettings {
         upcomingCardMultiplier = DEFAULT_UPCOMING_CARD_MULTIPLIER
         upcomingHeightMultiplier = DEFAULT_UPCOMING_HEIGHT_MULTIPLIER
         upcomingWidthMultiplier = DEFAULT_UPCOMING_WIDTH_MULTIPLIER
+    }
+
+    companion object {
+        const val MIN_CARD_MULTIPLIER = 0.5f
+        const val MAX_CARD_MULTIPLIER = 10.0f
+        const val DEFAULT_CARD_MULTIPLIER = 1.46f
+        const val MIN_HEIGHT_MULTIPLIER = 0.5f
+        const val MAX_HEIGHT_MULTIPLIER = 10.0f
+        const val DEFAULT_HEIGHT_MULTIPLIER = 2.5f
+        const val MIN_WIDTH_MULTIPLIER = 0.5f
+        const val MAX_WIDTH_MULTIPLIER = 5.0f
+        const val DEFAULT_WIDTH_MULTIPLIER = 1.31f
+        const val DEFAULT_RECENT_CARD_MULTIPLIER = DEFAULT_CARD_MULTIPLIER
+        const val DEFAULT_RECENT_HEIGHT_MULTIPLIER = DEFAULT_HEIGHT_MULTIPLIER
+        const val DEFAULT_RECENT_WIDTH_MULTIPLIER = DEFAULT_WIDTH_MULTIPLIER
+        const val DEFAULT_UPCOMING_CARD_MULTIPLIER = DEFAULT_CARD_MULTIPLIER
+        const val DEFAULT_UPCOMING_HEIGHT_MULTIPLIER = DEFAULT_HEIGHT_MULTIPLIER
+        const val DEFAULT_UPCOMING_WIDTH_MULTIPLIER = DEFAULT_WIDTH_MULTIPLIER
+        private const val PREF_CARD_MULT = "hentaimama_card_count_multiplier"
+        private const val PREF_HEIGHT_MULT = "hentaimama_card_height_multiplier"
+        private const val PREF_WIDTH_MULT = "hentaimama_card_width_multiplier"
+        private const val PREF_RECENT_CARD_MULT = "hentaimama_recent_card_count_multiplier"
+        private const val PREF_RECENT_HEIGHT_MULT = "hentaimama_recent_card_height_multiplier"
+        private const val PREF_RECENT_WIDTH_MULT = "hentaimama_recent_card_width_multiplier"
+        private const val PREF_UPCOMING_CARD_MULT = "hentaimama_upcoming_card_count_multiplier"
+        private const val PREF_UPCOMING_HEIGHT_MULT = "hentaimama_upcoming_card_height_multiplier"
+        private const val PREF_UPCOMING_WIDTH_MULT = "hentaimama_upcoming_card_width_multiplier"
+        private const val BASE_HEIGHT_PER_WIDTH = 9f / 16f
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): HentaiMamaCardSettings = SiteObjectsEntryPoint.get(applicationContext).hentaiMamaCardSettings()
     }
 }

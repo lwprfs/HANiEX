@@ -1,6 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Blinkgirl.ui.history
 
 import androidx.compose.runtime.Composable
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.yenaly.han1meviewer.SitesHub.Blinkgirl.common.BlinkgirlImageLoader
@@ -17,14 +18,15 @@ fun BlinkgirlHistoryScreen(
     onNavigateToAlbum: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    val entries = remember { BlinkgirlHistoryRepo.get().loadAll().map { list -> list.map { it.toEntry() } } }
+    val repo = hiltViewModel<BlinkgirlHistoryViewModel>().repo
+    val entries = remember { repo.loadAll().map { list -> list.map { it.toEntry() } } }
     SiteHistoryScreen(
         site = SiteType.BLINKGIRL,
         entries = entries,
         emptyHint = R.string.blinkgirl_no_history,
         imageLoader = { BlinkgirlImageLoader.get(it) },
-        onDeleteAll = { BlinkgirlHistoryRepo.get().deleteAll() },
-        onDelete = { BlinkgirlHistoryRepo.get().deleteByVideoCode(it) },
+        onDeleteAll = { repo.deleteAll() },
+        onDelete = { repo.deleteByVideoCode(it) },
         onNavigateToVideo = onNavigateToAlbum,
         onBack = onBack,
     )

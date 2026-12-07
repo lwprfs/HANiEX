@@ -33,7 +33,7 @@ class OnAirMirrorStatusViewModel @Inject constructor() : ViewModel() {
         if (statuses[host] is OnAirMirrorStatus.Checking) return
         viewModelScope.launch {
             statuses[host] = OnAirMirrorStatus.Checking(host)
-            statuses[host] = OnAirMirrorStatusRepo.check(host)
+            statuses[host] = OnAirMirrorStatusRepo.instance().check(host)
         }
     }
 
@@ -43,7 +43,7 @@ class OnAirMirrorStatusViewModel @Inject constructor() : ViewModel() {
         checkingAll = true
         bulkJob = viewModelScope.launch {
             try {
-                OnAirMirrorStatusRepo.checkAll(OnAirConstants.ONAIR_HOSTNAME.toList()) { result ->
+                OnAirMirrorStatusRepo.instance().checkAll(OnAirConstants.ONAIR_HOSTNAME.toList()) { result ->
                     statuses[result.host] = result
                 }
             } finally {
@@ -59,7 +59,7 @@ class OnAirMirrorStatusViewModel @Inject constructor() : ViewModel() {
         }
         if (idx < 0) return
         OnAirSitePreferences.setMirrorIndex(idx)
-        OnAirNetwork.rebuildNetwork()
+        OnAirNetwork.get().rebuildNetwork()
         statuses.clear()
         checkAll()
     }

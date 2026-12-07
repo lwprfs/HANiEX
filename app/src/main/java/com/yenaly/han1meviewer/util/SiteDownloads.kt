@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.util
 
+
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -178,7 +183,7 @@ object DownloadFolderRegistry {
     fun ensure(videoCode: String, title: String) {
         if (get(videoCode) != null) return
         val legacy = DownloadLayout.legacySegmentsFor(videoCode)
-        if (OfflineFs.find(com.yenaly.han1meviewer.util.applicationContext, legacy) != null) return
+        if (OfflineFs.instance().find(com.yenaly.han1meviewer.util.applicationContext, legacy) != null) return
         val wanted = DownloadLayout.newSegmentsFor(videoCode, title)
         val taken = prefs().all.filter { it.key != videoCode }.values.toSet()
         var candidate = wanted
@@ -192,8 +197,8 @@ object DownloadFolderRegistry {
 
 enum class FapOwnerKind { GROUP, PROFILE }
 
-object FapFolderImageLocation {
-    private const val KEY = "fapfolder_image_download_uri"
+@Singleton
+class FapFolderImageLocation @Inject constructor() {
 
     @Volatile
     var confirmedThisSession = false
@@ -230,6 +235,12 @@ object FapFolderImageLocation {
             ?: tree.lastPathSegment
             ?: tree.toString()
     }
+
+    companion object {
+        private const val KEY = "fapfolder_image_download_uri"
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): FapFolderImageLocation = SiteObjectsEntryPoint.get(applicationContext).fapFolderImageLocation()
+    }
 }
 
 enum class DownloadFailureKind { TOR, COOKIES, NETWORK, SERVER, STORAGE, EXPIRED, OTHER;
@@ -239,8 +250,8 @@ enum class DownloadFailureKind { TOR, COOKIES, NETWORK, SERVER, STORAGE, EXPIRED
 
 data class DownloadFailure(val kind: DownloadFailureKind, val message: String)
 
-object DownloadFailureStore {
-    private const val PREFS = "download_failures"
+@Singleton
+class DownloadFailureStore @Inject constructor() {
 
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -262,29 +273,36 @@ object DownloadFailureStore {
     fun clear(context: Context, videoCode: String) {
         prefs(context).edit().remove(videoCode).apply()
     }
+
+    companion object {
+    private const val PREFS = "download_failures"
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): DownloadFailureStore = SiteObjectsEntryPoint.get(applicationContext).downloadFailureStore()
+    }
 }
 
-object SiteDownloadClients {
+@Singleton
+class SiteDownloadClients @Inject constructor() {
 
     fun clientFor(videoCode: String): OkHttpClient =
         when (SiteCheckIn.siteOfDishCode(videoCode)) {
-            SiteType.ONAIR -> runCatching { OnAirNetwork.sharedOkHttpClient }
+            SiteType.ONAIR -> runCatching { OnAirNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
-            SiteType.STRAWBERRY -> runCatching { com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryNetwork.sharedOkHttpClient }
+            SiteType.STRAWBERRY -> runCatching { com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
-            SiteType.HENTAIMAMA -> runCatching { HentaiMamaNetwork.sharedOkHttpClient }
+            SiteType.HENTAIMAMA -> runCatching { HentaiMamaNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
-            SiteType.FAPFOLDER -> runCatching { FapFolderNetwork.playbackOkHttpClient }
+            SiteType.FAPFOLDER -> runCatching { FapFolderNetwork.get().playbackOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
-            SiteType.MISSAV -> runCatching { com.yenaly.han1meviewer.SitesHub.MissAV.data.remote.MissAvNetwork.downloadOkHttpClient }
+            SiteType.MISSAV -> runCatching { com.yenaly.han1meviewer.SitesHub.MissAV.data.remote.MissAvNetwork.get().downloadOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
             SiteType.SUPJAV -> runCatching { com.yenaly.han1meviewer.SitesHub.SupJav.data.remote.SupJavNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
 
-            SiteType.ROUVIDEO -> runCatching { com.yenaly.han1meviewer.SitesHub.RouVideo.data.remote.RouVideoNetwork.streamClient }
+            SiteType.ROUVIDEO -> runCatching { com.yenaly.han1meviewer.SitesHub.RouVideo.data.remote.RouVideoNetwork.get().streamClient }
                 .getOrDefault(ServiceCreator.downloadClient)
 
-            SiteType.XHAMSTER -> runCatching { com.yenaly.han1meviewer.SitesHub.XHamster.data.remote.XHamsterNetwork.streamClient }
+            SiteType.XHAMSTER -> runCatching { com.yenaly.han1meviewer.SitesHub.XHamster.data.remote.XHamsterNetwork.get().streamClient }
                 .getOrDefault(ServiceCreator.downloadClient)
 
             SiteType.BUONDUA -> runCatching { com.yenaly.han1meviewer.SitesHub.Buondua.data.remote.BuonduaNetwork.get().streamClient }
@@ -295,11 +313,11 @@ object SiteDownloadClients {
                 .getOrDefault(ServiceCreator.downloadClient)
             SiteType.COSPLAYBOOBS -> runCatching { com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.remote.CosplayboobsNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
-            SiteType.STRAWBERRYFIELDS -> runCatching { com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.remote.StrawberryFieldsNetwork.sharedOkHttpClient }
+            SiteType.STRAWBERRYFIELDS -> runCatching { com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.remote.StrawberryFieldsNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
             SiteType.COOMER -> runCatching { com.yenaly.han1meviewer.SitesHub.Coomer.data.remote.CoomerNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
-            SiteType.LEAKGALLERY -> runCatching { com.yenaly.han1meviewer.SitesHub.LeakGallery.data.remote.LeakGalleryNetwork.sharedOkHttpClient }
+            SiteType.LEAKGALLERY -> runCatching { com.yenaly.han1meviewer.SitesHub.LeakGallery.data.remote.LeakGalleryNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
             SiteType.COSER -> runCatching { com.yenaly.han1meviewer.SitesHub.Coser.data.remote.CoserNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
@@ -309,7 +327,7 @@ object SiteDownloadClients {
                 .getOrDefault(ServiceCreator.downloadClient)
             SiteType.HORNYSIMP -> runCatching { com.yenaly.han1meviewer.SitesHub.HornySimp.data.remote.HornySimpNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
-            SiteType.WUMAOBI -> runCatching { com.yenaly.han1meviewer.SitesHub.Wumaobi.data.remote.WumaobiNetwork.sharedOkHttpClient }
+            SiteType.WUMAOBI -> runCatching { com.yenaly.han1meviewer.SitesHub.Wumaobi.data.remote.WumaobiNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
             SiteType.XXXTUBE -> runCatching { com.yenaly.han1meviewer.SitesHub.XXXTube.data.remote.XXXTubeNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
@@ -342,17 +360,17 @@ object SiteDownloadClients {
                 )
             }
             SiteType.HENTAIMAMA -> {
-                val base = runCatching { HentaiMamaNetwork.baseUrl.trimEnd('/') }.getOrDefault("")
+                val base = runCatching { HentaiMamaNetwork.get().baseUrl.trimEnd('/') }.getOrDefault("")
                 if (base.isBlank()) emptyMap() else mapOf("Referer" to "$base/", "Origin" to base)
             }
             SiteType.ONAIR -> {
-                val base = runCatching { OnAirNetwork.baseUrl.trimEnd('/') }.getOrDefault("")
+                val base = runCatching { OnAirNetwork.get().baseUrl.trimEnd('/') }.getOrDefault("")
                 buildMap {
                     if (base.isNotBlank()) {
                         put("Referer", "$base/")
                         put("Origin", base)
                         val baseHost = runCatching { java.net.URI(base).host }.getOrNull()
-                        val cookie = runCatching { OnAirCookieManager.cookiesRaw }.getOrDefault("")
+                        val cookie = runCatching { OnAirCookieManager.instance().cookiesRaw }.getOrDefault("")
                         if (cookie.isNotBlank() && baseHost != null && baseHost == host) {
                             put("Cookie", cookie)
                         }
@@ -360,7 +378,7 @@ object SiteDownloadClients {
                 }
             }
             SiteType.STRAWBERRY -> {
-                val base = runCatching { com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryNetwork.baseUrl.trimEnd('/') }.getOrDefault("")
+                val base = runCatching { com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryNetwork.get().baseUrl.trimEnd('/') }.getOrDefault("")
                 if (base.isBlank()) emptyMap() else mapOf("Referer" to "$base/", "Origin" to base)
             }
             SiteType.FULLVIDEOS -> {
@@ -369,7 +387,7 @@ object SiteDownloadClients {
                 mapOf("Referer" to referer, "Origin" to referer.trimEnd('/'))
             }
             SiteType.WUMAOBI -> {
-                val referer = com.yenaly.han1meviewer.SitesHub.Wumaobi.data.remote.WumaobiNetwork
+                val referer = com.yenaly.han1meviewer.SitesHub.Wumaobi.data.remote.WumaobiNetwork.get()
                     .streamRefererFor(SiteCheckIn.rawCodeOfDishCode(videoCode))
                 mapOf("Referer" to referer, "Origin" to referer.trimEnd('/'))
             }
@@ -449,7 +467,7 @@ object SiteDownloadClients {
                 )
             }
             SiteType.STRAWBERRYFIELDS -> {
-                val referer = com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.remote.StrawberryFieldsNetwork
+                val referer = com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.remote.StrawberryFieldsNetwork.get()
                     .streamRefererFor(SiteCheckIn.rawCodeOfDishCode(videoCode))
                 mapOf(
                     "Referer" to referer,
@@ -465,7 +483,7 @@ object SiteDownloadClients {
                 )
             }
             SiteType.LEAKGALLERY -> {
-                val referer = com.yenaly.han1meviewer.SitesHub.LeakGallery.data.remote.LeakGalleryNetwork
+                val referer = com.yenaly.han1meviewer.SitesHub.LeakGallery.data.remote.LeakGalleryNetwork.get()
                     .streamRefererFor(SiteCheckIn.rawCodeOfDishCode(videoCode))
                 mapOf(
                     "Referer" to referer,
@@ -493,13 +511,19 @@ object SiteDownloadClients {
         headersFor(videoCode, url).forEach { (k, v) -> header(k, v) }
         return this
     }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): SiteDownloadClients = SiteObjectsEntryPoint.get(applicationContext).siteDownloadClients()
+    }
 }
 
-object SiteImageSaver {
+@Singleton
+class SiteImageSaver @Inject constructor() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    fun isDownloadPermissionGranted(context: Context): Boolean = OfflineFs.isReady(context)
+    fun isDownloadPermissionGranted(context: Context): Boolean = OfflineFs.instance().isReady(context)
 
     sealed interface SaveResult {
         data class Saved(val count: Int, val skipped: Int, val failed: Int) : SaveResult
@@ -518,7 +542,7 @@ object SiteImageSaver {
         url: String,
         segments: List<String>,
         baseName: String,
-        client: OkHttpClient = FapFolderNetwork.sharedOkHttpClient,
+        client: OkHttpClient = FapFolderNetwork.get().sharedOkHttpClient,
         headers: Map<String, String> = fapHeaders(),
         title: String? = null,
         sourceUrl: String? = null,
@@ -532,7 +556,7 @@ object SiteImageSaver {
         urls: List<String>,
         segments: List<String>,
         baseName: String,
-        client: OkHttpClient = FapFolderNetwork.sharedOkHttpClient,
+        client: OkHttpClient = FapFolderNetwork.get().sharedOkHttpClient,
         headers: Map<String, String> = fapHeaders(),
         onProgress: ((done: Int, total: Int) -> Unit)?,
         title: String? = null,
@@ -541,8 +565,8 @@ object SiteImageSaver {
         if (!isDownloadPermissionGranted(context)) {
             return SaveResult.Error("Choose a download folder first.")
         }
-        val layout = OfflineDownloads.layoutFor(segments, baseName)
-        val outcome = OfflineDownloads.enqueue(
+        val layout = OfflineDownloads.instance().layoutFor(segments, baseName)
+        val outcome = OfflineDownloads.instance().enqueue(
             OfflineDownloads.Request(
                 kind = OfflineKind.PHOTOS,
                 siteFolder = layout.siteFolder,
@@ -564,7 +588,7 @@ object SiteImageSaver {
         urls: List<String>,
         segments: List<String>,
         baseName: String,
-        client: OkHttpClient = FapFolderNetwork.sharedOkHttpClient,
+        client: OkHttpClient = FapFolderNetwork.get().sharedOkHttpClient,
         headers: Map<String, String> = fapHeaders(),
         onResult: (SaveResult) -> Unit,
     ) {
@@ -599,7 +623,7 @@ object SiteImageSaver {
             return Result.failure(IOException("Choose a download folder first."))
         }
         val folder = DownloadLayout.sanitize(creator, "Unknown")
-        val outcome = OfflineDownloads.enqueue(
+        val outcome = OfflineDownloads.instance().enqueue(
             OfflineDownloads.Request(
                 kind = OfflineKind.SHORTS,
                 siteFolder = DownloadLayout.siteFolderName(site) ?: "Hanime",
@@ -628,4 +652,9 @@ object SiteImageSaver {
         "Referer" to FapFolderConstants.HEADER_REFERER,
         "User-Agent" to FapFolderConstants.USER_AGENT_FAPFOLDER,
     )
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): SiteImageSaver = SiteObjectsEntryPoint.get(applicationContext).siteImageSaver()
+    }
 }

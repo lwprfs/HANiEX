@@ -260,7 +260,7 @@ internal fun XHamsterReportDialog(
                 android.widget.Toast.makeText(context, copied, android.widget.Toast.LENGTH_LONG).show()
                 runCatching {
                     context.startActivity(
-                        Intent(Intent.ACTION_VIEW, Uri.parse(XHamsterUserRepo.reportUrl()))
+                        Intent(Intent.ACTION_VIEW, Uri.parse(XHamsterUserRepo.instance().reportUrl()))
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                     )
                 }

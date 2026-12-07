@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.worker
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.NetworkRepo
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaPlaylistRepo
@@ -11,9 +15,8 @@ import com.yenaly.han1meviewer.logic.state.PageLoadingState
 import com.yenaly.han1meviewer.logic.state.VideoLoadingState
 import kotlinx.coroutines.flow.first
 
-object PlaylistSources {
-
-    private const val MAX_PAGES = 200
+@Singleton
+class PlaylistSources @Inject constructor() {
 
     fun itemsOf(site: SiteType, videos: List<HanimeInfo>): List<PlaylistDownloader.Item> =
         videos.map { PlaylistDownloader.Item(site, it.videoCode, it.title, it.coverUrl) }
@@ -35,7 +38,7 @@ object PlaylistSources {
     suspend fun hentaiMama(playlistId: String): List<PlaylistDownloader.Item> {
         val all = LinkedHashMap<String, PlaylistDownloader.Item>()
         for (page in 1..MAX_PAGES) {
-            val state = HentaiMamaPlaylistRepo.getPlaylistDetail(playlistId, page)
+            val state = HentaiMamaPlaylistRepo.instance().getPlaylistDetail(playlistId, page)
                 .first { it !is VideoLoadingState.Loading }
             if (state is VideoLoadingState.Error) throw state.throwable
             val data = (state as? VideoLoadingState.Success)?.info ?: break
@@ -60,7 +63,7 @@ object PlaylistSources {
     suspend fun missAv(key: String): List<PlaylistDownloader.Item> {
         val all = LinkedHashMap<String, HanimeInfo>()
         for (page in 1..MAX_PAGES) {
-            val result = MissAvAccountRepo.playlistVideos(key, page)
+            val result = MissAvAccountRepo.instance().playlistVideos(key, page)
             val before = all.size
             result.items.forEach { all.getOrPut(it.videoCode) { it } }
             if (all.size == before || !result.hasNext) break
@@ -73,11 +76,17 @@ object PlaylistSources {
         var next: String? = url
         var pages = 0
         while (next != null && pages++ < MAX_PAGES) {
-            val result = XHamsterUserRepo.myVideos(next, kind).getOrThrow()
+            val result = XHamsterUserRepo.instance().myVideos(next, kind).getOrThrow()
             val before = all.size
             result.items.forEach { all.getOrPut(it.videoCode) { it } }
             next = result.nextUrl?.takeIf { all.size > before }
         }
         return itemsOf(SiteType.XHAMSTER, all.values.toList())
+    }
+
+    companion object {
+        private const val MAX_PAGES = 200
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): PlaylistSources = SiteObjectsEntryPoint.get(applicationContext).playlistSources()
     }
 }

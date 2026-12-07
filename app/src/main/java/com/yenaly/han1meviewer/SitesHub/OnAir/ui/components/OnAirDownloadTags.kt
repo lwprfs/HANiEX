@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.OnAir.ui.components
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
@@ -16,7 +20,8 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-object OnAirDownloadTags {
+@Singleton
+class OnAirDownloadTags @Inject constructor() {
 
     enum class Tag { DOWNLOADED, DOWNLOADING }
 
@@ -48,10 +53,15 @@ object OnAirDownloadTags {
             }.catch { }.collect { _tags.value = it }
         }
     }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): OnAirDownloadTags = SiteObjectsEntryPoint.get(applicationContext).onAirDownloadTags()
+    }
 }
 
 @Composable
 fun rememberOnAirDownloadTags(): State<Map<String, OnAirDownloadTags.Tag>> {
-    OnAirDownloadTags.start()
-    return OnAirDownloadTags.tags.collectAsState()
+    OnAirDownloadTags.instance().start()
+    return OnAirDownloadTags.instance().tags.collectAsState()
 }

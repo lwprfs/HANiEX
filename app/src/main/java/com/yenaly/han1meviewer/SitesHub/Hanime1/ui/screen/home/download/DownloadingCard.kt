@@ -254,7 +254,7 @@ fun DownloadingItemCard(
                 var waiting by remember { mutableStateOf<String?>(null) }
                 LaunchedEffect(item.videoCode) {
                     while (true) {
-                        waiting = DownloadSchedule.waitingText(context)
+                        waiting = DownloadSchedule.instance().waitingText(context)
                         delay(5_000L)
                     }
                 }
@@ -301,7 +301,7 @@ private fun DownloadFailurePanel(item: HanimeDownloadEntity) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var failure by remember(item.videoCode) {
-        mutableStateOf<DownloadFailure?>(DownloadFailureStore.get(context, item.videoCode))
+        mutableStateOf<DownloadFailure?>(DownloadFailureStore.instance().get(context, item.videoCode))
     }
     var retry by remember(item.videoCode) {
         mutableStateOf(DownloadRetry.get(context, item.videoCode))
@@ -309,7 +309,7 @@ private fun DownloadFailurePanel(item: HanimeDownloadEntity) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(item.videoCode) {
         while (true) {
-            failure = DownloadFailureStore.get(context, item.videoCode)
+            failure = DownloadFailureStore.instance().get(context, item.videoCode)
             retry = DownloadRetry.get(context, item.videoCode)
             now = System.currentTimeMillis()
             delay(1_000L)
@@ -364,7 +364,7 @@ private fun DownloadFailurePanel(item: HanimeDownloadEntity) {
                     Text(stringResource(R.string.retry_now))
                 }
                 OutlinedButton(onClick = {
-                    DownloadFailureStore.clear(context, item.videoCode)
+                    DownloadFailureStore.instance().clear(context, item.videoCode)
                     HanimeDownloadManagerV2.addTask(
                         HanimeDownloadWorker.Args.fromEntity(item),
                         redownload = true,
@@ -378,10 +378,10 @@ private fun DownloadFailurePanel(item: HanimeDownloadEntity) {
                             scope.launch {
                                 val (connected, isTorExit, message) =
                                     if (torSite == SiteType.STRAWBERRY) {
-                                        val s = StrawberryTorChecker.check()
+                                        val s = StrawberryTorChecker.instance().check()
                                         Triple(s.connected, s.isTorExit, s.message)
                                     } else {
-                                        val s = OnAirTorChecker.check()
+                                        val s = OnAirTorChecker.instance().check()
                                         Triple(s.connected, s.isTorExit, s.message)
                                     }
                                 checking = false

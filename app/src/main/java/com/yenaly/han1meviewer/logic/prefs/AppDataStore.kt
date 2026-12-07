@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.logic.prefs
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
@@ -23,10 +27,8 @@ import kotlinx.serialization.json.Json
 import java.io.InputStream
 import java.io.OutputStream
 
-object AppDataStore {
-
-    private const val TAG = "AppDataStore"
-    private const val FILE_NAME = "legacy_prefs_mirror.json"
+@Singleton
+class AppDataStore @Inject constructor() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -110,6 +112,13 @@ object AppDataStore {
                 Log.w(TAG, "Mirroring preference change failed", e)
             }
         }
+    }
+
+    companion object {
+        private const val TAG = "AppDataStore"
+        private const val FILE_NAME = "legacy_prefs_mirror.json"
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): AppDataStore = SiteObjectsEntryPoint.get(applicationContext).appDataStore()
     }
 }
 

@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.FullVideos.data.remote
 
+
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.FullVideos.common.FullVideosConstants
 import com.yenaly.han1meviewer.SitesHub.FullVideos.data.model.FullVideosDetail
 import com.yenaly.han1meviewer.SitesHub.FullVideos.data.model.FullVideosEntityPage
@@ -10,10 +15,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.io.IOException
 
-object FullVideosRepo {
+@Singleton
+class FullVideosRepo @Inject constructor() {
 
     private val RETRYABLE_CODES = setOf(408, 425, 429, 500, 502, 503, 504, 520, 521, 522, 523, 524)
-    private const val MAX_ATTEMPTS = 3
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
         var last: IOException = IOException("Request failed")
@@ -72,5 +77,11 @@ object FullVideosRepo {
                 ?: FullVideosParser.parseDetail(fetchHtml(url), code)
                 ?: throw IOException("Could not read video page")
         }
+    }
+
+    companion object {
+    private const val MAX_ATTEMPTS = 3
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): FullVideosRepo = SiteObjectsEntryPoint.get(applicationContext).fullVideosRepo()
     }
 }

@@ -71,7 +71,7 @@ fun SiteHistoryScreen(
                         IconButton(onClick = {
                             scope.launch {
                                 onDeleteAll()
-                                if (site != null) LocalWatchStore.clear(site)
+                                if (site != null) LocalWatchStore.instance().clear(site)
                             }
                         }) {
                             Icon(Icons.Default.DeleteSweep, contentDescription = null)
@@ -112,7 +112,7 @@ fun SiteHistoryScreen(
                         onDelete = {
                             scope.launch {
                                 onDelete(entry.videoCode)
-                                if (site != null) LocalWatchStore.forget(SiteCheckIn.dishCode(site, entry.videoCode))
+                                if (site != null) LocalWatchStore.instance().forget(SiteCheckIn.dishCode(site, entry.videoCode))
                             }
                         },
                         progress = entry.progress,

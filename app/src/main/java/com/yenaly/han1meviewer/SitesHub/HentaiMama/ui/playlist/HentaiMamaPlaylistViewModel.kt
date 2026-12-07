@@ -94,7 +94,7 @@ class HentaiMamaPlaylistViewModel @Inject constructor(@ApplicationContext privat
     private suspend fun collectIndexPage(page: Int, replace: Boolean) {
         val sortKey = _indexState.value.sortKey
         try {
-            HentaiMamaPlaylistRepo.getPlaylistsIndex(page, sortKey).collect { state ->
+            HentaiMamaPlaylistRepo.instance().getPlaylistsIndex(page, sortKey).collect { state ->
                 if (!viewModelScope.isActive) return@collect
                 when (state) {
                     is PageLoadingState.Loading -> Unit
@@ -171,7 +171,7 @@ class HentaiMamaPlaylistViewModel @Inject constructor(@ApplicationContext privat
 
     private suspend fun collectDetailPage(id: String, page: Int, replace: Boolean) {
         try {
-            HentaiMamaPlaylistRepo.getPlaylistDetail(id, page).collect { state ->
+            HentaiMamaPlaylistRepo.instance().getPlaylistDetail(id, page).collect { state ->
                 if (!viewModelScope.isActive) return@collect
                 when (state) {
                     is VideoLoadingState.Loading -> Unit

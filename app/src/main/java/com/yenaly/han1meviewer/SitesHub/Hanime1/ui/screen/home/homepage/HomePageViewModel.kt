@@ -163,7 +163,7 @@ class HomePageViewModel @Inject constructor(): ViewModel() {
     fun deleteWatchHistory(history: WatchHistoryEntity) {
         viewModelScope.launch(Dispatchers.IO) {
             DatabaseRepo.WatchHistory.delete(history)
-            LocalWatchStore.forget(history.videoCode)
+            LocalWatchStore.instance().forget(history.videoCode)
             Log.d("delete_watch_hty", "DONE!")
         }
     }
@@ -171,7 +171,7 @@ class HomePageViewModel @Inject constructor(): ViewModel() {
     fun deleteAllWatchHistories() {
         viewModelScope.launch(Dispatchers.IO) {
             DatabaseRepo.WatchHistory.deleteAll()
-            LocalWatchStore.clear(com.yenaly.han1meviewer.SiteType.HANIME)
+            LocalWatchStore.instance().clear(com.yenaly.han1meviewer.SiteType.HANIME)
             Log.d("del_all_watch_hty", "DONE!")
         }
     }

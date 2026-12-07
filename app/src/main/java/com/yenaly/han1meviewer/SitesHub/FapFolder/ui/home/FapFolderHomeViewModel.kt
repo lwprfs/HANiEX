@@ -234,7 +234,7 @@ class FapFolderHomeViewModel @Inject constructor(@ApplicationContext private val
                 time = currentTime(state),
             )
 
-            FapFolderNetworkRepo.loadMore(request).collect { pageState ->
+            FapFolderNetworkRepo.instance().loadMore(request).collect { pageState ->
                 when (pageState) {
                     is PageLoadingState.Loading -> Unit
                     is PageLoadingState.Success -> {
@@ -312,9 +312,9 @@ class FapFolderHomeViewModel @Inject constructor(@ApplicationContext private val
             return
         }
         val flow = when (tab) {
-            FapFolderHomeTab.MY_FEED -> FapFolderNetworkRepo.getHomePageWithExtras()
-            FapFolderHomeTab.HOT -> FapFolderNetworkRepo.getHotPageWithExtras()
-            FapFolderHomeTab.DISCOVER -> FapFolderNetworkRepo.getDiscoverPageWithExtras()
+            FapFolderHomeTab.MY_FEED -> FapFolderNetworkRepo.instance().getHomePageWithExtras()
+            FapFolderHomeTab.HOT -> FapFolderNetworkRepo.instance().getHotPageWithExtras()
+            FapFolderHomeTab.DISCOVER -> FapFolderNetworkRepo.instance().getDiscoverPageWithExtras()
         }
 
         flow.collect { state ->
@@ -380,7 +380,7 @@ class FapFolderHomeViewModel @Inject constructor(@ApplicationContext private val
             premfeed = FapFolderConstants.PREMFEED_OFF,
             time = range.time,
         )
-        FapFolderNetworkRepo.loadMore(request).collect { pageState ->
+        FapFolderNetworkRepo.instance().loadMore(request).collect { pageState ->
             when (pageState) {
                 is PageLoadingState.Loading -> Unit
                 is PageLoadingState.Success -> {

@@ -1,18 +1,26 @@
 package com.yenaly.han1meviewer.SitesHub.XHamster.data.remote
 
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteNetworkEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+import android.content.Context
 import com.yenaly.han1meviewer.SitesHub.XHamster.cloudflare.XHamsterCloudflareInterceptor
 import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterConstants
 import com.yenaly.han1meviewer.logic.network.HDns
 import com.yenaly.han1meviewer.logic.network.HProxySelector
 import com.yenaly.han1meviewer.logic.network.interceptor.UrlLoggingInterceptor
 import com.yenaly.han1meviewer.logic.network.interceptor.UserAgentInterceptor
-import com.yenaly.han1meviewer.util.applicationContext
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import java.util.concurrent.TimeUnit
 
-object XHamsterNetwork {
+@Singleton
+class XHamsterNetwork @Inject constructor(
+    @ApplicationContext private val context: Context,
+) {
 
     @Volatile
     private var _service: XHamsterService? = null
@@ -77,7 +85,7 @@ object XHamsterNetwork {
             .addInterceptor(siteReferer)
             .addInterceptor(UrlLoggingInterceptor())
             .cookieJar(getOrCreateCookieJar())
-            .addInterceptor(XHamsterCloudflareInterceptor(applicationContext))
+            .addInterceptor(XHamsterCloudflareInterceptor(context))
             .dns(HDns())
             .proxySelector(HProxySelector())
             .build()
@@ -115,5 +123,10 @@ object XHamsterNetwork {
         _service = null
         _client = null
         _streamClient = null
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): XHamsterNetwork = SiteNetworkEntryPoint.get(applicationContext).xHamsterNetwork()
     }
 }

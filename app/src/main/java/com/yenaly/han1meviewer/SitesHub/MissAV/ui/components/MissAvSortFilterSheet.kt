@@ -48,8 +48,8 @@ import com.yenaly.han1meviewer.R
 fun MissAvSortFilterSheet(
     initialSort: String?,
     initialFilter: String?,
-    sortOptions: List<MissAvTag> = MissAvOptions.sortOptions,
-    filterOptions: List<MissAvTag> = MissAvOptions.filterOptions,
+    sortOptions: List<MissAvTag> = MissAvOptions.instance().sortOptions,
+    filterOptions: List<MissAvTag> = MissAvOptions.instance().filterOptions,
     onDismiss: () -> Unit,
     onApply: (sort: String?, filter: String?) -> Unit,
     onReset: () -> Unit,

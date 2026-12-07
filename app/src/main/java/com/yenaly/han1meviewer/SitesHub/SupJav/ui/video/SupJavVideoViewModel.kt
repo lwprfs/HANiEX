@@ -141,7 +141,7 @@ class SupJavVideoViewModel @Inject constructor() : ViewModel() {
             for (i in order) {
                 val server = detail.servers[i]
                 _selectedServer.value = i
-                val streams = runCatching { SupJavStreamResolver.resolve(server) }
+                val streams = runCatching { SupJavStreamResolver.instance().resolve(server) }
                     .onFailure { Log.e(TAG, "resolve ${server.name} failed", it) }
                     .getOrDefault(emptyList())
                 val stream = streams.firstOrNull() ?: continue

@@ -2,8 +2,6 @@ package com.yenaly.han1meviewer.SitesHub.MissAV.data.repository
 
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.local.MissAvHistoryDao
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.local.MissAvHistoryEntity
-import com.yenaly.han1meviewer.di.SiteRepoEntryPoint
-import com.yenaly.han1meviewer.util.applicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.sync.Mutex
@@ -94,26 +92,5 @@ class MissAvHistoryRepo @Inject constructor(
             }
             dao.insertOrUpdate(history)
         }
-    }
-
-    /**
-     * Legacy static access for code that cannot be constructor-injected yet (the
-     * `LocalWatchRecorder` object). Remove once that caller injects [MissAvHistoryRepo].
-     */
-    companion object {
-        fun get(): MissAvHistoryRepo =
-            SiteRepoEntryPoint.get(applicationContext).missAvHistoryRepo()
-
-        suspend fun upsertWatchProgress(
-            videoCode: String,
-            title: String,
-            coverUrl: String,
-            currentPosition: Long,
-            totalDuration: Long,
-            isPlaying: Boolean,
-            wasPlayed: Boolean,
-        ) = get().upsertWatchProgress(
-            videoCode, title, coverUrl, currentPosition, totalDuration, isPlaying, wasPlayed,
-        )
     }
 }

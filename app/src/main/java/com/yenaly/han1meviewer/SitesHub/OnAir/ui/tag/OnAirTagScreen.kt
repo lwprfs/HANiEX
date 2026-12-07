@@ -73,7 +73,7 @@ fun OnAirTagScreen(
         isLoadingMore = true
         if (replace) state = PageLoadingState.Loading
         scope.launch {
-            OnAirNetworkRepo.getTagPage(
+            OnAirNetworkRepo.instance().getTagPage(
                 tagName = tagName,
                 page = page,
                 query = null,

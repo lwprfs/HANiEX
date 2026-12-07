@@ -55,7 +55,6 @@ fun String.toSearchOptionSet(): Set<SearchOption> =
 class DatabaseRepo @Inject constructor(
     @ApplicationContext context: Context,
     preferences: Preferences,
-    siteCheckIn: SiteCheckIn,
     hKeyframeDao: HKeyframeDao,
     searchHistoryDao: SearchHistoryDao,
     advancedSearchDao: HanimeAdvancedSearchHistoryDao,
@@ -69,7 +68,7 @@ class DatabaseRepo @Inject constructor(
     val advancedSearch = AdvancedSearchRepo(advancedSearchDao)
     val watchHistory = WatchHistoryRepo(watchHistoryDao)
     val hanimeDownload = HanimeDownloadRepo(
-        preferences, siteCheckIn, hanimeDownloadDao, downloadGroupDao,
+        preferences, hanimeDownloadDao, downloadGroupDao,
     )
 
     class HKeyframeRepo(
@@ -255,12 +254,14 @@ class DatabaseRepo @Inject constructor(
 
     class HanimeDownloadRepo(
         private val preferences: Preferences,
-        private val siteCheckIn: SiteCheckIn,
         private val hanimeDownloadDao: HanimeDownloadDao,
         private val downloadGroupDao: DownloadGroupDao,
     ) {
         fun loadAllDownloadingHanime() =
             hanimeDownloadDao.loadAllDownloadingHanime()
+
+        suspend fun loadAllDownloadingHanimeOnce() =
+            hanimeDownloadDao.loadAllDownloadingHanimeOnce()
 
         fun loadAllDownloadedHanime(
             sortedBy: HanimeDownloadEntity.SortedBy,
@@ -388,7 +389,7 @@ class DatabaseRepo @Inject constructor(
         }
 
         fun siteOfVideoCode(videoCode: String): SiteType =
-            siteCheckIn.siteOfDishCode(videoCode) ?: SiteType.HANIME
+            SiteCheckIn.siteOfDishCode(videoCode) ?: SiteType.HANIME
 
         suspend fun siteGroupId(site: SiteType): Int = siteGroupMutex.withLock {
             val key = SITE_GROUP_ID_PREFIX + (if (site == SiteType.JAVCHU) SiteType.HANIME else site).name

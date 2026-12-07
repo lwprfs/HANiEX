@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.FuckingSession.data.remote
 
+
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.common.FuckingSessionConstants
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.data.model.FuckingSessionDetail
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.data.model.FuckingSessionListPage
@@ -8,7 +13,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
 
-object FuckingSessionRepo {
+@Singleton
+class FuckingSessionRepo @Inject constructor() {
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
         val response = FuckingSessionNetwork.get().service.get(url)
@@ -35,11 +41,16 @@ object FuckingSessionRepo {
                 ?: throw IOException("Could not read video page")
         }
         val sources = withContext(Dispatchers.IO) {
-            FuckingSessionStreamResolver.resolve(parsed.embeds, parsed.pageUrl)
+            FuckingSessionStreamResolver.instance().resolve(parsed.embeds, parsed.pageUrl)
         }
         sources.firstOrNull()?.referer?.takeIf { it.isNotBlank() }?.let {
             FuckingSessionNetwork.get().rememberStreamReferer(code, it)
         }
         parsed.copy(sources = sources)
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): FuckingSessionRepo = SiteObjectsEntryPoint.get(applicationContext).fuckingSessionRepo()
     }
 }

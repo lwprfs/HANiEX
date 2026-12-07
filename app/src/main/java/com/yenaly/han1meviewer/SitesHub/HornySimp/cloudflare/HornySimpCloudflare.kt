@@ -38,14 +38,23 @@ class HornySimpCloudflareInterceptor(
     context = context,
     tag = "HSimpCloudflareInterceptor",
     cookieStore = HornySimpCloudflareCookieManager.get(),
-    manager = HornySimpCloudflareManager,
+    manager = HornySimpCloudflareManager.get(),
     hostnames = { HornySimpConstants.HOSTNAME },
     baseUrls = { listOf(HornySimpConstants.BASE_URL) },
 )
 
-object HornySimpCloudflareManager : CloudflareVerificationManager(
+@Singleton
+class HornySimpCloudflareManager @Inject constructor(
+    cookieStore: HornySimpCloudflareCookieManager,
+) : CloudflareVerificationManager(
     tag = "HSimpCloudflareManager",
-    cookieStore = HornySimpCloudflareCookieManager.get(),
+    cookieStore = cookieStore,
     activityClass = HornySimpCloudflareActivity::class.java,
     baseUrl = { HornySimpConstants.BASE_URL },
-)
+) {
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): HornySimpCloudflareManager = SiteNetworkEntryPoint.get(applicationContext).hornySimpCloudflareManager()
+    }
+}

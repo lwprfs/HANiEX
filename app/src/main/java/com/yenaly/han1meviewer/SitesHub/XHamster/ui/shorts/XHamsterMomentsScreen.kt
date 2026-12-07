@@ -57,7 +57,7 @@ fun XHamsterMomentsScreen(
     val context = LocalContext.current
     val imageLoader = XHamsterImageLoader.get(context)
     val scope = rememberCoroutineScope()
-    val epoch by XHamsterSession.epoch.collectAsStateWithLifecycle()
+    val epoch by XHamsterSession.instance().epoch.collectAsStateWithLifecycle()
     val isGifs = kind == XHamsterMomentsRepo.Feed.GIFS
 
     var rangeKey by rememberSaveable { mutableStateOf("alltime") }
@@ -76,8 +76,8 @@ fun XHamsterMomentsScreen(
     LaunchedEffect(kind, rangeKey, reload, epoch) {
         loading = true
         error = null
-        chainId = XHamsterMomentsRepo.newChainId()
-        XHamsterMomentsRepo.feed(kind, 1, rangeKey, chainId)
+        chainId = XHamsterMomentsRepo.instance().newChainId()
+        XHamsterMomentsRepo.instance().feed(kind, 1, rangeKey, chainId)
             .onSuccess { result ->
                 items = result.items.map { it.first.toSiteShort(isGifs) }.distinctBy { it.id }
                 metas.clear()
@@ -102,7 +102,7 @@ fun XHamsterMomentsScreen(
 
             while (tries < 3) {
                 tries++
-                val result = XHamsterMomentsRepo.feed(
+                val result = XHamsterMomentsRepo.instance().feed(
                     kind, nextPage, rangeKey, chainId,
                     currentChain = items.mapNotNull { it.id.toLongOrNull() },
                 ).getOrNull()

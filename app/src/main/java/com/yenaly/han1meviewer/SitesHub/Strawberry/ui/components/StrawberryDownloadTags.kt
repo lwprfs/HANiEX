@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.Strawberry.ui.components
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
@@ -16,7 +20,8 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-object StrawberryDownloadTags {
+@Singleton
+class StrawberryDownloadTags @Inject constructor() {
 
     enum class Tag { DOWNLOADED, DOWNLOADING }
 
@@ -48,10 +53,15 @@ object StrawberryDownloadTags {
             }.catch { }.collect { _tags.value = it }
         }
     }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): StrawberryDownloadTags = SiteObjectsEntryPoint.get(applicationContext).strawberryDownloadTags()
+    }
 }
 
 @Composable
 fun rememberStrawberryDownloadTags(): State<Map<String, StrawberryDownloadTags.Tag>> {
-    StrawberryDownloadTags.start()
-    return StrawberryDownloadTags.tags.collectAsState()
+    StrawberryDownloadTags.instance().start()
+    return StrawberryDownloadTags.instance().tags.collectAsState()
 }

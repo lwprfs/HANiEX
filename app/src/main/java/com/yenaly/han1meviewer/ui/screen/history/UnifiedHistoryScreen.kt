@@ -611,7 +611,7 @@ class UnifiedHistoryViewModel @Inject constructor(
                         it.lastPosition >= it.totalDuration - 3_000L,
             )
         }).sortedByDescending { it.watchDate }
-    }.combine(LocalWatchStore.entries) { base, local ->
+    }.combine(LocalWatchStore.instance().entries) { base, local ->
         mergeHistory(base, local)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -629,7 +629,7 @@ class UnifiedHistoryViewModel @Inject constructor(
     )
 
     fun delete(item: UnifiedHistoryItem) {
-        LocalWatchStore.forget(SiteCheckIn.dishCode(item.site, item.code))
+        LocalWatchStore.instance().forget(SiteCheckIn.dishCode(item.site, item.code))
         viewModelScope.launch {
             runCatching {
                 when (item.site) {
@@ -673,7 +673,7 @@ class UnifiedHistoryViewModel @Inject constructor(
     }
 
     fun clear(site: SiteType?) {
-        LocalWatchStore.clear(site)
+        LocalWatchStore.instance().clear(site)
         viewModelScope.launch {
             runCatching {
                 if (site == null || site == SiteType.HANIME) DatabaseRepo.WatchHistory.deleteAll()
@@ -779,7 +779,7 @@ private val filterSites = listOf(
 
 private fun siteBadge(site: SiteType): String = when (site) {
     SiteType.HANIME, SiteType.JAVCHU -> "Hanime / Javchu"
-    else -> CrossSiteNavigator.siteLabel(site)
+    else -> CrossSiteNavigator.instance().siteLabel(site)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -794,7 +794,7 @@ fun UnifiedHistoryScreen(
     var itemToDelete by remember { mutableStateOf<UnifiedHistoryItem?>(null) }
     var showClearConfirm by remember { mutableStateOf(false) }
     var openChoice by remember { mutableStateOf<Pair<UnifiedHistoryItem, String>?>(null) }
-    val downloads by LocalDownloadedCodes.refs.collectAsStateWithLifecycle()
+    val downloads by LocalDownloadedCodes.instance().refs.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val appContext = LocalContext.current
 
@@ -880,7 +880,7 @@ fun UnifiedHistoryScreen(
                                 } else {
 
                                     scope.launch {
-                                        if (DownloadedVideoCheck.exists(appContext, downloaded.videoUri)) {
+                                        if (DownloadedVideoCheck.instance().exists(appContext, downloaded.videoUri)) {
                                             openChoice = item to downloaded.videoUri
                                         } else {
                                             activity.requestCrossSiteOpen(item.toRequest())

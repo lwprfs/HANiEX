@@ -1,11 +1,14 @@
 package com.yenaly.han1meviewer.util.offline
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import androidx.core.content.edit
 import com.yenaly.han1meviewer.HJson
 import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.logic.SiteCheckIn
-import com.yenaly.han1meviewer.logic.dao.DownloadDatabase
 import com.yenaly.han1meviewer.logic.entity.download.FinishedDownloadRef
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -19,6 +22,8 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.serialization.Serializable
+import com.yenaly.han1meviewer.logic.dao.download.HanimeDownloadDao
+import dagger.Lazy
 
 @Serializable
 data class LocalWatchEntry(
@@ -35,10 +40,9 @@ data class LocalWatchEntry(
     val rawCode: String get() = SiteCheckIn.rawCodeOfDishCode(code)
 }
 
-object LocalWatchStore {
+@Singleton
+class LocalWatchStore @Inject constructor() {
 
-    private const val PREF_KEY = "local_watch_store_v1"
-    private const val MAX_ENTRIES = 1500
 
     private val state: MutableStateFlow<Map<String, LocalWatchEntry>> by lazy {
         MutableStateFlow(load())
@@ -93,24 +97,40 @@ object LocalWatchStore {
         state.value = next
         persist(next)
     }
+
+    companion object {
+        private const val PREF_KEY = "local_watch_store_v1"
+        private const val MAX_ENTRIES = 1500
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): LocalWatchStore = SiteObjectsEntryPoint.get(applicationContext).localWatchStore()
+    }
 }
 
-object LocalDownloadedCodes {
+@Singleton
+class LocalDownloadedCodes @Inject constructor(
+    private val hanimeDownloadDao: Lazy<HanimeDownloadDao>,
+) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     val codes: StateFlow<Set<String>> by lazy {
         val source: Flow<Set<String>> = runCatching {
-            DownloadDatabase.instance.hanimeDownloadDao.loadFinishedCodes().map { it.toSet() }
+            hanimeDownloadDao.get().loadFinishedCodes().map { it.toSet() }
         }.getOrNull()?.catch { emit(emptySet()) } ?: kotlinx.coroutines.flow.flowOf(emptySet())
         source.stateIn(scope, SharingStarted.Eagerly, emptySet())
     }
 
     val refs: StateFlow<Map<String, FinishedDownloadRef>> by lazy {
         val source: Flow<Map<String, FinishedDownloadRef>> = runCatching {
-            DownloadDatabase.instance.hanimeDownloadDao.loadFinishedRefs()
+            hanimeDownloadDao.get().loadFinishedRefs()
                 .map { list -> list.associateBy { it.videoCode } }
         }.getOrNull()?.catch { emit(emptyMap()) } ?: kotlinx.coroutines.flow.flowOf(emptyMap())
         source.stateIn(scope, SharingStarted.Eagerly, emptyMap())
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): LocalDownloadedCodes = SiteObjectsEntryPoint.get(applicationContext).localDownloadedCodes()
     }
 }

@@ -85,7 +85,7 @@ class JavGuruVideoViewModel @Inject constructor() : ViewModel() {
             it.copy(url = "", quality = "", qualityOptions = emptyMap(), isReady = false, isPlaying = false)
         }
         loadJob = viewModelScope.launch {
-            JavGuruRepo.detail(code)
+            JavGuruRepo.instance().detail(code)
                 .onSuccess { detail ->
                     _detailState.value = JavGuruDetailState.Success(detail)
                     _comments.value = JavGuruCommentsState(comments = detail.comments)
@@ -139,7 +139,7 @@ class JavGuruVideoViewModel @Inject constructor() : ViewModel() {
             for (i in order) {
                 val server = detail.servers[i]
                 _selectedServer.value = i
-                val streams = runCatching { JavGuruStreamResolver.resolve(detail, server) }
+                val streams = runCatching { JavGuruStreamResolver.instance().resolve(detail, server) }
                     .onFailure { Log.e(TAG, "resolve ${server.name} failed", it) }
                     .getOrDefault(emptyList())
                 val stream = streams.firstOrNull() ?: continue
@@ -157,7 +157,7 @@ class JavGuruVideoViewModel @Inject constructor() : ViewModel() {
                 _streamState.value = JavGuruStreamState.Success
                 return@launch
             }
-            val reason = JavGuruStreamResolver.lastError
+            val reason = JavGuruStreamResolver.instance().lastError
             _streamState.value = JavGuruStreamState.Failed(
                 applicationContext.getString(R.string.javguru_err_no_link) +
                     if (reason.isNotBlank()) "\n$reason" else ""
@@ -171,11 +171,11 @@ class JavGuruVideoViewModel @Inject constructor() : ViewModel() {
         val before = _comments.value.comments
         viewModelScope.launch {
             _comments.update { it.copy(posting = true) }
-            JavGuruRepo.postComment(code, name, email, text, parent, before.nonceName)
+            JavGuruRepo.instance().postComment(code, name, email, text, parent, before.nonceName)
                 .onSuccess {
                     JavGuruSettings.commentName = name
                     JavGuruSettings.commentEmail = email
-                    val refreshed = JavGuruRepo.comments(code).getOrNull()
+                    val refreshed = JavGuruRepo.instance().comments(code).getOrNull()
                     val appeared = refreshed != null && refreshed.items.size > before.items.size
                     _comments.update { state ->
                         state.copy(

@@ -76,7 +76,7 @@ class FapFolderHashtagViewModel @Inject constructor(@ApplicationContext private 
         }
 
         firstJob = viewModelScope.launch {
-            FapFolderNetworkRepo.getSearchPage(
+            FapFolderNetworkRepo.instance().getSearchPage(
                 query = normalised,
                 isHashtag = true,
                 tab = FapFolderSearchTab.POSTS,
@@ -125,7 +125,7 @@ class FapFolderHashtagViewModel @Inject constructor(@ApplicationContext private 
                 hashtag = true,
             )
 
-            FapFolderNetworkRepo.loadMore(request).collect { pageState ->
+            FapFolderNetworkRepo.instance().loadMore(request).collect { pageState ->
                 when (pageState) {
                     is PageLoadingState.Loading -> Unit
 

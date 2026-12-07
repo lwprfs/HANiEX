@@ -57,13 +57,13 @@ fun RedGifsAccountScreen(
 ) {
     val context = LocalContext.current
     val imageLoader = remember { RedGifsImageLoader.get(context) }
-    val epoch by RedGifsSession.epoch.collectAsStateWithLifecycle()
-    val loggedIn = remember(epoch) { RedGifsAuth.isLoggedIn }
+    val epoch by RedGifsSession.instance().epoch.collectAsStateWithLifecycle()
+    val loggedIn = remember(epoch) { RedGifsAuth.instance().isLoggedIn }
     var me by remember { mutableStateOf<RedGifsMe?>(null) }
 
     LaunchedEffect(epoch, loggedIn) {
         me = null
-        if (loggedIn) RedGifsRepo.me().onSuccess { me = it }
+        if (loggedIn) RedGifsRepo.instance().me().onSuccess { me = it }
     }
 
     Scaffold(
@@ -79,7 +79,7 @@ fun RedGifsAccountScreen(
             LoginLockedContent(onSignIn = onLogin, modifier = Modifier.padding(padding))
         } else {
             val user = me?.user
-            val name = user?.username ?: RedGifsAuth.username.orEmpty()
+            val name = user?.username ?: RedGifsAuth.instance().username.orEmpty()
             Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
                 Row(
                     Modifier.fillMaxWidth().padding(16.dp),
@@ -87,7 +87,7 @@ fun RedGifsAccountScreen(
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     SiteAvatar(
-                        url = user?.avatarUrl ?: RedGifsAuth.avatarUrl,
+                        url = user?.avatarUrl ?: RedGifsAuth.instance().avatarUrl,
                         name = name.ifBlank { "?" },
                         size = 64.dp,
                         imageLoader = imageLoader,
@@ -130,7 +130,7 @@ fun RedGifsAccountScreen(
                     },
                 )
                 OutlinedButton(
-                    onClick = { RedGifsAuth.logout() },
+                    onClick = { RedGifsAuth.instance().logout() },
                     modifier = Modifier.padding(16.dp),
                 ) { Text(stringResource(R.string.redgifs_sign_out)) }
             }

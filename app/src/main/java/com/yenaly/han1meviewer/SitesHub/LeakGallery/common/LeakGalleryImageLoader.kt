@@ -39,7 +39,7 @@ class LeakGalleryImageLoader @Inject constructor() {
     }
 
     private val siteClient: OkHttpClient by lazy {
-        LeakGalleryNetwork.sharedOkHttpClient.newBuilder()
+        LeakGalleryNetwork.get().sharedOkHttpClient.newBuilder()
             .connectTimeout(20, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
             .cookieJar(CookieJar.NO_COOKIES)

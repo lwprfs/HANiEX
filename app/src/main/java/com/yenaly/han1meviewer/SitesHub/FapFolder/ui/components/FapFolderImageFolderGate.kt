@@ -12,7 +12,7 @@ fun rememberFapFolderImageGate(): (onReady: () -> Unit) -> Unit {
     val context = LocalContext.current
     return remember(context) {
         { onReady: () -> Unit ->
-            if (OfflineFs.isReady(context)) {
+            if (OfflineFs.instance().isReady(context)) {
                 onReady()
             } else {
                 GlobalToasts.show(

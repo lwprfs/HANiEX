@@ -22,7 +22,7 @@ class CloudflareInterceptor(
         val response = chain.proceed(request)
 
         if (response.code == 403 && response.header("cf-mitigated") == "challenge") {
-            if (OfflinePlaybackGuard.active) return response
+            if (OfflinePlaybackGuard.instance().active) return response
             response.close()
             val url = request.url.toString()
 

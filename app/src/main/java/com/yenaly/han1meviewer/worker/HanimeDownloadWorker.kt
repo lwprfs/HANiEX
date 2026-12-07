@@ -213,12 +213,12 @@ class HanimeDownloadWorker @AssistedInject constructor(
         if (fastPathCancel) return Result.success()
 
         if (!isInWaitingQueue && !shouldDelete) {
-            if (!DownloadSchedule.isAllowed(context)) {
+            if (!DownloadSchedule.instance().isAllowed(context)) {
                 DatabaseRepo.HanimeDownload.markQueued(videoCode)
-                DownloadSchedule.arm(context)
+                DownloadSchedule.instance().arm(context)
                 return Result.success(workDataOf(DownloadState.STATE to DownloadState.Queued.mask))
             }
-            DownloadFailureStore.clear(context, videoCode)
+            DownloadFailureStore.instance().clear(context, videoCode)
             try {
                 setForeground(createForegroundInfo())
             } catch (e: CancellationException) {
@@ -295,7 +295,7 @@ class HanimeDownloadWorker @AssistedInject constructor(
             var safUri: Uri? = null
             try {
 
-                safUri = SafFileManager.getDownloadVideoFileUri(context, videoCode, createVideoName(hanimeName, quality, videoType))
+                safUri = SafFileManager.instance().getDownloadVideoFileUri(context, videoCode, createVideoName(hanimeName, quality, videoType))
                 Log.i(TAG, "SAF uri resolved: ${safUri != null}")
                 if (safUri != null) {
                     context.contentResolver.openFileDescriptor(safUri, "rw")?.closeQuietly()
@@ -307,7 +307,7 @@ class HanimeDownloadWorker @AssistedInject constructor(
                 val len = fetchContentLength()
                 if (len == null) {
                     Log.e(TAG, "❌ 文件长度获取失败：videoCode=${videoCode.logId()}, url host=${downloadUrl.logHost()}")
-                    SafFileManager.cleanupFailedDownload(context, videoCode, file.name, safUri)
+                    SafFileManager.instance().cleanupFailedDownload(context, videoCode, file.name, safUri)
                     return@withContext null
                 }
                 Log.i(TAG, "文件长度获取成功：videoCode=${videoCode.logId()}, length=$len")
@@ -341,7 +341,7 @@ class HanimeDownloadWorker @AssistedInject constructor(
                 lastSetupError = e
                 e.printStackTrace()
                 // 同时覆盖 SAF 与私有目录：SAF 模式下 [file] 并不存在，原先的判断清理不到
-                SafFileManager.cleanupFailedDownload(context, videoCode, file.name, safUri)
+                SafFileManager.instance().cleanupFailedDownload(context, videoCode, file.name, safUri)
             } finally {
                 raf?.closeQuietly()
             }
@@ -356,7 +356,7 @@ class HanimeDownloadWorker @AssistedInject constructor(
 
     private suspend fun requestContentLength(useHead: Boolean): Long? {
         val requestBuilder = Request.Builder().url(downloadUrl).apply {
-            SiteDownloadClients.headersFor(videoCode, downloadUrl).forEach { (k, v) -> header(k, v) }
+            SiteDownloadClients.instance().headersFor(videoCode, downloadUrl).forEach { (k, v) -> header(k, v) }
         }
         val request = if (useHead) {
             requestBuilder.head().build()
@@ -397,7 +397,7 @@ class HanimeDownloadWorker @AssistedInject constructor(
             ?.takeIf { it > 0 }
     }
 
-    private fun siteClient() = SiteDownloadClients.clientFor(videoCode)
+    private fun siteClient() = SiteDownloadClients.instance().clientFor(videoCode)
 
     private fun isOnAir() = SiteCheckIn.siteOfDishCode(videoCode).let {
         it == SiteType.ONAIR || it == SiteType.STRAWBERRY
@@ -433,7 +433,7 @@ class HanimeDownloadWorker @AssistedInject constructor(
             context.getString(R.string.retry_http_code, reason, code)
         } else reason
         val failure = DownloadFailure(kind, message)
-        DownloadFailureStore.put(context, videoCode, failure)
+        DownloadFailureStore.instance().put(context, videoCode, failure)
         return failure
     }
 
@@ -512,7 +512,7 @@ class HanimeDownloadWorker @AssistedInject constructor(
             if (shouldRedownload || shouldDelete) {
                 if (shouldDelete) {
 
-                    SafFileManager.deleteDownloadVideoFolder(context, videoCode)
+                    SafFileManager.instance().deleteDownloadVideoFolder(context, videoCode)
                 } else {
                     HFileManager.getDownloadVideoFolder(context, videoCode).deleteRecursively()
                 }
@@ -520,9 +520,9 @@ class HanimeDownloadWorker @AssistedInject constructor(
                 HlsResumeStore.clearAll(context, videoCode)
                 if (shouldDelete) return@withContext Result.success()
             }
-            DownloadFailureStore.clear(context, videoCode)
+            DownloadFailureStore.instance().clear(context, videoCode)
 
-            val safUri = SafFileManager.getDownloadVideoFileUri(context, videoCode, fileName)
+            val safUri = SafFileManager.instance().getDownloadVideoFileUri(context, videoCode, fileName)
             var entity = DatabaseRepo.HanimeDownload.find(videoCode, quality)
                 ?: HanimeDownloadEntity(
                     groupId = groupId.takeIf { it > 0 }
@@ -571,8 +571,8 @@ class HanimeDownloadWorker @AssistedInject constructor(
             try {
                 val downloader = HlsDownloader(
                     siteClient(),
-                    SiteDownloadClients.headersFor(videoCode, downloadUrl),
-                    SiteDownloadClients.useUrlConnectionFallback(videoCode),
+                    SiteDownloadClients.instance().headersFor(videoCode, downloadUrl),
+                    SiteDownloadClients.instance().useUrlConnectionFallback(videoCode),
                 )
 
                 val playlist = downloader.resolvePlaylist(downloadUrl)
@@ -675,12 +675,12 @@ class HanimeDownloadWorker @AssistedInject constructor(
             val file = HFileManager.getDownloadVideoFile(
                 context = context, title = hanimeName, quality = quality, suffix = videoType, videoCode = videoCode
             )
-            val safUri = SafFileManager.getDownloadVideoFileUri(context, videoCode, createVideoName(hanimeName, quality, videoType))
+            val safUri = SafFileManager.instance().getDownloadVideoFileUri(context, videoCode, createVideoName(hanimeName, quality, videoType))
 
             if (shouldRedownload || shouldDelete) {
                 if (shouldDelete) {
 
-                    SafFileManager.deleteDownloadVideoFolder(context, videoCode)
+                    SafFileManager.instance().deleteDownloadVideoFolder(context, videoCode)
                 } else {
                     HFileManager.getDownloadVideoFolder(context, videoCode).deleteRecursively()
                 }
@@ -814,7 +814,7 @@ class HanimeDownloadWorker @AssistedInject constructor(
                 while (downloadedLength < entity.length) {
                     val requestNeedRange = downloadedLength > 0
                     val requestBuilder = Request.Builder().url(downloadUrl).get()
-                    SiteDownloadClients.headersFor(videoCode, downloadUrl)
+                    SiteDownloadClients.instance().headersFor(videoCode, downloadUrl)
                         .forEach { (k, v) -> requestBuilder.header(k, v) }
                     if (requestNeedRange) requestBuilder.header("Range", "bytes=$downloadedLength-")
                     val request = requestBuilder.build()
@@ -926,7 +926,7 @@ class HanimeDownloadWorker @AssistedInject constructor(
                 result = if (cancelled) {
                     cancelDownloadNotification()
                     logDownloadResult("paused", e.javaClass.simpleName)
-                    if (DownloadSchedule.isAllowed(context)) {
+                    if (DownloadSchedule.instance().isAllowed(context)) {
                         mainScope.launch { GlobalToasts.show(context.getString(R.string.download_error_cancelled), level = GlobalToasts.ToastLevel.INFO) }
                     }
                     Result.success(
@@ -1054,7 +1054,7 @@ class HanimeDownloadWorker @AssistedInject constructor(
                     put(quality, kotlinx.serialization.json.buildJsonObject { put("link", entity.videoUrl) })
                 })
             }.toString()
-            SafFileManager.writeInfoJson(context, videoCode, text)
+            SafFileManager.instance().writeInfoJson(context, videoCode, text)
         }.onFailure { Log.w("DownloadWorker", "info.json failed", it) }
     }
 
@@ -1063,7 +1063,7 @@ class HanimeDownloadWorker @AssistedInject constructor(
             val imgRes = SingletonImageLoader.get(context).execute(
                 ImageRequest.Builder(context).data(entity.coverUrl).build()
             )
-            val (os, uri) = SafFileManager.openOutputStreamForCover(
+            val (os, uri) = SafFileManager.instance().openOutputStreamForCover(
                 context, entity.videoCode, entity.title
             )
             val isSuccess = os?.use { out -> imgRes.image?.toBitmap()?.saveTo(out) == true } ?: false

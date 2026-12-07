@@ -42,7 +42,7 @@ class HornySimpModelsViewModel @Inject constructor() : ViewModel() {
         job?.cancel()
         _state.value = HornySimpModelsUiState(isLoading = true)
         job = viewModelScope.launch {
-            HornySimpRepo.models(1, letter, query)
+            HornySimpRepo.instance().models(1, letter, query)
                 .onSuccess {
                     _state.value = HornySimpModelsUiState(
                         items = it.items,
@@ -63,7 +63,7 @@ class HornySimpModelsViewModel @Inject constructor() : ViewModel() {
         _state.update { it.copy(isLoadingMore = true) }
         job = viewModelScope.launch {
             val next = page + 1
-            HornySimpRepo.models(next, letter, query)
+            HornySimpRepo.instance().models(next, letter, query)
                 .onSuccess { result ->
                     page = next
                     _state.update { old ->

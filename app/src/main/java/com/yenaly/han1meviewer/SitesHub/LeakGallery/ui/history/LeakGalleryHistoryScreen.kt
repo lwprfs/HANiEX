@@ -1,6 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.LeakGallery.ui.history
 
 import androidx.compose.runtime.Composable
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.common.LeakGalleryImageLoader
@@ -17,14 +18,15 @@ fun LeakGalleryHistoryScreen(
     onNavigateToPost: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    val entries = remember { LeakGalleryHistoryRepo.get().loadAll().map { list -> list.map { it.toEntry() } } }
+    val repo = hiltViewModel<LeakGalleryHistoryViewModel>().repo
+    val entries = remember { repo.loadAll().map { list -> list.map { it.toEntry() } } }
     SiteHistoryScreen(
         site = SiteType.LEAKGALLERY,
         entries = entries,
         emptyHint = R.string.leakgallery_no_history,
         imageLoader = { LeakGalleryImageLoader.get(it) },
-        onDeleteAll = { LeakGalleryHistoryRepo.get().deleteAll() },
-        onDelete = { LeakGalleryHistoryRepo.get().deleteByVideoCode(it) },
+        onDeleteAll = { repo.deleteAll() },
+        onDelete = { repo.deleteByVideoCode(it) },
         onNavigateToVideo = onNavigateToPost,
         onBack = onBack,
     )

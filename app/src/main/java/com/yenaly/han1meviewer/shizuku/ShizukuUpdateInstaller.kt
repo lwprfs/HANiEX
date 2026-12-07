@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.shizuku
 
+
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
@@ -39,14 +44,9 @@ sealed interface ShizukuInstallResult {
     data class Failed(val message: String?) : ShizukuInstallResult
 }
 
-object ShizukuUpdateInstaller {
+@Singleton
+class ShizukuUpdateInstaller @Inject constructor() {
 
-    private const val TAG = "ShizukuUpdateInstaller"
-    private const val PERMISSION_REQUEST_CODE = 14046
-    private const val BINDER_TIMEOUT_MS = 2_000L
-    private const val SERVICE_TIMEOUT_MS = 10_000L
-    private const val INSTALL_TIMEOUT_MS = 120_000L
-    private const val ACTION_INSTALL_RESULT = "${BuildConfig.APPLICATION_ID}.ACTION_SHIZUKU_INSTALL_RESULT"
 
     fun isShizukuInstalled(context: Context): Boolean {
         if (isRunning()) return true
@@ -231,5 +231,16 @@ object ShizukuUpdateInstaller {
             } catch (_: IllegalArgumentException) {
             }
         }
+    }
+
+    companion object {
+    private const val TAG = "ShizukuUpdateInstaller"
+    private const val PERMISSION_REQUEST_CODE = 14046
+    private const val BINDER_TIMEOUT_MS = 2_000L
+    private const val SERVICE_TIMEOUT_MS = 10_000L
+    private const val INSTALL_TIMEOUT_MS = 120_000L
+    private const val ACTION_INSTALL_RESULT = "${BuildConfig.APPLICATION_ID}.ACTION_SHIZUKU_INSTALL_RESULT"
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): ShizukuUpdateInstaller = SiteObjectsEntryPoint.get(applicationContext).shizukuUpdateInstaller()
     }
 }

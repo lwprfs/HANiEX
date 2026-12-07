@@ -90,7 +90,7 @@ fun StrawberryListingScreen(
             hiddenLocked = 0
         }
         job = scope.launch {
-            StrawberryNetworkRepo.getListing(currentPath, page, filters, extraQuery).collect { s ->
+            StrawberryNetworkRepo.instance().getListing(currentPath, page, filters, extraQuery).collect { s ->
                 state = s
                 when (s) {
                     is PageLoadingState.Success -> {

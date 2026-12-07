@@ -169,7 +169,7 @@ fun FapFolderImageLightboxDialog(
                                 scope.launch {
                                     val name = "photo_" + (image.photoId?.toString()
                                         ?: image.fullUrl.hashCode().toUInt().toString())
-                                    val result = SiteImageSaver.saveOne(
+                                    val result = SiteImageSaver.instance().saveOne(
                                         context = context,
                                         url = image.fullUrl,
                                         segments = saveSegments

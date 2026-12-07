@@ -44,7 +44,7 @@ suspend fun Context.installApkPackage(file: File) {
 
 suspend fun Context.installApkPackageForResult(file: File): String? {
     if (Preferences.updateInstaller == UpdateInstaller.SHIZUKU) {
-        when (val result = ShizukuUpdateInstaller.install(this, file)) {
+        when (val result = ShizukuUpdateInstaller.instance().install(this, file)) {
             ShizukuInstallResult.Success -> return null
             else -> {
                 val msgRes = when (result) {

@@ -55,7 +55,7 @@ fun SiteLayoutCardsScreen(site: SiteType) {
     val resetTick = siteSettingsResetTick
     val showChannels = rememberXHamsterFlag(XHamsterSettings.KEY_SHOW_CHANNELS)
     val showCreators = rememberXHamsterFlag(XHamsterSettings.KEY_SHOW_TOP_CREATORS)
-    val siteLabel = CrossSiteNavigator.siteLabel(site)
+    val siteLabel = CrossSiteNavigator.instance().siteLabel(site)
     val hasGridColumns = site in SiteLayoutSettings.gridColumnSites
     val gridColumns = rememberSiteGridColumns(site)
     var showColumnsDialog by remember { mutableStateOf(false) }

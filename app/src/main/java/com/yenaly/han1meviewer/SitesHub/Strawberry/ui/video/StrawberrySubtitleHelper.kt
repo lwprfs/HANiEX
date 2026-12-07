@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.Strawberry.ui.video
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.content.Context
 import android.net.Uri
 import android.util.Log
@@ -18,9 +22,9 @@ data class SubtitleCue(
     val text: String,
 )
 
-object StrawberrySubtitleHelper {
+@Singleton
+class StrawberrySubtitleHelper @Inject constructor() {
 
-    private const val TAG = "StrawberrySubtitleHelper"
 
     fun parseSrt(content: String): List<SubtitleCue> {
         val cues = mutableListOf<SubtitleCue>()
@@ -80,7 +84,7 @@ object StrawberrySubtitleHelper {
                 .url(url)
                 .header("User-Agent", "Mozilla/5.0 (Android) StrawberryViewer")
                 .build()
-            val bytes = com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryNetwork.sharedOkHttpClient
+            val bytes = com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryNetwork.get().sharedOkHttpClient
                 .newCall(req).execute().use { resp ->
                     if (!resp.isSuccessful) null else resp.body.bytes()
                 } ?: return@withContext null
@@ -110,5 +114,12 @@ object StrawberrySubtitleHelper {
     fun cueAt(cues: List<SubtitleCue>, positionMs: Long): String? {
         if (cues.isEmpty()) return null
         return cues.firstOrNull { positionMs in it.startMs..it.endMs }?.text
+    }
+
+    companion object {
+        private const val TAG = "StrawberrySubtitleHelper"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): StrawberrySubtitleHelper = SiteObjectsEntryPoint.get(applicationContext).strawberrySubtitleHelper()
     }
 }

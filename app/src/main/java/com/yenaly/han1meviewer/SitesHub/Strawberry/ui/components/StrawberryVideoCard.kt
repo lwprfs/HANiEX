@@ -63,7 +63,7 @@ fun StrawberryVideoCardItem(
     val linkCopiedText = stringResource(R.string.strawberry_video_link_copied)
     val defaultLongClick: (StrawberryVideoCard) -> Unit = { c ->
         val link = StrawberryUrlUtils.normalizeVideoUrl(
-            "${StrawberryNetwork.baseUrl.trimEnd('/')}/file${c.videoId}"
+            "${StrawberryNetwork.get().baseUrl.trimEnd('/')}/file${c.videoId}"
         )
         clipboardScope.launch {
                 clipboard.setClipEntry(
@@ -79,8 +79,8 @@ fun StrawberryVideoCardItem(
     val queuedText = stringResource(R.string.strawberry_added_to_github_queue)
     val alreadyText = stringResource(R.string.strawberry_already_in_github_queue)
     val queueLongClick: (StrawberryVideoCard) -> Unit = { c ->
-        if (GithubDownloaderStore.repoReady) {
-            val added = GithubDownloaderStore.addVideo(c.videoId)
+        if (GithubDownloaderStore.instance().repoReady) {
+            val added = GithubDownloaderStore.instance().addVideo(c.videoId)
             GlobalToasts.show(
                 if (added) queuedText else alreadyText,
                 level = if (added) GlobalToasts.ToastLevel.SUCCESS else GlobalToasts.ToastLevel.INFO,

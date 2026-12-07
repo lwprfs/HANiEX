@@ -98,7 +98,7 @@ fun StrawberryCreatorStatusScreen(onBack: () -> Unit) {
                             response = "Could not read the selected file"
                             return@launch
                         }
-                        val r = StrawberryNetworkRepo.submitCreatorVerification(
+                        val r = StrawberryNetworkRepo.instance().submitCreatorVerification(
                             bytes = bytes,
                             fileName = pickedName ?: "file",
                             mimeType = context.contentResolver.getType(uri),

@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.common.CosplayteleConstants
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.model.CosplayteleStream
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.model.CosplayteleVideoRef
@@ -10,7 +14,8 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
 import java.io.IOException
 
-object CosplayteleStreamResolver {
+@Singleton
+class CosplayteleStreamResolver @Inject constructor() {
 
     private val M3U8_REGEX = Regex("""https?:\\?/\\?/[^"'\s<>\\]+(?:\\/[^"'\s<>\\]+)*\.m3u8[^"'\s<>]*""")
     private val FILE_REGEX = Regex("""file\s*[:=]\s*["']([^"']+)["']""")
@@ -33,7 +38,7 @@ object CosplayteleStreamResolver {
             val html = runCatching { get(embed, pageUrl) }.getOrDefault("")
             var playlist = if (html.isNotBlank()) findPlaylist(html, embed) else null
             if (playlist == null) playlist = guessApiPlaylist(embed, pageUrl, alternates)
-            if (playlist == null) playlist = CosplayteleWebSniffer.sniff(embed, pageUrl)
+            if (playlist == null) playlist = CosplayteleWebSniffer.instance().sniff(embed, pageUrl)
             if (playlist == null) throw IOException("No playable stream in embed page")
             expandPlaylist(CosplayteleStream(playlist, "auto", embed, origin), alternates)
         }
@@ -146,5 +151,10 @@ object CosplayteleStreamResolver {
         val sized = streams.filter { it.height > 0 }
         return sized.filter { it.height <= want }.maxByOrNull { it.height }
             ?: sized.minByOrNull { it.height } ?: streams.first()
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): CosplayteleStreamResolver = SiteObjectsEntryPoint.get(applicationContext).cosplayteleStreamResolver()
     }
 }

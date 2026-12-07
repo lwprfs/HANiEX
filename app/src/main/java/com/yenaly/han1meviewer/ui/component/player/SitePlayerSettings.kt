@@ -347,8 +347,8 @@ object SitePlayerSettings {
         Preferences.preferenceSp.edit {
             specsFor(site).filterIsInstance<Spec.Switch>().forEach {
                 val value = if (it.id == ID_AUTO_PIP && enabled) {
-                    PipSupport.isSupported(applicationContext) &&
-                            PipSupport.isPermissionGranted(applicationContext)
+                    PipSupport.instance().isSupported(applicationContext) &&
+                            PipSupport.instance().isPermissionGranted(applicationContext)
                 } else {
                     enabled
                 }

@@ -39,14 +39,23 @@ class HentaiMamaCloudflareInterceptor(
     context = context,
     tag = "HMCloudflareInterceptor",
     cookieStore = HentaiMamaCloudflareCookieManager.get(),
-    manager = HentaiMamaCloudflareManager,
+    manager = HentaiMamaCloudflareManager.get(),
     hostnames = { HentaiMamaConstants.HOSTNAME },
-    baseUrls = { listOf(HentaiMamaConstants.BASE_URL, HentaiMamaNetwork.baseUrl) },
+    baseUrls = { listOf(HentaiMamaConstants.BASE_URL, HentaiMamaNetwork.get().baseUrl) },
 )
 
-object HentaiMamaCloudflareManager : CloudflareVerificationManager(
+@Singleton
+class HentaiMamaCloudflareManager @Inject constructor(
+    cookieStore: HentaiMamaCloudflareCookieManager,
+) : CloudflareVerificationManager(
     tag = "HMCloudflareManager",
-    cookieStore = HentaiMamaCloudflareCookieManager.get(),
+    cookieStore = cookieStore,
     activityClass = HentaiMamaCloudflareActivity::class.java,
-    baseUrl = { HentaiMamaNetwork.baseUrl },
-)
+    baseUrl = { HentaiMamaNetwork.get().baseUrl },
+) {
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): HentaiMamaCloudflareManager = SiteNetworkEntryPoint.get(applicationContext).hentaiMamaCloudflareManager()
+    }
+}

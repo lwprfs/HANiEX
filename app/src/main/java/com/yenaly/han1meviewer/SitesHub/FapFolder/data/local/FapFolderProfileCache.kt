@@ -1,11 +1,15 @@
 package com.yenaly.han1meviewer.SitesHub.FapFolder.data.local
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.model.FapFolderUserProfile
 import java.util.concurrent.ConcurrentHashMap
 
-object FapFolderProfileCache {
+@Singleton
+class FapFolderProfileCache @Inject constructor() {
 
-    private const val DEFAULT_TTL_MS = 5 * 60 * 1000L
 
     data class Entry(val profile: FapFolderUserProfile, val fetchedAt: Long)
 
@@ -50,5 +54,12 @@ object FapFolderProfileCache {
     fun clearAll() {
         cache.clear()
         currentUsername = null
+    }
+
+    companion object {
+        private const val DEFAULT_TTL_MS = 5 * 60 * 1000L
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): FapFolderProfileCache = SiteObjectsEntryPoint.get(applicationContext).fapFolderProfileCache()
     }
 }

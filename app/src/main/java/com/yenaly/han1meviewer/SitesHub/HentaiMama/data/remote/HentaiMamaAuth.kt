@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.webkit.CookieManager
 import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.HentaiMamaAuthState
@@ -13,10 +17,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-object HentaiMamaAuth {
+@Singleton
+class HentaiMamaAuth @Inject constructor() {
 
-    private const val KEY_USER_NAME = "hentaimama_user_name"
-    private const val KEY_USER_AVATAR = "hentaimama_user_avatar"
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val sp get() = Preferences.preferenceSp
@@ -27,7 +30,7 @@ object HentaiMamaAuth {
     val isLoggedIn: Boolean get() = _state.value.loggedIn
 
     private fun readState(): HentaiMamaAuthState {
-        if (!HentaiMamaCookieJar.hasSession(HentaiMamaNetwork.hostName())) {
+        if (!HentaiMamaCookieJar.hasSession(HentaiMamaNetwork.get().hostName())) {
             return HentaiMamaAuthState()
         }
         return HentaiMamaAuthState(
@@ -49,18 +52,18 @@ object HentaiMamaAuth {
     }
 
     fun onWebLoginFinished(cookieHeader: String) {
-        HentaiMamaCookieJar.importHeader(HentaiMamaNetwork.hostName(), cookieHeader)
-        HentaiMamaAccountRepo.invalidate()
+        HentaiMamaCookieJar.importHeader(HentaiMamaNetwork.get().hostName(), cookieHeader)
+        HentaiMamaAccountRepo.instance().invalidate()
         _state.value = readState()
         appScope.launch { refresh() }
     }
 
     suspend fun refresh(): HentaiMamaSessionCheck {
-        if (!HentaiMamaCookieJar.hasSession(HentaiMamaNetwork.hostName())) {
+        if (!HentaiMamaCookieJar.hasSession(HentaiMamaNetwork.get().hostName())) {
             clearLocal()
             return HentaiMamaSessionCheck.LoggedOut
         }
-        val check = HentaiMamaAccountRepo.checkSession()
+        val check = HentaiMamaAccountRepo.instance().checkSession()
         when (check) {
             is HentaiMamaSessionCheck.LoggedOut -> clearLocal()
             is HentaiMamaSessionCheck.LoggedIn -> {
@@ -81,14 +84,14 @@ object HentaiMamaAuth {
     }
 
     suspend fun logout() {
-        HentaiMamaAccountRepo.signOutRemote()
+        HentaiMamaAccountRepo.instance().signOutRemote()
         clearLocal()
         withContext(Dispatchers.Main) { clearWebCookies() }
     }
 
     private fun clearLocal() {
         HentaiMamaCookieJar.clearAuth()
-        HentaiMamaAccountRepo.invalidate()
+        HentaiMamaAccountRepo.instance().invalidate()
         saveProfile(null, null)
         _state.value = HentaiMamaAuthState()
     }
@@ -96,7 +99,7 @@ object HentaiMamaAuth {
     private fun clearWebCookies() {
         runCatching {
             val manager = CookieManager.getInstance()
-            val base = HentaiMamaNetwork.baseUrl
+            val base = HentaiMamaNetwork.get().baseUrl
             manager.getCookie(base)?.split(';')?.forEach { part ->
                 val name = part.substringBefore('=').trim()
                 if (name.startsWith("wordpress_") || name.startsWith("wp-settings")) {
@@ -105,5 +108,13 @@ object HentaiMamaAuth {
             }
             manager.flush()
         }
+    }
+
+    companion object {
+        private const val KEY_USER_NAME = "hentaimama_user_name"
+        private const val KEY_USER_AVATAR = "hentaimama_user_avatar"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): HentaiMamaAuth = SiteObjectsEntryPoint.get(applicationContext).hentaiMamaAuth()
     }
 }

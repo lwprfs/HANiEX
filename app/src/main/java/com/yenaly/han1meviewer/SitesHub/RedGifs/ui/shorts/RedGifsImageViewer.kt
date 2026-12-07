@@ -105,7 +105,7 @@ private class ViewerPost(first: RedGifsGif) {
             if (loaded) return
             val rep = images.first()
             val gallery = rep.galleryId ?: run { loaded = true; return }
-            RedGifsRepo.gallery(gallery).onSuccess { list ->
+            RedGifsRepo.instance().gallery(gallery).onSuccess { list ->
                 if (list.isNotEmpty()) {
                     images = list.map {
                         it.copy(
@@ -178,12 +178,12 @@ internal fun RedGifsImageViewer(
             post.loadGallery()
             val images = post.images
             val first = images.first()
-            val result = SiteImageSaver.saveBatch(
+            val result = SiteImageSaver.instance().saveBatch(
                 context = context,
                 urls = images.map { it.hdUrl.ifBlank { it.sdUrl } },
                 segments = listOf("RedGifs", post.creator.ifBlank { "images" }),
                 baseName = first.id,
-                client = RedGifsNetwork.streamClient,
+                client = RedGifsNetwork.get().streamClient,
                 headers = mapOf(
                     "Referer" to RedGifsConstants.REFERER,
                     "Origin" to RedGifsConstants.ORIGIN,
@@ -321,15 +321,15 @@ private fun PostPage(
         }
     }
 
-    var user by remember(post.creator) { mutableStateOf(RedGifsRepo.cachedUser(post.creator)) }
-    var followed by remember(post.creator) { mutableStateOf(RedGifsRepo.isFollowingCached(post.creator)) }
+    var user by remember(post.creator) { mutableStateOf(RedGifsRepo.instance().cachedUser(post.creator)) }
+    var followed by remember(post.creator) { mutableStateOf(RedGifsRepo.instance().isFollowingCached(post.creator)) }
     var followBusy by remember { mutableStateOf(false) }
     val loginMsg = stringResource(R.string.site_shorts_login_required)
     val failedMsg = stringResource(R.string.site_shorts_action_failed)
     LaunchedEffect(post.creator) {
         if (post.creator.isBlank()) return@LaunchedEffect
-        if (user == null) RedGifsRepo.user(post.creator).onSuccess { user = it }
-        if (RedGifsAuth.isLoggedIn) followed = RedGifsRepo.followingNames().contains(post.creator.lowercase())
+        if (user == null) RedGifsRepo.instance().user(post.creator).onSuccess { user = it }
+        if (RedGifsAuth.instance().isLoggedIn) followed = RedGifsRepo.instance().followingNames().contains(post.creator.lowercase())
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -400,13 +400,13 @@ private fun PostPage(
                         onOpen = { onOpenCreator(post.creator) },
                         onFollow = {
                             if (followBusy) return@CreatorRow
-                            if (!RedGifsAuth.isLoggedIn) {
+                            if (!RedGifsAuth.instance().isLoggedIn) {
                                 GlobalToasts.show(loginMsg, level = GlobalToasts.ToastLevel.ERROR)
                                 return@CreatorRow
                             }
                             followBusy = true
                             scope.launch {
-                                RedGifsRepo.setFollowing(post.creator, !followed)
+                                RedGifsRepo.instance().setFollowing(post.creator, !followed)
                                     .onSuccess { followed = !followed }
                                     .onFailure {
                                         GlobalToasts.show(

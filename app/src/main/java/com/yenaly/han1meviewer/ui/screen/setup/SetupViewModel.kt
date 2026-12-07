@@ -122,7 +122,7 @@ class SetupViewModel @Inject constructor(
     }
 
     private fun loadAppearance(): AppearanceDraft {
-        val state = AppearancePreferences.state.value
+        val state = AppearancePreferences.instance().state.value
         val prefs = Preferences.preferenceSp
         val systemScale = Resources.getSystem().configuration.fontScale
         val fontScale =
@@ -337,8 +337,8 @@ class SetupViewModel @Inject constructor(
             if (groups.isEmpty() || groups.containsAll(present)) null
             else { key -> SettingsGroup.of(key) in groups }
 
-        val languageBefore = AppearancePreferences.state.value.language
-        val darkModeBefore = AppearancePreferences.state.value.darkMode
+        val languageBefore = AppearancePreferences.instance().state.value.language
+        val darkModeBefore = AppearancePreferences.instance().state.value.darkMode
         backupState = BackupUiState.Restoring
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) {
@@ -346,7 +346,7 @@ class SetupViewModel @Inject constructor(
             }
             result.onSuccess {
                 val storageReset = withContext(Dispatchers.IO) { sanitizeRestoredStorage() }
-                val state = AppearancePreferences.state.value
+                val state = AppearancePreferences.instance().state.value
                 if (state.language != languageBefore) AppLocale.applyAppLanguage(state.language)
                 if (state.darkMode != darkModeBefore) ThemeUtils.applyDarkModeFromPreferences(app)
                 reloadDrafts()

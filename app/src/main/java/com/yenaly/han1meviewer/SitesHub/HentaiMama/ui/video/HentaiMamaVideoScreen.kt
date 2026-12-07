@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.video
 
+import com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.history.HentaiMamaHistoryViewModel
 import com.yenaly.han1meviewer.util.logHost
 
 import com.yenaly.han1meviewer.ui.component.SiteBackWithHomeButton
@@ -130,8 +131,8 @@ private tailrec fun Context.findHostActivity(): Activity? = when (this) {
 }
 
 private fun buildHentaiMamaMediaSource(context: Context, url: String): MediaSource {
-    val base = HentaiMamaNetwork.baseUrl.trimEnd('/')
-    val http = OkHttpDataSource.Factory(HentaiMamaNetwork.sharedOkHttpClient)
+    val base = HentaiMamaNetwork.get().baseUrl.trimEnd('/')
+    val http = OkHttpDataSource.Factory(HentaiMamaNetwork.get().sharedOkHttpClient)
         .setDefaultRequestProperties(
             hashMapOf(
                 "Referer" to "$base/",
@@ -159,6 +160,7 @@ fun HentaiMamaVideoScreen(
     onNavigateToSeries: (slug: String) -> Unit,
     viewModel: HentaiMamaVideoViewModel = hiltViewModel(),
 ) {
+    val historyRepo = hiltViewModel<HentaiMamaHistoryViewModel>().hentaiMamaHistoryRepo
     val context = LocalContext.current
     val activity = remember(context) { context.findHostActivity() }
 
@@ -186,7 +188,7 @@ fun HentaiMamaVideoScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP && !PipSupport.inPip && viewModel.playerState.value.isPlaying) {
+            if (event == Lifecycle.Event.ON_STOP && !PipSupport.instance().inPip && viewModel.playerState.value.isPlaying) {
                 viewModel.setPlaying(false)
             }
         }
@@ -248,7 +250,7 @@ fun HentaiMamaVideoScreen(
     }
 
     val playerConfig = SitePlayerSettings.config(SiteType.HENTAIMAMA)
-    val inPip = PipSupport.inPip
+    val inPip = PipSupport.instance().inPip
     SitePipEffect(site = SiteType.HENTAIMAMA, isPlaying = playerState.isPlaying)
     LaunchedEffect(playerConfig.defaultSpeed) {
         viewModel.setSpeed(playerConfig.defaultSpeed)
@@ -271,7 +273,7 @@ fun HentaiMamaVideoScreen(
 
     LaunchedEffect(normalizedUrl, resumePosition) {
         val history = withContext(Dispatchers.IO) {
-            HentaiMamaHistoryRepo.get().getByVideoCode(videoCode)
+            historyRepo.getByVideoCode(videoCode)
         }
         pendingResume = when {
             resumePosition > 0L -> resumePosition
@@ -306,7 +308,7 @@ fun HentaiMamaVideoScreen(
             if (total > 0L && pos > 0L) {
                 withContext(Dispatchers.IO) {
                     runCatching {
-                        HentaiMamaHistoryRepo.get().saveProgress(
+                        historyRepo.saveProgress(
                             videoCode = videoCode,
                             title = page.info.title,
                             coverUrl = page.info.seriesPoster,
@@ -327,7 +329,7 @@ fun HentaiMamaVideoScreen(
     }
 
     fun enterFullscreen() {
-        activity?.requestedOrientation = PlayerOrientation.fullscreenRequest()
+        activity?.requestedOrientation = PlayerOrientation.instance().fullscreenRequest()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             activity?.window?.insetsController?.hide(
                 android.view.WindowInsets.Type.statusBars() or
@@ -820,10 +822,10 @@ internal fun SimilarGrid(
     items: List<SimilarCard>,
     onOpen: (SimilarCard) -> Unit,
 ) {
-    LaunchedEffect(Unit) { HentaiMamaCardSettings.load() }
+    LaunchedEffect(Unit) { HentaiMamaCardSettings.instance().load() }
     val uniqueItems = remember(items) { items.distinctBy { it.slug } }
-    val cardMultiplier by HentaiMamaCardSettings.cardMultiplierState
-    val widthMultiplier by HentaiMamaCardSettings.widthMultiplierState
+    val cardMultiplier by HentaiMamaCardSettings.instance().cardMultiplierState
+    val widthMultiplier by HentaiMamaCardSettings.instance().widthMultiplierState
 
     Column(verticalArrangement = Arrangement.spacedBy(SpacingNormal)) {
         SiteVideoSectionHeader(title = stringResource(R.string.hm_similar_titles))

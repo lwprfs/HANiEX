@@ -10,7 +10,7 @@ import dagger.hilt.android.AndroidEntryPoint
 class UpdateActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == HUpdateWorker.ACTION_DISCARD_UPDATE) {
-            UpdateManager.discard(context)
+            UpdateManager.instance().discard(context)
         }
     }
 }

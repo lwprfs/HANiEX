@@ -48,9 +48,9 @@ import kotlinx.coroutines.launch
 @Composable
 fun XHamsterPreferencesButton() {
     var show by remember { mutableStateOf(false) }
-    val epoch by XHamsterSession.epoch.collectAsState()
-    val geo = remember(epoch, show) { XHamsterSession.geo }
-    val orientation = remember(epoch, show) { XHamsterSession.orientation }
+    val epoch by XHamsterSession.instance().epoch.collectAsState()
+    val geo = remember(epoch, show) { XHamsterSession.instance().geo }
+    val orientation = remember(epoch, show) { XHamsterSession.instance().orientation }
     val badgeText = geo.takeIf { it.isNotBlank() }?.uppercase()
         ?: when (orientation) {
             "gay" -> "G"
@@ -74,26 +74,26 @@ fun XHamsterPreferencesDialog(onDismiss: () -> Unit) {
     var applying by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
-    var orientation by remember { mutableStateOf(XHamsterSession.orientation) }
-    var geo by remember { mutableStateOf(XHamsterSession.geo) }
-    var lang by remember { mutableStateOf(Option(XHamsterSession.lang, XHamsterSession.langLabel)) }
+    var orientation by remember { mutableStateOf(XHamsterSession.instance().orientation) }
+    var geo by remember { mutableStateOf(XHamsterSession.instance().geo) }
+    var lang by remember { mutableStateOf(Option(XHamsterSession.instance().lang, XHamsterSession.instance().langLabel)) }
     var languages by remember { mutableStateOf<List<Option>>(emptyList()) }
     var countries by remember { mutableStateOf<List<Option>>(emptyList()) }
     var picker by remember { mutableStateOf<String?>(null) }
 
-    val initialOrientation = remember { XHamsterSession.orientation }
-    val initialGeo = remember { XHamsterSession.geo }
-    val initialLang = remember { XHamsterSession.lang }
+    val initialOrientation = remember { XHamsterSession.instance().orientation }
+    val initialGeo = remember { XHamsterSession.instance().geo }
+    val initialLang = remember { XHamsterSession.instance().lang }
 
     LaunchedEffect(Unit) {
-        XHamsterPrefsRepo.load().onSuccess { p ->
+        XHamsterPrefsRepo.instance().load().onSuccess { p ->
             orientation = p.orientation
             geo = p.geo
             lang = p.lang
             languages = p.languages
         }.onFailure { error = it.message }
         loading = false
-        XHamsterPrefsRepo.countries(lang.value).onSuccess { countries = it }
+        XHamsterPrefsRepo.instance().countries(lang.value).onSuccess { countries = it }
     }
 
     val countryLabel = countries.firstOrNull { it.value.equals(geo, true) }?.label
@@ -115,7 +115,7 @@ fun XHamsterPreferencesDialog(onDismiss: () -> Unit) {
                 }
                 Text("Preferred orientation", style = MaterialTheme.typography.titleSmall)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    XHamsterPrefsRepo.ORIENTATIONS.forEach { o ->
+                    XHamsterPrefsRepo.instance().ORIENTATIONS.forEach { o ->
                         FilterChip(
                             selected = orientation == o.value,
                             onClick = { orientation = o.value },
@@ -150,15 +150,15 @@ fun XHamsterPreferencesDialog(onDismiss: () -> Unit) {
                         var changed = false
                         var failure: Throwable? = null
                         if (orientation != initialOrientation) {
-                            XHamsterPrefsRepo.setOrientation(orientation)
+                            XHamsterPrefsRepo.instance().setOrientation(orientation)
                                 .onSuccess { changed = true }.onFailure { failure = it }
                         }
                         if (failure == null && geo != initialGeo && geo.isNotBlank()) {
-                            XHamsterPrefsRepo.setCountry(geo)
+                            XHamsterPrefsRepo.instance().setCountry(geo)
                                 .onSuccess { changed = true }.onFailure { failure = it }
                         }
                         if (failure == null && lang.value != initialLang) {
-                            XHamsterPrefsRepo.setLanguage(lang)
+                            XHamsterPrefsRepo.instance().setLanguage(lang)
                                 .onSuccess { changed = true }.onFailure { failure = it }
                         }
                         applying = false
@@ -166,7 +166,7 @@ fun XHamsterPreferencesDialog(onDismiss: () -> Unit) {
                         if (failed != null) {
                             error = failed.message ?: "Could not apply settings"
                         } else {
-                            if (changed) XHamsterSession.bump()
+                            if (changed) XHamsterSession.instance().bump()
                             onDismiss()
                         }
                     }

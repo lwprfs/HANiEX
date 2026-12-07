@@ -38,8 +38,8 @@ import com.yenaly.han1meviewer.SitesHub.XHamster.data.remote.XHamsterAuth
 fun xHamsterHubConfig(navigator: Navigator, activity: MainActivity): SiteHubConfig {
 
     @Suppress("UNUSED_VARIABLE")
-    val sessionEpoch by XHamsterSession.epoch.collectAsState()
-    val loggedIn = XHamsterAuth.isLoggedIn
+    val sessionEpoch by XHamsterSession.instance().epoch.collectAsState()
+    val loggedIn = XHamsterAuth.instance().isLoggedIn
     val onLogin = { navigator.navigateSafely(XHamsterAccountRoute) }
     fun library(tab: String) = { navigator.navigateSafely(XHamsterLibraryRoute(tab)) }
 

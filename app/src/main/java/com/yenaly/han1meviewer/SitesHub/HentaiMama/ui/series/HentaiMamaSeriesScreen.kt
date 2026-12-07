@@ -92,7 +92,7 @@ fun HentaiMamaSeriesScreen(
 
     val seriesUrl: String = remember(slug) {
         if (slug.startsWith("http")) slug
-        else "${HentaiMamaNetwork.baseUrl}/tvshows/$slug/"
+        else "${HentaiMamaNetwork.get().baseUrl}/tvshows/$slug/"
     }
 
     LaunchedEffect(seriesUrl) {

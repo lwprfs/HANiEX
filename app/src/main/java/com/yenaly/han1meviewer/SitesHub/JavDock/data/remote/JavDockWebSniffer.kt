@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.JavDock.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import dagger.hilt.android.qualifiers.ApplicationContext
+import android.content.Context
 import android.annotation.SuppressLint
 import android.util.Log
 import android.webkit.WebResourceRequest
@@ -19,27 +24,18 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 data class SniffedStream(val url: String, val referer: String?)
 
-object JavDockWebSniffer {
+@Singleton
+class JavDockWebSniffer @Inject constructor(
+    @ApplicationContext private val context: Context,
+) {
 
-    private const val TAG = "JavDockSniffer"
-    private const val TIMEOUT_MS = 15_000L
 
-    private const val FALLBACK_GRACE_MS = 3_000L
-    private const val MUTE_INTERVAL_MS = 250L
 
     private val SEGMENT_EXT = setOf(
         "ts", "m4s", "mp4", "m4a", "m4v", "aac", "mp3", "webm", "cmfv", "cmfa", "mpd",
     )
 
-    private const val MUTE_JS =
-        "(function(){try{document.querySelectorAll('video,audio').forEach(function(v){" +
-            "v.muted=true;v.volume=0;});}catch(e){}})()"
 
-    private const val KICK_JS =
-        "(function(){try{var v=document.querySelector('video');" +
-            "if(v){v.muted=true;v.volume=0;var p=v.play();if(p&&p.catch)p.catch(function(){});}" +
-            "var b=document.querySelector('.play-button,.jw-icon-display,.play');" +
-            "if(b)b.click();}catch(e){}})()"
 
     private fun isPlaylist(url: String) = url.substringBefore('?').endsWith(".m3u8", ignoreCase = true)
 
@@ -69,7 +65,7 @@ object JavDockWebSniffer {
         try {
             val strict: SniffedStream? = withTimeoutOrNull<SniffedStream?>(TIMEOUT_MS) {
                 withContext(Dispatchers.Main) {
-                    val wv = WebView(applicationContext)
+                    val wv = WebView(context)
                     webView = wv
                     wv.settings.apply {
                         javaScriptEnabled = true
@@ -161,5 +157,23 @@ object JavDockWebSniffer {
             }
             found.close()
         }
+    }
+
+    companion object {
+        private const val TAG = "JavDockSniffer"
+        private const val TIMEOUT_MS = 15_000L
+        private const val FALLBACK_GRACE_MS = 3_000L
+        private const val MUTE_INTERVAL_MS = 250L
+        private const val MUTE_JS =
+            "(function(){try{document.querySelectorAll('video,audio').forEach(function(v){" +
+                "v.muted=true;v.volume=0;});}catch(e){}})()"
+        private const val KICK_JS =
+            "(function(){try{var v=document.querySelector('video');" +
+                "if(v){v.muted=true;v.volume=0;var p=v.play();if(p&&p.catch)p.catch(function(){});}" +
+                "var b=document.querySelector('.play-button,.jw-icon-display,.play');" +
+                "if(b)b.click();}catch(e){}})()"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): JavDockWebSniffer = SiteObjectsEntryPoint.get(applicationContext).javDockWebSniffer()
     }
 }

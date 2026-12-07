@@ -2,8 +2,6 @@ package com.yenaly.han1meviewer.SitesHub.Coomer.data.repository
 
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.yenaly.han1meviewer.di.SiteRepoEntryPoint
-import com.yenaly.han1meviewer.util.applicationContext
 
 import com.yenaly.han1meviewer.SitesHub.Coomer.data.local.CoomerDatabase
 import com.yenaly.han1meviewer.SitesHub.Coomer.data.local.CoomerHistoryDao
@@ -97,8 +95,4 @@ class CoomerHistoryRepo @Inject constructor(
         }
     }
 
-    companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
-        fun get(): CoomerHistoryRepo = SiteRepoEntryPoint.get(applicationContext).coomerHistoryRepo()
-    }
 }

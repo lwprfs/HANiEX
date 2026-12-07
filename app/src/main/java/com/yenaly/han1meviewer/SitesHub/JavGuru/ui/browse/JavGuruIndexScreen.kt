@@ -94,7 +94,7 @@ class JavGuruIndexViewModel @Inject constructor() : ViewModel() {
         job?.cancel()
         _state.value = JavGuruIndexUiState(isLoading = true)
         job = viewModelScope.launch {
-            JavGuruRepo.index(newPath, 1)
+            JavGuruRepo.instance().index(newPath, 1)
                 .onSuccess {
                     _state.value = JavGuruIndexUiState(items = it.items, hasNext = it.hasNext)
                 }
@@ -115,7 +115,7 @@ class JavGuruIndexViewModel @Inject constructor() : ViewModel() {
         _state.value = cur.copy(isLoadingMore = true)
         job = viewModelScope.launch {
             val next = page + 1
-            JavGuruRepo.index(p, next)
+            JavGuruRepo.instance().index(p, next)
                 .onSuccess { result ->
                     page = next
                     val old = _state.value

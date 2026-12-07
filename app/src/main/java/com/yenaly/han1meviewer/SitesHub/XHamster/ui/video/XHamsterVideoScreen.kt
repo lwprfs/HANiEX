@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.XHamster.ui.video
 
+import com.yenaly.han1meviewer.SitesHub.XHamster.ui.history.XHamsterHistoryViewModel
 import com.yenaly.han1meviewer.ui.component.ColorfulTagChip
 import com.yenaly.han1meviewer.ui.component.ExpandableRichText
 import com.yenaly.han1meviewer.ui.component.SiteVideoMetaRow
@@ -155,7 +156,7 @@ private tailrec fun Context.findHostActivity(): Activity? = when (this) {
 }
 
 private fun buildXHamsterMediaSource(context: Context, url: String): MediaSource {
-    val http = OkHttpDataSource.Factory(XHamsterNetwork.streamClient)
+    val http = OkHttpDataSource.Factory(XHamsterNetwork.get().streamClient)
     val dsFactory = DefaultDataSource.Factory(context, http)
     if (!url.contains(".m3u8", ignoreCase = true)) {
 
@@ -180,6 +181,7 @@ fun XHamsterVideoScreen(
     resumePosition: Long = 0L,
     viewModel: XHamsterVideoViewModel = hiltViewModel(),
 ) {
+    val historyRepo = hiltViewModel<XHamsterHistoryViewModel>().repo
     val context = LocalContext.current
     val activity = remember(context) { context.findHostActivity() }
 
@@ -199,7 +201,7 @@ fun XHamsterVideoScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP && !PipSupport.inPip && viewModel.playerState.value.isPlaying) {
+            if (event == Lifecycle.Event.ON_STOP && !PipSupport.instance().inPip && viewModel.playerState.value.isPlaying) {
                 viewModel.setPlaying(false)
             }
         }
@@ -256,7 +258,7 @@ fun XHamsterVideoScreen(
     }
 
     val playerConfig = SitePlayerSettings.config(SiteType.XHAMSTER)
-    val inPip = PipSupport.inPip
+    val inPip = PipSupport.instance().inPip
     SitePipEffect(site = SiteType.XHAMSTER, isPlaying = playerState.isPlaying)
     LaunchedEffect(playerConfig.defaultSpeed) {
         viewModel.setSpeed(playerConfig.defaultSpeed)
@@ -277,7 +279,7 @@ fun XHamsterVideoScreen(
     }
 
     LaunchedEffect(videoId, resumePosition) {
-        val history = withContext(Dispatchers.IO) { XHamsterHistoryRepo.get().getByVideoCode(videoId) }
+        val history = withContext(Dispatchers.IO) { historyRepo.getByVideoCode(videoId) }
         pendingResume = when {
             resumePosition > 0L -> resumePosition
             history != null && history.lastPosition > RESUME_THRESHOLD_MS &&
@@ -311,7 +313,7 @@ fun XHamsterVideoScreen(
             if (total > 0L && pos > 0L && delta in 0L..DELTA_GUARD_MS) {
                 withContext(Dispatchers.IO) {
                     runCatching {
-                        XHamsterHistoryRepo.get().upsertWatchProgress(
+                        historyRepo.upsertWatchProgress(
                             videoCode = videoId,
                             title = detail.title,
                             coverUrl = detail.coverUrl,
@@ -327,7 +329,7 @@ fun XHamsterVideoScreen(
     }
 
     fun enterFullscreen() {
-        activity?.requestedOrientation = PlayerOrientation.fullscreenRequest()
+        activity?.requestedOrientation = PlayerOrientation.instance().fullscreenRequest()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             activity?.window?.insetsController?.hide(
                 android.view.WindowInsets.Type.statusBars() or
@@ -533,7 +535,7 @@ private fun XHamsterVideoDetailsPage(
     val context = LocalContext.current
     val imageLoader = XHamsterImageLoader.get(context)
     val engagement by viewModel.engagement.collectAsStateWithLifecycle()
-    val loggedIn = XHamsterAuth.isLoggedIn
+    val loggedIn = XHamsterAuth.instance().isLoggedIn
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),

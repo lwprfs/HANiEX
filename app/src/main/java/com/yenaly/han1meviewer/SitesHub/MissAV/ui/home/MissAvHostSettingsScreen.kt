@@ -74,7 +74,7 @@ object MissAvHostRepo {
 
         SiteNetworkPrefs.setSelectedMirrorUrl(SiteType.MISSAV, option.url)
 
-        MissAvNetwork.rebuildNetwork()
+        MissAvNetwork.get().rebuildNetwork()
     }
 }
 

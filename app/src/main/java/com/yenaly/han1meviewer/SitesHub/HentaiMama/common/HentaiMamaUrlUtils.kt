@@ -14,7 +14,7 @@ object HentaiMamaUrlUtils {
     fun normalizeEpisodeUrl(path: String): String {
         if (path.isBlank()) return path
 
-        val base = HentaiMamaNetwork.baseUrl.trimEnd('/')
+        val base = HentaiMamaNetwork.get().baseUrl.trimEnd('/')
 
         if (path.startsWith("http://") || path.startsWith("https://")) {
             val uri = path.toHttpUrlOrNull() ?: return path
@@ -45,7 +45,7 @@ object HentaiMamaUrlUtils {
             path.startsWith("/episodes/") -> "$base$path"
             path.startsWith("/tvshows/") -> "$base$path"
             path.startsWith("/") -> "$base$path"
-            path.contains("/episodes/") -> HentaiMamaNetwork.normalizeUrl("/$path")
+            path.contains("/episodes/") -> HentaiMamaNetwork.get().normalizeUrl("/$path")
             EPISODE_SLUG_REGEX.matches(path) -> "$base/episodes/$path/"
             else -> "$base/episodes/$path/"
         }
@@ -54,7 +54,7 @@ object HentaiMamaUrlUtils {
     fun normalizeSeriesUrl(path: String): String {
         if (path.isBlank()) return path
 
-        val base = HentaiMamaNetwork.baseUrl.trimEnd('/')
+        val base = HentaiMamaNetwork.get().baseUrl.trimEnd('/')
 
         if (path.startsWith("http://") || path.startsWith("https://")) {
             val uri = path.toHttpUrlOrNull() ?: return path

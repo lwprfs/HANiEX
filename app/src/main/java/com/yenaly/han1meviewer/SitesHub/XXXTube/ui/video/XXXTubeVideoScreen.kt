@@ -1,4 +1,5 @@
 package com.yenaly.han1meviewer.SitesHub.XXXTube.ui.video
+import com.yenaly.han1meviewer.SitesHub.XXXTube.ui.history.XXXTubeHistoryViewModel
 import com.yenaly.han1meviewer.ui.component.SiteVideoTags
 import com.yenaly.han1meviewer.ui.component.SiteInfoValue
 import com.yenaly.han1meviewer.ui.component.SiteInfoRow
@@ -165,6 +166,7 @@ fun XXXTubeVideoScreen(
     resumePosition: Long = 0L,
     viewModel: XXXTubeVideoViewModel = hiltViewModel(),
 ) {
+    val historyRepo = hiltViewModel<XXXTubeHistoryViewModel>().repo
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val activity = remember(context) { context.findHostActivity() }
@@ -233,7 +235,7 @@ fun XXXTubeVideoScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP && !PipSupport.inPip && viewModel.playerState.value.isPlaying) {
+            if (event == Lifecycle.Event.ON_STOP && !PipSupport.instance().inPip && viewModel.playerState.value.isPlaying) {
                 viewModel.setPlaying(false)
             }
         }
@@ -290,7 +292,7 @@ fun XXXTubeVideoScreen(
     }
 
     val playerConfig = SitePlayerSettings.config(SiteType.XXXTUBE)
-    val inPip = PipSupport.inPip
+    val inPip = PipSupport.instance().inPip
     SitePipEffect(site = SiteType.XXXTUBE, isPlaying = playerState.isPlaying)
     LaunchedEffect(playerConfig.defaultSpeed) {
         viewModel.setSpeed(playerConfig.defaultSpeed)
@@ -311,7 +313,7 @@ fun XXXTubeVideoScreen(
     }
 
     LaunchedEffect(videoCode, resumePosition) {
-        val history = withContext(Dispatchers.IO) { XXXTubeHistoryRepo.get().getByVideoCode(videoCode) }
+        val history = withContext(Dispatchers.IO) { historyRepo.getByVideoCode(videoCode) }
         pendingResume = when {
             resumePosition > 0L -> resumePosition
             history != null && history.lastPosition > RESUME_THRESHOLD_MS &&
@@ -345,7 +347,7 @@ fun XXXTubeVideoScreen(
             if (total > 0L && pos > 0L && delta in 0L..DELTA_GUARD_MS) {
                 withContext(Dispatchers.IO) {
                     runCatching {
-                        XXXTubeHistoryRepo.get().upsertWatchProgress(
+                        historyRepo.upsertWatchProgress(
                             videoCode = videoCode,
                             title = detail.title,
                             coverUrl = detail.coverUrl,
@@ -361,7 +363,7 @@ fun XXXTubeVideoScreen(
     }
 
     fun enterFullscreen() {
-        activity?.requestedOrientation = PlayerOrientation.fullscreenRequest()
+        activity?.requestedOrientation = PlayerOrientation.instance().fullscreenRequest()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             activity?.window?.insetsController?.hide(
                 android.view.WindowInsets.Type.statusBars() or

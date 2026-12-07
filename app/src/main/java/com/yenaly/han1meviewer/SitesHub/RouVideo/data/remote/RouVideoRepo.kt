@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.RouVideo.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.RouVideo.common.RouVideoConstants
 import com.yenaly.han1meviewer.SitesHub.RouVideo.common.RouVideoConstants.Sort
 import com.yenaly.han1meviewer.SitesHub.RouVideo.common.RouVideoConstants.SeriesFilter
@@ -16,10 +20,11 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
 
-object RouVideoRepo {
+@Singleton
+class RouVideoRepo @Inject constructor() {
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
-        val response = RouVideoNetwork.service.get(url)
+        val response = RouVideoNetwork.get().service.get(url)
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
         response.body()?.string().orEmpty()
     }
@@ -82,8 +87,13 @@ object RouVideoRepo {
                     .url(RouVideoConstants.playUrl(id))
                     .post(body.toRequestBody("application/json".toMediaType()))
                     .build()
-                RouVideoNetwork.sharedOkHttpClient.newCall(request).execute().close()
+                RouVideoNetwork.get().sharedOkHttpClient.newCall(request).execute().close()
             }
         }
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): RouVideoRepo = SiteObjectsEntryPoint.get(applicationContext).rouVideoRepo()
     }
 }

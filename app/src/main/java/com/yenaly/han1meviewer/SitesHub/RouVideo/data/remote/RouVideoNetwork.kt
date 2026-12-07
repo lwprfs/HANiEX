@@ -1,18 +1,26 @@
 package com.yenaly.han1meviewer.SitesHub.RouVideo.data.remote
 
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteNetworkEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+import android.content.Context
 import com.yenaly.han1meviewer.SitesHub.RouVideo.cloudflare.RouVideoCloudflareInterceptor
 import com.yenaly.han1meviewer.SitesHub.RouVideo.common.RouVideoConstants
 import com.yenaly.han1meviewer.logic.network.HDns
 import com.yenaly.han1meviewer.logic.network.HProxySelector
 import com.yenaly.han1meviewer.logic.network.interceptor.UrlLoggingInterceptor
 import com.yenaly.han1meviewer.logic.network.interceptor.UserAgentInterceptor
-import com.yenaly.han1meviewer.util.applicationContext
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import java.util.concurrent.TimeUnit
 
-object RouVideoNetwork {
+@Singleton
+class RouVideoNetwork @Inject constructor(
+    @ApplicationContext private val context: Context,
+) {
 
     @Volatile
     private var _service: RouVideoService? = null
@@ -77,7 +85,7 @@ object RouVideoNetwork {
             .addInterceptor(siteReferer)
             .addInterceptor(UrlLoggingInterceptor())
             .cookieJar(getOrCreateCookieJar())
-            .addInterceptor(RouVideoCloudflareInterceptor(applicationContext))
+            .addInterceptor(RouVideoCloudflareInterceptor(context))
             .dns(HDns())
             .proxySelector(HProxySelector())
             .build()
@@ -110,5 +118,10 @@ object RouVideoNetwork {
         _service = null
         _client = null
         _streamClient = null
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): RouVideoNetwork = SiteNetworkEntryPoint.get(applicationContext).rouVideoNetwork()
     }
 }

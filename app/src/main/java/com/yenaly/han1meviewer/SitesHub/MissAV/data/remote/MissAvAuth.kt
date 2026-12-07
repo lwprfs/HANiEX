@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.MissAV.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.util.Log
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.model.MissAvUser
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.parser.MissAvAccountParser
@@ -16,10 +20,9 @@ import org.json.JSONObject
 
 class MissAvAuthException(message: String) : Exception(message)
 
-object MissAvAuth {
+@Singleton
+class MissAvAuth @Inject constructor() {
 
-    private const val TAG = "MissAvAuth"
-    private const val PREF_USER = "missav_auth_user"
 
     private val _user = MutableStateFlow<MissAvUser?>(null)
     val user: StateFlow<MissAvUser?> = _user.asStateFlow()
@@ -68,7 +71,7 @@ object MissAvAuth {
         withContext(Dispatchers.IO) {
             runCatching {
                 ensureRestored()
-                val service = MissAvNetwork.missAvService
+                val service = MissAvNetwork.get().missAvService
                 val host = base().toHttpUrl().host
 
                 if (MissAvCookieJar.xsrfToken(host) == null) {
@@ -120,5 +123,13 @@ object MissAvAuth {
 
     fun onServerUserSeen(loggedIn: Boolean) {
         if (!loggedIn && _user.value != null) onSessionExpired()
+    }
+
+    companion object {
+        private const val TAG = "MissAvAuth"
+        private const val PREF_USER = "missav_auth_user"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): MissAvAuth = SiteObjectsEntryPoint.get(applicationContext).missAvAuth()
     }
 }

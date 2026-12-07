@@ -72,11 +72,11 @@ object HentaiMamaParser {
     private val RESOLUTION_SEGMENT: Regex = Regex("""/(\d+)p/""")
 
     private val httpClient: OkHttpClient
-        get() = HentaiMamaNetwork.sharedOkHttpClient
+        get() = HentaiMamaNetwork.get().sharedOkHttpClient
 
     fun parseVideoList(body: String): PageLoadingState<List<HanimeInfo>> {
         return try {
-            val base: String = HentaiMamaNetwork.baseUrl
+            val base: String = HentaiMamaNetwork.get().baseUrl
             val videos: List<HanimeInfo> = parseCardList(body, base)
             if (videos.isEmpty()) PageLoadingState.NoMoreData
             else PageLoadingState.Success(videos)
@@ -90,7 +90,7 @@ object HentaiMamaParser {
         isFilterSearch: Boolean,
     ): PageLoadingState<List<HanimeInfo>> {
         return try {
-            val base: String = HentaiMamaNetwork.baseUrl
+            val base: String = HentaiMamaNetwork.get().baseUrl
             val videos: List<HanimeInfo> = parseCardList(body, base)
             if (videos.isEmpty()) PageLoadingState.NoMoreData
             else PageLoadingState.Success(videos)
@@ -149,7 +149,7 @@ object HentaiMamaParser {
     fun parseSeriesDetail(body: String, url: String): VideoLoadingState<SeriesDetailPage> {
         return try {
             val base: String = if (url.startsWith("http")) url
-            else HentaiMamaNetwork.normalizeUrl(url)
+            else HentaiMamaNetwork.get().normalizeUrl(url)
             val doc: Document = Jsoup.parse(body, base)
             val hero: SeriesHero = parseSeriesHero(doc, base)
                 ?: return VideoLoadingState.Error(
@@ -190,7 +190,7 @@ object HentaiMamaParser {
     fun parseEpisodeDetail(body: String, url: String): VideoLoadingState<EpisodeDetailPage> {
         return try {
             val base: String = if (url.startsWith("http")) url
-            else HentaiMamaNetwork.normalizeUrl(url)
+            else HentaiMamaNetwork.get().normalizeUrl(url)
             val doc: Document = Jsoup.parse(body, base)
 
             val info: EpisodeInfo = parseEpisodeInfo(doc, base)

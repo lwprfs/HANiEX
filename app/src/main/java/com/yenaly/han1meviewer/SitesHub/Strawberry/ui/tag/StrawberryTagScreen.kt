@@ -73,7 +73,7 @@ fun StrawberryTagScreen(
         isLoadingMore = true
         if (replace) state = PageLoadingState.Loading
         scope.launch {
-            StrawberryNetworkRepo.getTagPage(
+            StrawberryNetworkRepo.instance().getTagPage(
                 tagName = tagName,
                 page = page,
                 query = null,

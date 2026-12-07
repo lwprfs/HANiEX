@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.RedGifs.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteNetworkEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.RedGifs.common.RedGifsConstants
 import com.yenaly.han1meviewer.logic.network.HDns
 import com.yenaly.han1meviewer.logic.network.HProxySelector
@@ -8,7 +12,8 @@ import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
 
-object RedGifsNetwork {
+@Singleton
+class RedGifsNetwork @Inject constructor() {
 
     @Volatile
     private var _client: OkHttpClient? = null
@@ -42,20 +47,20 @@ object RedGifsNetwork {
     private val authInterceptor = Interceptor { chain ->
         val original = chain.request()
         val builder = original.newBuilder()
-        if (original.header("x-session-id") == null) builder.header("x-session-id", RedGifsAuth.sessionId)
+        if (original.header("x-session-id") == null) builder.header("x-session-id", RedGifsAuth.instance().sessionId)
         if (original.header("Referer") == null) builder.header("Referer", RedGifsConstants.REFERER)
         if (original.header("Origin") == null) builder.header("Origin", RedGifsConstants.ORIGIN)
         if (original.header("Accept") == null) builder.header("Accept", "application/json")
-        val token = RedGifsAuth.bearer()
+        val token = RedGifsAuth.instance().bearer()
         if (token != null) builder.header("Authorization", "Bearer $token")
         var response = chain.proceed(builder.build())
         if (response.code == 401 && token != null) {
             response.close()
-            val fresh = RedGifsAuth.bearer(force = true) ?: token
+            val fresh = RedGifsAuth.instance().bearer(force = true) ?: token
             response = chain.proceed(builder.header("Authorization", "Bearer $fresh").build())
-            if (response.code == 401 && RedGifsAuth.isLoggedIn) {
+            if (response.code == 401 && RedGifsAuth.instance().isLoggedIn) {
 
-                val guest = RedGifsAuth.guestBearer(force = true)
+                val guest = RedGifsAuth.instance().guestBearer(force = true)
                 if (guest != null && guest != fresh) {
                     response.close()
                     response = chain.proceed(builder.header("Authorization", "Bearer $guest").build())
@@ -103,5 +108,10 @@ object RedGifsNetwork {
     fun rebuildNetwork() {
         _client = null
         _streamClient = null
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): RedGifsNetwork = SiteNetworkEntryPoint.get(applicationContext).redGifsNetwork()
     }
 }

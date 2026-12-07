@@ -18,7 +18,7 @@ import okio.Path.Companion.toOkioPath
 class RedGifsImageLoader @Inject constructor() {
 
     private val callFactory = Call.Factory { request ->
-        RedGifsNetwork.streamClient.newCall(request)
+        RedGifsNetwork.get().streamClient.newCall(request)
     }
 
     @Volatile

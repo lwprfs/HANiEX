@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.Coser.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.Coser.common.CoserConstants
 import com.yenaly.han1meviewer.SitesHub.Coser.data.model.CoserMirror
 import com.yenaly.han1meviewer.SitesHub.Coser.data.model.CoserStream
@@ -10,7 +14,8 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
 import java.io.IOException
 
-object CoserStreamResolver {
+@Singleton
+class CoserStreamResolver @Inject constructor() {
 
     private val M3U8_REGEX = Regex("""https?:\\?/\\?/[^"'\s<>\\]+(?:\\/[^"'\s<>\\]+)*\.m3u8[^"'\s<>]*""")
     private val MP4_REGEX = Regex("""(?:https?:)?\\?/\\?/[^"'\s<>\\]+(?:\\/[^"'\s<>\\]+)*\.mp4[^"'\s<>]*""")
@@ -64,7 +69,7 @@ object CoserStreamResolver {
 
         val html = runCatching { get(embed, CoserConstants.STREAM_REFERER) }.getOrDefault("")
         var media: String? = if (html.isNotBlank()) findMedia(mirror.provider, html, embed) else null
-        if (media == null) media = CoserWebSniffer.sniff(embed, CoserConstants.STREAM_REFERER)
+        if (media == null) media = CoserWebSniffer.instance().sniff(embed, CoserConstants.STREAM_REFERER)
         if (media == null) return emptyList()
         return expandPlaylist(CoserStream(media, "auto", embed, origin), alternates)
     }
@@ -198,5 +203,10 @@ object CoserStreamResolver {
         val sized = streams.filter { it.height > 0 }
         return sized.filter { it.height <= want }.maxByOrNull { it.height }
             ?: sized.minByOrNull { it.height } ?: streams.first()
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): CoserStreamResolver = SiteObjectsEntryPoint.get(applicationContext).coserStreamResolver()
     }
 }

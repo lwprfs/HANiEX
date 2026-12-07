@@ -1,6 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.XXXTube.ui.history
 
 import androidx.compose.runtime.Composable
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.yenaly.han1meviewer.R
@@ -17,14 +18,15 @@ fun XXXTubeHistoryScreen(
     onNavigateToVideo: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    val entries = remember { XXXTubeHistoryRepo.get().loadAll().map { list -> list.map { it.toEntry() } } }
+    val repo = hiltViewModel<XXXTubeHistoryViewModel>().repo
+    val entries = remember { repo.loadAll().map { list -> list.map { it.toEntry() } } }
     SiteHistoryScreen(
         site = SiteType.XXXTUBE,
         entries = entries,
         emptyHint = R.string.xxxtube_no_history,
         imageLoader = { XXXTubeImageLoader.get(it) },
-        onDeleteAll = { XXXTubeHistoryRepo.get().deleteAll() },
-        onDelete = { XXXTubeHistoryRepo.get().deleteByVideoCode(it) },
+        onDeleteAll = { repo.deleteAll() },
+        onDelete = { repo.deleteByVideoCode(it) },
         onNavigateToVideo = onNavigateToVideo,
         onBack = onBack,
     )

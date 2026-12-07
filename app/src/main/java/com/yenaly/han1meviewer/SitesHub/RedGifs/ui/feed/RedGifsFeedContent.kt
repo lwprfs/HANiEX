@@ -54,8 +54,8 @@ fun RedGifsFeedContent(
     val context = LocalContext.current
     val imageLoader = remember { RedGifsImageLoader.get(context) }
     val scope = rememberCoroutineScope()
-    val epoch by RedGifsSession.epoch.collectAsStateWithLifecycle()
-    val loggedIn = remember(epoch) { RedGifsAuth.isLoggedIn }
+    val epoch by RedGifsSession.instance().epoch.collectAsStateWithLifecycle()
+    val loggedIn = remember(epoch) { RedGifsAuth.instance().isLoggedIn }
     val blocked = source.requiresLogin && !loggedIn
 
     var gifs by remember { mutableStateOf<List<RedGifsGif>>(emptyList()) }
@@ -76,7 +76,7 @@ fun RedGifsFeedContent(
         }
         loading = true
         error = null
-        RedGifsRepo.feed(source, 1, options)
+        RedGifsRepo.instance().feed(source, 1, options)
             .onSuccess { result ->
                 gifs = result.gifs.distinctBy { it.postKey() }
                 page = result.page
@@ -94,7 +94,7 @@ fun RedGifsFeedContent(
         if (!hasNext || loadingMore || loading) return
         loadingMore = true
         scope.launch {
-            RedGifsRepo.feed(source, page + 1, options)
+            RedGifsRepo.instance().feed(source, page + 1, options)
                 .onSuccess { result ->
                     val known = gifs.map { it.postKey() }.toHashSet()
                     val fresh = result.gifs.filter { it.postKey() !in known }.distinctBy { it.postKey() }

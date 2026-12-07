@@ -85,7 +85,7 @@ class HentaiMamaRecentEpisodesViewModel @Inject constructor(@ApplicationContext 
             val url = buildUrl(pageNumber)
             try {
                 val body = withContext(Dispatchers.IO) {
-                    val response = HentaiMamaNetwork.service.getVideoDetail(url)
+                    val response = HentaiMamaNetwork.get().service.getVideoDetail(url)
                     if (response.isSuccessful) response.body()?.string().orEmpty() else ""
                 }
                 if (!isActive) return@launch
@@ -160,7 +160,7 @@ class HentaiMamaRecentEpisodesViewModel @Inject constructor(@ApplicationContext 
     }
 
     private fun buildUrl(pageNumber: Int): String {
-        val base = HentaiMamaNetwork.baseUrl.trimEnd('/')
+        val base = HentaiMamaNetwork.get().baseUrl.trimEnd('/')
         return if (pageNumber <= 1) "$base/recent-episodes/"
         else "$base/recent-episodes/page/$pageNumber/"
     }

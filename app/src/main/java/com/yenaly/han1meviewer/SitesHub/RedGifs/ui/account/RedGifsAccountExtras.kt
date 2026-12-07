@@ -56,7 +56,7 @@ fun RedGifsEditProfileScreen(onBack: () -> Unit) {
     var saving by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        RedGifsRepo.me().onSuccess {
+        RedGifsRepo.instance().me().onSuccess {
             name = it.user.displayName
             description = it.user.description
             loaded = true
@@ -96,7 +96,7 @@ fun RedGifsEditProfileScreen(onBack: () -> Unit) {
                 onClick = {
                     saving = true
                     scope.launch {
-                        RedGifsRepo.updateProfile(name.trim(), description.trim(), website.trim())
+                        RedGifsRepo.instance().updateProfile(name.trim(), description.trim(), website.trim())
                             .onSuccess { GlobalToasts.show(saved, level = GlobalToasts.ToastLevel.SUCCESS) }
                             .onFailure { GlobalToasts.show(it.message ?: failed, level = GlobalToasts.ToastLevel.ERROR) }
                         saving = false
@@ -132,9 +132,9 @@ fun RedGifsCollectionsScreen(onBack: () -> Unit) {
         RedGifsPagedList(
             reloadKey = reload,
             load = { page ->
-                val user = RedGifsAuth.username ?: RedGifsRepo.me().getOrNull()?.user?.username
+                val user = RedGifsAuth.instance().username ?: RedGifsRepo.instance().me().getOrNull()?.user?.username
                 if (user == null) Result.failure<RedGifsListPage<RedGifsCollection>>(IllegalStateException("not signed in"))
-                else RedGifsRepo.collections(user, page)
+                else RedGifsRepo.instance().collections(user, page)
             },
             itemKey = { it.folderId },
             emptyHint = stringResource(R.string.redgifs_collections_empty),
@@ -179,7 +179,7 @@ fun RedGifsCollectionsScreen(onBack: () -> Unit) {
                     onClick = {
                         showCreate = false
                         scope.launch {
-                            RedGifsRepo.createCollection(newName.trim(), newDescription.trim(), published)
+                            RedGifsRepo.instance().createCollection(newName.trim(), newDescription.trim(), published)
                                 .onSuccess {
                                     newName = ""
                                     newDescription = ""
@@ -208,7 +208,7 @@ fun RedGifsTagsScreen(onBack: () -> Unit, onOpenTag: (String) -> Unit) {
     ) { padding ->
         RedGifsPagedList(
             reloadKey = Unit,
-            load = { RedGifsRepo.tags().map { RedGifsListPage(it, 1, 1) } },
+            load = { RedGifsRepo.instance().tags().map { RedGifsListPage(it, 1, 1) } },
             itemKey = { it.first },
             emptyHint = stringResource(R.string.redgifs_empty),
             modifier = Modifier.padding(padding),
@@ -235,7 +235,7 @@ fun RedGifsDashboardScreen(
     onFollowing: () -> Unit,
 ) {
     var me by remember { mutableStateOf<RedGifsMe?>(null) }
-    LaunchedEffect(Unit) { RedGifsRepo.me().onSuccess { me = it } }
+    LaunchedEffect(Unit) { RedGifsRepo.instance().me().onSuccess { me = it } }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,

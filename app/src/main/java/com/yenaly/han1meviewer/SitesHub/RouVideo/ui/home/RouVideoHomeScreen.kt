@@ -55,7 +55,7 @@ fun RouVideoHomeScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    val tagsTranslated = com.yenaly.han1meviewer.util.translation.AppTranslation.isActive(
+    val tagsTranslated = com.yenaly.han1meviewer.util.translation.AppTranslation.instance().isActive(
         com.yenaly.han1meviewer.util.translation.AppTranslation.Kind.TAG
     )
     val tabs = remember(tagsTranslated) { RouVideoSettings.visibleTabs() }

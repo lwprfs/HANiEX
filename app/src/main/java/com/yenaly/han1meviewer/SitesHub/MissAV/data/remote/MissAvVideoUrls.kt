@@ -1,4 +1,8 @@
 package com.yenaly.han1meviewer.SitesHub.MissAV.data.remote
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -141,9 +145,9 @@ data class MissAvStreams(
         if (label == MISSAV_QUALITY_AUTO) variants.firstOrNull()?.label ?: label else label
 }
 
-object MissAvStreamResolver {
+@Singleton
+class MissAvStreamResolver @Inject constructor() {
 
-    private const val TAG = "MissAvStreamResolver"
     private val VARIANT_PATH = Regex("""^(.*)/(\d+)p/[^/?#]*\.m3u8(.*)$""")
     private val STREAM_INF_RESOLUTION = Regex("""RESOLUTION=(\d+)x(\d+)""", RegexOption.IGNORE_CASE)
     private val STREAM_INF_BANDWIDTH = Regex("""(?<![A-Z-])BANDWIDTH=(\d+)""", RegexOption.IGNORE_CASE)
@@ -195,7 +199,7 @@ object MissAvStreamResolver {
         val master = toMasterUrl(capturedUrl)
         runCatching {
             val base = Preferences.missAvBaseUrl.trimEnd('/')
-            val client = MissAvNetwork.downloadOkHttpClient.newBuilder()
+            val client = MissAvNetwork.get().downloadOkHttpClient.newBuilder()
                 .callTimeout(8, TimeUnit.SECONDS)
                 .build()
             val request = Request.Builder()
@@ -226,5 +230,12 @@ object MissAvStreamResolver {
             ?: heights.filter { it > wanted }.minOrNull()
             ?: return labels.first()
         return "${best}P"
+    }
+
+    companion object {
+        private const val TAG = "MissAvStreamResolver"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): MissAvStreamResolver = SiteObjectsEntryPoint.get(applicationContext).missAvStreamResolver()
     }
 }

@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.OnAir.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.util.Log
 import androidx.core.content.edit
 import com.yenaly.han1meviewer.Preferences
@@ -17,12 +21,10 @@ data class OnAirCookieValidationResult(
     val message: String,
 )
 
-object OnAirCookieManager {
+@Singleton
+class OnAirCookieManager @Inject constructor() {
 
-    private const val TAG = "OnAirCookieManager"
-    private const val PREF_ONAIR_COOKIES = "onair_cookies_raw"
 
-    private const val CAPTCHA_SESSION_PREFIX = "eyJjYXB0Y2hh"
 
     private val requiredCookieNames = setOf("session", "laravel_session")
 
@@ -48,7 +50,7 @@ object OnAirCookieManager {
 
     fun hasSessionCookie(): Boolean {
         val now = System.currentTimeMillis()
-        return runCatching { parseToCookies(readRaw(), OnAirNetwork.baseUrl) }
+        return runCatching { parseToCookies(readRaw(), OnAirNetwork.get().baseUrl) }
             .getOrDefault(emptyList())
             .any {
                 it.name in requiredCookieNames && it.value.isNotBlank() && it.expiresAt > now &&
@@ -61,21 +63,21 @@ object OnAirCookieManager {
             putString(PREF_ONAIR_COOKIES, raw)
         }
         _cookiesFlow.value = raw
-        OnAirNetwork.refreshCookieJar()
-        val parsed = parseToCookies(raw, OnAirNetwork.baseUrl)
+        OnAirNetwork.get().refreshCookieJar()
+        val parsed = parseToCookies(raw, OnAirNetwork.get().baseUrl)
         Log.d(
             TAG,
             "saveCookies: ${raw.length} chars, parsed=${parsed.size} " +
                     "names=${parsed.map { "${it.name}@${it.path}" }} " +
-                    "jarNames=${OnAirNetwork.snapshotCookies().length}",
+                    "jarNames=${OnAirNetwork.get().snapshotCookies().length}",
         )
     }
 
     fun syncFromJar() {
-        val snapshot = runCatching { OnAirNetwork.snapshotCookies() }.getOrNull() ?: return
+        val snapshot = runCatching { OnAirNetwork.get().snapshotCookies() }.getOrNull() ?: return
         val count = runCatching { JSONArray(snapshot).length() }.getOrDefault(0)
         if (count == 0 || snapshot == _cookiesFlow.value) return
-        val current = parseToCookies(_cookiesFlow.value, OnAirNetwork.baseUrl).size
+        val current = parseToCookies(_cookiesFlow.value, OnAirNetwork.get().baseUrl).size
         if (count < current && _cookiesFlow.value.isNotBlank()) return
         persistOnly(snapshot)
     }
@@ -89,7 +91,7 @@ object OnAirCookieManager {
     }
 
     fun replaceWithJarSnapshot() {
-        val snapshot = OnAirNetwork.snapshotCookies()
+        val snapshot = OnAirNetwork.get().snapshotCookies()
         if (snapshot.isBlank()) {
             Log.w(TAG, "replaceWithJarSnapshot: jar is empty, skipping")
             return
@@ -98,13 +100,13 @@ object OnAirCookieManager {
         Log.d(
             TAG,
             "replaceWithJarSnapshot: wrote ${snapshot.length} chars " +
-                    "names=${parseToCookies(snapshot, OnAirNetwork.baseUrl).map { it.name }}",
+                    "names=${parseToCookies(snapshot, OnAirNetwork.get().baseUrl).map { it.name }}",
         )
     }
 
     fun clearCookies() {
         Preferences.preferenceSp.edit { remove(PREF_ONAIR_COOKIES) }
-        OnAirNetwork.clearCookies()
+        OnAirNetwork.get().clearCookies()
         _cookiesFlow.value = ""
         Log.d(TAG, "clearCookies")
     }
@@ -124,7 +126,7 @@ object OnAirCookieManager {
         if (raw.isBlank()) {
             return OnAirCookieValidationResult(false, 0, "No cookies provided")
         }
-        val cookies = parseToCookies(raw, OnAirNetwork.baseUrl)
+        val cookies = parseToCookies(raw, OnAirNetwork.get().baseUrl)
         if (cookies.isEmpty()) {
             return OnAirCookieValidationResult(
                 false, 0, "Could not parse any cookies from the input"
@@ -266,6 +268,15 @@ object OnAirCookieManager {
                 .onFailure { Log.w(TAG, "parseRawCookieString skip $name: ${it.message}") }
         }
         return result
+    }
+
+    companion object {
+        private const val TAG = "OnAirCookieManager"
+        private const val PREF_ONAIR_COOKIES = "onair_cookies_raw"
+        private const val CAPTCHA_SESSION_PREFIX = "eyJjYXB0Y2hh"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): OnAirCookieManager = SiteObjectsEntryPoint.get(applicationContext).onAirCookieManager()
     }
 }
 

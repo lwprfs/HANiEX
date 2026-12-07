@@ -133,7 +133,7 @@ fun XHamsterGalleryScreen(
     LaunchedEffect(url, reload) {
         loading = true
         error = null
-        XHamsterRepo.galleryPage(url)
+        XHamsterRepo.instance().galleryPage(url)
             .onSuccess {
                 info = it.info
                 photos = it.photos
@@ -148,7 +148,7 @@ fun XHamsterGalleryScreen(
         if (loadingMore) return
         loadingMore = true
         scope.launch {
-            XHamsterRepo.galleryPage(next)
+            XHamsterRepo.instance().galleryPage(next)
                 .onSuccess { page ->
                     val known = photos.map { it.id }.toHashSet()
                     photos = photos + page.photos.filter { it.id !in known }
@@ -184,7 +184,7 @@ fun XHamsterGalleryScreen(
                         onClick = {
                             imageGate {
                                 savingAll = true
-                                SiteImageSaver.saveBatchInBackground(
+                                SiteImageSaver.instance().saveBatchInBackground(
                                     context = context,
                                     urls = photos.map { it.fullUrl },
                                     segments = listOf("xHamster", "Photos", folderName),
@@ -375,7 +375,7 @@ private fun XHamsterPhotoViewer(
                             imageGate {
                                 saving = true
                                 scope.launch {
-                                    val result = SiteImageSaver.saveOne(
+                                    val result = SiteImageSaver.instance().saveOne(
                                         context = context,
                                         url = photo.fullUrl,
                                         segments = listOf("xHamster", "Photos", folderName),
@@ -516,7 +516,7 @@ private fun PhotoCommentsSheet(
     LaunchedEffect(photo.id, reload) {
         loading = true
         error = null
-        XHamsterRepo.photoDetail(galleryId, photo.id)
+        XHamsterRepo.instance().photoDetail(galleryId, photo.id)
             .onSuccess {
                 detail = it
                 comments = it.comments.items
@@ -569,7 +569,7 @@ private fun PhotoCommentsSheet(
                         onClick = {
                             loadingMore = true
                             scope.launch {
-                                XHamsterRepo.photoComments(galleryId, photo.id, page + 1)
+                                XHamsterRepo.instance().photoComments(galleryId, photo.id, page + 1)
                                     .onSuccess {
                                         val known = comments.map { c -> c.id }.toHashSet()
                                         comments = comments + it.items.filter { c -> c.id !in known }

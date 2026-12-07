@@ -1,33 +1,25 @@
 package com.yenaly.han1meviewer.SitesHub.HentaiMama.data.local
 
-import android.content.Context
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.SeriesCard
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import dagger.Lazy
 
-object HentaiMamaSeriesRepo {
-
-    @Volatile private var isInitialized = false
-    @Volatile private lateinit var appContext: Context
+@Singleton
+class HentaiMamaSeriesRepo @Inject constructor(
+    private val seriesDao: Lazy<HentaiMamaSeriesDao>,
+) {
 
     private val writeMutex = Mutex()
 
-    fun init(context: Context) {
-        if (isInitialized) return
-        synchronized(this) {
-            if (isInitialized) return
-            appContext = context.applicationContext
-            isInitialized = true
-        }
-    }
-
-    private val dao: HentaiMamaSeriesDao by lazy {
-        check(isInitialized) { "HentaiMamaSeriesRepo not initialized" }
-        HentaiMamaDatabase.getInstance(appContext).seriesDao()
-    }
+    private val dao: HentaiMamaSeriesDao get() = seriesDao.get()
 
     fun loadAll(): Flow<List<HentaiMamaSeriesEntity>> = dao.loadAll()
 
@@ -87,4 +79,9 @@ object HentaiMamaSeriesRepo {
             source = source,
             fetchedAt = System.currentTimeMillis(),
         )
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): HentaiMamaSeriesRepo = SiteObjectsEntryPoint.get(applicationContext).hentaiMamaSeriesRepo()
+    }
 }

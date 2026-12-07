@@ -75,8 +75,8 @@ class DownloadedRelatedState {
 fun rememberDownloadedRelatedState(currentCode: String): DownloadedRelatedState {
     val state = remember(currentCode) { DownloadedRelatedState() }
     LaunchedEffect(state, state.reloadKey) {
-        val queue = DownloadedQueue.load(currentCode)
-        state.items = DownloadedQueue.relatedWindow(queue, currentCode)
+        val queue = DownloadedQueue.instance().load(currentCode)
+        state.items = DownloadedQueue.instance().relatedWindow(queue, currentCode)
         state.loaded = true
     }
     return state
@@ -198,7 +198,7 @@ fun DownloadedRelatedDeleteDialog(
                 withContext(Dispatchers.IO) {
                     victims.forEach { video ->
                         runCatching {
-                            SafFileManager.deleteVideoFolderAndForget(context, video.videoCode)
+                            SafFileManager.instance().deleteVideoFolderAndForget(context, video.videoCode)
                             DatabaseRepo.HanimeDownload.delete(video.videoCode)
                         }
                     }

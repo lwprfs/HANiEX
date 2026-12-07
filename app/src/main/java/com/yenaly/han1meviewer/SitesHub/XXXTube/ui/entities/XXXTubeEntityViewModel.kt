@@ -45,7 +45,7 @@ class XXXTubeEntityViewModel @Inject constructor() : ViewModel() {
         job?.cancel()
         _state.value = XXXTubeEntityUiState(isLoading = true)
         job = viewModelScope.launch {
-            XXXTubeRepo.entities(firstUrl(newSource), newSource.kind)
+            XXXTubeRepo.instance().entities(firstUrl(newSource), newSource.kind)
                 .onSuccess { applyFirst(it) }
                 .onFailure { e ->
                     _state.value = XXXTubeEntityUiState(error = e.message ?: e.javaClass.simpleName)
@@ -64,7 +64,7 @@ class XXXTubeEntityViewModel @Inject constructor() : ViewModel() {
         if (current.isLoading || current.isLoadingMore || !current.hasNext) return
         _state.update { it.copy(isLoadingMore = true) }
         job = viewModelScope.launch {
-            XXXTubeRepo.entities(url, kind)
+            XXXTubeRepo.instance().entities(url, kind)
                 .onSuccess { result ->
                     nextUrl = result.nextUrl?.takeIf { it != url }
                     _state.update { old ->

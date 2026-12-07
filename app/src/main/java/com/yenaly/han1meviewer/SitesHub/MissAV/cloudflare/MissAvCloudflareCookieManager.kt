@@ -1,4 +1,8 @@
 package com.yenaly.han1meviewer.SitesHub.MissAV.cloudflare
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.util.Log
 import com.yenaly.han1meviewer.Preferences
 import okhttp3.Cookie
@@ -7,12 +11,9 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
-object MissAvCloudflareCookieManager {
+@Singleton
+class MissAvCloudflareCookieManager @Inject constructor() {
 
-    private const val TAG = "MissAvCloudflareCookie"
-    private const val PREF_PREFIX_COOKIE = "missav_cf_cookie"
-    private const val PREF_PREFIX_EXPIRY = "missav_cf_expiry"
-    private const val FALLBACK_EXPIRY_MS = 30 * 60 * 1000L
 
     private val cookieCache = ConcurrentHashMap<String, String>()
 
@@ -107,5 +108,15 @@ object MissAvCloudflareCookieManager {
             SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss z", Locale.US)
                 .parse(expiryStr)?.time
         }.getOrNull()
+    }
+
+    companion object {
+        private const val TAG = "MissAvCloudflareCookie"
+        private const val PREF_PREFIX_COOKIE = "missav_cf_cookie"
+        private const val PREF_PREFIX_EXPIRY = "missav_cf_expiry"
+        private const val FALLBACK_EXPIRY_MS = 30 * 60 * 1000L
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): MissAvCloudflareCookieManager = SiteObjectsEntryPoint.get(applicationContext).missAvCloudflareCookieManager()
     }
 }

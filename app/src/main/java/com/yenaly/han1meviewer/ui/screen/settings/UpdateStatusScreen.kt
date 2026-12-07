@@ -74,19 +74,19 @@ import kotlinx.coroutines.launch
 fun UpdateStatusScreen(activity: MainActivity) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val ui by UpdateManager.state.collectAsStateWithLifecycle()
+    val ui by UpdateManager.instance().state.collectAsStateWithLifecycle()
     val versionState by AppViewModel.versionFlow.collectAsStateWithLifecycle()
-    val previewPair by UpdateManager.preview.collectAsStateWithLifecycle()
+    val previewPair by UpdateManager.instance().preview.collectAsStateWithLifecycle()
 
     val availableFromCheck = (versionState as? WebsiteState.Success)?.info
     val latest: Latest? = ui.latest ?: availableFromCheck
 
     var showDiscardConfirm by rememberSaveable { mutableStateOf(false) }
-    val localPatch by UpdateManager.localPatch.collectAsStateWithLifecycle()
+    val localPatch by UpdateManager.instance().localPatch.collectAsStateWithLifecycle()
 
     val pickPatch = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
-            UpdateManager.applyLocalPatch(
+            UpdateManager.instance().applyLocalPatch(
                 activity.applicationContext, uri, displayNameOf(context, uri), latest,
             )
         }
@@ -94,13 +94,13 @@ fun UpdateStatusScreen(activity: MainActivity) {
     val savePatch = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/zip")
     ) { uri ->
-        val matched = (UpdateManager.localPatch.value as? LocalPatchState.Mismatch)?.matched
-        if (uri != null && matched != null) UpdateManager.saveMatchedPatch(matched, uri)
+        val matched = (UpdateManager.instance().localPatch.value as? LocalPatchState.Mismatch)?.matched
+        if (uri != null && matched != null) UpdateManager.instance().saveMatchedPatch(matched, uri)
     }
 
     LaunchedEffect(latest?.nodeId) {
-        UpdateManager.syncWithDisk(context, latest)
-        if (latest != null) runCatching { UpdateManager.preview(latest) }
+        UpdateManager.instance().syncWithDisk(context, latest)
+        if (latest != null) runCatching { UpdateManager.instance().preview(latest) }
     }
 
     val startDownload: () -> Unit = {
@@ -109,7 +109,7 @@ fun UpdateStatusScreen(activity: MainActivity) {
             scope.launch {
 
                 activity.requestPostNotificationPermission()
-                UpdateManager.start(activity.applicationContext, target)
+                UpdateManager.instance().start(activity.applicationContext, target)
             }
         }
     }
@@ -122,7 +122,7 @@ fun UpdateStatusScreen(activity: MainActivity) {
             confirmButton = {
                 TextButton(onClick = {
                     showDiscardConfirm = false
-                    UpdateManager.discard(activity)
+                    UpdateManager.instance().discard(activity)
                 }) { Text(stringResource(R.string.upd_btn_discard)) }
             },
             dismissButton = {
@@ -151,11 +151,11 @@ fun UpdateStatusScreen(activity: MainActivity) {
                 versionState = versionState,
                 onCheck = { AppViewModel.getLatestVersion(forceCheck = true, silent = true) },
                 onDownload = startDownload,
-                onCancelDownload = { UpdateManager.cancel(activity) },
-                onInstall = { scope.launch { UpdateManager.install(activity) } },
+                onCancelDownload = { UpdateManager.instance().cancel(activity) },
+                onInstall = { scope.launch { UpdateManager.instance().install(activity) } },
                 onDiscard = { showDiscardConfirm = true },
-                onDismiss = { UpdateManager.dismiss() },
-                onStopWaiting = { UpdateManager.stopWaiting() },
+                onDismiss = { UpdateManager.instance().dismiss() },
+                onStopWaiting = { UpdateManager.instance().stopWaiting() },
             )
         }
         if (ui.phase != UpdatePhase.DOWNLOADING && ui.phase != UpdatePhase.INSTALLING) {
@@ -164,7 +164,7 @@ fun UpdateStatusScreen(activity: MainActivity) {
                     state = localPatch,
                     onPick = { pickPatch.launch(arrayOf("*/*")) },
                     onDownloadMatched = { name -> savePatch.launch(name) },
-                    onDismiss = { UpdateManager.clearLocalPatch() },
+                    onDismiss = { UpdateManager.instance().clearLocalPatch() },
                 )
             }
         }

@@ -43,7 +43,7 @@ class StrawberryFieldsListViewModel @Inject constructor() : ViewModel() {
         val keptModel = _state.value.model.takeIf { newPath.startsWith("model.php") }
         _state.value = StrawberryFieldsListUiState(model = keptModel, isLoading = true)
         job = viewModelScope.launch {
-            StrawberryFieldsRepo.page(StrawberryFieldsConstants.pageUrl(newPath))
+            StrawberryFieldsRepo.instance().page(StrawberryFieldsConstants.pageUrl(newPath))
                 .onSuccess { result ->
                     nextUrl = result.nextUrl
                     _state.value = StrawberryFieldsListUiState(
@@ -71,7 +71,7 @@ class StrawberryFieldsListViewModel @Inject constructor() : ViewModel() {
         if (current.isLoading || current.isLoadingMore || !current.hasNext) return
         _state.update { it.copy(isLoadingMore = true) }
         job = viewModelScope.launch {
-            StrawberryFieldsRepo.page(url)
+            StrawberryFieldsRepo.instance().page(url)
                 .onSuccess { result ->
                     nextUrl = result.nextUrl
                     _state.update { old ->

@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.XHamster.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterConstants
 import com.yenaly.han1meviewer.SitesHub.XHamster.data.parser.XHamsterParser
 import kotlinx.coroutines.Dispatchers
@@ -22,7 +26,8 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
 import java.util.UUID
 
-object XHamsterAccountRepo {
+@Singleton
+class XHamsterAccountRepo @Inject constructor() {
 
     data class Choice(val value: String, val label: String)
 
@@ -62,7 +67,7 @@ object XHamsterAccountRepo {
     private fun base() = XHamsterConstants.BASE_URL
 
     private fun requireLogin() {
-        if (!XHamsterNetwork.hasAuthCookies()) throw IOException("LOGIN_REQUIRED")
+        if (!XHamsterNetwork.get().hasAuthCookies()) throw IOException("LOGIN_REQUIRED")
     }
 
     private fun fetchHtml(path: String): String {
@@ -70,7 +75,7 @@ object XHamsterAccountRepo {
             .header("Accept", "text/html,application/xhtml+xml,*/*")
             .header("Referer", base() + "/")
             .get().build()
-        return XHamsterNetwork.sharedOkHttpClient.newCall(request).execute().use { r ->
+        return XHamsterNetwork.get().sharedOkHttpClient.newCall(request).execute().use { r ->
             if (!r.isSuccessful) throw IOException("HTTP ${r.code}")
             r.body.string()
         }
@@ -84,7 +89,7 @@ object XHamsterAccountRepo {
             .header("X-Requested-With", "XMLHttpRequest")
             .header("x-csrf-token", "1")
             .post(payload.toRequestBody(TEXT_TYPE)).build()
-        val body = XHamsterNetwork.sharedOkHttpClient.newCall(request).execute().use { r ->
+        val body = XHamsterNetwork.get().sharedOkHttpClient.newCall(request).execute().use { r ->
             r.body.string()
         }
         return (runCatching { json.parseToJsonElement(body) }.getOrNull() as? JsonArray)
@@ -115,7 +120,7 @@ object XHamsterAccountRepo {
 
     suspend fun currentUserId(): Long? {
         cachedUserId?.let { return it }
-        if (!XHamsterNetwork.hasAuthCookies()) return null
+        if (!XHamsterNetwork.get().hasAuthCookies()) return null
         return withContext(Dispatchers.IO) {
             runCatching {
                 val root = XHamsterParser.extractInitials(fetchHtml("/my/edit/privacy"))
@@ -305,5 +310,10 @@ object XHamsterAccountRepo {
             }.toString()
             checkSync(sync(payload, base() + "/my/edit/profile"), "Could not save profile")
         }
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): XHamsterAccountRepo = SiteObjectsEntryPoint.get(applicationContext).xHamsterAccountRepo()
     }
 }

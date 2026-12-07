@@ -129,13 +129,13 @@ class StrawberryVideoViewModel @Inject constructor(
             val wanted = preferredQuality?.takeIf { it.isNotBlank() }
                 ?: StrawberrySitePreferences.preferredQuality
 
-            var first = StrawberryNetworkRepo.getVideoDetail(
+            var first = StrawberryNetworkRepo.instance().getVideoDetail(
                 videoId,
                 quality = StrawberryQuality.pageQuality(wanted),
             )
                 .first { it !is VideoLoadingState.Loading }
             if (first is VideoLoadingState.NoContent) {
-                first = StrawberryNetworkRepo.getVideoDetail(videoId, quality = null)
+                first = StrawberryNetworkRepo.instance().getVideoDetail(videoId, quality = null)
                     .first { it !is VideoLoadingState.Loading }
             }
 
@@ -335,7 +335,7 @@ class StrawberryVideoViewModel @Inject constructor(
         }
         val result: StreamResult? = try {
             withTimeoutOrNull(QUALITY_FETCH_TIMEOUT_MS) {
-                StrawberryStreamFetcher.fetch(detail.videoId, quality)
+                StrawberryStreamFetcher.instance().fetch(detail.videoId, quality)
             }
         } catch (e: CancellationException) {
             _playerState.update { it.copy(pendingQuality = null) }
@@ -517,7 +517,7 @@ class StrawberryVideoViewModel @Inject constructor(
                 }
                 val result: StreamResult? = try {
                     withTimeoutOrNull(QUALITY_FETCH_TIMEOUT_MS) {
-                        StrawberryStreamFetcher.fetch(detail.videoId, quality)
+                        StrawberryStreamFetcher.instance().fetch(detail.videoId, quality)
                     }
                 } catch (e: CancellationException) {
                     _playerState.update { it.copy(pendingQuality = null) }

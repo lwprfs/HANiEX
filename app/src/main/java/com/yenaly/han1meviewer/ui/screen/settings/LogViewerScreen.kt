@@ -135,7 +135,7 @@ private enum class LogFilter(val labelRes: Int, val matches: (LogLine) -> Boolea
 fun LogViewerScreen() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val enabled by LogRecorder.enabled.collectAsStateWithLifecycle()
+    val enabled by LogRecorder.instance().enabled.collectAsStateWithLifecycle()
     var revision by remember { mutableIntStateOf(0) }
     var lines by remember { mutableStateOf(emptyList<LogLine>()) }
     var filtered by remember { mutableStateOf(emptyList<LogLine>()) }
@@ -154,7 +154,7 @@ fun LogViewerScreen() {
         onPauseOrDispose { }
     }
     LaunchedEffect(revision) {
-        lines = withContext(Dispatchers.IO) { LogRecorder.readLines(context).map(::parse) }
+        lines = withContext(Dispatchers.IO) { LogRecorder.instance().readLines(context).map(::parse) }
     }
     LaunchedEffect(lines, include, exclude, tag, selected) {
         delay(150L)
@@ -220,7 +220,7 @@ fun LogViewerScreen() {
             RecordingCard(
                 enabled = enabled,
                 onToggle = {
-                    LogRecorder.setEnabled(context, it)
+                    LogRecorder.instance().setEnabled(context, it)
                     revision++
                 },
             )
@@ -462,7 +462,7 @@ fun LogViewerScreen() {
         onConfirm = {
             confirmClear = false
             scope.launch {
-                withContext(Dispatchers.IO) { LogRecorder.clear(context) }
+                withContext(Dispatchers.IO) { LogRecorder.instance().clear(context) }
                 revision++
             }
         },

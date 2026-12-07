@@ -126,7 +126,7 @@ class RouVideoLoginActivity : AppCompatActivity() {
                         if (header.contains("${RouVideoCookieJar.SESSION_COOKIE}=")) {
                             finished = true
                             cookies.flush()
-                            RouVideoAuth.onWebLoginFinished(header)
+                            RouVideoAuth.instance().onWebLoginFinished(header)
                             setResult(Activity.RESULT_OK)
                             finish()
                         }
@@ -200,8 +200,8 @@ private fun RouVideoLoginScreen(
 fun rememberRouVideoLoginLauncher(onFinished: (Boolean) -> Unit = {}): (register: Boolean) -> Unit {
     val context = LocalContext.current
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        RouVideoAuth.reload()
-        onFinished(RouVideoAuth.isLoggedIn)
+        RouVideoAuth.instance().reload()
+        onFinished(RouVideoAuth.instance().isLoggedIn)
     }
     return remember(launcher, context) {
         { register: Boolean -> launcher.launch(RouVideoLoginActivity.intent(context, register)) }

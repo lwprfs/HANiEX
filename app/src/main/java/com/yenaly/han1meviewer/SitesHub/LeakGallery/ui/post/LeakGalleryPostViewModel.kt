@@ -55,7 +55,7 @@ class LeakGalleryPostViewModel @Inject constructor(
             it.copy(url = "", quality = "", qualityOptions = emptyMap(), isReady = false, isPlaying = false)
         }
         loadJob = viewModelScope.launch {
-            LeakGalleryRepo.detail(slug)
+            LeakGalleryRepo.instance().detail(slug)
                 .onSuccess { detail ->
                     _detailState.value = LeakGalleryDetailState.Success(detail)
                     runCatching {

@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.ui.component
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.content.Context
 import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
@@ -23,9 +27,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 
-object LocalVideoThumbnail {
-
-    private const val MAX_EDGE = 480
+@Singleton
+class LocalVideoThumbnail @Inject constructor() {
 
     private val cache = object : LruCache<String, Bitmap>(24 * 1024 * 1024) {
         override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount
@@ -74,6 +77,12 @@ object LocalVideoThumbnail {
             runCatching { retriever.release() }
         }
     }
+
+    companion object {
+        private const val MAX_EDGE = 480
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): LocalVideoThumbnail = SiteObjectsEntryPoint.get(applicationContext).localVideoThumbnail()
+    }
 }
 
 @Composable
@@ -92,10 +101,10 @@ fun ThumbnailWithVideoFallback(
     var remoteFailed by remember(model) { mutableStateOf(false) }
     val needFallback = !videoUri.isNullOrBlank() && (!hasModel || remoteFailed)
 
-    var frame by remember(videoUri) { mutableStateOf(videoUri?.let { LocalVideoThumbnail.peek(it) }) }
+    var frame by remember(videoUri) { mutableStateOf(videoUri?.let { LocalVideoThumbnail.instance().peek(it) }) }
     LaunchedEffect(videoUri, needFallback) {
         if (needFallback && frame == null) {
-            frame = LocalVideoThumbnail.load(context, videoUri)
+            frame = LocalVideoThumbnail.instance().load(context, videoUri)
         }
     }
 

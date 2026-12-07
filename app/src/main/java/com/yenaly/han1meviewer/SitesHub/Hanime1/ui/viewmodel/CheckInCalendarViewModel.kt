@@ -4,8 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yenaly.han1meviewer.logic.SiteCheckIn
 import com.yenaly.han1meviewer.FirebaseConstants
-import com.yenaly.han1meviewer.logic.dao.CheckInRecordDatabase
-import com.yenaly.han1meviewer.logic.dao.HistoryDatabase
 import com.yenaly.han1meviewer.logic.entity.CheckInRecordEntity
 import com.yenaly.han1meviewer.logic.entity.SideDishEntity
 import com.yenaly.han1meviewer.logic.entity.WatchHistoryEntity
@@ -24,9 +22,16 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import com.yenaly.han1meviewer.logic.dao.CheckInRecordDao
+import com.yenaly.han1meviewer.logic.dao.SideDishDao
+import com.yenaly.han1meviewer.logic.dao.WatchHistoryDao
 
 @HiltViewModel
-class CheckInCalendarViewModel @Inject constructor() : ViewModel() {
+class CheckInCalendarViewModel @Inject constructor(
+    private val dao: CheckInRecordDao,
+    private val sideDishDao: SideDishDao,
+    private val watchHistoryDao: WatchHistoryDao,
+) : ViewModel() {
 
     private val _currentMonth = MutableStateFlow(YearMonth.now())
     private val _records = MutableStateFlow<Map<LocalDate, Int>>(emptyMap())
@@ -72,10 +77,6 @@ class CheckInCalendarViewModel @Inject constructor() : ViewModel() {
 
     val yearRecords: StateFlow<Map<LocalDate, Int>> = _yearRecords.asStateFlow()
     val yearStats: StateFlow<MonthlyStats> = _yearStats.asStateFlow()
-
-    private val database = CheckInRecordDatabase.getDatabase(application)
-    private val dao = database.checkInDao()
-    private val sideDishDao = database.sideDishDao()
 
     init {
         upgradeSideDishesFromHistory()
@@ -248,7 +249,7 @@ class CheckInCalendarViewModel @Inject constructor() : ViewModel() {
         val missingCodes = videoCodes.filterNot { it in existingCodes }
         if (missingCodes.isEmpty()) return
         val histories = missingCodes.chunked(SQLITE_QUERY_CHUNK_SIZE).flatMap { codes ->
-            HistoryDatabase.instance.watchHistory.findByVideoCodes(codes)
+            watchHistoryDao.findByVideoCodes(codes)
         }
             .associateBy { it.videoCode }
         val sideDishes = missingCodes.map { videoCode ->

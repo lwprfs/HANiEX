@@ -52,7 +52,7 @@ fun HentaiMamaVideoCard(
     onClick: (String) -> Unit,
     onLongClick: ((String, String) -> Unit)? = null,
 ) {
-    val aspectRatio by HentaiMamaCardSettings.effectiveAspectRatioState
+    val aspectRatio by HentaiMamaCardSettings.instance().effectiveAspectRatioState
     val context = LocalContext.current
     val imageLoader = remember(context) { HentaiMamaImageLoader.get(context) }
 
@@ -84,7 +84,7 @@ fun HentaiMamaGenreSeriesCard(
     onGenreClick: (String) -> Unit = {},
     onStudioClick: (String) -> Unit = {},
 ) {
-    val aspectRatio by HentaiMamaCardSettings.effectiveAspectRatioState
+    val aspectRatio by HentaiMamaCardSettings.instance().effectiveAspectRatioState
     val context = LocalContext.current
     val imageLoader = remember(context) { HentaiMamaImageLoader.get(context) }
 

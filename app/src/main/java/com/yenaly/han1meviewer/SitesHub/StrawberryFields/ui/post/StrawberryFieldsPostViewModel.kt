@@ -77,7 +77,7 @@ class StrawberryFieldsPostViewModel @Inject constructor(
             it.copy(url = "", quality = "", qualityOptions = emptyMap(), isReady = false, isPlaying = false)
         }
         loadJob = viewModelScope.launch {
-            StrawberryFieldsRepo.detail(slug)
+            StrawberryFieldsRepo.instance().detail(slug)
                 .onSuccess { detail ->
                     _detailState.value = StrawberryFieldsDetailState.Success(detail)
                     runCatching {
@@ -104,7 +104,7 @@ class StrawberryFieldsPostViewModel @Inject constructor(
         loadJob?.cancel()
         _detailState.value = StrawberryFieldsDetailState.Loading
         loadJob = viewModelScope.launch {
-            StrawberryFieldsRepo.detail(currentSlug, mirrorId)
+            StrawberryFieldsRepo.instance().detail(currentSlug, mirrorId)
                 .onSuccess { _detailState.value = StrawberryFieldsDetailState.Success(it) }
                 .onFailure {
                     GlobalToasts.show(
@@ -134,8 +134,8 @@ class StrawberryFieldsPostViewModel @Inject constructor(
                 val ref = detail.videos[i]
                 _selectedVideo.value = i
                 val stream = try {
-                    val embed = ref.url.ifBlank { StrawberryFieldsRepo.embedFor(detail, ref.mirrorId) }
-                    StrawberryFieldsStreamResolver.resolve(embed, detail.pageUrl)
+                    val embed = ref.url.ifBlank { StrawberryFieldsRepo.instance().embedFor(detail, ref.mirrorId) }
+                    StrawberryFieldsStreamResolver.instance().resolve(embed, detail.pageUrl)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -144,7 +144,7 @@ class StrawberryFieldsPostViewModel @Inject constructor(
                 } ?: continue
                 _referer.value = stream.referer
                 _origin.value = stream.origin
-                StrawberryFieldsNetwork.rememberStreamReferer(currentSlug, stream.referer)
+                StrawberryFieldsNetwork.get().rememberStreamReferer(currentSlug, stream.referer)
                 _playerState.update {
                     it.copy(
                         url = stream.url,

@@ -7,7 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
 import com.yenaly.han1meviewer.R
-import com.yenaly.han1meviewer.logic.dao.CheckInRecordDatabase
+import com.yenaly.han1meviewer.logic.dao.CheckInRecordDao
 import com.yenaly.han1meviewer.logic.entity.CheckInRecordEntity
 import com.yenaly.han1meviewer.logic.entity.CheckInType
 import kotlinx.coroutines.CoroutineScope
@@ -20,9 +20,12 @@ import java.time.LocalTime
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class CheckInWidgetProvider : AppWidgetProvider() {
+
+    @Inject lateinit var checkInRecordDao: CheckInRecordDao
 
     companion object {
         const val ACTION_CHECK_IN = "com.yenaly.han1meviewer.ACTION_WIDGET_CHECK_IN"
@@ -40,7 +43,7 @@ class CheckInWidgetProvider : AppWidgetProvider() {
             val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1)
             if (id != -1) scope.launch {
                 withContext(Dispatchers.IO) {
-                    val dao = CheckInRecordDatabase.getDatabase(context).checkInDao()
+                    val dao = checkInRecordDao
                     val t = LocalDate.now().toString()
                     val curCount = dao.getCountByDate(t)
                     if (curCount < 20) {
@@ -62,7 +65,7 @@ class CheckInWidgetProvider : AppWidgetProvider() {
 
     private suspend fun refresh(c: Context, mgr: AppWidgetManager, id: Int) {
         val (today, days, total, best) = withContext(Dispatchers.IO) {
-            val dao = CheckInRecordDatabase.getDatabase(c).checkInDao()
+            val dao = checkInRecordDao
             val m = YearMonth.now().format(DateTimeFormatter.ofPattern("yyyy-MM"))
             val t = dao.getCountByDate(LocalDate.now().toString())
             val dDates = dao.getMonthlyCheckedDates(m)

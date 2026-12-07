@@ -8,6 +8,9 @@ import com.yenaly.han1meviewer.logic.network.HDns
 import com.yenaly.han1meviewer.logic.network.HProxySelector
 import com.yenaly.han1meviewer.base.AppLocale
 import com.yenaly.han1meviewer.util.applicationContext
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -22,7 +25,8 @@ import java.io.File
 import java.net.URLEncoder
 import java.util.concurrent.TimeUnit
 
-object AppTranslation {
+@Singleton
+class AppTranslation @Inject constructor() {
 
     enum class Kind(val key: String, val maxEntries: Int, val long: Boolean = false) {
         TAG("tag", 2000),
@@ -52,35 +56,9 @@ object AppTranslation {
 
     private data class Pending(val site: SiteType, val kind: Kind, val source: String)
 
-    private const val LEGACY_ENABLED = "rouvideo_tr_enabled"
-    private const val LEGACY_TAGS = "rouvideo_tr_tags"
-    private const val LEGACY_TITLES = "rouvideo_tr_titles"
-    private const val LEGACY_DESC = "rouvideo_tr_desc"
-    private const val LEGACY_COMMENTS = "rouvideo_tr_comments"
-    private const val LEGACY_SITES_OFF = "rouvideo_tr_sites_off"
-    private const val LEGACY_FILE = "rouvideo_translations.json"
-
-    private const val BATCH_ITEMS = 15
-    private const val BATCH_CHARS = 500
-    private const val MAX_PENDING = 300
-    private const val RATE_LIMIT_PAUSE_MS = 10 * 60_000L
-    private const val ERROR_PAUSE_MS = 30_000L
-    private const val GAP_MS = 400L
-
-    private val FOREIGN = Regex("[\\p{IsHan}\\p{IsHiragana}\\p{IsKatakana}]")
-
     private val sp get() = Preferences.preferenceSp
 
-    val SUPPORTED_SITES: List<SiteType> =
-        listOf(SiteType.HANIME, SiteType.JAVCHU, SiteType.ROUVIDEO, SiteType.WUMAOBI)
-
-    fun kindsFor(site: SiteType): List<Kind> = when (site) {
-        SiteType.ROUVIDEO -> listOf(Kind.TAG, Kind.TITLE, Kind.DESC, Kind.COMMENT)
-        SiteType.WUMAOBI -> listOf(Kind.TAG, Kind.TITLE)
-        else -> listOf(Kind.TITLE, Kind.DESC, Kind.COMMENT)
-    }
-
-    class SiteConfig internal constructor(val site: SiteType) {
+    inner class SiteConfig internal constructor(val site: SiteType) {
         private fun k(name: String) = "tr_${site.name.lowercase()}_$name"
 
         private fun legacyOn(): Boolean {
@@ -638,5 +616,37 @@ object AppTranslation {
                 }
             }
         }
+    }
+
+    companion object {
+        private const val LEGACY_ENABLED = "rouvideo_tr_enabled"
+        private const val LEGACY_TAGS = "rouvideo_tr_tags"
+        private const val LEGACY_TITLES = "rouvideo_tr_titles"
+        private const val LEGACY_DESC = "rouvideo_tr_desc"
+        private const val LEGACY_COMMENTS = "rouvideo_tr_comments"
+        private const val LEGACY_SITES_OFF = "rouvideo_tr_sites_off"
+        private const val LEGACY_FILE = "rouvideo_translations.json"
+
+        private const val BATCH_ITEMS = 15
+        private const val BATCH_CHARS = 500
+        private const val MAX_PENDING = 300
+        private const val RATE_LIMIT_PAUSE_MS = 10 * 60_000L
+        private const val ERROR_PAUSE_MS = 30_000L
+        private const val GAP_MS = 400L
+
+        private val FOREIGN = Regex("[\\p{IsHan}\\p{IsHiragana}\\p{IsKatakana}]")
+
+        val SUPPORTED_SITES: List<SiteType> =
+            listOf(SiteType.HANIME, SiteType.JAVCHU, SiteType.ROUVIDEO, SiteType.WUMAOBI)
+
+        fun kindsFor(site: SiteType): List<Kind> = when (site) {
+            SiteType.ROUVIDEO -> listOf(Kind.TAG, Kind.TITLE, Kind.DESC, Kind.COMMENT)
+            SiteType.WUMAOBI -> listOf(Kind.TAG, Kind.TITLE)
+            else -> listOf(Kind.TITLE, Kind.DESC, Kind.COMMENT)
+        }
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): AppTranslation =
+            SiteObjectsEntryPoint.get(applicationContext).appTranslation()
     }
 }

@@ -28,7 +28,7 @@ fun missAvHubConfig(navigator: Navigator, activity: MainActivity): SiteHubConfig
         navigator = navigator,
         activity = activity,
     )
-    val loggedIn = MissAvAuth.currentUser() != null
+    val loggedIn = MissAvAuth.instance().currentUser() != null
     val onLogin = { navigator.navigateSafely(MissAvLoginRoute) }
     val account = SiteHubEntry(
         key = "account",

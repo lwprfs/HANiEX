@@ -54,7 +54,7 @@ fun WumaobiAccountScreen(
     onBack: () -> Unit,
     onOpenFavorites: () -> Unit,
 ) {
-    val auth by WumaobiAuth.state.collectAsStateWithLifecycle()
+    val auth by WumaobiAuth.instance().state.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
@@ -97,7 +97,7 @@ private fun SignedInContent(userName: String, onOpenFavorites: () -> Unit) {
     SettingNavigationItem(
         title = stringResource(R.string.wumaobi_sign_out),
         icon = Icons.AutoMirrored.Filled.Logout,
-        onClick = { scope.launch { WumaobiAuth.logout() } },
+        onClick = { scope.launch { WumaobiAuth.instance().logout() } },
     )
 }
 
@@ -120,9 +120,9 @@ private fun SignInForm() {
         busy = true
         scope.launch {
             val result = if (registerMode) {
-                WumaobiAuth.register(userName, password, mail)
+                WumaobiAuth.instance().register(userName, password, mail)
             } else {
-                WumaobiAuth.login(userName, password)
+                WumaobiAuth.instance().login(userName, password)
             }
             busy = false
             result.onFailure {

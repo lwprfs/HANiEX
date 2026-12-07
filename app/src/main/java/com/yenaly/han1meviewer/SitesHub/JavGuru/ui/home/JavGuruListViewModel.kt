@@ -87,7 +87,7 @@ class JavGuruListViewModel @Inject constructor() : ViewModel() {
     }
 
     private suspend fun fetch(src: JavGuruSource, page: Int): Result<JavGuruListPage> = when (src) {
-        is JavGuruSource.Listing -> JavGuruRepo.listing(src.path, page, src.sort)
-        is JavGuruSource.Search -> JavGuruRepo.search(src.query, page)
+        is JavGuruSource.Listing -> JavGuruRepo.instance().listing(src.path, page, src.sort)
+        is JavGuruSource.Search -> JavGuruRepo.instance().search(src.query, page)
     }
 }

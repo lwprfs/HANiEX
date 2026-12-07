@@ -99,7 +99,7 @@ fun StorageScreen() {
     LaunchedEffect(revision) {
         busy = true
         try {
-            report = StorageManager.scan(context)
+            report = StorageManager.instance().scan(context)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -147,7 +147,7 @@ fun StorageScreen() {
                 list.size,
                 list.sumOf { it.length }.formatFileSizeV2(),
             ),
-        ) { StorageManager.deleteWatched(context, list) }
+        ) { StorageManager.instance().deleteWatched(context, list) }
     }
 
     fun confirmClean(
@@ -160,7 +160,7 @@ fun StorageScreen() {
             context.getString(R.string.storage_confirm_failed, failed.size),
             paused,
         ) { includePaused ->
-            StorageManager.cleanIncomplete(
+            StorageManager.instance().cleanIncomplete(
                 context, if (includePaused) failed + paused else failed, site,
             )
         }
@@ -238,7 +238,7 @@ fun StorageScreen() {
                             pending = PendingAction(
                                 allCacheTitle,
                                 context.getString(R.string.storage_confirm_cache, allCacheTitle),
-                            ) { StorageManager.clearAllCache(context) }
+                            ) { StorageManager.instance().clearAllCache(context) }
                         },
                     )
                     RowDivider()
@@ -252,7 +252,7 @@ fun StorageScreen() {
                             pending = PendingAction(
                                 clearCacheTitle,
                                 context.getString(R.string.storage_confirm_cache, appCacheTitle),
-                            ) { StorageManager.clearAppCache(context) }
+                            ) { StorageManager.instance().clearAppCache(context) }
                         },
                     )
                 }
@@ -268,7 +268,7 @@ fun StorageScreen() {
         }
         val largest = data.sites.maxOfOrNull { it.totalBytes } ?: 0L
         items(data.sites, key = { it.site.name }) { entry ->
-            val label = CrossSiteNavigator.siteLabel(entry.site)
+            val label = CrossSiteNavigator.instance().siteLabel(entry.site)
             SiteStorageCard(
                 label = label,
                 entry = entry,
@@ -282,7 +282,7 @@ fun StorageScreen() {
                     pending = PendingAction(
                         clearCacheTitle,
                         context.getString(R.string.storage_confirm_cache, label),
-                    ) { StorageManager.clearSiteCache(context, entry.site) }
+                    ) { StorageManager.instance().clearSiteCache(context, entry.site) }
                 },
                 onDeleteWatched = { confirmWatched(entry.watched) },
                 onClean = { confirmClean(entry.failed, entry.paused, entry.site) },
@@ -290,13 +290,13 @@ fun StorageScreen() {
                     pending = PendingAction(
                         deleteAllTitle,
                         context.getString(R.string.storage_confirm_site_all, label),
-                    ) { StorageManager.deleteAllForSite(context, entry.site) }
+                    ) { StorageManager.instance().deleteAllForSite(context, entry.site) }
                 },
                 onClearTranslations = {
                     pending = PendingAction(
                         translationsTitle,
                         context.getString(R.string.storage_confirm_translations, label),
-                    ) { AppTranslation.clear(entry.site) }
+                    ) { AppTranslation.instance().clear(entry.site) }
                 },
             )
         }

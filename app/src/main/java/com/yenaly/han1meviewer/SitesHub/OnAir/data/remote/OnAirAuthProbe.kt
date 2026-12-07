@@ -1,8 +1,11 @@
 package com.yenaly.han1meviewer.SitesHub.OnAir.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.content.Context
 import android.util.Log
-import com.yenaly.han1meviewer.SitesHub.OnAir.data.remote.OnAirNetwork.baseUrl
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.Request
@@ -30,12 +33,12 @@ data class OnAirProbeResult(
     val suggestRelogin: Boolean = false,
 )
 
-object OnAirAuthProbe {
+@Singleton
+class OnAirAuthProbe @Inject constructor() {
 
-    private const val TAG = "OnAirAuthProbe"
 
     suspend fun probe(context: Context): OnAirProbeResult = withContext(Dispatchers.IO) {
-        if (!OnAirCookieManager.hasCookies) {
+        if (!OnAirCookieManager.instance().hasCookies) {
             return@withContext OnAirProbeResult(
                 ok = false,
                 failure = OnAirProbeFailure.NoCookies,
@@ -44,12 +47,12 @@ object OnAirAuthProbe {
             )
         }
         try {
-            val url = baseUrl.trimEnd('/') + "/settings"
+            val url = OnAirNetwork.get().baseUrl.trimEnd('/') + "/settings"
             val request = Request.Builder()
                 .url(url)
                 .header("Accept", "text/html")
                 .build()
-            OnAirNetwork.sharedOkHttpClient.newCall(request).execute().use { resp ->
+            OnAirNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
                 val code = resp.code
                 val body = resp.body.string().orEmpty()
                 Log.d(TAG, "probe /settings: code=$code, htmlLen=${body.length}")
@@ -65,7 +68,7 @@ object OnAirAuthProbe {
                     )
 
                     code == 401 -> {
-                        OnAirCookieManager.clearCookies()
+                        OnAirCookieManager.instance().clearCookies()
                         OnAirProbeResult(
                             ok = false,
                             failure = OnAirProbeFailure.SessionExpired,
@@ -121,7 +124,7 @@ object OnAirAuthProbe {
                             body.contains("nav-username", ignoreCase = true) ||
                                     body.contains("action=\"/logout\"", ignoreCase = true)
                         if (!hasAuthMarker || (looksLikeLogin && !hasAuthMarker)) {
-                            OnAirCookieManager.clearCookies()
+                            OnAirCookieManager.instance().clearCookies()
                             OnAirProbeResult(
                                 ok = false,
                                 failure = OnAirProbeFailure.SessionExpired,
@@ -162,5 +165,12 @@ object OnAirAuthProbe {
                 suggestSwitchSite = true,
             )
         }
+    }
+
+    companion object {
+        private const val TAG = "OnAirAuthProbe"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): OnAirAuthProbe = SiteObjectsEntryPoint.get(applicationContext).onAirAuthProbe()
     }
 }

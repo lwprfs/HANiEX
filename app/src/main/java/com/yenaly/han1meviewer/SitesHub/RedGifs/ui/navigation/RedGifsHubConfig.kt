@@ -32,8 +32,8 @@ import com.yenaly.han1meviewer.ui.screen.site.standardSiteHubConfig
 fun redGifsHubConfig(navigator: Navigator, activity: MainActivity): SiteHubConfig {
 
     @Suppress("UNUSED_VARIABLE")
-    val sessionEpoch by RedGifsSession.epoch.collectAsState()
-    val loggedIn = RedGifsAuth.isLoggedIn
+    val sessionEpoch by RedGifsSession.instance().epoch.collectAsState()
+    val loggedIn = RedGifsAuth.instance().isLoggedIn
     val onLogin = { navigator.navigateSafely(RedGifsLoginRoute) }
 
     val likedTitle = stringResource(R.string.redgifs_liked)

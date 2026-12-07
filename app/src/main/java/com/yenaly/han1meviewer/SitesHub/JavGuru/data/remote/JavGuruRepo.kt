@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.JavGuru.common.JavGuruConstants
 import com.yenaly.han1meviewer.SitesHub.JavGuru.data.model.JavGuruComment
 import com.yenaly.han1meviewer.SitesHub.JavGuru.data.model.JavGuruComments
@@ -14,7 +18,8 @@ import okhttp3.Request
 import org.json.JSONObject
 import java.io.IOException
 
-object JavGuruRepo {
+@Singleton
+class JavGuruRepo @Inject constructor() {
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
         val response = JavGuruNetwork.get().service.get(url)
@@ -68,8 +73,6 @@ object JavGuruRepo {
         }
     }
 
-    private const val AJAX_PATH = "/wp-admin/admin-ajax.php"
-    private const val MAX_REPLY_DEPTH = 3
 
     fun canReplyTo(comment: JavGuruComment): Boolean = comment.depth < MAX_REPLY_DEPTH
 
@@ -126,5 +129,13 @@ object JavGuruRepo {
                 throw IOException(if (data is String) data else "Rejected by site")
             }
         }
+    }
+
+    companion object {
+        private const val AJAX_PATH = "/wp-admin/admin-ajax.php"
+        private const val MAX_REPLY_DEPTH = 3
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): JavGuruRepo = SiteObjectsEntryPoint.get(applicationContext).javGuruRepo()
     }
 }

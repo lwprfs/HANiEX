@@ -88,7 +88,7 @@ fun OnAirRegisterScreen(
         captchaAnswer = ""
         scope.launch {
             try {
-                OnAirAuthRepo.fetchRegisterCaptcha().collect { ch ->
+                OnAirAuthRepo.instance().fetchRegisterCaptcha().collect { ch ->
                     challenge = ch
                     captchaLoading = false
                 }
@@ -121,7 +121,7 @@ fun OnAirRegisterScreen(
         scope.launch {
             submitting = true
             errorMessage = null
-            OnAirAuthRepo.register(
+            OnAirAuthRepo.instance().register(
                 challenge = challenge!!,
                 username = username.trim(),
                 password = password,

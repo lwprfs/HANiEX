@@ -138,7 +138,7 @@ class StrawberryCookieJar : CookieJar {
     private object StrawberryNetworkSafe {
         fun baseHost(): String? =
             runCatching {
-                StrawberryNetwork.baseUrl
+                StrawberryNetwork.get().baseUrl
                     .substringAfter("://")
                     .substringBefore("/")
                     .substringBefore(":")

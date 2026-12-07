@@ -68,7 +68,7 @@ class FuckingSessionVideoViewModel @Inject constructor() : ViewModel() {
             it.copy(url = "", quality = "", qualityOptions = emptyMap(), isReady = false, isPlaying = false)
         }
         loadJob = viewModelScope.launch {
-            FuckingSessionRepo.detail(code)
+            FuckingSessionRepo.instance().detail(code)
                 .onSuccess { detail ->
                     _detailState.value = FuckingSessionDetailState.Success(detail)
                     applySources(detail)

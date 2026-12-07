@@ -107,8 +107,8 @@ fun LeakGalleryLoginScreen(
         when (r) {
             is LeakGalleryLoginResult.Success -> {
                 scope.launch {
-                    LeakGalleryRepo.me()
-                    LeakGalleryRepo.premium()
+                    LeakGalleryRepo.instance().me()
+                    LeakGalleryRepo.instance().premium()
                     GlobalToasts.show(
                         if (register) registered else success,
                         level = GlobalToasts.ToastLevel.SUCCESS,
@@ -146,9 +146,9 @@ fun LeakGalleryLoginScreen(
         busy = true
         scope.launch {
             val r = if (register) {
-                LeakGalleryRepo.register(username.trim(), email.trim(), password, captcha)
+                LeakGalleryRepo.instance().register(username.trim(), email.trim(), password, captcha)
             } else {
-                LeakGalleryRepo.login(username.trim(), password, captcha)
+                LeakGalleryRepo.instance().login(username.trim(), password, captcha)
             }
             handle(r)
             busy = false
@@ -162,9 +162,9 @@ fun LeakGalleryLoginScreen(
         busy = true
         scope.launch {
             val r = if (useRecovery) {
-                LeakGalleryRepo.loginBackupCode(t, code.trim())
+                LeakGalleryRepo.instance().loginBackupCode(t, code.trim())
             } else {
-                LeakGalleryRepo.login2fa(t, code.trim())
+                LeakGalleryRepo.instance().login2fa(t, code.trim())
             }
             handle(r, second = true)
             busy = false
@@ -403,7 +403,7 @@ private fun ForgotPasswordDialog(initialEmail: String, onDismiss: () -> Unit) {
                         }
                         busy = true
                         scope.launch {
-                            LeakGalleryRepo.forgotPassword(email.trim())
+                            LeakGalleryRepo.instance().forgotPassword(email.trim())
                             busy = false
                             sent = true
                         }

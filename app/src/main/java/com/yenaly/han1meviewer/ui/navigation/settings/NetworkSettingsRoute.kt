@@ -81,26 +81,26 @@ private fun SiteType.sharesHanimeLogin(): Boolean =
 
 private fun rebuildAllNetworks() {
     runCatching { HanimeNetwork.rebuildNetwork() }
-    runCatching { MissAvNetwork.rebuildNetwork() }
-    runCatching { HentaiMamaNetwork.rebuildNetwork() }
-    runCatching { OnAirNetwork.rebuildNetwork() }
-    runCatching { StrawberryNetwork.rebuildNetwork() }
+    runCatching { MissAvNetwork.get().rebuildNetwork() }
+    runCatching { HentaiMamaNetwork.get().rebuildNetwork() }
+    runCatching { OnAirNetwork.get().rebuildNetwork() }
+    runCatching { StrawberryNetwork.get().rebuildNetwork() }
     runCatching { SupJavNetwork.get().rebuildNetwork() }
-    runCatching { RouVideoNetwork.rebuildNetwork() }
-    runCatching { XHamsterNetwork.rebuildNetwork() }
-    runCatching { FapFolderNetwork.rebuildNetwork() }
+    runCatching { RouVideoNetwork.get().rebuildNetwork() }
+    runCatching { XHamsterNetwork.get().rebuildNetwork() }
+    runCatching { FapFolderNetwork.get().rebuildNetwork() }
     runCatching { BuonduaNetwork.get().rebuildNetwork() }
     runCatching { BlinkgirlNetwork.get().rebuildNetwork() }
     runCatching { com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.remote.CosplayteleNetwork.get().rebuildNetwork() }
     runCatching { com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.remote.CosplayboobsNetwork.get().rebuildNetwork() }
-    runCatching { com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.remote.StrawberryFieldsNetwork.rebuildNetwork() }
+    runCatching { com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.remote.StrawberryFieldsNetwork.get().rebuildNetwork() }
     runCatching { com.yenaly.han1meviewer.SitesHub.Coser.data.remote.CoserNetwork.get().rebuildNetwork() }
     runCatching { com.yenaly.han1meviewer.SitesHub.Coomer.data.remote.CoomerNetwork.get().rebuildNetwork() }
-    runCatching { com.yenaly.han1meviewer.SitesHub.LeakGallery.data.remote.LeakGalleryNetwork.rebuildNetwork() }
+    runCatching { com.yenaly.han1meviewer.SitesHub.LeakGallery.data.remote.LeakGalleryNetwork.get().rebuildNetwork() }
     runCatching { com.yenaly.han1meviewer.SitesHub.FullVideos.data.remote.FullVideosNetwork.get().rebuildNetwork() }
     runCatching { com.yenaly.han1meviewer.SitesHub.FuckingSession.data.remote.FuckingSessionNetwork.get().rebuildNetwork() }
     runCatching { com.yenaly.han1meviewer.SitesHub.HornySimp.data.remote.HornySimpNetwork.get().rebuildNetwork() }
-    runCatching { com.yenaly.han1meviewer.SitesHub.Wumaobi.data.remote.WumaobiNetwork.rebuildNetwork() }
+    runCatching { com.yenaly.han1meviewer.SitesHub.Wumaobi.data.remote.WumaobiNetwork.get().rebuildNetwork() }
     runCatching { com.yenaly.han1meviewer.SitesHub.XXXTube.data.remote.XXXTubeNetwork.get().rebuildNetwork() }
     runCatching { com.yenaly.han1meviewer.SitesHub.Thotvid.data.remote.ThotvidNetwork.get().rebuildNetwork() }
     runCatching { com.yenaly.han1meviewer.SitesHub.JavMost.data.remote.JavMostNetwork.get().rebuildNetwork() }
@@ -255,7 +255,7 @@ fun NetworkSettingsRouteScreen() {
         val remaining = AtomicInteger(nodes.size)
         nodes.forEach { node ->
             mirrorExecutor.execute {
-                val result = if (mirrorRun.get() == run) MirrorLatency.probe(node) else null
+                val result = if (mirrorRun.get() == run) MirrorLatency.instance().probe(node) else null
                 mainHandler.post {
                     if (mirrorRun.get() == run) {
                         if (result != null) mirrorResults[node.host] = result
@@ -365,7 +365,7 @@ fun NetworkSettingsRouteScreen() {
             }
         },
         onUseFastestMirror = {
-            val fastest = MirrorLatency.fastestHost(mirrorResults.toMap())
+            val fastest = MirrorLatency.instance().fastestHost(mirrorResults.toMap())
             val node = profile.mirrors.firstOrNull { it.host == fastest }
             if (node != null) {
                 stopMirrorTest()

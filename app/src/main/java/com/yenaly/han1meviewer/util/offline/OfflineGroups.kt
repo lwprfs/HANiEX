@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.util.offline
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import androidx.core.content.edit
 import com.yenaly.han1meviewer.Preferences
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,9 +29,8 @@ data class OfflineGroupsState(
     fun groupOf(key: String): Int = assignments[key]?.takeIf { id -> groups.any { it.id == id } } ?: OfflineGroups.DEFAULT_ID
 }
 
-object OfflineGroups {
-
-    const val DEFAULT_ID = 1
+@Singleton
+class OfflineGroups @Inject constructor() {
 
     private val flows = HashMap<OfflineKind, MutableStateFlow<OfflineGroupsState>>()
 
@@ -127,5 +130,11 @@ object OfflineGroups {
             val id = s.assignments[oldKey] ?: return@update s
             s.copy(assignments = (s.assignments - oldKey) + (newKey to id))
         }
+    }
+
+    companion object {
+        const val DEFAULT_ID = 1
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): OfflineGroups = SiteObjectsEntryPoint.get(applicationContext).offlineGroups()
     }
 }

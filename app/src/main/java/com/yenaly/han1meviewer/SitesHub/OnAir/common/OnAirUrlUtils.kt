@@ -14,7 +14,7 @@ object OnAirUrlUtils {
 
     fun normalizeVideoUrl(input: String): String {
         if (input.isBlank()) return input
-        val base = OnAirNetwork.baseUrl.trimEnd('/')
+        val base = OnAirNetwork.get().baseUrl.trimEnd('/')
 
         if (input.startsWith("http://") || input.startsWith("https://")) {
             val videoId = Regex("""/watch/(\d+)""").find(input)?.groupValues?.getOrNull(1)
@@ -31,7 +31,7 @@ object OnAirUrlUtils {
 
     fun normalizeUserUrl(input: String): String {
         if (input.isBlank()) return input
-        val base = OnAirNetwork.baseUrl.trimEnd('/')
+        val base = OnAirNetwork.get().baseUrl.trimEnd('/')
         if (input.startsWith("http://") || input.startsWith("https://")) {
             return input
         }
@@ -44,7 +44,7 @@ object OnAirUrlUtils {
 
     fun normalizeTagUrl(input: String): String {
         if (input.isBlank()) return input
-        val base = OnAirNetwork.baseUrl.trimEnd('/')
+        val base = OnAirNetwork.get().baseUrl.trimEnd('/')
         if (input.startsWith("http://") || input.startsWith("https://")) {
             return input
         }

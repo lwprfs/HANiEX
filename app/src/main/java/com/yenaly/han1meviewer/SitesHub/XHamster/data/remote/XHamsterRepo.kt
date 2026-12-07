@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.XHamster.data.remote
 
+
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterConstants
 import com.yenaly.han1meviewer.SitesHub.XHamster.data.model.XHamsterAccountSettings
 import com.yenaly.han1meviewer.SitesHub.XHamster.data.model.XHamsterChannel
@@ -38,10 +43,11 @@ import java.util.UUID
 import kotlinx.coroutines.withContext
 import java.io.IOException
 
-object XHamsterRepo {
+@Singleton
+class XHamsterRepo @Inject constructor() {
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
-        val response = XHamsterNetwork.service.get(url)
+        val response = XHamsterNetwork.get().service.get(url)
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
         response.body()?.string() ?: throw IOException("Empty response")
     }
@@ -93,7 +99,7 @@ object XHamsterRepo {
             val url = "${XHamsterConstants.BASE_URL}/api/front/comment/list" +
                     "?entityModel=photoModel&entityId=$photoId&page=$page" +
                     "&spamFolder=0&checkPrivileges=1"
-            val response = XHamsterNetwork.service.getJson(url, ajaxHeaders(referer))
+            val response = XHamsterNetwork.get().service.getJson(url, ajaxHeaders(referer))
             if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
             val body = response.body()?.string() ?: throw IOException("Empty response")
             XHamsterParser.parseCommentsPage(body, page)
@@ -134,7 +140,7 @@ object XHamsterRepo {
                         "&ids=$joined&xplayerVideoId=${ids.first()}"
                 for (headers in listOf(browserLike, ajaxHeaders(referer))) {
                     try {
-                        val response = XHamsterNetwork.service.getJson(url, headers)
+                        val response = XHamsterNetwork.get().service.getJson(url, headers)
                         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
                         val body = response.body()?.string() ?: throw IOException("Empty response")
                         val parsed = XHamsterEntityParser.parseMomentsMeta(body)
@@ -154,7 +160,7 @@ object XHamsterRepo {
         referer: String,
     ): Result<Boolean> = runCatching {
         withContext(Dispatchers.IO) {
-            if (!XHamsterNetwork.hasAuthCookies()) throw IOException("LOGIN_REQUIRED")
+            if (!XHamsterNetwork.get().hasAuthCookies()) throw IOException("LOGIN_REQUIRED")
             val payload = if (like) {
                 buildJsonObject {
                     put("stats", buildJsonObject {
@@ -173,7 +179,7 @@ object XHamsterRepo {
                 buildJsonObject { put("videoId", videoId) }
             }.toString()
             val endpoint = if (like) "rating/rate" else "rating/undo-video"
-            val response = XHamsterNetwork.service.post(
+            val response = XHamsterNetwork.get().service.post(
                 "${XHamsterConstants.BASE_URL}/api/front/$endpoint",
                 payload.toRequestBody(
                     (if (like) "text/plain;charset=UTF-8" else "application/json").toMediaType()
@@ -233,7 +239,7 @@ object XHamsterRepo {
     }
 
     suspend fun resolveStreams(detail: XHamsterDetail): List<XHamsterStream> =
-        XHamsterStreamResolver.resolve(detail)
+        XHamsterStreamResolver.instance().resolve(detail)
 
     private fun ajaxHeaders(referer: String): Map<String, String> = mapOf(
         "Accept" to "*/*",
@@ -252,7 +258,7 @@ object XHamsterRepo {
             val url = "${XHamsterConstants.BASE_URL}/api/front/comment/list" +
                     "?entityModel=videoModel&entityId=$videoEntityId&page=$page" +
                     "&spamFolder=0&checkPrivileges=1"
-            val response = XHamsterNetwork.service.getJson(
+            val response = XHamsterNetwork.get().service.getJson(
                 url, ajaxHeaders(XHamsterConstants.videoUrl(videoCode)),
             )
             if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
@@ -282,7 +288,7 @@ object XHamsterRepo {
         refererUrl: String? = null,
     ): Result<Boolean> = runCatching {
         withContext(Dispatchers.IO) {
-            if (!XHamsterNetwork.hasAuthCookies()) throw IOException("LOGIN_REQUIRED")
+            if (!XHamsterNetwork.get().hasAuthCookies()) throw IOException("LOGIN_REQUIRED")
             val id = uploader.subscriptionId ?: throw IOException("Missing subscription id")
             val entityModel = uploader.subscriptionModel
                 ?: if (uploader.isChannel) "channelModel" else "userModel"
@@ -305,7 +311,7 @@ object XHamsterRepo {
                     })
                 })
             }.toString()
-            val response = XHamsterNetwork.service.post(
+            val response = XHamsterNetwork.get().service.post(
                 "${XHamsterConstants.BASE_URL}/x-api",
                 payload.toRequestBody("text/plain;charset=UTF-8".toMediaType()),
                 ajaxHeaders(refererUrl ?: XHamsterConstants.videoUrl(videoCode)),
@@ -315,5 +321,10 @@ object XHamsterRepo {
             if (!syncSucceeded(body)) throw IOException("Subscription was rejected")
             subscribe
         }
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): XHamsterRepo = SiteObjectsEntryPoint.get(applicationContext).xHamsterRepo()
     }
 }

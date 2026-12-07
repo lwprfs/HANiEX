@@ -145,7 +145,7 @@ fun XHamsterProfileScreen(
     LaunchedEffect(path, reload) {
         loading = true
         error = null
-        XHamsterRepo.entityProfile(path)
+        XHamsterRepo.instance().entityProfile(path)
             .onSuccess { profile = it }
             .onFailure { error = it.message ?: it.javaClass.simpleName }
         loading = false
@@ -195,7 +195,7 @@ private fun ProfileContent(
         if (!busy) {
             busy = true
             scope.launch {
-                XHamsterRepo.setSubscribed(
+                XHamsterRepo.instance().setSubscribed(
                     uploader = XHamsterUploader(
                         name = profile.name, path = profile.path, avatarUrl = profile.avatarUrl,
                         subscribers = profile.subscribers, verified = profile.verified,
@@ -409,7 +409,7 @@ internal fun ProfileShorts(
     LaunchedEffect(path, reload) {
         loading = true
         error = null
-        XHamsterRepo.shorts(path)
+        XHamsterRepo.instance().shorts(path)
             .onSuccess { page ->
                 if (page.items.isNotEmpty()) items = page.items.map { it.toSiteShort() }
                 nextUrl = page.nextUrl
@@ -423,7 +423,7 @@ internal fun ProfileShorts(
         if (loadingMore) return
         loadingMore = true
         scope.launch {
-            XHamsterRepo.shorts(next)
+            XHamsterRepo.instance().shorts(next)
                 .onSuccess { page ->
                     val known = items.map { it.id }.toHashSet()
                     items = items + page.items.map { it.toSiteShort() }.filter { it.id !in known }

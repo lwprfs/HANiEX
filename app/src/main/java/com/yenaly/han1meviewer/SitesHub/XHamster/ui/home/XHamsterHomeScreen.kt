@@ -46,7 +46,7 @@ fun XHamsterHomeScreen(
     var selectedKey by rememberSaveable { mutableStateOf(XHamsterConstants.TABS.first().key) }
     val selected = XHamsterConstants.TABS.first { it.key == selectedKey }
 
-    val epoch by com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterSession.epoch.collectAsStateWithLifecycle()
+    val epoch by com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterSession.instance().epoch.collectAsStateWithLifecycle()
     LaunchedEffect(selectedKey, epoch) {
         viewModel.setSource(XHamsterSource.Path(selected.path))
     }

@@ -90,7 +90,7 @@ fun RedGifsLoginScreen(
         put("dark", dark)
         put("api", RedGifsConstants.API_BASE)
         put("siteKey", RedGifsConstants.TURNSTILE_SITE_KEY)
-        put("sessionId", RedGifsAuth.sessionId)
+        put("sessionId", RedGifsAuth.instance().sessionId)
         put("s", buildJsonObject {
             put("loginTitle", stringResource(R.string.redgifs_login_title))
             put("loginSub", stringResource(R.string.redgifs_signin_hint))
@@ -122,7 +122,7 @@ fun RedGifsLoginScreen(
     var loadError by remember { mutableStateOf(false) }
     var showCookie by rememberSaveable { mutableStateOf(false) }
 
-    remember { RedGifsAuth.clearWebSession(); true }
+    remember { RedGifsAuth.instance().clearWebSession(); true }
 
     fun showLoginPage() {
         holder.start = null
@@ -156,8 +156,8 @@ fun RedGifsLoginScreen(
         exchanging = true
         scope.launch {
             try {
-                RedGifsLoginFlow.finishWeb(code, start.verifier)
-                RedGifsRepo.me()
+                RedGifsLoginFlow.instance().finishWeb(code, start.verifier)
+                RedGifsRepo.instance().me()
                 GlobalToasts.show(currentSuccess, level = GlobalToasts.ToastLevel.SUCCESS)
                 currentOnLoggedIn()
             } catch (e: RedGifsLoginFlow.FlowException) {
@@ -170,7 +170,7 @@ fun RedGifsLoginScreen(
     fun submitFromPage(mode: String, login: String, username: String, email: String, token: String) {
         scope.launch {
             try {
-                val start = RedGifsLoginFlow.startWeb(
+                val start = RedGifsLoginFlow.instance().startWeb(
                     login = if (mode == "signup") null else login,
                     username = if (mode == "signup") username else null,
                     email = if (mode == "signup") email else null,
@@ -392,8 +392,8 @@ private fun CookieDialog(onDismiss: () -> Unit, onLoggedIn: () -> Unit) {
                     busy = true
                     error = null
                     scope.launch {
-                        if (RedGifsAuth.importPasted(text)) {
-                            RedGifsRepo.me()
+                        if (RedGifsAuth.instance().importPasted(text)) {
+                            RedGifsRepo.instance().me()
                             onLoggedIn()
                         } else {
                             error = invalid

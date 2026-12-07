@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.Strawberry.github
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import dagger.hilt.android.qualifiers.ApplicationContext
 import android.content.Context
 import androidx.core.content.edit
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryCookieManager
@@ -11,15 +15,14 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
-object GithubDownloaderStore {
+@Singleton
+class GithubDownloaderStore @Inject constructor(
+    @ApplicationContext private val context: Context,
+) {
 
-    const val LINKS_FILE = "links_haniex.txt"
-    const val COOKIES_FILE = "cookies_haniex.txt"
-    const val DOWNLOADED_IDS_FILE = "downloaded_id.txt"
-    const val COMMIT_TAG = "[haniex]"
 
     private val prefs by lazy {
-        applicationContext.getSharedPreferences("strawberry_github_downloader", Context.MODE_PRIVATE)
+        context.getSharedPreferences("strawberry_github_downloader", Context.MODE_PRIVATE)
     }
 
     var repoUrl: String
@@ -59,7 +62,7 @@ object GithubDownloaderStore {
         return owner to repo
     }
 
-    private fun root(): File = File(applicationContext.filesDir, "github_downloader").apply { mkdirs() }
+    private fun root(): File = File(context.filesDir, "github_downloader").apply { mkdirs() }
     fun repoDir(): File = File(root(), "repo")
     private fun localLinksFile(): File = File(root(), LINKS_FILE)
 
@@ -94,7 +97,7 @@ object GithubDownloaderStore {
             ?: line.trim().takeIf { it.matches(Regex("\\d{1,12}")) }
 
     fun linkFor(videoId: String): String =
-        "${StrawberryNetwork.baseUrl.trimEnd('/')}/file$videoId?quality=original"
+        "${StrawberryNetwork.get().baseUrl.trimEnd('/')}/file$videoId?quality=original"
 
     fun readLinks(): List<String> = runCatching {
         localLinksFile().takeIf { it.exists() }?.readLines().orEmpty()
@@ -133,10 +136,10 @@ object GithubDownloaderStore {
     }
 
     fun cookiesAsJson(): String? {
-        runCatching { StrawberryCookieManager.syncFromJar() }
-        val raw = StrawberryCookieManager.cookiesFlow.value.ifBlank { StrawberryCookieManager.cookiesRaw }.trim()
+        runCatching { StrawberryCookieManager.instance().syncFromJar() }
+        val raw = StrawberryCookieManager.instance().cookiesFlow.value.ifBlank { StrawberryCookieManager.instance().cookiesRaw }.trim()
         if (raw.isBlank()) return null
-        val cookies = runCatching { StrawberryCookieManager.parseToCookies(raw, StrawberryNetwork.baseUrl) }
+        val cookies = runCatching { StrawberryCookieManager.instance().parseToCookies(raw, StrawberryNetwork.get().baseUrl) }
             .getOrDefault(emptyList())
         if (cookies.isEmpty()) return null
         val arr = JSONArray()
@@ -153,5 +156,15 @@ object GithubDownloaderStore {
             })
         }
         return arr.toString(2)
+    }
+
+    companion object {
+        const val LINKS_FILE = "links_haniex.txt"
+        const val COOKIES_FILE = "cookies_haniex.txt"
+        const val DOWNLOADED_IDS_FILE = "downloaded_id.txt"
+        const val COMMIT_TAG = "[haniex]"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): GithubDownloaderStore = SiteObjectsEntryPoint.get(applicationContext).strawberryGithubDownloaderStore()
     }
 }

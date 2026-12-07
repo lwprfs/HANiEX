@@ -282,7 +282,7 @@ private fun PlaylistSheetContent(
                         key = "hanime:$listCode",
                         name = playListTitle,
                         contentColor = Color.White,
-                    ) { PlaylistSources.hanime(listCode) }
+                    ) { PlaylistSources.instance().hanime(listCode) }
                     Button(
                         onClick = { showDeletePlaylistConfirm = true },
                         colors = ButtonDefaults.buttonColors(containerColor = Color.Red),

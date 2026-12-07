@@ -55,7 +55,7 @@ class OnAirChatViewModel @Inject constructor(@ApplicationContext private val app
                     loadError = null,
                 )
             }
-            val result = OnAirChatRepo.fetchChatPage(1)
+            val result = OnAirChatRepo.instance().fetchChatPage(1)
             result.onSuccess { page ->
                 _uiState.update {
                     it.copy(
@@ -87,7 +87,7 @@ class OnAirChatViewModel @Inject constructor(@ApplicationContext private val app
         sendJob?.cancel()
         sendJob = viewModelScope.launch {
             _uiState.update { it.copy(isSending = true, sendError = null) }
-            when (val result = OnAirChatRepo.postChatMessage(trimmed)) {
+            when (val result = OnAirChatRepo.instance().postChatMessage(trimmed)) {
                 is OnAirChatRepo.ChatPostResult.Success -> {
                     _uiState.update { it.copy(isSending = false, sendError = null) }
                     refresh(initial = false)

@@ -93,7 +93,7 @@ fun OnAirPicturesScreen(
         isLoadingMore = true
         if (replace) state = PageLoadingState.Loading
         scope.launch {
-            OnAirNetworkRepo.getPicturesPage(page = page).collect { s ->
+            OnAirNetworkRepo.instance().getPicturesPage(page = page).collect { s ->
                 state = s
                 when (s) {
                     is PageLoadingState.Success -> {

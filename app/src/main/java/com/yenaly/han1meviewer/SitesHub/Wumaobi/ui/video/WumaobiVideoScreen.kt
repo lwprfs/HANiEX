@@ -1,4 +1,5 @@
 package com.yenaly.han1meviewer.SitesHub.Wumaobi.ui.video
+import com.yenaly.han1meviewer.SitesHub.Wumaobi.ui.history.WumaobiHistoryViewModel
 import com.yenaly.han1meviewer.ui.component.ExpandableRichText
 import com.yenaly.han1meviewer.ui.component.SiteVideoTags
 import com.yenaly.han1meviewer.ui.component.SiteInfoValue
@@ -143,9 +144,9 @@ private tailrec fun Context.findHostActivity(): Activity? = when (this) {
 }
 
 private fun buildWumaobiMediaSource(context: Context, url: String, referer: String): MediaSource {
-    val base = referer.ifBlank { WumaobiNetwork.baseUrl + "/" }
+    val base = referer.ifBlank { WumaobiNetwork.get().baseUrl + "/" }
     val origin = base.trimEnd('/')
-    val http = OkHttpDataSource.Factory(WumaobiNetwork.sharedOkHttpClient)
+    val http = OkHttpDataSource.Factory(WumaobiNetwork.get().sharedOkHttpClient)
         .setDefaultRequestProperties(
             hashMapOf(
                 "Referer" to base,
@@ -173,6 +174,7 @@ fun WumaobiVideoScreen(
     resumePosition: Long = 0L,
     viewModel: WumaobiVideoViewModel = hiltViewModel(),
 ) {
+    val historyRepo = hiltViewModel<WumaobiHistoryViewModel>().repo
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val activity = remember(context) { context.findHostActivity() }
@@ -241,7 +243,7 @@ fun WumaobiVideoScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP && !PipSupport.inPip && viewModel.playerState.value.isPlaying) {
+            if (event == Lifecycle.Event.ON_STOP && !PipSupport.instance().inPip && viewModel.playerState.value.isPlaying) {
                 viewModel.setPlaying(false)
             }
         }
@@ -298,7 +300,7 @@ fun WumaobiVideoScreen(
     }
 
     val playerConfig = SitePlayerSettings.config(SiteType.WUMAOBI)
-    val inPip = PipSupport.inPip
+    val inPip = PipSupport.instance().inPip
     SitePipEffect(site = SiteType.WUMAOBI, isPlaying = playerState.isPlaying)
     LaunchedEffect(playerConfig.defaultSpeed) {
         viewModel.setSpeed(playerConfig.defaultSpeed)
@@ -319,7 +321,7 @@ fun WumaobiVideoScreen(
     }
 
     LaunchedEffect(videoCode, resumePosition) {
-        val history = withContext(Dispatchers.IO) { WumaobiHistoryRepo.get().getByVideoCode(videoCode) }
+        val history = withContext(Dispatchers.IO) { historyRepo.getByVideoCode(videoCode) }
         pendingResume = when {
             resumePosition > 0L -> resumePosition
             history != null && history.lastPosition > RESUME_THRESHOLD_MS &&
@@ -353,7 +355,7 @@ fun WumaobiVideoScreen(
             if (total > 0L && pos > 0L && delta in 0L..DELTA_GUARD_MS) {
                 withContext(Dispatchers.IO) {
                     runCatching {
-                        WumaobiHistoryRepo.get().upsertWatchProgress(
+                        historyRepo.upsertWatchProgress(
                             videoCode = videoCode,
                             title = detail.title,
                             coverUrl = detail.coverUrl,
@@ -369,7 +371,7 @@ fun WumaobiVideoScreen(
     }
 
     fun enterFullscreen() {
-        activity?.requestedOrientation = PlayerOrientation.fullscreenRequest()
+        activity?.requestedOrientation = PlayerOrientation.instance().fullscreenRequest()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             activity?.window?.insetsController?.hide(
                 android.view.WindowInsets.Type.statusBars() or

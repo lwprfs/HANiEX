@@ -104,7 +104,7 @@ object OnAirWatchParser {
             }
         resolveCover(poster, baseUrl)?.let { return it }
 
-        OnAirThumbCache.get(videoId)?.let { return it }
+        OnAirThumbCache.instance().get(videoId)?.let { return it }
 
         val meta = listOf(
             "meta[property=og:image]" to "content",
@@ -347,7 +347,7 @@ object OnAirWatchParser {
                 val thumbUrl = thumb?.absUrl("src")?.takeIf { it.isNotBlank() } ?: ""
                 val preview = thumb?.attr("data-preview")?.takeIf { it.isNotBlank() }
                 val duration = anchor.selectFirst("span.thumb-duration-sm")?.text()?.trim()
-                OnAirThumbCache.put(videoId, thumbUrl)
+                OnAirThumbCache.instance().put(videoId, thumbUrl)
                 OnAirVideoCard(
                     videoId = videoId,
                     title = title,

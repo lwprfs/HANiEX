@@ -86,7 +86,7 @@ class SettingsStore @Inject constructor(
         if (SEED_FROM_DATASTORE) {
             try {
                 val state = runBlocking(Dispatchers.IO) {
-                    withTimeoutOrNull(STARTUP_TIMEOUT_MS) { AppDataStore.read() }
+                    withTimeoutOrNull(STARTUP_TIMEOUT_MS) { AppDataStore.instance().read() }
                 }
                 when {
                     state == null -> skipped = "timeout (${STARTUP_TIMEOUT_MS} ms) or store not initialised"

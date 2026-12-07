@@ -46,7 +46,7 @@ fun HentaiMamaSeriesCardView(
     onClick: (String) -> Unit,
     onLongClick: (String, String) -> Unit = { _, _ -> },
 ) {
-    val aspectRatio by HentaiMamaCardSettings.effectiveAspectRatioState
+    val aspectRatio by HentaiMamaCardSettings.instance().effectiveAspectRatioState
     val context = LocalContext.current
     val imageLoader = remember(context) { HentaiMamaImageLoader.get(context) }
 

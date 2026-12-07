@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.FapFolder.ui.video
 
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.yenaly.han1meviewer.SitesHub.FapFolder.ui.history.FapFolderHistoryViewModel
 import com.yenaly.han1meviewer.ui.component.player.pinchZoomLayer
 import com.yenaly.han1meviewer.ui.component.player.pinchZoomGestures
 import androidx.compose.ui.draw.clipToBounds
@@ -177,12 +179,13 @@ fun FapFolderVideoPlayerScreen(
     onNext: (() -> Unit)? = null,
     onPlayingChanged: (Boolean) -> Unit = {},
 ) {
+    val historyRepo = hiltViewModel<FapFolderHistoryViewModel>().fapFolderHistoryRepo
     val context = LocalContext.current
     val activity = context as? Activity
     val scope = rememberCoroutineScope()
 
     val playerKey = video.videoId?.toString() ?: video.playUrl
-    val stored = remember(playerKey) { FapFolderProgressStore.get(playerKey) }
+    val stored = remember(playerKey) { FapFolderProgressStore.instance().get(playerKey) }
 
     val initialAspect = (video.aspectRatio ?: (16.0 / 9.0))
         .toFloat().takeIf { it.isFinite() && it > 0f } ?: (16f / 9f)
@@ -212,7 +215,7 @@ fun FapFolderVideoPlayerScreen(
     DisposableEffect(Unit) { onDispose { currentOnPlayingChanged(false) } }
 
     val hideChrome = com.yenaly.han1meviewer.ui.component.player.LocalPlayerCompact.current ||
-            com.yenaly.han1meviewer.ui.component.player.PipSupport.inPip
+            com.yenaly.han1meviewer.ui.component.player.PipSupport.instance().inPip
     val zoomState = remember { com.yenaly.han1meviewer.ui.component.player.PinchZoomState() }
 
     val zoomEnabled = isFullscreen &&
@@ -296,7 +299,7 @@ fun FapFolderVideoPlayerScreen(
         }
 
         var lastError: String? = null
-        FapFolderNetworkRepo.resolveVideoPlayUrl(video.playUrl).collect { state ->
+        FapFolderNetworkRepo.instance().resolveVideoPlayUrl(video.playUrl).collect { state ->
             when (state) {
                 is WebsiteState.Loading -> Unit
                 is WebsiteState.Success -> resolvedUrl = state.info
@@ -315,10 +318,10 @@ fun FapFolderVideoPlayerScreen(
         if (resumeDialogForPostId != null) return@LaunchedEffect
 
         val shouldOffer = com.yenaly.han1meviewer.ui.component.player.SitePlayerSettings.config(com.yenaly.han1meviewer.SiteType.FAPFOLDER).resumePlayback && runCatching {
-            FapFolderHistoryRepo.get().shouldOfferResume(postId)
+            historyRepo.shouldOfferResume(postId)
         }.getOrDefault(false)
         val existing = runCatching {
-            FapFolderHistoryRepo.get().getByPostId(postId)
+            historyRepo.getByPostId(postId)
         }.getOrNull()
 
         val resumeMs: Long = if (shouldOffer) {
@@ -361,7 +364,7 @@ fun FapFolderVideoPlayerScreen(
             }
         }
 
-        val httpFactory = OkHttpDataSource.Factory(FapFolderNetwork.playbackOkHttpClient)
+        val httpFactory = OkHttpDataSource.Factory(FapFolderNetwork.get().playbackOkHttpClient)
             .setDefaultRequestProperties(requestHeaders)
             .setUserAgent(FapFolderConstants.USER_AGENT_FAPFOLDER)
 
@@ -400,7 +403,7 @@ fun FapFolderVideoPlayerScreen(
                     val dur = safeDuration(player)
                     positionMs = pos
                     if (dur > 0L) durationMs = dur
-                    FapFolderProgressStore.put(playerKey, pos, dur)
+                    FapFolderProgressStore.instance().put(playerKey, pos, dur)
                 }
             }
 
@@ -414,14 +417,14 @@ fun FapFolderVideoPlayerScreen(
                 }
                 if (state == Player.STATE_ENDED && !completionReported) {
                     completionReported = true
-                    reportCompletion(postId, player)
+                    reportCompletion(historyRepo, postId, player)
                 }
             }
 
             override fun onPlayerError(error: PlaybackException) {
                 if (error.isDecoderProblem()) {
 
-                    StreamFallback.markMpv(playableUrl)
+                    StreamFallback.instance().markMpv(playableUrl)
                     player.pause()
                     isBuffering = false
                     mpvUrl = playableUrl
@@ -465,7 +468,7 @@ fun FapFolderVideoPlayerScreen(
             val currentPosition = safePosition(player)
             val currentDuration = safeDuration(player)
             if (currentPosition > 0L) {
-                FapFolderProgressStore.put(playerKey, currentPosition, currentDuration)
+                FapFolderProgressStore.instance().put(playerKey, currentPosition, currentDuration)
             }
             runCatching { player.release() }
             exoPlayer = null
@@ -484,7 +487,7 @@ fun FapFolderVideoPlayerScreen(
                 val currentDur = safeDuration(player)
                 positionMs = currentPos
                 if (currentDur > 0L) durationMs = currentDur
-                FapFolderProgressStore.put(playerKey, currentPos, currentDur)
+                FapFolderProgressStore.instance().put(playerKey, currentPos, currentDur)
 
                 val now = System.currentTimeMillis()
                 val progressedEnough = currentPos - lastReportedPosition >= 1000L ||
@@ -495,7 +498,7 @@ fun FapFolderVideoPlayerScreen(
                     lastSavedAt = now
                     lastReportedPosition = currentPos
                     runCatching {
-                        FapFolderHistoryRepo.get().savePlaybackProgress(
+                        historyRepo.savePlaybackProgress(
                             postId = postId,
                             positionMs = currentPos,
                             durationMs = currentDur,
@@ -609,7 +612,7 @@ fun FapFolderVideoPlayerScreen(
     fun enterFullscreen() {
         if (isFullscreen) return
         applyFullscreenOrientation(
-            when (PlayerOrientation.mode) {
+            when (PlayerOrientation.instance().mode) {
                 PlayerOrientation.LANDSCAPE -> true
                 PlayerOrientation.PORTRAIT -> false
                 else -> videoIsLandscape
@@ -1103,13 +1106,13 @@ private fun StreamUrlRow(
     }
 }
 
-private fun reportCompletion(postId: Long?, player: ExoPlayer) {
+private fun reportCompletion(historyRepo: FapFolderHistoryRepo, postId: Long?, player: ExoPlayer) {
     if (postId == null || postId <= 0L) return
     val pos = safePosition(player)
     val dur = safeDuration(player)
     ioScope.launch {
         runCatching {
-            FapFolderHistoryRepo.get().savePlaybackProgress(
+            historyRepo.savePlaybackProgress(
                 postId = postId,
                 positionMs = pos,
                 durationMs = dur,

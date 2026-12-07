@@ -221,18 +221,18 @@ class FapFolderCookieJar : CookieJar {
         val serialized = HJson.encodeToString(
             snapshot.map { (k, v) -> CookieEntry(k, v) }
         )
-        FapFolderSecurePrefs.instance.edit(commit = true) {
+        FapFolderSecurePrefs.instance().instance.edit(commit = true) {
             putString(FapFolderConstants.PREF_FAPFOLDER_COOKIES_RAW, serialized)
         }
     }
 
     fun restoreFromPreferences() {
         try {
-            val encryptedRaw = FapFolderSecurePrefs.instance.getString(
+            val encryptedRaw = FapFolderSecurePrefs.instance().instance.getString(
                 FapFolderConstants.PREF_FAPFOLDER_COOKIES_RAW, null
             )
             val fallbackRaw = if (encryptedRaw == null) {
-                FapFolderSecurePrefs.readFallback(FapFolderConstants.PREF_FAPFOLDER_COOKIES_RAW)
+                FapFolderSecurePrefs.instance().readFallback(FapFolderConstants.PREF_FAPFOLDER_COOKIES_RAW)
             } else null
             val legacyRaw = if (encryptedRaw == null && fallbackRaw == null) {
                 Preferences.preferenceSp.getString(
@@ -251,7 +251,7 @@ class FapFolderCookieJar : CookieJar {
             )
 
             if (encryptedRaw == null) {
-                FapFolderSecurePrefs.instance.edit {
+                FapFolderSecurePrefs.instance().instance.edit {
                     putString(FapFolderConstants.PREF_FAPFOLDER_COOKIES_RAW, raw)
                 }
                 if (legacyRaw != null) {
@@ -266,7 +266,7 @@ class FapFolderCookieJar : CookieJar {
     }
 
     fun clearPersistedPreferences() {
-        FapFolderSecurePrefs.instance.edit {
+        FapFolderSecurePrefs.instance().instance.edit {
             remove(FapFolderConstants.PREF_FAPFOLDER_COOKIES_RAW)
         }
         Preferences.preferenceSp.edit {

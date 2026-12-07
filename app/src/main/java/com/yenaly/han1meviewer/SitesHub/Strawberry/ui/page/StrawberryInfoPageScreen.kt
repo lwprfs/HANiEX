@@ -49,7 +49,7 @@ fun StrawberryInfoPageScreen(
     var tick by remember(path) { mutableIntStateOf(0) }
 
     LaunchedEffect(path, tick) {
-        StrawberryNetworkRepo.getInfoPage(path).collect { state = it }
+        StrawberryNetworkRepo.instance().getInfoPage(path).collect { state = it }
     }
 
     val shownTitle = title

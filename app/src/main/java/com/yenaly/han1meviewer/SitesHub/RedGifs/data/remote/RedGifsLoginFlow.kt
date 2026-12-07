@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.RedGifs.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.util.Base64
 import com.yenaly.han1meviewer.SitesHub.RedGifs.common.RedGifsConstants
 import com.yenaly.han1meviewer.logic.network.HDns
@@ -29,7 +33,8 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
 
-object RedGifsLoginFlow {
+@Singleton
+class RedGifsLoginFlow @Inject constructor() {
 
     class FlowException(message: String) : Exception(message)
 
@@ -135,7 +140,7 @@ object RedGifsLoginFlow {
                 put("login", login.orEmpty())
             }
             put("captcha", captcha)
-            put("session_id", RedGifsAuth.sessionId)
+            put("session_id", RedGifsAuth.instance().sessionId)
         }.toString()
         val apiReq = Request.Builder()
             .url("${RedGifsConstants.API_BASE}/v2/auth/${if (signup) "signup" else "login"}")
@@ -188,14 +193,14 @@ object RedGifsLoginFlow {
             .header("Accept", "application/json")
             .apply {
 
-                val cookies = RedGifsAuth.webAuthCookies()
+                val cookies = RedGifsAuth.instance().webAuthCookies()
                 if (cookies.isNotBlank()) header("Cookie", cookies)
             }
             .build()
         val (idToken, refresh) = readTokens(client, tokenReq)
 
-        val refreshToken = refresh ?: RedGifsAuth.refreshTokenFromWebView()
-        if (!RedGifsAuth.completeLoginWithTokens(idToken, refreshToken)) {
+        val refreshToken = refresh ?: RedGifsAuth.instance().refreshTokenFromWebView()
+        if (!RedGifsAuth.instance().completeLoginWithTokens(idToken, refreshToken)) {
             throw FlowException("No id token received")
         }
     }
@@ -230,7 +235,7 @@ object RedGifsLoginFlow {
                 put("login", login.orEmpty())
             }
             put("captcha", captcha)
-            put("session_id", RedGifsAuth.sessionId)
+            put("session_id", RedGifsAuth.instance().sessionId)
         }.toString()
         val apiReq = Request.Builder()
             .url("${RedGifsConstants.API_BASE}/v2/auth/${if (signup) "signup" else "login"}")
@@ -398,6 +403,11 @@ object RedGifsLoginFlow {
             .header("Accept", "application/json")
             .build()
         val (idToken, refresh) = readTokens(client, tokenReq)
-        if (!RedGifsAuth.completeLoginWithTokens(idToken, refresh)) throw FlowException("No id token received")
+        if (!RedGifsAuth.instance().completeLoginWithTokens(idToken, refresh)) throw FlowException("No id token received")
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): RedGifsLoginFlow = SiteObjectsEntryPoint.get(applicationContext).redGifsLoginFlow()
     }
 }

@@ -1,18 +1,26 @@
 package com.yenaly.han1meviewer.SitesHub.Wumaobi.data.remote
 
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteNetworkEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+import android.content.Context
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.cloudflare.WumaobiCloudflareInterceptor
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.common.WumaobiConstants
 import com.yenaly.han1meviewer.logic.network.HDns
 import com.yenaly.han1meviewer.logic.network.HProxySelector
 import com.yenaly.han1meviewer.logic.network.interceptor.UrlLoggingInterceptor
 import com.yenaly.han1meviewer.logic.network.interceptor.UserAgentInterceptor
-import com.yenaly.han1meviewer.util.applicationContext
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import java.util.concurrent.TimeUnit
 
-object WumaobiNetwork {
+@Singleton
+class WumaobiNetwork @Inject constructor(
+    @ApplicationContext private val context: Context,
+) {
 
     const val HEADER_SORT = "X-Wmb-Sort"
     const val HEADER_CATEGORY_SORT = "X-Wmb-Category-Sort"
@@ -80,7 +88,7 @@ object WumaobiNetwork {
             .addInterceptor(UserAgentInterceptor)
             .addInterceptor(UrlLoggingInterceptor())
             .cookieJar(getOrCreateCookieJar())
-            .addInterceptor(WumaobiCloudflareInterceptor(applicationContext))
+            .addInterceptor(WumaobiCloudflareInterceptor(context))
             .addNetworkInterceptor(sortCookieInterceptor)
             .dns(HDns())
             .proxySelector(HProxySelector())
@@ -114,6 +122,11 @@ object WumaobiNetwork {
     fun rebuildNetwork() {
         _service = null
         _client = null
-        runCatching { WumaobiAuth.reload() }
+        runCatching { WumaobiAuth.instance().reload() }
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): WumaobiNetwork = SiteNetworkEntryPoint.get(applicationContext).wumaobiNetwork()
     }
 }

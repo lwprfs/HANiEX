@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.OnAir.ui.video
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.content.Context
 import android.net.Uri
 import android.util.Log
@@ -18,9 +22,9 @@ data class SubtitleCue(
     val text: String,
 )
 
-object OnAirSubtitleHelper {
+@Singleton
+class OnAirSubtitleHelper @Inject constructor() {
 
-    private const val TAG = "OnAirSubtitleHelper"
 
     fun parseSrt(content: String): List<SubtitleCue> {
         val cues = mutableListOf<SubtitleCue>()
@@ -80,7 +84,7 @@ object OnAirSubtitleHelper {
                 .url(url)
                 .header("User-Agent", "Mozilla/5.0 (Android) OnAirViewer")
                 .build()
-            val bytes = com.yenaly.han1meviewer.SitesHub.OnAir.data.remote.OnAirNetwork.sharedOkHttpClient
+            val bytes = com.yenaly.han1meviewer.SitesHub.OnAir.data.remote.OnAirNetwork.get().sharedOkHttpClient
                 .newCall(req).execute().use { resp ->
                     if (!resp.isSuccessful) null else resp.body.bytes()
                 } ?: return@withContext null
@@ -110,5 +114,12 @@ object OnAirSubtitleHelper {
     fun cueAt(cues: List<SubtitleCue>, positionMs: Long): String? {
         if (cues.isEmpty()) return null
         return cues.firstOrNull { positionMs in it.startMs..it.endMs }?.text
+    }
+
+    companion object {
+        private const val TAG = "OnAirSubtitleHelper"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): OnAirSubtitleHelper = SiteObjectsEntryPoint.get(applicationContext).onAirSubtitleHelper()
     }
 }

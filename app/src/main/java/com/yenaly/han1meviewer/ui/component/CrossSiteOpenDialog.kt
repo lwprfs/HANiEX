@@ -53,14 +53,14 @@ fun CrossSiteOpenDialog(
     var phase by remember(request) { mutableStateOf<CrossSitePhase>(CrossSitePhase.Confirm) }
     var validationJob by remember(request) { mutableStateOf<Job?>(null) }
 
-    val siteName = CrossSiteNavigator.siteLabel(request.site)
+    val siteName = CrossSiteNavigator.instance().siteLabel(request.site)
     val isTor = request.site == SiteType.ONAIR || request.site == SiteType.STRAWBERRY
 
     fun startValidation() {
         validationJob?.cancel()
         phase = CrossSitePhase.Validating
         validationJob = scope.launch {
-            when (val result = CrossSiteNavigator.validate(request.site)) {
+            when (val result = CrossSiteNavigator.instance().validate(request.site)) {
                 CrossSiteNavigator.Validation.Ok -> onValidated()
                 is CrossSiteNavigator.Validation.Failed ->
                     phase = CrossSitePhase.Failed(result.title, result.message)

@@ -96,7 +96,7 @@ fun OnAirTagsIndexScreen(
         isLoadingMore = true
         if (replace) state = PageLoadingState.Loading
         scope.launch {
-            OnAirNetworkRepo.getTagsPage(
+            OnAirNetworkRepo.instance().getTagsPage(
                 page = page,
                 query = query.takeIf { it.isNotBlank() },
                 sort = sortMode,

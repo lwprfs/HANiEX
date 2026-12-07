@@ -101,14 +101,14 @@ fun StrawberryUserScreen(
         pendingPage = 0
         isLoadingMore = false
 
-        StrawberryNetworkRepo.getUserProfile(username, 1).collect { s ->
+        StrawberryNetworkRepo.instance().getUserProfile(username, 1).collect { s ->
             state = s
             if (s is VideoLoadingState.Success) {
                 videos = s.info.videos
                 totalPages = s.info.pageInfo?.total ?: 1
                 if (s.info.isCurrentUser) {
-                    StrawberryProfileCache.setCurrentUsername(s.info.username)
-                    StrawberryProfileCache.put(s.info.username, s.info)
+                    StrawberryProfileCache.instance().setCurrentUsername(s.info.username)
+                    StrawberryProfileCache.instance().put(s.info.username, s.info)
                 }
             }
         }
@@ -135,7 +135,7 @@ fun StrawberryUserScreen(
     LaunchedEffect(pendingPage) {
         if (pendingPage <= 0) return@LaunchedEffect
         isLoadingMore = true
-        StrawberryNetworkRepo.getUserProfile(username, pendingPage).collect { ns ->
+        StrawberryNetworkRepo.instance().getUserProfile(username, pendingPage).collect { ns ->
             if (ns is VideoLoadingState.Success) {
                 val incoming = ns.info
                 videos = (videos + incoming.videos).distinctBy { it.videoId }
@@ -143,7 +143,7 @@ fun StrawberryUserScreen(
                 currentPage = pendingPage
                 if (incoming.isCurrentUser) {
                     val merged = incoming.copy(videos = videos)
-                    StrawberryProfileCache.put(merged.username, merged)
+                    StrawberryProfileCache.instance().put(merged.username, merged)
                     state = VideoLoadingState.Success(merged)
                 } else {
                     val s = state

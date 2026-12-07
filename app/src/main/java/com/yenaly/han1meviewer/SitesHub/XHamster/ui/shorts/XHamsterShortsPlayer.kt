@@ -82,17 +82,17 @@ private fun XHamsterShortComment.toSiteComment() = SiteShortComment(
 
 internal class XHamsterShortsSource(private val referer: String) : SiteShortsSource {
     override val site = SiteType.XHAMSTER
-    override val streamClient: OkHttpClient get() = XHamsterNetwork.streamClient
+    override val streamClient: OkHttpClient get() = XHamsterNetwork.get().streamClient
     override fun imageLoader(context: Context): ImageLoader = XHamsterImageLoader.get(context)
 
-    override val isLoggedIn: Boolean get() = XHamsterNetwork.hasAuthCookies()
+    override val isLoggedIn: Boolean get() = XHamsterNetwork.get().hasAuthCookies()
     override val supportsRating = true
     override val supportsFavorite = true
     override val supportsComments = true
     override val supportsDownload = true
 
     override suspend fun downloadShort(context: Context, short: SiteShort, creator: String?): Result<Unit> =
-        com.yenaly.han1meviewer.util.SiteImageSaver.saveGif(
+        com.yenaly.han1meviewer.util.SiteImageSaver.instance().saveGif(
             context = context,
             site = SiteType.XHAMSTER,
             url = short.videoUrl,
@@ -103,7 +103,7 @@ internal class XHamsterShortsSource(private val referer: String) : SiteShortsSou
             pageUrl = short.pageUrl.ifBlank { null },
             views = short.views,
             durationSeconds = short.durationSeconds,
-            client = XHamsterNetwork.streamClient,
+            client = XHamsterNetwork.get().streamClient,
             headers = mapOf("Referer" to com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterConstants.REFERER),
         )
 
@@ -111,20 +111,20 @@ internal class XHamsterShortsSource(private val referer: String) : SiteShortsSou
     private fun SiteShort.videoId() = id.toLong()
 
     override suspend fun loadMetas(shorts: List<SiteShort>): Result<Map<String, SiteShortMeta>> =
-        XHamsterRepo.shortMetas(shorts.mapNotNull { it.id.toLongOrNull() }, referer)
+        XHamsterRepo.instance().shortMetas(shorts.mapNotNull { it.id.toLongOrNull() }, referer)
             .map { metas -> metas.entries.associate { it.key.toString() to it.value.toSiteMeta() } }
 
     override suspend fun rate(short: SiteShort, like: Boolean) =
-        XHamsterMomentsRepo.rate(short.videoId(), like, short.ref())
+        XHamsterMomentsRepo.instance().rate(short.videoId(), like, short.ref())
 
     override suspend fun undoRate(short: SiteShort) =
-        XHamsterMomentsRepo.undoRate(short.videoId(), short.ref())
+        XHamsterMomentsRepo.instance().undoRate(short.videoId(), short.ref())
 
     override suspend fun setFavorite(short: SiteShort, favorite: Boolean) =
-        XHamsterMomentsRepo.setFavorite(short.videoId(), favorite, short.ref())
+        XHamsterMomentsRepo.instance().setFavorite(short.videoId(), favorite, short.ref())
 
     override suspend fun comments(short: SiteShort, cursor: String?): Result<SiteShortCommentsPage> =
-        XHamsterMomentsRepo.comments(short.videoId(), cursor, short.ref()).map { page ->
+        XHamsterMomentsRepo.instance().comments(short.videoId(), cursor, short.ref()).map { page ->
             SiteShortCommentsPage(
                 items = page.items.map { it.toSiteComment() },
                 nextCursor = page.nextCursor,
@@ -137,7 +137,7 @@ internal class XHamsterShortsSource(private val referer: String) : SiteShortsSou
         text: String,
         replyTo: SiteShortComment?,
     ): SiteShortPostResult = when (
-        val result = XHamsterMomentsRepo.postComment(
+        val result = XHamsterMomentsRepo.instance().postComment(
             videoId = short.videoId(),
             text = text,
             replyToId = replyTo?.id,
@@ -153,12 +153,12 @@ internal class XHamsterShortsSource(private val referer: String) : SiteShortsSou
     }
 
     override suspend fun likeComment(short: SiteShort, comment: SiteShortComment) =
-        XHamsterMomentsRepo.likeComment(short.videoId(), comment.id, short.ref())
+        XHamsterMomentsRepo.instance().likeComment(short.videoId(), comment.id, short.ref())
 
     override suspend fun deleteComment(short: SiteShort, comment: SiteShortComment) =
-        XHamsterMomentsRepo.deleteComment(short.videoId(), comment.id, short.ref())
+        XHamsterMomentsRepo.instance().deleteComment(short.videoId(), comment.id, short.ref())
 
-    override fun reportUrl(short: SiteShort): String = XHamsterMomentsRepo.reportUrl(short.ref())
+    override fun reportUrl(short: SiteShort): String = XHamsterMomentsRepo.instance().reportUrl(short.ref())
 }
 
 @Composable

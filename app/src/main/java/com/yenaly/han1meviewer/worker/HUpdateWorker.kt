@@ -50,6 +50,7 @@ import dagger.assisted.AssistedInject
 class HUpdateWorker @AssistedInject constructor(
     @Assisted private val context: Context,
     @Assisted workerParams: WorkerParameters,
+    private val hUpdater: HUpdater,
 ) : CoroutineWorker(context, workerParams), WorkerMixin {
     companion object {
         const val TAG = "HUpdateWorker"
@@ -127,7 +128,7 @@ class HUpdateWorker @AssistedInject constructor(
                 sizeBytes = deltaSizes.getOrNull(i) ?: 0L,
             )
         }
-        UpdateManager.onWorkerStarted(
+        UpdateManager.instance().onWorkerStarted(
             runId,
             Latest(
                 version = inputData.getString(VERSION).orEmpty(),
@@ -140,7 +141,7 @@ class HUpdateWorker @AssistedInject constructor(
                 isCi = inputData.getBoolean(IS_CI, false),
             )
         )
-        with(HUpdater) {
+        with(hUpdater) {
             val file = context.updateFile.apply { delete() }
             val inject = try {
                 runSuspendCatching {
@@ -150,16 +151,16 @@ class HUpdateWorker @AssistedInject constructor(
                         inputData.getString(APK_NAME).orEmpty(),
                         inputData.getLong(APK_SIZE, 0L),
                     ) { progress, fileSize, downloadedSize ->
-                        UpdateManager.onProgress(progress, fileSize, downloadedSize)
+                        UpdateManager.instance().onProgress(progress, fileSize, downloadedSize)
                         updateNotification(progress, fileSize, downloadedSize)
                     }
                 }
             } catch (e: CancellationException) {
 
-                if (UpdateManager.isCurrentRun(runId)) {
+                if (UpdateManager.instance().isCurrentRun(runId)) {
                     file.delete()
                     cancelDownloadNotification()
-                    UpdateManager.onCancelled()
+                    UpdateManager.instance().onCancelled()
                 }
                 throw e
             }
@@ -168,22 +169,22 @@ class HUpdateWorker @AssistedInject constructor(
                 val outputData = workDataOf(UPDATE_APK to file.toUri().toString())
                 Preferences.updateNodeId = nodeId
                 cancelDownloadNotification()
-                UpdateManager.onDownloaded(file.length())
+                UpdateManager.instance().onDownloaded(file.length())
                 showInstallNotification(file)
                 return Result.success(outputData)
             }
 
             error.printStackTrace()
-            val diagnostic = HUpdater.errorDetail(error)
+            val diagnostic = hUpdater.errorDetail(error)
             Firebase.crashlytics.recordException(
                 if (diagnostic != null) IllegalStateException(diagnostic, error) else error
             )
             file.delete()
             cancelDownloadNotification()
-            val reason = HUpdater.errorMessage(error)?.toString()?.takeIf { it.isNotBlank() }
+            val reason = hUpdater.errorMessage(error)?.toString()?.takeIf { it.isNotBlank() }
                 ?: error.localizedMessage?.takeIf { it.isNotBlank() }
                 ?: context.getString(R.string.update_download_failed_unknown)
-            UpdateManager.onFailed(reason, diagnostic)
+            UpdateManager.instance().onFailed(reason, diagnostic)
             showFailureNotification(error)
             return Result.failure()
         }
@@ -201,7 +202,7 @@ class HUpdateWorker @AssistedInject constructor(
     }
 
     private fun methodText(downloadedSizeMB: String, fileSizeMB: String): String {
-        val plan = UpdateManager.state.value.plan
+        val plan = UpdateManager.instance().state.value.plan
         val size = "$downloadedSizeMB MB / $fileSizeMB MB"
         return when (plan.method) {
             UpdateMethod.DELTA -> context.getString(R.string.upd_notif_delta_text, size)
@@ -327,7 +328,7 @@ class HUpdateWorker @AssistedInject constructor(
     @SuppressLint("MissingPermission")
     private fun showFailureNotification(error: Throwable? = null) {
 
-        val reason = HUpdater.errorMessage(error)?.takeIf { it.isNotBlank() }
+        val reason = hUpdater.errorMessage(error)?.takeIf { it.isNotBlank() }
         val notification = NotificationCompat.Builder(context, UPDATE_NOTIFICATION_CHANNEL)
             .setContentTitle(context.getString(R.string.update_download_failed))
             .setContentText(

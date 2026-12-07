@@ -80,12 +80,10 @@ fun OnAirNavHost(
     var torModalReason by rememberSaveable { mutableStateOf("") }
 
     LaunchedEffect(retryTick) {
-        OnAirNetwork.init(activity.applicationContext)
-
         gateState = OnAirGateState.CheckingTor
         delay(16)
 
-        val tor = OnAirTorChecker.check()
+        val tor = OnAirTorChecker.instance().check()
         if (!tor.isTorExit) {
             val message = when (tor.failure) {
                 TorFailure.Timeout ->
@@ -113,7 +111,7 @@ fun OnAirNavHost(
 
         gateState = OnAirGateState.Probing
         delay(16)
-        val probe = OnAirAuthProbe.probe(activity)
+        val probe = OnAirAuthProbe.instance().probe(activity)
         gateState = if (probe.ok) {
             OnAirGateState.Passed
         } else {
@@ -164,9 +162,9 @@ fun OnAirNavHost(
     val activeState = gateState
 
     DisposableEffect(gatePassed) {
-        SiteChromeVisibility.navigationSuiteSuppressed = !gatePassed
+        SiteChromeVisibility.instance().navigationSuiteSuppressed = !gatePassed
         navigator.goHome()
-        onDispose { SiteChromeVisibility.navigationSuiteSuppressed = false }
+        onDispose { SiteChromeVisibility.instance().navigationSuiteSuppressed = false }
     }
 
     val entryProvider = entryProvider<NavKey> {
@@ -183,8 +181,8 @@ fun OnAirNavHost(
                 val homeViewModel: OnAirHomeViewModel = hiltViewModel()
 
                 LaunchedEffect(Unit) {
-                    if (OnAirProfileCache.getCurrentUsername() != null &&
-                        OnAirProfileCache.current() == null
+                    if (OnAirProfileCache.instance().getCurrentUsername() != null &&
+                        OnAirProfileCache.instance().current() == null
                     ) {
                         homeViewModel.refreshCurrentUser()
                     }
@@ -299,7 +297,7 @@ fun OnAirNavHost(
                 onOpenChat = { navigator.navigateSafely(OnAirChatRoute) },
                 onOpenTags = { navigator.navigateSafely(OnAirTagsIndexRoute) },
                 onLoggedOut = {
-                    OnAirProfileCache.invalidate()
+                    OnAirProfileCache.instance().invalidate()
                     gateState = OnAirGateState.ContentError(
                         reason = applicationContext.getString(R.string.onair_signed_out),
                         suggestRelogin = true,
@@ -348,7 +346,7 @@ fun OnAirNavHost(
                 },
                 onSuccess = {
                     if (gatePassed) {
-                        OnAirProfileCache.invalidate()
+                        OnAirProfileCache.instance().invalidate()
                         retryTick = System.currentTimeMillis()
                         navigator.goHome()
                     } else {
@@ -367,7 +365,7 @@ fun OnAirNavHost(
                 },
                 onSuccess = {
                     if (gatePassed) {
-                        OnAirProfileCache.invalidate()
+                        OnAirProfileCache.instance().invalidate()
                         retryTick = System.currentTimeMillis()
                         navigator.goHome()
                     } else {

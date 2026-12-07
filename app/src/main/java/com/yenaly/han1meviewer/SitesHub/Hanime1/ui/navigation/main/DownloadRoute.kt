@@ -26,7 +26,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.logic.SiteCheckIn
-import com.yenaly.han1meviewer.logic.dao.DownloadDatabase
 import com.yenaly.han1meviewer.logic.entity.download.HanimeDownloadEntity
 import com.yenaly.han1meviewer.logic.entity.download.VideoWithCategories
 import com.yenaly.han1meviewer.ui.component.ConfirmDialog
@@ -38,7 +37,7 @@ import com.yenaly.han1meviewer.util.DownloadRepair
 import com.yenaly.han1meviewer.util.SafFileManager
 import com.yenaly.han1meviewer.util.ImportFailureReason
 import com.yenaly.han1meviewer.util.ImportResult
-import com.yenaly.han1meviewer.util.SafFileManager.scanAndImportHanimeDownloads
+import com.yenaly.han1meviewer.util.SafFileManager.instance().scanAndImportHanimeDownloads
 import com.yenaly.han1meviewer.util.application
 import com.yenaly.han1meviewer.util.openDownloadedHanimeVideoLocally
 import com.yenaly.han1meviewer.worker.HanimeDownloadManagerV2
@@ -55,7 +54,7 @@ fun DownloadRouteScreen(
     val context = LocalContext.current
     val viewModel: DownloadViewModel = hiltViewModel()
     val scope = rememberCoroutineScope()
-    val dao = remember { DownloadDatabase.instance.hanimeDownloadDao }
+    val dao = viewModel.hanimeDownloadDao
     var showVideoNotExistConfirm by remember { mutableStateOf<VideoWithCategories?>(null) }
     var showDeleteVideoConfirm by remember { mutableStateOf<VideoWithCategories?>(null) }
     var showImportDownloadedConfirm by remember { mutableStateOf(false) }
@@ -96,18 +95,18 @@ fun DownloadRouteScreen(
 
                 if (SiteCheckIn.siteOfDishCode(code) == null) onNavigateToVideo(code)
                 else scope.launch {
-                    onNavigateToLocalVideo(code, DownloadRepair.usableVideoUri(context, event.video.video))
+                    onNavigateToLocalVideo(code, DownloadRepair.instance().usableVideoUri(context, event.video.video))
                 }
             }
             is DownloadEvent.OnLocalPlayback -> scope.launch {
                 onNavigateToLocalVideo(
                     event.video.video.videoCode,
-                    DownloadRepair.usableVideoUri(context, event.video.video),
+                    DownloadRepair.instance().usableVideoUri(context, event.video.video),
                 )
             }
 
             is DownloadEvent.OnExternalPlayback -> scope.launch {
-                val uri = DownloadRepair.usableVideoUri(context, event.video.video)
+                val uri = DownloadRepair.instance().usableVideoUri(context, event.video.video)
                 context.openDownloadedHanimeVideoLocally(uri) {
                     showVideoNotExistConfirm = event.video
                 }
@@ -142,7 +141,7 @@ fun DownloadRouteScreen(
                 scope.launch(Dispatchers.IO) {
                     event.videos.forEach { video ->
                         viewModel.deleteDownloadHanimeByCode(video.video.videoCode)
-                        SafFileManager.deleteVideoFolderAndForget(context, video.video.videoCode)
+                        SafFileManager.instance().deleteVideoFolderAndForget(context, video.video.videoCode)
                     }
                 }
             }
@@ -194,7 +193,7 @@ fun DownloadRouteScreen(
             scope.launch {
                 val result = withContext(Dispatchers.IO) {
                     try {
-                        scanAndImportHanimeDownloads(context, dao) { imported, total, currentName ->
+                        SafFileManager.instance().scanAndImportHanimeDownloads(context, dao) { imported, total, currentName ->
                             importProgress = imported
                             importTotal = total
                             importCurrentName = currentName
@@ -332,7 +331,7 @@ fun DownloadRouteScreen(
             onConfirm = {
                 showDeleteVideoConfirm = null
                 scope.launch(Dispatchers.IO) {
-                    SafFileManager.deleteVideoFolderAndForget(context, video.video.videoCode)
+                    SafFileManager.instance().deleteVideoFolderAndForget(context, video.video.videoCode)
                     viewModel.deleteDownloadHanimeByCode(video.video.videoCode)
                 }
             },

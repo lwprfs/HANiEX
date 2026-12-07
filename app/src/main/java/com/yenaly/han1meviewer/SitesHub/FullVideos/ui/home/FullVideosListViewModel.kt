@@ -88,7 +88,7 @@ class FullVideosListViewModel @Inject constructor() : ViewModel() {
     }
 
     private suspend fun fetch(src: FullVideosSource, page: Int): Result<FullVideosListPage> = when (src) {
-        is FullVideosSource.Path -> FullVideosRepo.listing(src.path, page)
-        is FullVideosSource.Search -> FullVideosRepo.search(src.query, page)
+        is FullVideosSource.Path -> FullVideosRepo.instance().listing(src.path, page)
+        is FullVideosSource.Search -> FullVideosRepo.instance().search(src.query, page)
     }
 }

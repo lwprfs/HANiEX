@@ -67,19 +67,19 @@ private enum class TimeTarget { START, END }
 fun DownloadAutomationSettings() {
     val context = LocalContext.current
 
-    var scheduleOn by remember { mutableStateOf(DownloadSchedule.enabled) }
-    var charging by remember { mutableStateOf(DownloadSchedule.chargingOnly) }
-    var battery by remember { mutableStateOf(DownloadSchedule.batteryNotLow) }
-    var window by remember { mutableStateOf(DownloadSchedule.useWindow) }
-    var start by remember { mutableIntStateOf(DownloadSchedule.startMinute) }
-    var end by remember { mutableIntStateOf(DownloadSchedule.endMinute) }
+    var scheduleOn by remember { mutableStateOf(DownloadSchedule.instance().enabled) }
+    var charging by remember { mutableStateOf(DownloadSchedule.instance().chargingOnly) }
+    var battery by remember { mutableStateOf(DownloadSchedule.instance().batteryNotLow) }
+    var window by remember { mutableStateOf(DownloadSchedule.instance().useWindow) }
+    var start by remember { mutableIntStateOf(DownloadSchedule.instance().startMinute) }
+    var end by remember { mutableIntStateOf(DownloadSchedule.instance().endMinute) }
     var maxRetry by remember { mutableIntStateOf(DownloadRetry.maxAttempts) }
     var picking by remember { mutableStateOf<TimeTarget?>(null) }
 
     fun changed() = HanimeDownloadManagerV2.onScheduleChanged()
 
     val status = remember(scheduleOn, charging, battery, window, start, end) {
-        if (!scheduleOn) null else DownloadSchedule.waitingText(context)
+        if (!scheduleOn) null else DownloadSchedule.instance().waitingText(context)
     }
 
     Column(
@@ -123,7 +123,7 @@ fun DownloadAutomationSettings() {
                         .fillMaxWidth()
                         .clickable {
                             scheduleOn = !scheduleOn
-                            DownloadSchedule.enabled = scheduleOn
+                            DownloadSchedule.instance().enabled = scheduleOn
                             changed()
                         }
                         .padding(horizontal = 16.dp, vertical = 14.dp),
@@ -161,7 +161,7 @@ fun DownloadAutomationSettings() {
                             icon = Icons.Outlined.BatteryChargingFull,
                             onCheckedChange = {
                                 charging = it
-                                DownloadSchedule.chargingOnly = it
+                                DownloadSchedule.instance().chargingOnly = it
                                 changed()
                             },
                         )
@@ -171,7 +171,7 @@ fun DownloadAutomationSettings() {
                             icon = Icons.Outlined.BatteryAlert,
                             onCheckedChange = {
                                 battery = it
-                                DownloadSchedule.batteryNotLow = it
+                                DownloadSchedule.instance().batteryNotLow = it
                                 changed()
                             },
                         )
@@ -182,7 +182,7 @@ fun DownloadAutomationSettings() {
                             icon = Icons.Outlined.Schedule,
                             onCheckedChange = {
                                 window = it
-                                DownloadSchedule.useWindow = it
+                                DownloadSchedule.instance().useWindow = it
                                 changed()
                             },
                         )
@@ -213,10 +213,10 @@ fun DownloadAutomationSettings() {
                 picking = null
                 if (target == TimeTarget.START) {
                     start = minute
-                    DownloadSchedule.startMinute = minute
+                    DownloadSchedule.instance().startMinute = minute
                 } else {
                     end = minute
-                    DownloadSchedule.endMinute = minute
+                    DownloadSchedule.instance().endMinute = minute
                 }
                 changed()
             },
@@ -294,7 +294,7 @@ private fun TimeTile(
                 color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f),
             )
             Text(
-                DownloadSchedule.formatMinute(minute),
+                DownloadSchedule.instance().formatMinute(minute),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.SemiBold,
             )

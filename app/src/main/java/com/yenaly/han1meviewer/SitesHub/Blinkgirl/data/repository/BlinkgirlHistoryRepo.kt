@@ -2,8 +2,6 @@ package com.yenaly.han1meviewer.SitesHub.Blinkgirl.data.repository
 
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.yenaly.han1meviewer.di.SiteRepoEntryPoint
-import com.yenaly.han1meviewer.util.applicationContext
 
 import com.yenaly.han1meviewer.SitesHub.Blinkgirl.data.local.BlinkgirlDatabase
 import com.yenaly.han1meviewer.SitesHub.Blinkgirl.data.local.BlinkgirlHistoryDao
@@ -57,8 +55,4 @@ class BlinkgirlHistoryRepo @Inject constructor(
             }
         }
 
-    companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
-        fun get(): BlinkgirlHistoryRepo = SiteRepoEntryPoint.get(applicationContext).blinkgirlHistoryRepo()
-    }
 }

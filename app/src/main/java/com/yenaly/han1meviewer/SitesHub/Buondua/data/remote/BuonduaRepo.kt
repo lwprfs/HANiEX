@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.Buondua.data.remote
 
+
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.Buondua.common.BuonduaConstants
 import com.yenaly.han1meviewer.SitesHub.Buondua.data.model.BuonduaAlbumPage
 import com.yenaly.han1meviewer.SitesHub.Buondua.data.model.BuonduaListPage
@@ -9,7 +14,8 @@ import kotlinx.coroutines.withContext
 import okhttp3.Request
 import java.io.IOException
 
-object BuonduaRepo {
+@Singleton
+class BuonduaRepo @Inject constructor() {
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
         val response = BuonduaNetwork.get().service.get(url)
@@ -62,7 +68,6 @@ object BuonduaRepo {
         return urls.toList()
     }
 
-    const val MAX_PAGES = 200
 
     suspend fun allVideos(code: String, first: BuonduaAlbumPage) =
         buildList {
@@ -87,5 +92,11 @@ object BuonduaRepo {
                 videoLike && !disposition.contains("attachment")
             }
         }.getOrDefault(false)
+    }
+
+    companion object {
+    const val MAX_PAGES = 200
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): BuonduaRepo = SiteObjectsEntryPoint.get(applicationContext).buonduaRepo()
     }
 }

@@ -116,16 +116,16 @@ fun HentaiMamaAdvancedSearchSheet(
     var genreGroupOpen by remember { mutableStateOf<String?>(null) }
 
     val orderOptions = remember {
-        HentaiMamaOptions.orders.map { AdvancedOption(it.value, it.name) }
+        HentaiMamaOptions.instance().orders.map { AdvancedOption(it.value, it.name) }
     }
     val yearOptions = remember {
-        HentaiMamaOptions.years.map { AdvancedOption(it, it) }
+        HentaiMamaOptions.instance().years.map { AdvancedOption(it, it) }
     }
     val producerOptions = remember {
-        HentaiMamaOptions.producers.map { AdvancedOption(it, it) }
+        HentaiMamaOptions.instance().producers.map { AdvancedOption(it, it) }
     }
     val slugOptions = remember {
-        HentaiMamaOptions.genres
+        HentaiMamaOptions.instance().genres
             .map { g ->
                 val key = g.lowercase()
                     .replace(Regex("[^a-z0-9]+"), "-")
@@ -396,11 +396,11 @@ private fun GenreGroupPickerDialog(
     onReset: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val groups = remember { HentaiMamaOptions.genreGroups.keys.toList() }
+    val groups = remember { HentaiMamaOptions.instance().genreGroups.keys.toList() }
     var query by remember { mutableStateOf("") }
 
     val allGenreHits = remember {
-        HentaiMamaOptions.genreGroups.entries.flatMap { (group, genres) ->
+        HentaiMamaOptions.instance().genreGroups.entries.flatMap { (group, genres) ->
             genres.map { GenreHit(group, it) }
         }
     }
@@ -456,7 +456,7 @@ private fun GenreGroupPickerDialog(
                             key = { it },
                         ) { group ->
                             val groupSelected = selectedKey != null &&
-                                    HentaiMamaOptions.genresInGroup(group).any { it == selectedKey }
+                                    HentaiMamaOptions.instance().genresInGroup(group).any { it == selectedKey }
                             Surface(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -488,7 +488,7 @@ private fun GenreGroupPickerDialog(
                                             },
                                         )
                                         Text(
-                                            text = stringResource(R.string.site_genres, HentaiMamaOptions.genresInGroup(group).size),
+                                            text = stringResource(R.string.site_genres, HentaiMamaOptions.instance().genresInGroup(group).size),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
@@ -590,7 +590,7 @@ private fun GenreGroupContentDialog(
     onReset: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val options = remember(group) { HentaiMamaOptions.genresInGroup(group) }
+    val options = remember(group) { HentaiMamaOptions.instance().genresInGroup(group) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -855,7 +855,7 @@ private fun HistoryCard(
 
 private fun orderChipLabel(key: String?): String {
     if (key == null) return applicationContext.getString(R.string.hm_order)
-    val name = HentaiMamaOptions.orders.firstOrNull { it.value == key }?.name ?: key
+    val name = HentaiMamaOptions.instance().orders.firstOrNull { it.value == key }?.name ?: key
     return applicationContext.getString(R.string.hm_order_2, name)
 }
 

@@ -92,7 +92,7 @@ class FapFolderAlbumViewModel @Inject constructor(@ApplicationContext private va
         }
 
         headerJob = viewModelScope.launch {
-            FapFolderNetworkRepo.getAlbumPage(clean).collect { state ->
+            FapFolderNetworkRepo.instance().getAlbumPage(clean).collect { state ->
                 when (state) {
                     is com.yenaly.han1meviewer.logic.state.VideoLoadingState.Loading -> Unit
                     is com.yenaly.han1meviewer.logic.state.VideoLoadingState.Success -> {
@@ -167,7 +167,7 @@ class FapFolderAlbumViewModel @Inject constructor(@ApplicationContext private va
                 time = FapFolderConstants.TIME_NO_FILTER,
             )
 
-            FapFolderNetworkRepo.loadMore(request).collect { page ->
+            FapFolderNetworkRepo.instance().loadMore(request).collect { page ->
                 when (page) {
                     is PageLoadingState.Loading -> Unit
                     is PageLoadingState.Success -> {
@@ -238,7 +238,7 @@ class FapFolderAlbumViewModel @Inject constructor(@ApplicationContext private va
         FapFolderUrlUtils.resolveLightboxSource(source, uploadsBaseOf())
 
     private fun uploadsBaseOf(): String =
-        com.yenaly.han1meviewer.SitesHub.FapFolder.data.local.FapFolderSessionCache.uploadsBase()
+        com.yenaly.han1meviewer.SitesHub.FapFolder.data.local.FapFolderSessionCache.instance().uploadsBase()
 
     override fun onCleared() {
         super.onCleared()

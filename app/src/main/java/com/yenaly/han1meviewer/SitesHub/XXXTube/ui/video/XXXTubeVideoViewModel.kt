@@ -68,7 +68,7 @@ class XXXTubeVideoViewModel @Inject constructor() : ViewModel() {
             it.copy(url = "", quality = "", qualityOptions = emptyMap(), isReady = false, isPlaying = false)
         }
         loadJob = viewModelScope.launch {
-            XXXTubeRepo.detail(code)
+            XXXTubeRepo.instance().detail(code)
                 .onSuccess { detail ->
                     _detailState.value = XXXTubeDetailState.Success(detail)
                     applySources(detail)

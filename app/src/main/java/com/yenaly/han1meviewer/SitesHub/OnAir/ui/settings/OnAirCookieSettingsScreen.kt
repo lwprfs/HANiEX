@@ -116,8 +116,8 @@ fun OnAirCookieSettingsScreen(
     val clipboardScope = rememberCoroutineScope()
     val scope = rememberCoroutineScope()
 
-    val liveCookies by OnAirCookieManager.cookiesFlow.collectAsState()
-    var cookieInput by remember { mutableStateOf(OnAirCookieManager.cookiesRaw) }
+    val liveCookies by OnAirCookieManager.instance().cookiesFlow.collectAsState()
+    var cookieInput by remember { mutableStateOf(OnAirCookieManager.instance().cookiesRaw) }
     var inputDirty by remember { mutableStateOf(false) }
     var isSaving by remember { mutableStateOf(false) }
     var showSavedDialog by remember { mutableStateOf(false) }
@@ -131,9 +131,9 @@ fun OnAirCookieSettingsScreen(
     var showProgressBar by remember { mutableStateOf(false) }
 
     val hasCookies = liveCookies.isNotBlank()
-    var profile by remember { mutableStateOf<OnAirUserProfile?>(OnAirProfileCache.current()) }
+    var profile by remember { mutableStateOf<OnAirUserProfile?>(OnAirProfileCache.instance().current()) }
     var profileLoading by remember { mutableIntStateOf(0) }
-    val usernameHint = remember(hasCookies) { OnAirAuthRepo.currentUsernameHint() }
+    val usernameHint = remember(hasCookies) { OnAirAuthRepo.instance().currentUsernameHint() }
 
     LaunchedEffect(liveCookies) {
         if (!inputDirty || liveCookies.isBlank()) {
@@ -144,12 +144,12 @@ fun OnAirCookieSettingsScreen(
 
     LaunchedEffect(Unit) {
         while (true) {
-            OnAirCookieManager.syncFromJar()
+            OnAirCookieManager.instance().syncFromJar()
             delay(1_500L)
         }
     }
 
-    val detectedFormat = remember(cookieInput) { OnAirCookieManager.detectFormat(cookieInput) }
+    val detectedFormat = remember(cookieInput) { OnAirCookieManager.instance().detectFormat(cookieInput) }
     val formatLabel = when (detectedFormat) {
         CookieFormat.JSON -> "JSON"
         CookieFormat.NETSCAPE -> "Netscape"
@@ -159,16 +159,16 @@ fun OnAirCookieSettingsScreen(
 
     fun refreshProfile() {
         val name = profile?.username
-            ?: OnAirProfileCache.getCurrentUsername()
+            ?: OnAirProfileCache.instance().getCurrentUsername()
             ?: usernameHint
             ?: return
         profileLoading += 1
         scope.launch {
-            OnAirNetworkRepo.getUserProfile(name).collect { s ->
+            OnAirNetworkRepo.instance().getUserProfile(name).collect { s ->
                 when (s) {
                     is VideoLoadingState.Success -> {
                         profile = s.info
-                        OnAirProfileCache.put(s.info.username, s.info)
+                        OnAirProfileCache.instance().put(s.info.username, s.info)
                     }
                     else -> Unit
                 }
@@ -186,7 +186,7 @@ fun OnAirCookieSettingsScreen(
             torState = TorBubbleState.Checking
             showProgressBar = false
             reloadProgress = 0f
-            val status = OnAirTorChecker.check()
+            val status = OnAirTorChecker.instance().check()
             torStatus = status
             if (status.isTorExit) {
                 torState = TorBubbleState.Passed
@@ -194,13 +194,13 @@ fun OnAirCookieSettingsScreen(
                 showProgressBar = true
                 reloadProgress = 0f
                 runCatching {
-                    OnAirNetwork.rebuildNetwork()
-                    val url = OnAirNetwork.baseUrl.trimEnd('/') + "/"
+                    OnAirNetwork.get().rebuildNetwork()
+                    val url = OnAirNetwork.get().baseUrl.trimEnd('/') + "/"
                     val req = okhttp3.Request.Builder()
                         .url(url)
                         .header("Accept", "text/html")
                         .build()
-                    val call = OnAirNetwork.sharedOkHttpClient.newCall(req)
+                    val call = OnAirNetwork.get().sharedOkHttpClient.newCall(req)
                     val total = 20
                     for (i in 1..total) {
                         reloadProgress = i.toFloat() / total
@@ -229,10 +229,10 @@ fun OnAirCookieSettingsScreen(
     fun performLogout() {
         loggingOut = true
         scope.launch {
-            val result = OnAirAuthRepo.performLogout()
+            val result = OnAirAuthRepo.instance().performLogout()
             loggingOut = false
             showLogoutDialog = false
-            OnAirProfileCache.clearAll()
+            OnAirProfileCache.instance().clearAll()
             profile = null
             when (result) {
                 is OnAirAuthRepo.AuthResult.Success -> {
@@ -447,10 +447,10 @@ fun OnAirCookieSettingsScreen(
                     onClick = {
                         isSaving = true
                         scope.launch {
-                            val result = OnAirCookieManager.validate(cookieInput)
+                            val result = OnAirCookieManager.instance().validate(cookieInput)
                             isSaving = false
                             if (result.valid) {
-                                OnAirCookieManager.saveCookies(cookieInput)
+                                OnAirCookieManager.instance().saveCookies(cookieInput)
                                 inputDirty = false
                                 showSavedDialog = true
                             } else {
@@ -504,8 +504,8 @@ fun OnAirCookieSettingsScreen(
             confirmButton = {
                 TextButton(onClick = {
                     showClearDialog = false
-                    OnAirCookieManager.clearCookies()
-                    OnAirProfileCache.clearAll()
+                    OnAirCookieManager.instance().clearCookies()
+                    OnAirProfileCache.instance().clearAll()
                     profile = null
                     cookieInput = ""
                     inputDirty = false

@@ -37,7 +37,7 @@ object CoomerParser {
         val creatorId = CoomerConstants.creatorIdFromPostPath(postPath)
         val avatar = creatorId?.let { CoomerConstants.avatarUrl(it) }.orEmpty()
         if (thumb.isBlank()) return avatar
-        if (avatar.isNotBlank()) CoomerThumbFallback.register(thumb, avatar)
+        if (avatar.isNotBlank()) CoomerThumbFallback.instance().register(thumb, avatar)
         return thumb
     }
 
@@ -145,7 +145,7 @@ object CoomerParser {
             .filter { it.slug != creator?.slug }
 
         val cover = photos.firstOrNull().orEmpty().ifBlank { creator?.thumbUrl.orEmpty() }
-        if (photos.isNotEmpty() && creator != null) CoomerThumbFallback.register(cover, creator.thumbUrl)
+        if (photos.isNotEmpty() && creator != null) CoomerThumbFallback.instance().register(cover, creator.thumbUrl)
 
         return CoomerDetail(
             slug = slug,

@@ -2,8 +2,6 @@ package com.yenaly.han1meviewer.SitesHub.Buondua.data.repository
 
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.yenaly.han1meviewer.di.SiteRepoEntryPoint
-import com.yenaly.han1meviewer.util.applicationContext
 
 import com.yenaly.han1meviewer.SitesHub.Buondua.data.local.BuonduaDatabase
 import com.yenaly.han1meviewer.SitesHub.Buondua.data.local.BuonduaHistoryDao
@@ -57,8 +55,4 @@ class BuonduaHistoryRepo @Inject constructor(
             }
         }
 
-    companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
-        fun get(): BuonduaHistoryRepo = SiteRepoEntryPoint.get(applicationContext).buonduaHistoryRepo()
-    }
 }

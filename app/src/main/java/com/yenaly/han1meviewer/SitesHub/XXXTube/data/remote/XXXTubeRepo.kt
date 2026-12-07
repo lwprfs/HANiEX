@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.XXXTube.data.remote
 
+
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.XXXTube.common.XXXTubeConstants
 import com.yenaly.han1meviewer.SitesHub.XXXTube.data.model.XXXTubeDetail
 import com.yenaly.han1meviewer.SitesHub.XXXTube.data.model.XXXTubeEntityPage
@@ -9,7 +14,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
 
-object XXXTubeRepo {
+@Singleton
+class XXXTubeRepo @Inject constructor() {
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
         val response = XXXTubeNetwork.get().service.get(url)
@@ -36,5 +42,10 @@ object XXXTubeRepo {
             XXXTubeNetwork.get().rememberStreamReferer(code, it)
         }
         parsed
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): XXXTubeRepo = SiteObjectsEntryPoint.get(applicationContext).xXXTubeRepo()
     }
 }

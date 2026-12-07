@@ -108,7 +108,7 @@ internal fun JavGuruCommentsPage(viewModel: JavGuruVideoViewModel) {
                                 dateText = comment.date.takeIf { it.isNotBlank() },
                                 isReply = comment.depth > 1,
                                 replyToName = comment.replyTo.takeIf { it.isNotBlank() },
-                                onReply = if (JavGuruRepo.canReplyTo(comment)) {
+                                onReply = if (JavGuruRepo.instance().canReplyTo(comment)) {
                                     { replyTo = comment }
                                 } else null,
                             )

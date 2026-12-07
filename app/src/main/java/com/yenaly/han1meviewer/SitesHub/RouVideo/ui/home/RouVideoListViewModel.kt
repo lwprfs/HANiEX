@@ -122,7 +122,7 @@ class RouVideoListViewModel @Inject constructor() : ViewModel() {
 
     private fun failureState(e: Throwable): RouVideoListUiState {
         val signedOut = e is RouVideoNotSignedInException
-        if (signedOut) RouVideoAuth.onSessionRejected()
+        if (signedOut) RouVideoAuth.instance().onSessionRejected()
         return RouVideoListUiState(
             error = e.message ?: e.javaClass.simpleName,
             needsSignIn = signedOut,
@@ -130,27 +130,27 @@ class RouVideoListViewModel @Inject constructor() : ViewModel() {
     }
 
     private suspend fun accountId(): String? {
-        RouVideoAuth.user?.id?.let { return it }
-        if (!RouVideoAuth.isLoggedIn) return null
-        RouVideoAuth.refresh()
-        return RouVideoAuth.user?.id
+        RouVideoAuth.instance().user?.id?.let { return it }
+        if (!RouVideoAuth.instance().isLoggedIn) return null
+        RouVideoAuth.instance().refresh()
+        return RouVideoAuth.instance().user?.id
     }
 
     private suspend fun fetch(src: RouVideoSource, page: Int): Result<RouVideoListPage> =
         when (src) {
-            is RouVideoSource.Library -> RouVideoRepo.library(src.sort, page)
-            is RouVideoSource.Tag -> RouVideoRepo.tag(src.tag, src.sort, page)
+            is RouVideoSource.Library -> RouVideoRepo.instance().library(src.sort, page)
+            is RouVideoSource.Tag -> RouVideoRepo.instance().tag(src.tag, src.sort, page)
             is RouVideoSource.Search ->
-                RouVideoRepo.search(src.query, src.tag, src.sort, page, src.series)
+                RouVideoRepo.instance().search(src.query, src.tag, src.sort, page, src.series)
 
-            is RouVideoSource.Series -> RouVideoRepo.series(src.tag, src.filter, src.sort, page)
+            is RouVideoSource.Series -> RouVideoRepo.instance().series(src.tag, src.filter, src.sort, page)
 
             is RouVideoSource.Favorites -> accountId()
-                ?.let { RouVideoAccountRepo.favorites(it, src.order, page) }
+                ?.let { RouVideoAccountRepo.instance().favorites(it, src.order, page) }
                 ?: Result.failure(RouVideoNotSignedInException())
 
             is RouVideoSource.CloudHistory -> accountId()
-                ?.let { RouVideoAccountRepo.history(it, page) }
+                ?.let { RouVideoAccountRepo.instance().history(it, page) }
                 ?: Result.failure(RouVideoNotSignedInException())
         }
 }

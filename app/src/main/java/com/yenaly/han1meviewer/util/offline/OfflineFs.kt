@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.util.offline
 
+
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
@@ -14,10 +19,9 @@ import com.yenaly.han1meviewer.util.SafTreeNode
 import java.io.File
 import java.io.OutputStream
 
-object OfflineFs {
+@Singleton
+class OfflineFs @Inject constructor() {
 
-    private const val TAG = "OfflineFs"
-    const val NO_MEDIA = ".nomedia"
     private val lock = Any()
 
     fun isReady(context: Context): Boolean {
@@ -250,5 +254,12 @@ object OfflineFs {
         }
         delete(context, node.uriString)
         return uri
+    }
+
+    companion object {
+    private const val TAG = "OfflineFs"
+    const val NO_MEDIA = ".nomedia"
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): OfflineFs = SiteObjectsEntryPoint.get(applicationContext).offlineFs()
     }
 }

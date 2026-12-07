@@ -62,7 +62,7 @@ private fun SettingsSectionTitle(title: String) {
 
 @Composable
 private fun PausedNotice() {
-    val paused = AppTranslation.pausedForSeconds()
+    val paused = AppTranslation.instance().pausedForSeconds()
     if (paused > 0) {
         Text(
             text = stringResource(
@@ -105,10 +105,10 @@ fun TranslationSettingsScreen(
             }
             item { SettingsSectionTitle(stringResource(R.string.rouvideo_tr_sites)) }
             items(AppTranslation.SUPPORTED_SITES, key = { "site_" + it.name }) { site ->
-                val on = AppTranslation.siteEnabled(site)
-                val total = AppTranslation.stats(site).total
+                val on = AppTranslation.instance().siteEnabled(site)
+                val total = AppTranslation.instance().stats(site).total
                 SettingNavigationItem(
-                    title = CrossSiteNavigator.siteLabel(site),
+                    title = CrossSiteNavigator.instance().siteLabel(site),
                     summary = if (on) {
                         stringResource(R.string.rouvideo_tr_site_summary_on, total)
                     } else {
@@ -144,8 +144,8 @@ fun TranslationSiteSettingsScreen(
     onOpenCache: () -> Unit,
 ) {
     val context = LocalContext.current
-    val config = AppTranslation.config(site)
-    val stats = AppTranslation.stats(site)
+    val config = AppTranslation.instance().config(site)
+    val stats = AppTranslation.instance().stats(site)
     val enabled = config.enabled
     val kinds = AppTranslation.kindsFor(site)
     var confirmClear by remember { mutableStateOf(false) }
@@ -157,7 +157,7 @@ fun TranslationSiteSettingsScreen(
                     Text(
                         stringResource(
                             R.string.rouvideo_tr_site_title,
-                            CrossSiteNavigator.siteLabel(site),
+                            CrossSiteNavigator.instance().siteLabel(site),
                         ),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -230,7 +230,7 @@ fun TranslationSiteSettingsScreen(
             text = { Text(stringResource(R.string.rouvideo_tr_clear_confirm, stats.total)) },
             confirmButton = {
                 TextButton(onClick = {
-                    AppTranslation.clear(site)
+                    AppTranslation.instance().clear(site)
                     confirmClear = false
                 }) { Text(stringResource(R.string.delete)) }
             },
@@ -249,7 +249,7 @@ fun TranslationCacheScreen(site: SiteType, onBack: () -> Unit) {
     var editing by remember { mutableStateOf<AppTranslation.Entry?>(null) }
     val kinds = AppTranslation.kindsFor(site)
     val filter = kinds.firstOrNull { it.name == filterName }
-    val items = AppTranslation.snapshot(site, filter)
+    val items = AppTranslation.instance().snapshot(site, filter)
     val options = listOf<Kind?>(null) + kinds
     val labels = mapOf<Kind?, String>(
         null to stringResource(R.string.rouvideo_tr_filter_all),
@@ -266,7 +266,7 @@ fun TranslationCacheScreen(site: SiteType, onBack: () -> Unit) {
                     Text(
                         stringResource(
                             R.string.rouvideo_tr_view_site,
-                            CrossSiteNavigator.siteLabel(site),
+                            CrossSiteNavigator.instance().siteLabel(site),
                         ),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -335,7 +335,7 @@ fun TranslationCacheScreen(site: SiteType, onBack: () -> Unit) {
                                     )
                                 }
                             }
-                            IconButton(onClick = { AppTranslation.delete(entry) }) {
+                            IconButton(onClick = { AppTranslation.instance().delete(entry) }) {
                                 Icon(
                                     Icons.Default.Delete,
                                     contentDescription = stringResource(R.string.delete),
@@ -354,7 +354,7 @@ fun TranslationCacheScreen(site: SiteType, onBack: () -> Unit) {
             entry = entry,
             onDismiss = { editing = null },
             onSave = { text ->
-                AppTranslation.edit(entry, text)
+                AppTranslation.instance().edit(entry, text)
                 editing = null
             },
         )

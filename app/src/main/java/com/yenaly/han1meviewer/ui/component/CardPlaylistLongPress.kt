@@ -92,7 +92,7 @@ fun rememberPlaylistLongPress(
     }
 
     if (LocalInspectionMode.current || site == null || videoCode.isNullOrBlank()) return null
-    if (site !in CardPlaylistPrefs.sites || !LocalPlaylistStore.usesLocalPlaylists(site)) return null
+    if (site !in CardPlaylistPrefs.sites || !LocalPlaylistStore.instance().usesLocalPlaylists(site)) return null
     if (CardPlaylistPrefs.effective(site) == CardPlaylistPrefs.OFF) return null
 
     return {
@@ -106,12 +106,12 @@ fun rememberPlaylistLongPress(
                 coverUrl = coverUrl as? String,
                 webUrl = webUrl,
             )
-            val target = LocalPlaylistStore.playlists.value.firstOrNull { it.id == mode }
+            val target = LocalPlaylistStore.instance().playlists.value.firstOrNull { it.id == mode }
             if (mode == CardPlaylistPrefs.ASK || target == null) {
                 pickerItem = item
             } else {
                 val already = target.items.any { it.key == item.key }
-                if (!already) LocalPlaylistStore.add(target.id, item)
+                if (!already) LocalPlaylistStore.instance().add(target.id, item)
                 val message = context.getString(
                     if (already) R.string.card_playlist_already_in else R.string.card_playlist_added_to,
                     target.name,
@@ -124,7 +124,7 @@ fun rememberPlaylistLongPress(
 
 @Composable
 private fun playlistChoiceOptions(withFollowGlobal: Boolean): List<Pair<String, String>> {
-    val playlists by LocalPlaylistStore.playlists.collectAsState()
+    val playlists by LocalPlaylistStore.instance().playlists.collectAsState()
     val ask = stringResource(R.string.card_playlist_ask) to CardPlaylistPrefs.ASK
     val off = stringResource(R.string.card_playlist_off) to CardPlaylistPrefs.OFF
     val addTo = playlists.map { stringResource(R.string.card_playlist_add_to, it.name) to it.id }
@@ -138,7 +138,7 @@ private fun playlistChoiceOptions(withFollowGlobal: Boolean): List<Pair<String, 
 
 @Composable
 private fun playlistChoiceLabel(value: String): String {
-    val playlists by LocalPlaylistStore.playlists.collectAsState()
+    val playlists by LocalPlaylistStore.instance().playlists.collectAsState()
     return when (value) {
         CardPlaylistPrefs.ASK -> stringResource(R.string.card_playlist_ask_short)
         CardPlaylistPrefs.OFF -> stringResource(R.string.card_playlist_off)
@@ -180,7 +180,7 @@ fun CardPlaylistSiteSetting(site: SiteType, resetTick: Int = 0) {
     var showDialog by remember { mutableStateOf(false) }
     SettingNavigationItem(
         title = stringResource(R.string.card_playlist_title),
-        summary = stringResource(R.string.card_playlist_site_summary, CrossSiteNavigator.siteLabel(site)),
+        summary = stringResource(R.string.card_playlist_site_summary, CrossSiteNavigator.instance().siteLabel(site)),
         valueText = playlistChoiceLabel(value),
         iconRes = R.drawable.ic_baseline_list_24,
         onClick = { showDialog = true },

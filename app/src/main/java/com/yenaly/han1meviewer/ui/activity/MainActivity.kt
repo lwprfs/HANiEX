@@ -347,7 +347,7 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
         val file = updateFile
         if (file.exists()) {
             lifecycleScope.launch {
-                com.yenaly.han1meviewer.logic.update.UpdateManager.install(this@MainActivity)
+                com.yenaly.han1meviewer.logic.update.UpdateManager.instance().install(this@MainActivity)
             }
         }
     }
@@ -369,7 +369,7 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
     }
 
     fun requestCrossSiteOpen(request: PendingVideoOpen) {
-        if (CrossSiteNavigator.needsSwitch(request.site)) {
+        if (CrossSiteNavigator.instance().needsSwitch(request.site)) {
             crossSiteRequest = request
         } else if (request.route != null) {
             NavigationManager.navigateToRoute(request.route)
@@ -396,7 +396,7 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
                 val message = result.site?.let {
                     getString(
                         R.string.deep_link_unavailable_for_site,
-                        CrossSiteNavigator.siteLabel(it),
+                        CrossSiteNavigator.instance().siteLabel(it),
                     )
                 } ?: getString(R.string.deep_link_unavailable)
                 GlobalToasts.show(message, level = GlobalToasts.ToastLevel.WARNING)
@@ -456,23 +456,23 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
             }
 
             SiteType.MISSAV -> {
-                MissAvNetwork.rebuildNetwork()
+                MissAvNetwork.get().rebuildNetwork()
             }
 
             SiteType.HENTAIMAMA -> {
-                HentaiMamaNetwork.rebuildNetwork()
+                HentaiMamaNetwork.get().rebuildNetwork()
             }
 
             SiteType.ONAIR -> {
-                OnAirNetwork.rebuildNetwork()
+                OnAirNetwork.get().rebuildNetwork()
             }
             SiteType.STRAWBERRY -> {
-                StrawberryNetwork.rebuildNetwork()
+                StrawberryNetwork.get().rebuildNetwork()
             }
 
             SiteType.FAPFOLDER -> {
-                FapFolderNetwork.init(applicationContext)
-                FapFolderNetwork.rebuildNetwork()
+                FapFolderNetwork.get().initialize()
+                FapFolderNetwork.get().rebuildNetwork()
             }
 
             SiteType.SUPJAV -> {
@@ -480,11 +480,11 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
             }
 
             SiteType.ROUVIDEO -> {
-                RouVideoNetwork.rebuildNetwork()
+                RouVideoNetwork.get().rebuildNetwork()
             }
 
             SiteType.XHAMSTER -> {
-                XHamsterNetwork.rebuildNetwork()
+                XHamsterNetwork.get().rebuildNetwork()
             }
 
             SiteType.BUONDUA -> {
@@ -502,7 +502,7 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
                 CosplayboobsNetwork.get().rebuildNetwork()
             }
             SiteType.STRAWBERRYFIELDS -> {
-                StrawberryFieldsNetwork.rebuildNetwork()
+                StrawberryFieldsNetwork.get().rebuildNetwork()
             }
 
             SiteType.COOMER -> {
@@ -510,7 +510,7 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
             }
 
             SiteType.LEAKGALLERY -> {
-                LeakGalleryNetwork.rebuildNetwork()
+                LeakGalleryNetwork.get().rebuildNetwork()
             }
 
             SiteType.COSER -> {
@@ -529,7 +529,7 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
             }
 
             SiteType.REDGIFS -> {
-                RedGifsNetwork.rebuildNetwork()
+                RedGifsNetwork.get().rebuildNetwork()
             }
             SiteType.XXXTUBE -> {
                 XXXTubeNetwork.get().rebuildNetwork()
@@ -551,7 +551,7 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
             }
 
             SiteType.WUMAOBI -> {
-                com.yenaly.han1meviewer.SitesHub.Wumaobi.data.remote.WumaobiNetwork.rebuildNetwork()
+                com.yenaly.han1meviewer.SitesHub.Wumaobi.data.remote.WumaobiNetwork.get().rebuildNetwork()
             }
         }
     }
@@ -720,7 +720,7 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
         newConfig: Configuration
     ) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
-        PipSupport.updateInPip(isInPictureInPictureMode)
+        PipSupport.instance().updateInPip(isInPictureInPictureMode)
         currentVideoHost?.onPipModeChanged(isInPictureInPictureMode)
     }
 
@@ -802,8 +802,8 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
 
     override fun onResume() {
         super.onResume()
-        PipSupport.updateInPip(isInPictureInPictureMode)
-        PipSupport.verifyPermission(this)
+        PipSupport.instance().updateInPip(isInPictureInPictureMode)
+        PipSupport.instance().verifyPermission(this)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -811,7 +811,7 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
 
         if (hasFocus && pendingClipboardCheck) {
             pendingClipboardCheck = false
-            ClipboardVideoLinkGuard.findNewVideoCode()?.let(::showClipboardLinkSnackbar)
+            ClipboardVideoLinkGuard.instance().findNewVideoCode()?.let(::showClipboardLinkSnackbar)
         }
     }
 
@@ -833,7 +833,7 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
     override fun onStop() {
         super.onStop()
         if (!relockInProgress) lastStopElapsed = SystemClock.elapsedRealtime()
-        PipSupport.updateInPip(isInPictureInPictureMode)
+        PipSupport.instance().updateInPip(isInPictureInPictureMode)
         runCatching { unregisterReceiver(pipActionReceiver) }
     }
 

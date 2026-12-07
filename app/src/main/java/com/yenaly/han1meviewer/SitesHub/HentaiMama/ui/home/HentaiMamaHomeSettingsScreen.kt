@@ -254,7 +254,7 @@ private fun CategoryEditorRow(
 ) {
     val visible = !category.hidden
     val isGenre = remember(category.genrePath) {
-        HentaiMamaNetworkRepo.isGenrePath(category.genrePath)
+        HentaiMamaNetworkRepo.instance().isGenrePath(category.genrePath)
     }
     val summary = buildString {
         append(category.genrePath)

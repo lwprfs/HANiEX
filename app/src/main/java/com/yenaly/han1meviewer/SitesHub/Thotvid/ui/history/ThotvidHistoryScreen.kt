@@ -1,6 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Thotvid.ui.history
 
 import androidx.compose.runtime.Composable
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.yenaly.han1meviewer.R
@@ -17,14 +18,15 @@ fun ThotvidHistoryScreen(
     onNavigateToVideo: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    val entries = remember { ThotvidHistoryRepo.get().loadAll().map { list -> list.map { it.toEntry() } } }
+    val repo = hiltViewModel<ThotvidHistoryViewModel>().repo
+    val entries = remember { repo.loadAll().map { list -> list.map { it.toEntry() } } }
     SiteHistoryScreen(
         site = SiteType.THOTVID,
         entries = entries,
         emptyHint = R.string.thotvid_no_history,
         imageLoader = { ThotvidImageLoader.get(it) },
-        onDeleteAll = { ThotvidHistoryRepo.get().deleteAll() },
-        onDelete = { ThotvidHistoryRepo.get().deleteByVideoCode(it) },
+        onDeleteAll = { repo.deleteAll() },
+        onDelete = { repo.deleteByVideoCode(it) },
         onNavigateToVideo = onNavigateToVideo,
         onBack = onBack,
     )

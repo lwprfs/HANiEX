@@ -43,8 +43,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun RedGifsSettingsScreen(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
-    val epoch by RedGifsSession.epoch.collectAsStateWithLifecycle()
-    val loggedIn = remember(epoch) { RedGifsAuth.isLoggedIn }
+    val epoch by RedGifsSession.instance().epoch.collectAsStateWithLifecycle()
+    val loggedIn = remember(epoch) { RedGifsAuth.instance().isLoggedIn }
     val saved = stringResource(R.string.redgifs_prefs_saved)
     val failed = stringResource(R.string.site_shorts_action_failed)
 
@@ -57,7 +57,7 @@ fun RedGifsSettingsScreen(onBack: () -> Unit) {
 
     LaunchedEffect(epoch, loggedIn) {
         if (loggedIn) {
-            RedGifsRepo.me().onSuccess {
+            RedGifsRepo.instance().me().onSuccess {
                 orientations = it.preferences.map { p -> p.lowercase() }.toSet()
                 blocked = it.blockedTags.joinToString(", ")
             }
@@ -132,7 +132,7 @@ fun RedGifsSettingsScreen(onBack: () -> Unit) {
                         saving = true
                         scope.launch {
                             val tags = blocked.split(',').map { it.trim() }.filter { it.isNotEmpty() }
-                            RedGifsRepo.updatePreferences(orientations.toList(), tags)
+                            RedGifsRepo.instance().updatePreferences(orientations.toList(), tags)
                                 .onSuccess { GlobalToasts.show(saved, level = GlobalToasts.ToastLevel.SUCCESS) }
                                 .onFailure {
                                     GlobalToasts.show(it.message ?: failed, level = GlobalToasts.ToastLevel.ERROR)

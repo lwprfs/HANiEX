@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.util
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -20,7 +24,8 @@ data class ImageDownloadJob(
     val progress: Float get() = if (total <= 0) 0f else (done.toFloat() / total).coerceIn(0f, 1f)
 }
 
-object ImageDownloadTracker {
+@Singleton
+class ImageDownloadTracker @Inject constructor() {
     private val ids = AtomicLong(0)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val _jobs = MutableStateFlow<List<ImageDownloadJob>>(emptyList())
@@ -42,5 +47,10 @@ object ImageDownloadTracker {
             delay(800)
             _jobs.update { list -> list.filterNot { it.id == id } }
         }
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): ImageDownloadTracker = SiteObjectsEntryPoint.get(applicationContext).imageDownloadTracker()
     }
 }

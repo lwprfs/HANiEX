@@ -78,7 +78,7 @@ class CoomerPhotosViewModel @Inject constructor() : ViewModel() {
         job?.cancel()
         _state.value = CoomerDetailState.Loading
         job = viewModelScope.launch {
-            val result = if (force) CoomerRepo.detail(slug) else CoomerRepo.detailCached(slug)
+            val result = if (force) CoomerRepo.instance().detail(slug) else CoomerRepo.instance().detailCached(slug)
             result
                 .onSuccess { _state.value = CoomerDetailState.Success(it) }
                 .onFailure { _state.value = CoomerDetailState.Error(it.message ?: it.javaClass.simpleName) }
@@ -111,7 +111,7 @@ fun CoomerPhotosScreen(
         imageGate {
             savingAll = true
             scope.launch {
-                val result = SiteImageSaver.saveBatch(
+                val result = SiteImageSaver.instance().saveBatch(
                     context = context,
                     urls = info.photos,
                     segments = listOf("Coomer", coomerSafeName(info.title)),

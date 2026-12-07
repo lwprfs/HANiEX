@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.util.offline
 
+
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.content.Context
 import com.yenaly.han1meviewer.util.DownloadLayout
 import com.yenaly.han1meviewer.util.DownloadTreeNode
@@ -8,10 +13,10 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 
-object OfflineRepository {
+@Singleton
+class OfflineRepository @Inject constructor() {
 
     val IMAGE_EXTENSIONS = setOf("jpg", "jpeg", "png", "webp", "gif", "bmp")
-    const val INFO_JSON = "info.json"
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -20,7 +25,7 @@ object OfflineRepository {
     fun isImage(name: String) = ext(name) in IMAGE_EXTENSIONS
 
     suspend fun scan(context: Context, kind: OfflineKind): List<OfflineItem> = withContext(Dispatchers.IO) {
-        val base = OfflineFs.find(context, listOf(kind.folder)) ?: return@withContext emptyList()
+        val base = OfflineFs.instance().find(context, listOf(kind.folder)) ?: return@withContext emptyList()
         val out = ArrayList<OfflineItem>()
         for (site in base.children()) {
             if (!site.isDirectory || site.name.startsWith(".")) continue
@@ -39,7 +44,7 @@ object OfflineRepository {
     }
 
     private fun parse(node: DownloadTreeNode?) = node
-        ?.let { OfflineFs.readText(it) }
+        ?.let { OfflineFs.instance().readText(it) }
         ?.let { runCatching { json.parseToJsonElement(it).jsonObject }.getOrNull() }
 
     private fun photoItem(site: String, folder: DownloadTreeNode, kids: List<DownloadTreeNode>): OfflineItem? {
@@ -107,18 +112,24 @@ object OfflineRepository {
         val touchedDirs = LinkedHashSet<List<String>>()
         for (item in items) {
             when (item.kind) {
-                OfflineKind.PHOTOS -> OfflineFs.deleteDir(context, item.dirSegments)
+                OfflineKind.PHOTOS -> OfflineFs.instance().deleteDir(context, item.dirSegments)
                 OfflineKind.SHORTS -> {
-                    item.ownedUris.forEach { OfflineFs.delete(context, it) }
+                    item.ownedUris.forEach { OfflineFs.instance().delete(context, it) }
                     touchedDirs += item.dirSegments
                 }
             }
         }
         touchedDirs.forEach { dir ->
-            val node = OfflineFs.find(context, dir) ?: return@forEach
+            val node = OfflineFs.instance().find(context, dir) ?: return@forEach
             val hasClips = node.children().any { !it.isDirectory && DownloadLayout.isVideoFileName(it.name) }
-            if (!hasClips) OfflineFs.delete(context, node.uriString)
+            if (!hasClips) OfflineFs.instance().delete(context, node.uriString)
         }
-        OfflineGroups.forget(items.first().kind, items.map { it.key })
+        OfflineGroups.instance().forget(items.first().kind, items.map { it.key })
+    }
+
+    companion object {
+    const val INFO_JSON = "info.json"
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): OfflineRepository = SiteObjectsEntryPoint.get(applicationContext).offlineRepository()
     }
 }

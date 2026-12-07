@@ -86,9 +86,9 @@ object RouVideoTagLabels {
     )
 
     fun label(tag: String): String {
-        if (tag.isBlank() || !AppTranslation.isActive(Kind.TAG)) return tag
+        if (tag.isBlank() || !AppTranslation.instance().isActive(Kind.TAG)) return tag
         STATIC[tag]?.let { return it }
-        return AppTranslation.translate(Kind.TAG, tag)
+        return AppTranslation.instance().translate(Kind.TAG, tag)
     }
 
     fun matches(tag: String, needle: String): Boolean =

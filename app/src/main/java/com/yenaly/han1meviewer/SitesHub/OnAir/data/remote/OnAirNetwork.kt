@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.OnAir.data.remote
 
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteNetworkEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.content.Context
 import com.yenaly.han1meviewer.SitesHub.OnAir.common.OnAirSitePreferences
 import com.yenaly.han1meviewer.logic.network.HDns
@@ -10,7 +15,10 @@ import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import java.util.concurrent.TimeUnit
 
-object OnAirNetwork {
+@Singleton
+class OnAirNetwork @Inject constructor(
+    @ApplicationContext private val context: Context,
+) {
 
     @Volatile
     private var _service: OnAirService? = null
@@ -21,37 +29,13 @@ object OnAirNetwork {
     @Volatile
     private var _cookieJar: OnAirCookieJar? = null
     @Volatile
-    private var appContext: Context? = null
-    @Volatile
-    private var isInitialized = false
-
-    @Volatile
     private var lastSavedCookieSnapshot: String? = null
-
-    fun init(context: Context) {
-        if (isInitialized) return
-        synchronized(this) {
-            if (isInitialized) return
-            appContext = context.applicationContext
-            isInitialized = true
-            android.util.Log.d("OnAirNetwork", "Initialized")
-        }
-    }
-
-    private val context: Context
-        get() {
-            if (!isInitialized) {
-                throw IllegalStateException("OnAirNetwork not initialized.")
-            }
-            return appContext ?: throw IllegalStateException("OnAirNetwork context is null")
-        }
 
     val baseUrl: String
         get() = com.yenaly.han1meviewer.Preferences.onAirBaseUrl
 
     val service: OnAirService
         get() {
-            if (!isInitialized) throw IllegalStateException("OnAirNetwork not initialized.")
             val current = baseUrl
             if (_service == null || _baseUrl != current) {
                 _baseUrl = current
@@ -124,8 +108,8 @@ object OnAirNetwork {
     private fun getOrCreateCookieJar(): OnAirCookieJar {
         return _cookieJar ?: synchronized(this) {
             _cookieJar ?: OnAirCookieJar().also {
-                val raw = OnAirCookieManager.cookiesRaw
-                it.seed(OnAirCookieManager.parseToCookies(raw, baseUrl))
+                val raw = OnAirCookieManager.instance().cookiesRaw
+                it.seed(OnAirCookieManager.instance().parseToCookies(raw, baseUrl))
                 lastSavedCookieSnapshot = raw
                 _cookieJar = it
             }
@@ -148,13 +132,13 @@ object OnAirNetwork {
         if (snapshot.isBlank()) return
         if (snapshot == lastSavedCookieSnapshot) return
         lastSavedCookieSnapshot = snapshot
-        OnAirCookieManager.persistOnly(snapshot)
+        OnAirCookieManager.instance().persistOnly(snapshot)
         android.util.Log.d("OnAirNetwork", "Persisted cookie jar (${snapshot.length} chars)")
     }
 
     fun refreshCookieJar() {
-        val raw = OnAirCookieManager.cookiesRaw
-        val parsed = OnAirCookieManager.parseToCookies(raw, baseUrl)
+        val raw = OnAirCookieManager.instance().cookiesRaw
+        val parsed = OnAirCookieManager.instance().parseToCookies(raw, baseUrl)
         if (parsed.isEmpty()) {
             android.util.Log.w(
                 "OnAirNetwork",
@@ -199,12 +183,17 @@ object OnAirNetwork {
         _client = null
         _cookieJar?.let {
             it.clearCookies()
-            val raw = OnAirCookieManager.cookiesRaw
-            val parsed = OnAirCookieManager.parseToCookies(raw, baseUrl)
+            val raw = OnAirCookieManager.instance().cookiesRaw
+            val parsed = OnAirCookieManager.instance().parseToCookies(raw, baseUrl)
             if (parsed.isNotEmpty()) {
                 it.seed(parsed)
                 lastSavedCookieSnapshot = raw
             }
         }
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): OnAirNetwork = SiteNetworkEntryPoint.get(applicationContext).onAirNetwork()
     }
 }

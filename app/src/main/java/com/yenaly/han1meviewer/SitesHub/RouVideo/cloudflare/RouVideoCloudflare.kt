@@ -38,14 +38,23 @@ class RouVideoCloudflareInterceptor(
     context = context,
     tag = "RVCloudflareInterceptor",
     cookieStore = RouVideoCloudflareCookieManager.get(),
-    manager = RouVideoCloudflareManager,
+    manager = RouVideoCloudflareManager.get(),
     hostnames = { RouVideoConstants.HOSTNAME },
     baseUrls = { listOf(RouVideoConstants.BASE_URL) },
 )
 
-object RouVideoCloudflareManager : CloudflareVerificationManager(
+@Singleton
+class RouVideoCloudflareManager @Inject constructor(
+    cookieStore: RouVideoCloudflareCookieManager,
+) : CloudflareVerificationManager(
     tag = "RVCloudflareManager",
-    cookieStore = RouVideoCloudflareCookieManager.get(),
+    cookieStore = cookieStore,
     activityClass = RouVideoCloudflareActivity::class.java,
     baseUrl = { RouVideoConstants.BASE_URL },
-)
+) {
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): RouVideoCloudflareManager = SiteNetworkEntryPoint.get(applicationContext).rouVideoCloudflareManager()
+    }
+}

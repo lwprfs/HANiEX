@@ -516,7 +516,7 @@ class NetworkRepo @Inject constructor() {
 
     fun getLatestVersion(forceCheck: Boolean = true) = flow {
         emit(WebsiteState.Loading)
-        val versionInfo = HUpdater.checkForUpdate(forceCheck)
+        val versionInfo = HUpdater.instance().checkForUpdate(forceCheck)
         emit(WebsiteState.Success(versionInfo))
     }.catch { e ->
         when (e) {

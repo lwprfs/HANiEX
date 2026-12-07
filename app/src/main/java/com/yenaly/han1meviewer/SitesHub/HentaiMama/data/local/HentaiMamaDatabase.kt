@@ -1,9 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.HentaiMama.data.local
 
-import android.content.Context
 import androidx.room.Database
 import androidx.room.RoomDatabase
-import com.yenaly.han1meviewer.di.DatabaseEntryPoint
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
@@ -61,7 +59,5 @@ abstract class HentaiMamaDatabase : RoomDatabase() {
             }
         }
 
-        fun getInstance(context: Context): HentaiMamaDatabase =
-            DatabaseEntryPoint.get(context).hentaiMamaDatabase()
     }
 }

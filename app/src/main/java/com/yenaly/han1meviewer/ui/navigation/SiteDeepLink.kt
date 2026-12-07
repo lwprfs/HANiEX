@@ -63,7 +63,7 @@ object SiteDeepLink {
             Target.Home -> PendingVideoOpen(
                 site = site,
                 videoCode = "",
-                title = CrossSiteNavigator.siteLabel(site),
+                title = CrossSiteNavigator.instance().siteLabel(site),
                 route = siteHomeKey(site),
             )
         }

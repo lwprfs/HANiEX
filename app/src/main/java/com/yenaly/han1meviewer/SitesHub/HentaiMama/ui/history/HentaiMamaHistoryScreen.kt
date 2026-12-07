@@ -185,7 +185,7 @@ fun HentaiMamaHistoryScreen(
                                         if (item.lastEpisodeUrl.startsWith("http")) {
                                             item.lastEpisodeUrl
                                         } else {
-                                            HentaiMamaNetwork.normalizeUrl(item.lastEpisodeUrl)
+                                            HentaiMamaNetwork.get().normalizeUrl(item.lastEpisodeUrl)
                                         }
                                     onNavigateToSeries(item.videoCode, target, item.lastPosition)
                                 },
@@ -341,7 +341,7 @@ private fun HistoryCard(
         when {
             item.coverUrl.startsWith("http") -> item.coverUrl
             item.coverUrl.isBlank() -> ""
-            else -> HentaiMamaNetwork.normalizeUrl(item.coverUrl)
+            else -> HentaiMamaNetwork.get().normalizeUrl(item.coverUrl)
         }
     }
 

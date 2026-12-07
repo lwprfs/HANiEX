@@ -112,7 +112,7 @@ class SupJavImageLoader @Inject constructor(
             isSupJavHost(host) -> supJavClient
 
             isStrawberryHost(host) -> runCatching {
-                com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryNetwork.imageClient()
+                com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryNetwork.get().imageClient()
             }.getOrDefault(otherClient)
             else -> otherClient
         }

@@ -90,7 +90,7 @@ class XHamsterMyListViewModel @Inject constructor() : XHamsterPagedViewModel<Han
     var kind: XHamsterListKind = XHamsterListKind.FAVORITES
 
     override suspend fun load(url: String): Result<XHamsterPage<HanimeInfo>> =
-        XHamsterUserRepo.myVideos(url, kind).map { XHamsterPage(it.items, it.nextUrl) }
+        XHamsterUserRepo.instance().myVideos(url, kind).map { XHamsterPage(it.items, it.nextUrl) }
 
     override fun keyOf(item: HanimeInfo): Any = item.videoCode
 }
@@ -110,7 +110,7 @@ class XHamsterPlaylistsViewModel @Inject constructor() : ViewModel() {
     fun load() {
         _state.update { it.copy(loading = true, error = null) }
         viewModelScope.launch {
-            XHamsterUserRepo.collections()
+            XHamsterUserRepo.instance().collections()
                 .onSuccess { list -> _state.update { XHamsterPlaylistsState(items = list) } }
                 .onFailure { e -> _state.update { it.copy(loading = false, error = e.message) } }
         }
@@ -123,9 +123,9 @@ class XHamsterPlaylistsViewModel @Inject constructor() : ViewModel() {
         }
     }
 
-    fun create(title: String) = act { XHamsterUserRepo.createCollection(title) }
-    fun rename(id: String, title: String) = act { XHamsterUserRepo.renameCollection(id, title) }
-    fun delete(id: String) = act { XHamsterUserRepo.deleteCollection(id) }
+    fun create(title: String) = act { XHamsterUserRepo.instance().createCollection(title) }
+    fun rename(id: String, title: String) = act { XHamsterUserRepo.instance().renameCollection(id, title) }
+    fun delete(id: String) = act { XHamsterUserRepo.instance().deleteCollection(id) }
     fun clearActionError() = _state.update { it.copy(actionError = null) }
 }
 
@@ -139,7 +139,7 @@ class XHamsterFeedViewModel @Inject constructor() : ViewModel() {
     fun load() {
         _state.value = Triple(emptyList(), true, null)
         viewModelScope.launch {
-            XHamsterUserRepo.newsFeed()
+            XHamsterUserRepo.instance().newsFeed()
                 .onSuccess { _state.value = Triple(it, false, null) }
                 .onFailure { _state.value = Triple(emptyList(), false, it.message) }
         }
@@ -160,7 +160,7 @@ fun XHamsterLibraryScreen(
 ) {
     var tabName by rememberSaveable { mutableStateOf(initialTab) }
 
-    val loggedIn = remember { XHamsterAuth.isLoggedIn }
+    val loggedIn = remember { XHamsterAuth.instance().isLoggedIn }
     val ctx = LocalContext.current
     val tab = XHamsterLibraryTab.entries.firstOrNull { it.name == tabName } ?: XHamsterLibraryTab.HISTORY
     Scaffold(
@@ -210,7 +210,7 @@ private fun VideosTab(
         val path = when (tab) {
             XHamsterLibraryTab.HISTORY -> "/my/watch-history"
             XHamsterLibraryTab.LIKED -> "/my/liked/videos"
-            XHamsterLibraryTab.WATCH_LATER -> XHamsterUserRepo.watchLaterPath()
+            XHamsterLibraryTab.WATCH_LATER -> XHamsterUserRepo.instance().watchLaterPath()
             else -> "/my/favorites/videos"
         }
         viewModel.setUrl(XHamsterConstants.listUrl(path), force = true)
@@ -224,7 +224,7 @@ private fun VideosTab(
         ) {
             val path = when (tab) {
                 XHamsterLibraryTab.LIKED -> "/my/liked/videos"
-                XHamsterLibraryTab.WATCH_LATER -> XHamsterUserRepo.watchLaterPath()
+                XHamsterLibraryTab.WATCH_LATER -> XHamsterUserRepo.instance().watchLaterPath()
                 else -> "/my/favorites/videos"
             }
             val kind = when (tab) {
@@ -232,7 +232,7 @@ private fun VideosTab(
                 XHamsterLibraryTab.WATCH_LATER -> XHamsterListKind.WATCH_LATER
                 else -> XHamsterListKind.FAVORITES
             }
-            PlaylistSources.xHamster(XHamsterConstants.listUrl(path), kind)
+            PlaylistSources.instance().xHamster(XHamsterConstants.listUrl(path), kind)
         }
     }
     XHamsterVideoGrid(
@@ -409,7 +409,7 @@ fun XHamsterCollectionScreen(
                 navigationIcon = { SiteBackButton(onClick = onBack) },
                 actions = {
                     PlaylistDownloadButton(key = "xhamster:$path", name = title) {
-                        PlaylistSources.xHamster(
+                        PlaylistSources.instance().xHamster(
                             XHamsterConstants.listUrl(path), XHamsterListKind.COLLECTION,
                         )
                     }

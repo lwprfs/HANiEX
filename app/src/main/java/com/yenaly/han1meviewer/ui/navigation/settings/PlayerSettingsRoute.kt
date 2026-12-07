@@ -121,7 +121,7 @@ fun PlayerSettingsRouteScreen(
 
 @Composable
 private fun FullscreenOrientationSetting() {
-    var mode by remember { mutableStateOf(PlayerOrientation.mode) }
+    var mode by remember { mutableStateOf(PlayerOrientation.instance().mode) }
     var showDialog by rememberSaveable { mutableStateOf(false) }
     val options = listOf(
         stringResource(R.string.player_orientation_auto) to PlayerOrientation.AUTO,
@@ -136,7 +136,7 @@ private fun FullscreenOrientationSetting() {
         onDismiss = { showDialog = false },
         onSelect = {
             showDialog = false
-            PlayerOrientation.mode = it
+            PlayerOrientation.instance().mode = it
             mode = it
         },
     )

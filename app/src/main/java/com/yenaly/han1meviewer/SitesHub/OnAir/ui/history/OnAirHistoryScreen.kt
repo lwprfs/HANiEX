@@ -211,7 +211,7 @@ fun OnAirHistoryScreen(
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.deleteItem(id)
-                    LocalWatchStore.forget(SiteCheckIn.dishCode(SiteType.ONAIR, id))
+                    LocalWatchStore.instance().forget(SiteCheckIn.dishCode(SiteType.ONAIR, id))
                     pendingDeleteId = null
                     scope.launch { snackbarHostState.showSnackbar(applicationContext.getString(R.string.onair_removed)) }
                 }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
@@ -230,7 +230,7 @@ fun OnAirHistoryScreen(
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.deleteAll()
-                    LocalWatchStore.clear(SiteType.ONAIR)
+                    LocalWatchStore.instance().clear(SiteType.ONAIR)
                     showDeleteAllDialog = false
                     scope.launch { snackbarHostState.showSnackbar(applicationContext.getString(R.string.onair_cleared)) }
                 }) { Text(stringResource(R.string.site_delete_all), color = MaterialTheme.colorScheme.error) }

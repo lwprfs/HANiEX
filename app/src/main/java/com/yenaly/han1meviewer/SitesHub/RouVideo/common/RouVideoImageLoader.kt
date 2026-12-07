@@ -40,7 +40,7 @@ class RouVideoImageLoader @Inject constructor() {
 
     @Synchronized
     private fun imageClient(): OkHttpClient {
-        val base = RouVideoNetwork.sharedOkHttpClient
+        val base = RouVideoNetwork.get().sharedOkHttpClient
         val existing = cachedImageClient
         if (existing != null && base === cachedBase) return existing
         val builder = base.newBuilder().dispatcher(ImageHttp.dispatcher()).cookieJar(CookieJar.NO_COOKIES)

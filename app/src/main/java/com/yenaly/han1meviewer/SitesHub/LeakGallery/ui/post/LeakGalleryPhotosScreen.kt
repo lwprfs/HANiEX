@@ -78,7 +78,7 @@ class LeakGalleryPhotosViewModel @Inject constructor() : ViewModel() {
         job?.cancel()
         _state.value = LeakGalleryDetailState.Loading
         job = viewModelScope.launch {
-            val result = if (force) LeakGalleryRepo.detail(slug) else LeakGalleryRepo.detailCached(slug)
+            val result = if (force) LeakGalleryRepo.instance().detail(slug) else LeakGalleryRepo.instance().detailCached(slug)
             result
                 .onSuccess { _state.value = LeakGalleryDetailState.Success(it) }
                 .onFailure { _state.value = LeakGalleryDetailState.Error(it.message ?: it.javaClass.simpleName) }
@@ -111,7 +111,7 @@ fun LeakGalleryPhotosScreen(
         imageGate {
             savingAll = true
             scope.launch {
-                val result = SiteImageSaver.saveBatch(
+                val result = SiteImageSaver.instance().saveBatch(
                     context = context,
                     urls = info.photos,
                     segments = listOf("LeakGallery", leakgallerySafeName(info.title)),

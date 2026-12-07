@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.util.logId
 import com.yenaly.han1meviewer.util.logHost
 
@@ -12,9 +16,9 @@ import kotlinx.coroutines.withContext
 import okhttp3.Request
 import org.jsoup.Jsoup
 
-object StrawberryStreamFetcher {
+@Singleton
+class StrawberryStreamFetcher @Inject constructor() {
 
-    private const val TAG = "StrawberryStreamFetcher"
 
     private val streamQualityRegex = Regex("""/streamq/\d+/(\d+)""")
     private val hlsQualityRegex = Regex("""/hls/\d+/master\.m3u8""", RegexOption.IGNORE_CASE)
@@ -33,19 +37,19 @@ object StrawberryStreamFetcher {
     private suspend fun fetchOnce(videoId: String, quality: String): StreamResult? {
         return try {
             val pageQuality = StrawberryQuality.pageQuality(quality)
-            val response = StrawberryNetwork.service.getWatchPage(
+            val response = StrawberryNetwork.get().service.getWatchPage(
                 videoId = videoId,
                 quality = pageQuality,
             )
             if (response.code() == 404) return null
             val html = response.body()?.string().orEmpty()
             if (html.isBlank()) return null
-            if (StrawberryDailyViewLimit.isLimitPage(html)) {
+            if (StrawberryDailyViewLimit.instance().isLimitPage(html)) {
                 Log.w(TAG, "daily 15-view limit page returned for ${videoId.logId()}; stopping stream extraction")
                 throw StrawberryDailyViewLimitException()
             }
 
-            val base = StrawberryNetwork.baseUrl
+            val base = StrawberryNetwork.get().baseUrl
             val watchUrl = base.trimEnd('/') + "/file" + videoId +
                     "?quality=" + pageQuality
 
@@ -135,8 +139,8 @@ object StrawberryStreamFetcher {
             return@withContext true
         }
         runCatching {
-            val base = StrawberryNetwork.baseUrl
-            val cookie = StrawberryCookieManager.cookiesRaw
+            val base = StrawberryNetwork.get().baseUrl
+            val cookie = StrawberryCookieManager.instance().cookiesRaw
             val req = Request.Builder()
                 .url(url)
                 .get()
@@ -150,7 +154,7 @@ object StrawberryStreamFetcher {
                 )
                 .apply { if (cookie.isNotBlank()) header("Cookie", cookie) }
                 .build()
-            StrawberryNetwork.sharedOkHttpClient.newCall(req).execute().use { resp ->
+            StrawberryNetwork.get().sharedOkHttpClient.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) return@use false
 
                 val ctype = resp.header("Content-Type").orEmpty().lowercase()
@@ -230,5 +234,12 @@ object StrawberryStreamFetcher {
         url.contains("/streamq/", ignoreCase = true) -> "video/mp4"
         url.contains("load_files_load.php", ignoreCase = true) -> "video/mp4"
         else -> null
+    }
+
+    companion object {
+        private const val TAG = "StrawberryStreamFetcher"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): StrawberryStreamFetcher = SiteObjectsEntryPoint.get(applicationContext).strawberryStreamFetcher()
     }
 }

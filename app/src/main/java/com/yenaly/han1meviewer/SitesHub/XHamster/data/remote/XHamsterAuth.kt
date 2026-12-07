@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.XHamster.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import dagger.hilt.android.qualifiers.ApplicationContext
+import android.content.Context
 import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterConstants
@@ -20,14 +25,16 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
 
-object XHamsterAuth {
+@Singleton
+class XHamsterAuth @Inject constructor(
+    @ApplicationContext private val context: Context,
+) {
 
-    private const val KEY_USER = "xhamster_user_cache"
 
     private val sp get() = Preferences.preferenceSp
 
     val isLoggedIn: Boolean
-        get() = cachedUser() != null && XHamsterNetwork.hasAuthCookies()
+        get() = cachedUser() != null && XHamsterNetwork.get().hasAuthCookies()
 
     fun cachedUser(): XHamsterUser? {
         val raw = runCatching { sp.getString(KEY_USER, null) }.getOrNull() ?: return null
@@ -44,12 +51,12 @@ object XHamsterAuth {
         }.apply()
     }
 
-    private fun message(resId: Int): String = applicationContext.getString(resId)
+    private fun message(resId: Int): String = context.getString(resId)
 
     suspend fun login(username: String, password: String): Result<XHamsterUser> =
         withContext(Dispatchers.IO) {
             runCatching {
-                val client = XHamsterNetwork.sharedOkHttpClient
+                val client = XHamsterNetwork.get().sharedOkHttpClient
                 val base = XHamsterConstants.BASE_URL
                 val loginPage = "$base/login?source=menuSignup"
 
@@ -97,14 +104,14 @@ object XHamsterAuth {
                 val user = fetchCurrentUser().getOrNull()
                     ?: throw IOException(message(R.string.xhamster_login_session_failed))
                 cache(user)
-                com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterSession.bump()
+                com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterSession.instance().bump()
                 user
             }
         }
 
     suspend fun fetchCurrentUser(): Result<XHamsterUser?> = withContext(Dispatchers.IO) {
         runCatching {
-            val client = XHamsterNetwork.sharedOkHttpClient
+            val client = XHamsterNetwork.get().sharedOkHttpClient
             val html = client.newCall(Request.Builder().url("${XHamsterConstants.BASE_URL}/").build())
                 .execute().use { response ->
                     if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
@@ -119,9 +126,9 @@ object XHamsterAuth {
         val result = fetchCurrentUser()
         val user = result.getOrNull()
         if (result.isSuccess && user == null) {
-            XHamsterNetwork.clearLoginCookies()
+            XHamsterNetwork.get().clearLoginCookies()
             cache(null)
-            com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterSession.bump()
+            com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterSession.instance().bump()
             return null
         }
         if (user != null) cache(user)
@@ -133,10 +140,17 @@ object XHamsterAuth {
             val request = Request.Builder()
                 .url("${XHamsterConstants.BASE_URL}/logout?yes")
                 .build()
-            XHamsterNetwork.sharedOkHttpClient.newCall(request).execute().close()
+            XHamsterNetwork.get().sharedOkHttpClient.newCall(request).execute().close()
         }
-        XHamsterNetwork.clearLoginCookies()
+        XHamsterNetwork.get().clearLoginCookies()
         cache(null)
-        com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterSession.bump()
+        com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterSession.instance().bump()
+    }
+
+    companion object {
+        private const val KEY_USER = "xhamster_user_cache"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): XHamsterAuth = SiteObjectsEntryPoint.get(applicationContext).xHamsterAuth()
     }
 }

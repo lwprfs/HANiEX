@@ -32,8 +32,8 @@ import com.yenaly.han1meviewer.ui.screen.site.standardSiteHubConfig
 @Composable
 fun leakgalleryHubConfig(navigator: Navigator, activity: MainActivity): SiteHubConfig {
     @Suppress("UNUSED_VARIABLE")
-    val sessionEpoch by LeakGallerySession.epoch.collectAsState()
-    val loggedIn = LeakGalleryAuth.isLoggedIn
+    val sessionEpoch by LeakGallerySession.instance().epoch.collectAsState()
+    val loggedIn = LeakGalleryAuth.instance().isLoggedIn
     val onLogin = { navigator.navigateSafely(LeakGalleryLoginRoute()) }
 
     return standardSiteHubConfig(

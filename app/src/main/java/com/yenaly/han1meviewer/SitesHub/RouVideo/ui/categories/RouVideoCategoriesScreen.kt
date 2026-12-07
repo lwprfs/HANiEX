@@ -93,7 +93,7 @@ class RouVideoCategoriesViewModel @Inject constructor() : ViewModel() {
     fun load() {
         _state.value = RouVideoCategoriesState.Loading
         viewModelScope.launch {
-            RouVideoRepo.categories()
+            RouVideoRepo.instance().categories()
                 .onSuccess { _state.value = RouVideoCategoriesState.Success(it) }
                 .onFailure {
                     _state.value =

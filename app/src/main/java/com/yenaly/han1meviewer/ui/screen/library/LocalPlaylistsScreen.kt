@@ -97,7 +97,7 @@ fun LocalPlaylistsScreen(
     activity: MainActivity,
     onBack: () -> Unit,
 ) {
-    val playlists by LocalPlaylistStore.playlists.collectAsStateWithLifecycle()
+    val playlists by LocalPlaylistStore.instance().playlists.collectAsStateWithLifecycle()
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
     var creating by rememberSaveable { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<LocalPlaylist?>(null) }
@@ -267,7 +267,7 @@ fun LocalPlaylistsScreen(
                         key = "local:${open.id}",
                         name = open.name,
                         modifier = Modifier.padding(horizontal = 12.dp),
-                    ) { shownItems.mapNotNull(PlaylistDownloader::itemOf) }
+                    ) { shownItems.mapNotNull(PlaylistDownloader.instance()::itemOf) }
                     LazyVerticalGrid(
                         columns = GridCells.Adaptive(minSize = 160.dp),
                         contentPadding = PaddingValues(12.dp),
@@ -288,7 +288,7 @@ fun LocalPlaylistsScreen(
                                         ),
                                     )
                                 },
-                                onRemove = { LocalPlaylistStore.remove(open.id, item) },
+                                onRemove = { LocalPlaylistStore.instance().remove(open.id, item) },
                             )
                         }
                     }
@@ -307,8 +307,8 @@ fun LocalPlaylistsScreen(
                     TextButton(
                         enabled = p.items.isNotEmpty(),
                         onClick = {
-                            PlaylistDownloader.start(context, "local:${p.id}", p.name) {
-                                p.items.mapNotNull(PlaylistDownloader::itemOf)
+                            PlaylistDownloader.instance().start(context, "local:${p.id}", p.name) {
+                                p.items.mapNotNull(PlaylistDownloader.instance()::itemOf)
                             }
                             menuFor = null
                         },
@@ -328,8 +328,8 @@ fun LocalPlaylistsScreen(
         )
     }
 
-    if (creating) NameDialog(null, { creating = false }) { LocalPlaylistStore.create(it) }
-    renaming?.let { p -> NameDialog(p.name, { renaming = null }) { LocalPlaylistStore.rename(p.id, it) } }
+    if (creating) NameDialog(null, { creating = false }) { LocalPlaylistStore.instance().create(it) }
+    renaming?.let { p -> NameDialog(p.name, { renaming = null }) { LocalPlaylistStore.instance().rename(p.id, it) } }
     deleting?.let { p ->
         AlertDialog(
             onDismissRequest = { deleting = null },
@@ -338,7 +338,7 @@ fun LocalPlaylistsScreen(
             confirmButton = {
                 TextButton(onClick = {
                     if (openId == p.id) openId = null
-                    LocalPlaylistStore.delete(p.id)
+                    LocalPlaylistStore.instance().delete(p.id)
                     deleting = null
                 }) { Text(stringResource(R.string.confirm)) }
             },
@@ -464,7 +464,7 @@ private fun LocalPlaylistVideoCard(
 }
 
 private fun siteLabelOf(site: String): String =
-    runCatching { SiteType.valueOf(site) }.getOrNull()?.let(CrossSiteNavigator::siteLabel) ?: site
+    runCatching { SiteType.valueOf(site) }.getOrNull()?.let(CrossSiteNavigator.instance()::siteLabel) ?: site
 
 @Composable
 private fun NameDialog(initial: String?, onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
@@ -492,8 +492,8 @@ fun LocalPlaylistPickerDialog(
     item: LocalPlaylistItem,
     onDismiss: () -> Unit,
 ) {
-    val playlists by LocalPlaylistStore.playlists.collectAsStateWithLifecycle()
-    var selected by remember { mutableStateOf(LocalPlaylistStore.containing(item)) }
+    val playlists by LocalPlaylistStore.instance().playlists.collectAsStateWithLifecycle()
+    var selected by remember { mutableStateOf(LocalPlaylistStore.instance().containing(item)) }
     var creating by remember { mutableStateOf(false) }
     val context = LocalContext.current
     AlertDialog(
@@ -520,7 +520,7 @@ fun LocalPlaylistPickerDialog(
         },
         confirmButton = {
             TextButton(onClick = {
-                LocalPlaylistStore.setMembership(item, selected)
+                LocalPlaylistStore.instance().setMembership(item, selected)
                 android.widget.Toast.makeText(context, R.string.local_playlist_saved, android.widget.Toast.LENGTH_SHORT).show()
                 onDismiss()
             }) { Text(stringResource(R.string.save)) }
@@ -528,6 +528,6 @@ fun LocalPlaylistPickerDialog(
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
     if (creating) NameDialog(null, { creating = false }) { name ->
-        selected = selected + LocalPlaylistStore.create(name)
+        selected = selected + LocalPlaylistStore.instance().create(name)
     }
 }

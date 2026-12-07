@@ -197,7 +197,7 @@ private fun SearchLanding(
     onOpenVideo: (String) -> Unit,
 ) {
     val landing by produceState<RouVideoSearchLanding?>(initialValue = null) {
-        value = RouVideoRepo.searchLanding().getOrNull()
+        value = RouVideoRepo.instance().searchLanding().getOrNull()
     }
     val data = landing
     if (data == null) {

@@ -99,7 +99,7 @@ data class SiteSettingsItem(
 )
 
 fun siteSettingsLabel(site: SiteType): String =
-    if (site.isHanimeFamily()) "Hanime1 / Javchu" else CrossSiteNavigator.siteLabel(site)
+    if (site.isHanimeFamily()) "Hanime1 / Javchu" else CrossSiteNavigator.instance().siteLabel(site)
 
 fun siteMainRows(site: SiteType): List<SiteSettingsRow> {
     fun playback(titleRes: Int, summaryRes: Int, route: NavKey) =
@@ -170,7 +170,7 @@ fun siteAccountRows(site: SiteType, contentAvailable: Boolean): List<SiteSetting
             add(SiteSettingsRow("cookies", R.string.drawer_cookies_sign_in, R.string.strawberry_cookies_subtitle, Icons.Default.Cookie, com.yenaly.han1meviewer.SitesHub.Strawberry.ui.navigation.StrawberryCookieRoute))
         }
         SiteType.FAPFOLDER -> buildList {
-            val loggedIn = contentAvailable && FapFolderNetwork.hasAuthCookies()
+            val loggedIn = contentAvailable && FapFolderNetwork.get().hasAuthCookies()
             add(SiteSettingsRow("cookies", R.string.site_cookies, R.string.fap_cookies_subtitle, Icons.Default.Cookie, FapFolderCookiesRoute))
             if (!loggedIn) {
                 add(SiteSettingsRow("login", R.string.site_sign_in, R.string.fap_signin_subtitle, Icons.AutoMirrored.Filled.Login, FapFolderLoginRoute))
@@ -210,8 +210,8 @@ private fun siteResetAction(site: SiteType): (suspend () -> Unit)? = when (site)
     }
     SiteType.HENTAIMAMA -> {
         {
-            com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.home.HentaiMamaHomeCategoryRepo.resetToDefaults()
-            com.yenaly.han1meviewer.SitesHub.HentaiMama.settings.HentaiMamaCardSettings.resetAllToDefaults()
+            com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.home.HentaiMamaHomeCategoryRepo.instance().resetToDefaults()
+            com.yenaly.han1meviewer.SitesHub.HentaiMama.settings.HentaiMamaCardSettings.instance().resetAllToDefaults()
             com.yenaly.han1meviewer.SitesHub.HentaiMama.settings.HentaiMamaVideoSettings.resetToDefaults()
         }
     }
@@ -365,7 +365,7 @@ fun buildSiteSettingsItems(site: SiteType, contentAvailable: Boolean): List<Site
                 destination = NetworkSettingsRoute,
             )
         )
-        if (AppTranslation.available && site in AppTranslation.SUPPORTED_SITES) {
+        if (AppTranslation.instance().available && site in AppTranslation.SUPPORTED_SITES) {
             add(
                 SiteSettingsItem(
                     section = SiteSettingsSection.Translation,

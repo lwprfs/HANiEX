@@ -373,7 +373,7 @@ fun siteDrawerSections(context: Context, site: SiteType, loggedIn: Boolean): Lis
         )
 
         SiteType.WUMAOBI -> {
-            val wmbLoggedIn = com.yenaly.han1meviewer.SitesHub.Wumaobi.data.remote.WumaobiAuth.isLoggedIn
+            val wmbLoggedIn = com.yenaly.han1meviewer.SitesHub.Wumaobi.data.remote.WumaobiAuth.instance().isLoggedIn
             listOf(
                 SiteDrawerSection(
                     browse,
@@ -445,7 +445,7 @@ fun siteDrawerSections(context: Context, site: SiteType, loggedIn: Boolean): Lis
         )
 
         SiteType.REDGIFS -> {
-            val rgLoggedIn = RedGifsAuth.isLoggedIn
+            val rgLoggedIn = RedGifsAuth.instance().isLoggedIn
             listOf(
                 SiteDrawerSection(
                     browse,
@@ -1049,7 +1049,7 @@ private fun SiteDrawerHeader(
         signInAvailable = status.loggedIn || status.onClick != null,
         title = status.title,
         subtitle = status.subtitle,
-        badge = CrossSiteNavigator.siteLabel(site),
+        badge = CrossSiteNavigator.instance().siteLabel(site),
         onSwitchSiteClick = onSwitchSiteClick,
         onAvatarClick = onStatusClick,
         onTitleClick = onStatusClick,

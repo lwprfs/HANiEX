@@ -138,7 +138,7 @@ fun HentaiMamaVideoSettingsScreen(
                     onClick = {
                         HentaiMamaCloudflareCookieManager.get().clearAllCloudflareCookies()
                         HentaiMamaCookieJar().clearCookies()
-                        HentaiMamaNetwork.rebuildNetwork()
+                        HentaiMamaNetwork.get().rebuildNetwork()
                     },
                 )
             }
@@ -153,45 +153,45 @@ fun HentaiMamaVideoSettingsScreen(
                 item {
                     CardSettingSlider(
                         title = stringResource(R.string.site_cards_per_row),
-                        value = HentaiMamaCardSettings.cardMultiplier,
+                        value = HentaiMamaCardSettings.instance().cardMultiplier,
                         valueRange = HentaiMamaCardSettings.MIN_CARD_MULTIPLIER..
                                 HentaiMamaCardSettings.MAX_CARD_MULTIPLIER,
-                        valueLabel = "×%.2f".format(HentaiMamaCardSettings.cardMultiplier),
+                        valueLabel = "×%.2f".format(HentaiMamaCardSettings.instance().cardMultiplier),
                         note = stringResource(R.string.hm_changing_this_resets_height_and_width),
                         onValueChange = {
-                            HentaiMamaCardSettings.applyCardsMultiplier(it)
+                            HentaiMamaCardSettings.instance().applyCardsMultiplier(it)
                         },
                     )
                 }
                 item {
                     CardSettingSlider(
                         title = stringResource(R.string.hm_height),
-                        value = HentaiMamaCardSettings.heightMultiplier,
+                        value = HentaiMamaCardSettings.instance().heightMultiplier,
                         valueRange = HentaiMamaCardSettings.MIN_HEIGHT_MULTIPLIER..
                                 HentaiMamaCardSettings.MAX_HEIGHT_MULTIPLIER,
-                        valueLabel = "×%.2f".format(HentaiMamaCardSettings.heightMultiplier),
+                        valueLabel = "×%.2f".format(HentaiMamaCardSettings.instance().heightMultiplier),
                         note = stringResource(R.string.hm_1_00_matches_the_standard_han1meviewer),
                         onValueChange = {
-                            HentaiMamaCardSettings.heightMultiplier = it
+                            HentaiMamaCardSettings.instance().heightMultiplier = it
                         },
                     )
                 }
                 item {
                     CardSettingSlider(
                         title = stringResource(R.string.hm_width_advanced),
-                        value = HentaiMamaCardSettings.widthMultiplier,
+                        value = HentaiMamaCardSettings.instance().widthMultiplier,
                         valueRange = HentaiMamaCardSettings.MIN_WIDTH_MULTIPLIER..
                                 HentaiMamaCardSettings.MAX_WIDTH_MULTIPLIER,
-                        valueLabel = "×%.2f".format(HentaiMamaCardSettings.widthMultiplier),
+                        valueLabel = "×%.2f".format(HentaiMamaCardSettings.instance().widthMultiplier),
                         note = stringResource(R.string.hm_not_recommended_leave_at_1_00),
                         onValueChange = {
-                            HentaiMamaCardSettings.widthMultiplier = it
+                            HentaiMamaCardSettings.instance().widthMultiplier = it
                         },
                     )
                 }
                 item {
                     TextButton(
-                        onClick = { HentaiMamaCardSettings.resetToDefaults() },
+                        onClick = { HentaiMamaCardSettings.instance().resetToDefaults() },
                         modifier = Modifier.padding(horizontal = 16.dp),
                     ) {
                         Text(stringResource(R.string.hm_reset_home_card_size_to_defaults))
@@ -209,47 +209,47 @@ fun HentaiMamaVideoSettingsScreen(
                 item {
                     CardSettingSlider(
                         title = stringResource(R.string.hm_recent_cards_per_row),
-                        value = HentaiMamaCardSettings.recentCardMultiplier,
+                        value = HentaiMamaCardSettings.instance().recentCardMultiplier,
                         valueRange = HentaiMamaCardSettings.MIN_CARD_MULTIPLIER..
                                 HentaiMamaCardSettings.MAX_CARD_MULTIPLIER,
-                        valueLabel = "×%.2f".format(HentaiMamaCardSettings.recentCardMultiplier),
+                        valueLabel = "×%.2f".format(HentaiMamaCardSettings.instance().recentCardMultiplier),
                         onValueChange = {
-                            HentaiMamaCardSettings.recentCardMultiplier = it
+                            HentaiMamaCardSettings.instance().recentCardMultiplier = it
                         },
                     )
                 }
                 item {
                     CardSettingSlider(
                         title = stringResource(R.string.hm_recent_height),
-                        value = HentaiMamaCardSettings.recentHeightMultiplier,
+                        value = HentaiMamaCardSettings.instance().recentHeightMultiplier,
                         valueRange = HentaiMamaCardSettings.MIN_HEIGHT_MULTIPLIER..
                                 HentaiMamaCardSettings.MAX_HEIGHT_MULTIPLIER,
-                        valueLabel = "×%.2f".format(HentaiMamaCardSettings.recentHeightMultiplier),
+                        valueLabel = "×%.2f".format(HentaiMamaCardSettings.instance().recentHeightMultiplier),
                         onValueChange = {
-                            HentaiMamaCardSettings.recentHeightMultiplier = it
+                            HentaiMamaCardSettings.instance().recentHeightMultiplier = it
                         },
                     )
                 }
                 item {
                     CardSettingSlider(
                         title = stringResource(R.string.hm_recent_width_advanced),
-                        value = HentaiMamaCardSettings.recentWidthMultiplier,
+                        value = HentaiMamaCardSettings.instance().recentWidthMultiplier,
                         valueRange = HentaiMamaCardSettings.MIN_WIDTH_MULTIPLIER..
                                 HentaiMamaCardSettings.MAX_WIDTH_MULTIPLIER,
-                        valueLabel = "×%.2f".format(HentaiMamaCardSettings.recentWidthMultiplier),
+                        valueLabel = "×%.2f".format(HentaiMamaCardSettings.instance().recentWidthMultiplier),
                         onValueChange = {
-                            HentaiMamaCardSettings.recentWidthMultiplier = it
+                            HentaiMamaCardSettings.instance().recentWidthMultiplier = it
                         },
                     )
                 }
                 item {
                     TextButton(
                         onClick = {
-                            HentaiMamaCardSettings.recentCardMultiplier =
+                            HentaiMamaCardSettings.instance().recentCardMultiplier =
                                 HentaiMamaCardSettings.DEFAULT_RECENT_CARD_MULTIPLIER
-                            HentaiMamaCardSettings.recentHeightMultiplier =
+                            HentaiMamaCardSettings.instance().recentHeightMultiplier =
                                 HentaiMamaCardSettings.DEFAULT_RECENT_HEIGHT_MULTIPLIER
-                            HentaiMamaCardSettings.recentWidthMultiplier =
+                            HentaiMamaCardSettings.instance().recentWidthMultiplier =
                                 HentaiMamaCardSettings.DEFAULT_RECENT_WIDTH_MULTIPLIER
                         },
                         modifier = Modifier.padding(horizontal = 16.dp),
@@ -269,47 +269,47 @@ fun HentaiMamaVideoSettingsScreen(
                 item {
                     CardSettingSlider(
                         title = stringResource(R.string.hm_upcoming_cards_per_row),
-                        value = HentaiMamaCardSettings.upcomingCardMultiplier,
+                        value = HentaiMamaCardSettings.instance().upcomingCardMultiplier,
                         valueRange = HentaiMamaCardSettings.MIN_CARD_MULTIPLIER..
                                 HentaiMamaCardSettings.MAX_CARD_MULTIPLIER,
-                        valueLabel = "×%.2f".format(HentaiMamaCardSettings.upcomingCardMultiplier),
+                        valueLabel = "×%.2f".format(HentaiMamaCardSettings.instance().upcomingCardMultiplier),
                         onValueChange = {
-                            HentaiMamaCardSettings.upcomingCardMultiplier = it
+                            HentaiMamaCardSettings.instance().upcomingCardMultiplier = it
                         },
                     )
                 }
                 item {
                     CardSettingSlider(
                         title = stringResource(R.string.hm_upcoming_height),
-                        value = HentaiMamaCardSettings.upcomingHeightMultiplier,
+                        value = HentaiMamaCardSettings.instance().upcomingHeightMultiplier,
                         valueRange = HentaiMamaCardSettings.MIN_HEIGHT_MULTIPLIER..
                                 HentaiMamaCardSettings.MAX_HEIGHT_MULTIPLIER,
-                        valueLabel = "×%.2f".format(HentaiMamaCardSettings.upcomingHeightMultiplier),
+                        valueLabel = "×%.2f".format(HentaiMamaCardSettings.instance().upcomingHeightMultiplier),
                         onValueChange = {
-                            HentaiMamaCardSettings.upcomingHeightMultiplier = it
+                            HentaiMamaCardSettings.instance().upcomingHeightMultiplier = it
                         },
                     )
                 }
                 item {
                     CardSettingSlider(
                         title = stringResource(R.string.hm_upcoming_width_advanced),
-                        value = HentaiMamaCardSettings.upcomingWidthMultiplier,
+                        value = HentaiMamaCardSettings.instance().upcomingWidthMultiplier,
                         valueRange = HentaiMamaCardSettings.MIN_WIDTH_MULTIPLIER..
                                 HentaiMamaCardSettings.MAX_WIDTH_MULTIPLIER,
-                        valueLabel = "×%.2f".format(HentaiMamaCardSettings.upcomingWidthMultiplier),
+                        valueLabel = "×%.2f".format(HentaiMamaCardSettings.instance().upcomingWidthMultiplier),
                         onValueChange = {
-                            HentaiMamaCardSettings.upcomingWidthMultiplier = it
+                            HentaiMamaCardSettings.instance().upcomingWidthMultiplier = it
                         },
                     )
                 }
                 item {
                     TextButton(
                         onClick = {
-                            HentaiMamaCardSettings.upcomingCardMultiplier =
+                            HentaiMamaCardSettings.instance().upcomingCardMultiplier =
                                 HentaiMamaCardSettings.DEFAULT_UPCOMING_CARD_MULTIPLIER
-                            HentaiMamaCardSettings.upcomingHeightMultiplier =
+                            HentaiMamaCardSettings.instance().upcomingHeightMultiplier =
                                 HentaiMamaCardSettings.DEFAULT_UPCOMING_HEIGHT_MULTIPLIER
-                            HentaiMamaCardSettings.upcomingWidthMultiplier =
+                            HentaiMamaCardSettings.instance().upcomingWidthMultiplier =
                                 HentaiMamaCardSettings.DEFAULT_UPCOMING_WIDTH_MULTIPLIER
                         },
                         modifier = Modifier.padding(horizontal = 16.dp),

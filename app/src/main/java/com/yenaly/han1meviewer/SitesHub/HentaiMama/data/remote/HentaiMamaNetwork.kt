@@ -1,5 +1,11 @@
 package com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote
 
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteNetworkEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+import android.content.Context
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.cloudflare.HentaiMamaCloudflareInterceptor
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.common.HentaiMamaConstants
 import com.yenaly.han1meviewer.Preferences
@@ -7,13 +13,15 @@ import com.yenaly.han1meviewer.logic.network.HDns
 import com.yenaly.han1meviewer.logic.network.HProxySelector
 import com.yenaly.han1meviewer.logic.network.interceptor.UrlLoggingInterceptor
 import com.yenaly.han1meviewer.logic.network.interceptor.UserAgentInterceptor
-import com.yenaly.han1meviewer.util.applicationContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import java.util.concurrent.TimeUnit
 
-object HentaiMamaNetwork {
+@Singleton
+class HentaiMamaNetwork @Inject constructor(
+    @ApplicationContext private val context: Context,
+) {
 
     @Volatile
     private var _service: HentaiMamaService? = null
@@ -75,7 +83,7 @@ object HentaiMamaNetwork {
             .addInterceptor(UserAgentInterceptor)
             .addInterceptor(UrlLoggingInterceptor())
             .cookieJar(getOrCreateCookieJar())
-            .addInterceptor(HentaiMamaCloudflareInterceptor(applicationContext))
+            .addInterceptor(HentaiMamaCloudflareInterceptor(context))
             .dns(HDns())
             .proxySelector(HProxySelector())
             .addInterceptor { chain ->
@@ -116,5 +124,10 @@ object HentaiMamaNetwork {
         _service = null
         _baseUrl = null
         _client = null
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): HentaiMamaNetwork = SiteNetworkEntryPoint.get(applicationContext).hentaiMamaNetwork()
     }
 }

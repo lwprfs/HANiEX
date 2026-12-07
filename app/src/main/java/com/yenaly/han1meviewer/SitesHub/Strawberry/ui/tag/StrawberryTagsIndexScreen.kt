@@ -96,7 +96,7 @@ fun StrawberryTagsIndexScreen(
         isLoadingMore = true
         if (replace) state = PageLoadingState.Loading
         scope.launch {
-            StrawberryNetworkRepo.getTagsPage(
+            StrawberryNetworkRepo.instance().getTagsPage(
                 page = page,
                 query = query.takeIf { it.isNotBlank() },
                 sort = sortMode,

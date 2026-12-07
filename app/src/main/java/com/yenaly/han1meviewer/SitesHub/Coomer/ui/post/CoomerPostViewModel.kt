@@ -59,7 +59,7 @@ class CoomerPostViewModel @Inject constructor(
             it.copy(url = "", quality = "", qualityOptions = emptyMap(), isReady = false, isPlaying = false)
         }
         loadJob = viewModelScope.launch {
-            CoomerRepo.detail(slug)
+            CoomerRepo.instance().detail(slug)
                 .onSuccess { detail ->
                     _detailState.value = CoomerDetailState.Success(detail)
                     runCatching {

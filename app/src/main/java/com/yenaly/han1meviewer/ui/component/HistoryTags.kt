@@ -43,8 +43,8 @@ fun rememberHistoryTags(
     watchDate: Long = 0L,
 ): List<HistoryTag> {
     val dish = remember(site, rawCode) { SiteCheckIn.dishCode(site, rawCode) }
-    val downloadedCodes by LocalDownloadedCodes.codes.collectAsStateWithLifecycle()
-    val localEntries by LocalWatchStore.entries.collectAsStateWithLifecycle()
+    val downloadedCodes by LocalDownloadedCodes.instance().codes.collectAsStateWithLifecycle()
+    val localEntries by LocalWatchStore.instance().entries.collectAsStateWithLifecycle()
     val local = localEntries[dish]
 
     var pos = positionMs
@@ -74,7 +74,7 @@ fun rememberHistoryTags(
 
 @Composable
 fun rememberLocalWatchTags(dishCode: String): List<HistoryTag> {
-    val localEntries by LocalWatchStore.entries.collectAsStateWithLifecycle()
+    val localEntries by LocalWatchStore.instance().entries.collectAsStateWithLifecycle()
     val local = localEntries[dishCode]
     val tWatched = stringResource(R.string.tag_watched)
     val pos = local?.positionMs ?: 0L

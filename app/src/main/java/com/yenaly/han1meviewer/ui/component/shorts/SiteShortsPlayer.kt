@@ -243,7 +243,7 @@ fun SiteShortsPlayer(
     }
     val mediaSourceFactory = remember(dataSourceFactory) { DefaultMediaSourceFactory(dataSourceFactory) }
     val cachedMediaSourceFactory = remember(dataSourceFactory) {
-        DefaultMediaSourceFactory(ShortsSessionCache.playerDataSourceFactory(dataSourceFactory))
+        DefaultMediaSourceFactory(ShortsSessionCache.instance().playerDataSourceFactory(dataSourceFactory))
     }
     val player = remember(source) {
         ExoPlayer.Builder(context)
@@ -251,7 +251,7 @@ fun SiteShortsPlayer(
             .setAudioAttributes(audioAttributes, true)
             .setHandleAudioBecomingNoisy(true)
 
-            .setPriorityTaskManager(ShortsSessionCache.priorityTaskManager)
+            .setPriorityTaskManager(ShortsSessionCache.instance().priorityTaskManager)
             .build().apply {
                 repeatMode = Player.REPEAT_MODE_ONE
                 playWhenReady = false
@@ -357,8 +357,8 @@ fun SiteShortsPlayer(
         val item = currentItems.getOrNull(idx + off) ?: return@mapNotNull null
         val resolved = off <= 0 || item.id in metas || item.id in attempted
         val url = (metas[item.id]?.streamUrl ?: item.videoUrl).trim()
-        val key = if (resolved && ShortsSessionCache.isCacheable(url)) {
-            ShortsSessionCache.cacheKey(source.site.name, item.id, url)
+        val key = if (resolved && ShortsSessionCache.instance().isCacheable(url)) {
+            ShortsSessionCache.instance().cacheKey(source.site.name, item.id, url)
         } else null
         ShortsWindowEntry(off, key, if (key != null) url else null)
     }
@@ -447,9 +447,9 @@ fun SiteShortsPlayer(
         val meta = metas[id]
         val url = (meta?.streamUrl ?: short.videoUrl).trim()
 
-        val cacheKey = if (idx >= 0 && ShortsSessionCache.isCacheable(url)) {
-            val key = ShortsSessionCache.cacheKey(source.site.name, id, url)
-            key.takeIf { ShortsSessionCache.beginCurrent(sessionOwner, key, windowEntries(idx)) }
+        val cacheKey = if (idx >= 0 && ShortsSessionCache.instance().isCacheable(url)) {
+            val key = ShortsSessionCache.instance().cacheKey(source.site.name, id, url)
+            key.takeIf { ShortsSessionCache.instance().beginCurrent(sessionOwner, key, windowEntries(idx)) }
         } else null
         val mediaItem = if (url.isEmpty()) null else runCatching {
             val track = subtitleLang?.let { lang -> meta?.subtitles?.firstOrNull { it.lang == lang } }
@@ -494,7 +494,7 @@ fun SiteShortsPlayer(
     }
 
     DisposableEffect(sessionOwner) {
-        onDispose { ShortsSessionCache.detach(sessionOwner) }
+        onDispose { ShortsSessionCache.instance().detach(sessionOwner) }
     }
     LaunchedEffect(player, dataSourceFactory) {
         snapshotFlow {
@@ -505,7 +505,7 @@ fun SiteShortsPlayer(
             Triple(page, ready, metaTick)
         }.distinctUntilChanged().collect { (page, ready, _) ->
             val entries = windowEntries(page)
-            ShortsSessionCache.update(
+            ShortsSessionCache.instance().update(
                 owner = sessionOwner,
                 activeKey = entries.firstOrNull { it.offset == 0 }?.key,
                 entries = entries,

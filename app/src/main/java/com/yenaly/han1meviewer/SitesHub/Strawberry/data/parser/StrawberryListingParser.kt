@@ -130,7 +130,7 @@ object StrawberryListingParser {
                     element.selectFirst(sel)?.text()?.trim()?.takeIf { it.isNotBlank() }
                 }
                 val isNew = element.text().contains("NEW!", ignoreCase = true)
-                StrawberryThumbCache.put(videoId, thumbUrl)
+                StrawberryThumbCache.instance().put(videoId, thumbUrl)
                 StrawberryVideoCard(
                     videoId = videoId,
                     title = title,

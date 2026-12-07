@@ -69,11 +69,11 @@ fun RedGifsNicheScreen(
     val imageLoader = remember { RedGifsImageLoader.get(context) }
     val scope = rememberCoroutineScope()
     val actions = LocalRedGifsActions.current
-    val epoch by RedGifsSession.epoch.collectAsStateWithLifecycle()
+    val epoch by RedGifsSession.instance().epoch.collectAsStateWithLifecycle()
     val loginRequired = stringResource(R.string.site_shorts_login_required)
     val actionFailed = stringResource(R.string.site_shorts_action_failed)
 
-    var niche by remember(id) { mutableStateOf<RedGifsNiche?>(RedGifsRepo.cachedNiche(id)) }
+    var niche by remember(id) { mutableStateOf<RedGifsNiche?>(RedGifsRepo.instance().cachedNiche(id)) }
     var subscribed by remember(id) { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var related by remember(id) { mutableStateOf<List<RedGifsNiche>>(emptyList()) }
@@ -83,12 +83,12 @@ fun RedGifsNicheScreen(
     var order by rememberSaveable(id) { mutableStateOf(RedGifsNicheOrders.first().key) }
 
     LaunchedEffect(id) {
-        RedGifsRepo.niche(id).onSuccess { niche = it }
-        RedGifsRepo.relatedNiches(id).onSuccess { related = it }
-        RedGifsRepo.nicheTopCreators(id).onSuccess { creators = it }.onFailure { creators = emptyList() }
+        RedGifsRepo.instance().niche(id).onSuccess { niche = it }
+        RedGifsRepo.instance().relatedNiches(id).onSuccess { related = it }
+        RedGifsRepo.instance().nicheTopCreators(id).onSuccess { creators = it }.onFailure { creators = emptyList() }
     }
     LaunchedEffect(id, epoch) {
-        subscribed = RedGifsRepo.subscribedNicheIds().contains(id)
+        subscribed = RedGifsRepo.instance().subscribedNicheIds().contains(id)
     }
 
     val n = niche
@@ -105,14 +105,14 @@ fun RedGifsNicheScreen(
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             val toggleSubscribe: () -> Unit = {
-                if (!RedGifsAuth.isLoggedIn) {
+                if (!RedGifsAuth.instance().isLoggedIn) {
                     GlobalToasts.show(loginRequired, level = GlobalToasts.ToastLevel.ERROR)
                     onLogin()
                 } else if (!busy) {
                     busy = true
                     val want = !subscribed
                     scope.launch {
-                        RedGifsRepo.setNicheSubscribed(id, want)
+                        RedGifsRepo.instance().setNicheSubscribed(id, want)
                             .onSuccess { subscribed = want }
                             .onFailure {
                                 GlobalToasts.show(it.message ?: actionFailed, level = GlobalToasts.ToastLevel.ERROR)

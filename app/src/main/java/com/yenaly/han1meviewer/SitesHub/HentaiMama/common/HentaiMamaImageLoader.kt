@@ -30,7 +30,7 @@ class HentaiMamaImageLoader @Inject constructor() {
 
     @Synchronized
     private fun imageClient(): OkHttpClient {
-        val base = HentaiMamaNetwork.sharedOkHttpClient
+        val base = HentaiMamaNetwork.get().sharedOkHttpClient
         val existing = cachedImageClient
         if (existing != null && base === cachedBase) return existing
         val builder = base.newBuilder()

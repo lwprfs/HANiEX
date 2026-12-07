@@ -88,7 +88,7 @@ class PreviewViewModel @Inject constructor(@ApplicationContext application: Cont
                     introduction = video.introduction,
                     brand = video.artist?.name?.takeIf { it.isNotBlank() },
                     releaseDate = video.uploadTime?.toString() ?: currentOldInfo.releaseDate,
-                    tags = TagLocalizer.localizeTags(video.tags),
+                    tags = TagLocalizer.instance().localizeTags(video.tags),
                 )
                 val newList = current.info.previewInfo.toMutableList().also {
                     it[currentIndex] = newInfo
@@ -129,7 +129,7 @@ class PreviewViewModel @Inject constructor(@ApplicationContext application: Cont
 
     private fun HanimePreview.withLocalizedTags(): HanimePreview {
         return copy(previewInfo = previewInfo.map { info ->
-            info.copy(tags = TagLocalizer.localizeTags(info.tags))
+            info.copy(tags = TagLocalizer.instance().localizeTags(info.tags))
         })
     }
 }

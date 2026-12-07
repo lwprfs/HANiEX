@@ -38,14 +38,23 @@ class PerverZijaCloudflareInterceptor(
     context = context,
     tag = "PZCloudflareInterceptor",
     cookieStore = PerverZijaCloudflareCookieManager.get(),
-    manager = PerverZijaCloudflareManager,
+    manager = PerverZijaCloudflareManager.get(),
     hostnames = { PerverZijaConstants.HOSTNAME },
     baseUrls = { listOf(PerverZijaConstants.BASE_URL) },
 )
 
-object PerverZijaCloudflareManager : CloudflareVerificationManager(
+@Singleton
+class PerverZijaCloudflareManager @Inject constructor(
+    cookieStore: PerverZijaCloudflareCookieManager,
+) : CloudflareVerificationManager(
     tag = "PZCloudflareManager",
-    cookieStore = PerverZijaCloudflareCookieManager.get(),
+    cookieStore = cookieStore,
     activityClass = PerverZijaCloudflareActivity::class.java,
     baseUrl = { PerverZijaConstants.BASE_URL },
-)
+) {
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): PerverZijaCloudflareManager = SiteNetworkEntryPoint.get(applicationContext).perverZijaCloudflareManager()
+    }
+}

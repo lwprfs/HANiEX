@@ -51,7 +51,7 @@ fun XHamsterCategoriesScreen(
         mutableStateOf(XHamsterConstants.CATEGORIES.map { it.path to it.title })
     }
     LaunchedEffect(Unit) {
-        XHamsterRepo.categories().onSuccess { live ->
+        XHamsterRepo.instance().categories().onSuccess { live ->
             if (live.isNotEmpty()) categories = live.map { it.path to it.name }
         }
     }

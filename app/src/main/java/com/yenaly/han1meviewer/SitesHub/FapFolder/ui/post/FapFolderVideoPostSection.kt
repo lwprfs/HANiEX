@@ -150,7 +150,7 @@ internal fun LazyListScope.fapFolderVideoDetailItems(
 private suspend fun resolveFapFolderVideoUrl(video: FapFolderMedia.Video): String? {
     if (video.playUrl.isBlank()) return null
     if (!video.playUrl.contains("/video/play")) return video.playUrl.replace("&amp;", "&")
-    val state = FapFolderNetworkRepo.resolveVideoPlayUrl(video.playUrl)
+    val state = FapFolderNetworkRepo.instance().resolveVideoPlayUrl(video.playUrl)
         .first { it !is WebsiteState.Loading }
     return (state as? WebsiteState.Success)?.info
 }

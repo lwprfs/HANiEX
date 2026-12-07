@@ -70,7 +70,7 @@ fun FapFolderAccountSettingsScreen(onBack: () -> Unit) {
     LaunchedEffect(reloadTick) {
         loading = true
         loadError = null
-        FapFolderAccountRepo.fetchAccountSettings()
+        FapFolderAccountRepo.instance().fetchAccountSettings()
             .onSuccess {
                 email = it.email
                 username = it.username
@@ -184,7 +184,7 @@ fun FapFolderAccountSettingsScreen(onBack: () -> Unit) {
                         }
                         saving = true
                         scope.launch {
-                            val result = FapFolderAccountRepo.saveAccountSettings(
+                            val result = FapFolderAccountRepo.instance().saveAccountSettings(
                                 email = email,
                                 username = username,
                                 currentPassword = password,
@@ -233,7 +233,7 @@ fun FapFolderPrivacySettingsScreen(onBack: () -> Unit) {
     LaunchedEffect(reloadTick) {
         loading = true
         loadError = null
-        FapFolderAccountRepo.fetchPrivacy()
+        FapFolderAccountRepo.instance().fetchPrivacy()
             .onSuccess { settings = it }
             .onFailure { loadError = it.message ?: applicationContext.getString(R.string.fap_could_not_load_privacy_settings) }
         loading = false
@@ -337,7 +337,7 @@ fun FapFolderPrivacySettingsScreen(onBack: () -> Unit) {
                         if (saving) return@Button
                         saving = true
                         scope.launch {
-                            val result = FapFolderAccountRepo.savePrivacy(settings)
+                            val result = FapFolderAccountRepo.instance().savePrivacy(settings)
                             saving = false
                             message = result
                             if (result is FapFolderAccountRepo.ActionResult.Success) {

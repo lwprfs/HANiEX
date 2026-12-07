@@ -54,7 +54,7 @@ class BuonduaListViewModel @Inject constructor() : ViewModel() {
         job?.cancel()
         _state.value = BuonduaListUiState(isLoading = true)
         job = viewModelScope.launch {
-            BuonduaRepo.list(newSource.firstUrl())
+            BuonduaRepo.instance().list(newSource.firstUrl())
                 .onSuccess { applyFirst(it) }
                 .onFailure { e ->
                     _state.value = BuonduaListUiState(error = e.message ?: e.javaClass.simpleName)
@@ -72,7 +72,7 @@ class BuonduaListViewModel @Inject constructor() : ViewModel() {
         if (current.isLoading || current.isLoadingMore) return
         _state.update { it.copy(isLoadingMore = true) }
         job = viewModelScope.launch {
-            BuonduaRepo.list(next)
+            BuonduaRepo.instance().list(next)
                 .onSuccess { result ->
                     _state.update { old ->
                         val merged = (old.items + result.items).distinctBy { it.videoCode }

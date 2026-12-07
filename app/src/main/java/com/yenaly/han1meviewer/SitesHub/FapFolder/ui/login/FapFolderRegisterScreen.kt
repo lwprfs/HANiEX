@@ -91,7 +91,7 @@ fun FapFolderRegisterScreen(
     var widgetNonce by remember { mutableStateOf(0) }
 
     LaunchedEffect(Unit) {
-        siteKey = FapFolderAccountRepo.fetchSignupSitekey()
+        siteKey = FapFolderAccountRepo.instance().fetchSignupSitekey()
     }
 
     fun openUrl(url: String) {
@@ -124,7 +124,7 @@ fun FapFolderRegisterScreen(
         keyboard?.hide()
 
         scope.launch {
-            val result = FapFolderAccountRepo.register(
+            val result = FapFolderAccountRepo.instance().register(
                 username = username,
                 email = email,
                 email2 = email2,

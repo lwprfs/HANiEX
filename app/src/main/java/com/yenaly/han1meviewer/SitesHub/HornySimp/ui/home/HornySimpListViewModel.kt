@@ -93,7 +93,7 @@ class HornySimpListViewModel @Inject constructor() : ViewModel() {
     }
 
     private suspend fun fetch(src: HornySimpListSource, page: Int): Result<HornySimpListPage> = when (src) {
-        is HornySimpListSource.Path -> HornySimpRepo.listing(src.path, page)
-        is HornySimpListSource.Search -> HornySimpRepo.search(src.query, page)
+        is HornySimpListSource.Path -> HornySimpRepo.instance().listing(src.path, page)
+        is HornySimpListSource.Search -> HornySimpRepo.instance().search(src.query, page)
     }
 }

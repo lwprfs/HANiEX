@@ -147,7 +147,7 @@ fun strawberryHubConfig(navigator: Navigator, activity: MainActivity): SiteHubCo
             ),
         ),
         profileExtraQuickActions = listOfNotNull(
-            StrawberryProfileCache.getCurrentUsername()?.let { id ->
+            StrawberryProfileCache.instance().getCurrentUsername()?.let { id ->
                 SiteHubEntry(
                     key = "my_profile",
                     title = stringResource(R.string.strawberry_my_profile),

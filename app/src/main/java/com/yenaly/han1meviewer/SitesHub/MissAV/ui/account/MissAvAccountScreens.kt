@@ -473,7 +473,7 @@ fun MissAvPlaylistScreen(
             actions = {
                 if (user != null) {
                     PlaylistDownloadButton(key = "missav:$playlistKey", name = title) {
-                        PlaylistSources.missAv(playlistKey)
+                        PlaylistSources.instance().missAv(playlistKey)
                     }
                 }
             },

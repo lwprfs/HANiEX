@@ -28,7 +28,7 @@ object WumaobiRepo {
         var attempt = 0
         var result: String? = null
         while (result == null) {
-            val response = WumaobiNetwork.service.get(url, sort, categorySort)
+            val response = WumaobiNetwork.get().service.get(url, sort, categorySort)
             if (response.code() == 429) {
                 response.errorBody()?.close()
                 if (attempt < MAX_RATE_RETRIES) {
@@ -47,7 +47,7 @@ object WumaobiRepo {
     private suspend fun postForm(url: String, fields: Map<String, String>): JSONObject =
         withContext(Dispatchers.IO) {
             val base = WumaobiConstants.BASE_URL
-            val response = WumaobiNetwork.service.post(
+            val response = WumaobiNetwork.get().service.post(
                 url = url,
                 referer = "$base/",
                 origin = base,

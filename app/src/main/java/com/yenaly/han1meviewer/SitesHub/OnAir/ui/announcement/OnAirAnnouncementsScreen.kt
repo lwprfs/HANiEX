@@ -51,7 +51,7 @@ fun OnAirAnnouncementsScreen(
     var state by remember { mutableStateOf<WebsiteState<List<OnAirAnnouncementEntry>>>(WebsiteState.Loading) }
 
     LaunchedEffect(Unit) {
-        OnAirNetworkRepo.getAnnouncements().collect { s -> state = s }
+        OnAirNetworkRepo.instance().getAnnouncements().collect { s -> state = s }
     }
 
     Scaffold(

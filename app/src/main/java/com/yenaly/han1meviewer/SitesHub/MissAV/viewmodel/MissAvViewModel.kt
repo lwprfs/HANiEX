@@ -154,11 +154,11 @@ class MissAvViewModel @Inject constructor(@ApplicationContext private val applic
             runCatching {
                 val flow = when {
                     genreToUse != MissAvOptions.DEFAULT_GENRE_KEY && query.isBlank() ->
-                        MissAvNetworkRepo.getGenreVideos(genreToUse, page, sort, filter)
+                        MissAvNetworkRepo.instance().getGenreVideos(genreToUse, page, sort, filter)
                     query.isNotBlank() ->
-                        MissAvNetworkRepo.searchVideos(query, page, sort, filter)
+                        MissAvNetworkRepo.instance().searchVideos(query, page, sort, filter)
                     else ->
-                        MissAvNetworkRepo.getGenreVideos(genreToUse, page, sort, filter)
+                        MissAvNetworkRepo.instance().getGenreVideos(genreToUse, page, sort, filter)
                 }
                 flow.collect { state ->
                     if (!isActive) return@collect
@@ -216,7 +216,7 @@ class MissAvViewModel @Inject constructor(@ApplicationContext private val applic
         viewModelScope.launch {
             runCatching {
                 _homePageFlow.value = WebsiteState.Loading
-                MissAvNetworkRepo.getHomePage().collect { state ->
+                MissAvNetworkRepo.instance().getHomePage().collect { state ->
                     if (!isActive) return@collect
                     _homePageFlow.value = state
                 }
@@ -231,7 +231,7 @@ class MissAvViewModel @Inject constructor(@ApplicationContext private val applic
         viewModelScope.launch {
             runCatching {
                 _popularFlow.value = PageLoadingState.Loading
-                MissAvNetworkRepo.getPopularVideos(page).collect { state ->
+                MissAvNetworkRepo.instance().getPopularVideos(page).collect { state ->
                     if (!isActive) return@collect
                     _popularFlow.value = state
                 }
@@ -251,7 +251,7 @@ class MissAvViewModel @Inject constructor(@ApplicationContext private val applic
     ) {
         viewModelScope.launch {
             runCatching {
-                onResult(MissAvNetworkRepo.getGenreVideosSync(genrePath, page, sort, filter))
+                onResult(MissAvNetworkRepo.instance().getGenreVideosSync(genrePath, page, sort, filter))
             }.onFailure { e ->
                 Log.e(TAG, "Genre videos error", e)
                 onResult(emptyList())
@@ -275,7 +275,7 @@ class MissAvViewModel @Inject constructor(@ApplicationContext private val applic
         viewModelScope.launch {
             runCatching {
                 _videoFlow.value = VideoLoadingState.Loading
-                MissAvNetworkRepo.getVideoDetail(path).collect { state ->
+                MissAvNetworkRepo.instance().getVideoDetail(path).collect { state ->
                     if (!isActive) return@collect
                     _videoFlow.value = state
                 }
@@ -291,7 +291,7 @@ class MissAvViewModel @Inject constructor(@ApplicationContext private val applic
         _relatedFlow.value = WebsiteState.Loading
         relatedJob = viewModelScope.launch {
             runCatching {
-                MissAvNetworkRepo.getRelatedVideos(videoCode).collect { state ->
+                MissAvNetworkRepo.instance().getRelatedVideos(videoCode).collect { state ->
                     if (!isActive) return@collect
                     _relatedFlow.value = state
                 }

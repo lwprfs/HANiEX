@@ -98,9 +98,9 @@ class LeakGalleryListViewModel @Inject constructor() : ViewModel() {
     }
 
     private suspend fun fetch(src: LeakGallerySource, n: Int): Result<LeakGalleryListPage> = when (src) {
-        is LeakGallerySource.Page -> LeakGalleryRepo.page(src.path, n)
-        is LeakGallerySource.Search -> LeakGalleryRepo.search(src.query, src.creators, n)
-        LeakGallerySource.Liked -> LeakGalleryRepo.likedMedia(n)
-        LeakGallerySource.Following -> LeakGalleryRepo.following(n)
+        is LeakGallerySource.Page -> LeakGalleryRepo.instance().page(src.path, n)
+        is LeakGallerySource.Search -> LeakGalleryRepo.instance().search(src.query, src.creators, n)
+        LeakGallerySource.Liked -> LeakGalleryRepo.instance().likedMedia(n)
+        LeakGallerySource.Following -> LeakGalleryRepo.instance().following(n)
     }
 }

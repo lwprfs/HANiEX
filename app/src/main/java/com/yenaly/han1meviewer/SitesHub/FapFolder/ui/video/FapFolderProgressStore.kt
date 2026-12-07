@@ -1,6 +1,12 @@
 package com.yenaly.han1meviewer.SitesHub.FapFolder.ui.video
 
-object FapFolderProgressStore {
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
+@Singleton
+class FapFolderProgressStore @Inject constructor() {
 
     private data class Entry(
         val positionMs: Long,
@@ -42,5 +48,10 @@ object FapFolderProgressStore {
     @Synchronized
     fun clearAll() {
         store.clear()
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): FapFolderProgressStore = SiteObjectsEntryPoint.get(applicationContext).fapFolderProgressStore()
     }
 }

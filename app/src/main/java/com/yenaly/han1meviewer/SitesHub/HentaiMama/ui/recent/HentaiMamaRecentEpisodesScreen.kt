@@ -81,7 +81,7 @@ fun HentaiMamaRecentEpisodesScreen(
     var settingsReady by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        HentaiMamaCardSettings.load()
+        HentaiMamaCardSettings.instance().load()
         settingsReady = true
     }
 
@@ -213,7 +213,7 @@ private fun RecentEpisodesGrid(
 ) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val gridWidth = maxWidth
-        val columns = HentaiMamaCardSettings
+        val columns = HentaiMamaCardSettings.instance()
             .effectiveRecentCardCount(gridWidth.value / 150f)
             .toInt()
             .coerceAtLeast(2)
@@ -263,7 +263,7 @@ private fun RecentEpisodeCard(
     episode: RecentEpisode,
     onClick: () -> Unit,
 ) {
-    val aspectRatio by HentaiMamaCardSettings.recentEffectiveAspectRatioState
+    val aspectRatio by HentaiMamaCardSettings.instance().recentEffectiveAspectRatioState
     val context = LocalContext.current
     val imageLoader = remember(context) { HentaiMamaImageLoader.get(context) }
 

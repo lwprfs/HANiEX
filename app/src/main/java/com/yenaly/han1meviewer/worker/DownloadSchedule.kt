@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.worker
 
+
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -23,16 +28,9 @@ import androidx.hilt.work.HiltWorker
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 
-object DownloadSchedule {
+@Singleton
+class DownloadSchedule @Inject constructor() {
 
-    private const val KEY_ENABLED = "download_schedule_enabled"
-    private const val KEY_CHARGING = "download_schedule_charging"
-    private const val KEY_BATTERY = "download_schedule_battery"
-    private const val KEY_WINDOW = "download_schedule_window"
-    private const val KEY_START = "download_schedule_start_minute"
-    private const val KEY_END = "download_schedule_end_minute"
-    private const val WAKE_WORK = "download_schedule_wake"
-    private const val LOW_BATTERY_PERCENT = 15
 
     enum class Block { WINDOW, CHARGING, BATTERY }
 
@@ -137,6 +135,19 @@ object DownloadSchedule {
             workManager.enqueueUniqueWork(WAKE_WORK, ExistingWorkPolicy.REPLACE, request)
         }.onFailure { Log.w("DownloadSchedule", "arm failed", it) }
     }
+
+    companion object {
+    private const val KEY_ENABLED = "download_schedule_enabled"
+    private const val KEY_CHARGING = "download_schedule_charging"
+    private const val KEY_BATTERY = "download_schedule_battery"
+    private const val KEY_WINDOW = "download_schedule_window"
+    private const val KEY_START = "download_schedule_start_minute"
+    private const val KEY_END = "download_schedule_end_minute"
+    private const val WAKE_WORK = "download_schedule_wake"
+    private const val LOW_BATTERY_PERCENT = 15
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): DownloadSchedule = SiteObjectsEntryPoint.get(applicationContext).downloadSchedule()
+    }
 }
 
 @HiltWorker
@@ -149,7 +160,7 @@ class DownloadWakeWorker @AssistedInject constructor(
         HanimeDownloadManagerV2.init()
         HanimeDownloadManagerV2.onScheduleChanged()
         delay(10_000L)
-        DownloadSchedule.arm(applicationContext)
+        DownloadSchedule.instance().arm(applicationContext)
         return Result.success()
     }
 }

@@ -55,7 +55,7 @@ class StrawberryChatViewModel @Inject constructor(@ApplicationContext private va
                     loadError = null,
                 )
             }
-            val result = StrawberryChatRepo.fetchChatPage(1)
+            val result = StrawberryChatRepo.instance().fetchChatPage(1)
             result.onSuccess { page ->
                 _uiState.update {
                     it.copy(
@@ -87,7 +87,7 @@ class StrawberryChatViewModel @Inject constructor(@ApplicationContext private va
         sendJob?.cancel()
         sendJob = viewModelScope.launch {
             _uiState.update { it.copy(isSending = true, sendError = null) }
-            when (val result = StrawberryChatRepo.postChatMessage(trimmed)) {
+            when (val result = StrawberryChatRepo.instance().postChatMessage(trimmed)) {
                 is StrawberryChatRepo.ChatPostResult.Success -> {
                     _uiState.update { it.copy(isSending = false, sendError = null) }
                     refresh(initial = false)

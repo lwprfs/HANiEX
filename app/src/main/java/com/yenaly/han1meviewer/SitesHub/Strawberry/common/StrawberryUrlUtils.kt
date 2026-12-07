@@ -14,7 +14,7 @@ object StrawberryUrlUtils {
 
     fun normalizeVideoUrl(input: String): String {
         if (input.isBlank()) return input
-        val base = StrawberryNetwork.baseUrl.trimEnd('/')
+        val base = StrawberryNetwork.get().baseUrl.trimEnd('/')
 
         if (input.startsWith("http://") || input.startsWith("https://")) {
             val videoId = Regex("""/file(\d+)""").find(input)?.groupValues?.getOrNull(1)
@@ -31,7 +31,7 @@ object StrawberryUrlUtils {
 
     fun normalizeUserUrl(input: String): String {
         if (input.isBlank()) return input
-        val base = StrawberryNetwork.baseUrl.trimEnd('/')
+        val base = StrawberryNetwork.get().baseUrl.trimEnd('/')
         if (input.startsWith("http://") || input.startsWith("https://")) {
             return input
         }
@@ -45,7 +45,7 @@ object StrawberryUrlUtils {
 
     fun normalizeTagUrl(input: String): String {
         if (input.isBlank()) return input
-        val base = StrawberryNetwork.baseUrl.trimEnd('/')
+        val base = StrawberryNetwork.get().baseUrl.trimEnd('/')
         if (input.startsWith("http://") || input.startsWith("https://")) {
             return input
         }

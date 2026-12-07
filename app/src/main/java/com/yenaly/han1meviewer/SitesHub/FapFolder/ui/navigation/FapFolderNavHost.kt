@@ -113,19 +113,19 @@ fun FapFolderNavHost(
     var retryTick by rememberSaveable { mutableLongStateOf(0L) }
 
     LaunchedEffect(Unit) {
-        FapFolderNetwork.init(activity.applicationContext)
+        FapFolderNetwork.get().initialize()
     }
 
     LaunchedEffect(retryTick) {
         gateState = FapFolderGateState.Probing
         delay(16L)
 
-        if (!FapFolderNetwork.hasAuthCookies() && !FapFolderCredentialStore.hasSaved()) {
+        if (!FapFolderNetwork.get().hasAuthCookies() && !FapFolderCredentialStore.instance().hasSaved()) {
             gateState = FapFolderGateState.Passed
             return@LaunchedEffect
         }
 
-        val probe = runCatching { FapFolderSessionGuard.validateOrSignIn(activity).probe }
+        val probe = runCatching { FapFolderSessionGuard.instance().validateOrSignIn(activity).probe }
             .getOrNull()
 
         gateState = when {
@@ -152,8 +152,8 @@ fun FapFolderNavHost(
     }
 
     DisposableEffect(navigator) {
-        FapFolderNavBridge.attach(navigator)
-        onDispose { FapFolderNavBridge.detach() }
+        FapFolderNavBridge.instance().attach(navigator)
+        onDispose { FapFolderNavBridge.instance().detach() }
     }
 
     val state = gateState
@@ -164,9 +164,9 @@ fun FapFolderNavHost(
         else -> 0
     }
     DisposableEffect(gatePhase) {
-        SiteChromeVisibility.navigationSuiteSuppressed = gatePhase != 2
+        SiteChromeVisibility.instance().navigationSuiteSuppressed = gatePhase != 2
         navigator.goHome()
-        onDispose { SiteChromeVisibility.navigationSuiteSuppressed = false }
+        onDispose { SiteChromeVisibility.instance().navigationSuiteSuppressed = false }
     }
 
     when (state) {
@@ -771,5 +771,5 @@ private fun rememberFapFolderLoggedIn(): Boolean {
         owner.lifecycle.addObserver(observer)
         onDispose { owner.lifecycle.removeObserver(observer) }
     }
-    return remember(tick) { FapFolderNetwork.hasAuthCookies() }
+    return remember(tick) { FapFolderNetwork.get().hasAuthCookies() }
 }

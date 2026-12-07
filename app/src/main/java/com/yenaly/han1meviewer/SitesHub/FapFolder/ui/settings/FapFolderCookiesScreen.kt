@@ -86,22 +86,22 @@ fun FapFolderCookiesScreen(
     val clipboardScope = rememberCoroutineScope()
     val scope = rememberCoroutineScope()
 
-    var cookieInput by remember { mutableStateOf(FapFolderCookieManager.cookiesRaw) }
+    var cookieInput by remember { mutableStateOf(FapFolderCookieManager.instance().cookiesRaw) }
     var isSaving by remember { mutableStateOf(false) }
     var showSavedDialog by remember { mutableStateOf(false) }
     var showClearDialog by remember { mutableStateOf(false) }
     var showLogoutDialog by remember { mutableStateOf(false) }
     var loggingOut by remember { mutableStateOf(false) }
 
-    val hasCookies = FapFolderCookieManager.hasCookies
-    var profile by remember { mutableStateOf<FapFolderUserProfile?>(FapFolderProfileCache.current()) }
+    val hasCookies = FapFolderCookieManager.instance().hasCookies
+    var profile by remember { mutableStateOf<FapFolderUserProfile?>(FapFolderProfileCache.instance().current()) }
     var profileLoading by remember { mutableIntStateOf(0) }
 
     fun performLogout() {
         loggingOut = true
         scope.launch {
-            FapFolderCookieManager.clearCookies()
-            FapFolderProfileCache.clearAll()
+            FapFolderCookieManager.instance().clearCookies()
+            FapFolderProfileCache.instance().clearAll()
             loggingOut = false
             showLogoutDialog = false
             profile = null
@@ -116,7 +116,7 @@ fun FapFolderCookiesScreen(
                 title = { Text(stringResource(R.string.site_cookies)) },
                 navigationIcon = { SiteBackButton(onClick = onBack) },
                 actions = {
-                    IconButton(onClick = { profile = FapFolderProfileCache.current() }) {
+                    IconButton(onClick = { profile = FapFolderProfileCache.instance().current() }) {
                         Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.site_refresh))
                     }
                     IconButton(onClick = onSwitchSite) {
@@ -126,7 +126,7 @@ fun FapFolderCookiesScreen(
                         TextButton(onClick = {
                             clipboardScope.launch {
                 clipboard.setClipEntry(
-                    ClipEntry(ClipData.newPlainText("", FapFolderCookieManager.cookiesRaw))
+                    ClipEntry(ClipData.newPlainText("", FapFolderCookieManager.instance().cookiesRaw))
                 )
             }
                             GlobalToasts.show(
@@ -151,7 +151,7 @@ fun FapFolderCookiesScreen(
                 hasCookies = hasCookies,
                 profile = profile,
                 profileLoading = profileLoading,
-                onRefresh = { profile = FapFolderProfileCache.current() },
+                onRefresh = { profile = FapFolderProfileCache.instance().current() },
                 onLogout = { showLogoutDialog = true },
                 onOpenLogin = onOpenLogin,
                 onOpenRegister = onOpenRegister,
@@ -212,7 +212,7 @@ fun FapFolderCookiesScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    val format = FapFolderCookieManager.detectFormat(cookieInput)
+                    val format = FapFolderCookieManager.instance().detectFormat(cookieInput)
                     Text(
                         text = stringResource(R.string.site_detected_format, format.name),
                         style = MaterialTheme.typography.bodyMedium,
@@ -242,10 +242,10 @@ fun FapFolderCookiesScreen(
                     onClick = {
                         isSaving = true
                         scope.launch {
-                            val result = FapFolderCookieManager.validate(cookieInput)
+                            val result = FapFolderCookieManager.instance().validate(cookieInput)
                             isSaving = false
                             if (result.valid) {
-                                FapFolderCookieManager.saveCookies(cookieInput)
+                                FapFolderCookieManager.instance().saveCookies(cookieInput)
                                 showSavedDialog = true
                             } else {
                                 GlobalToasts.show(
@@ -302,8 +302,8 @@ fun FapFolderCookiesScreen(
             confirmButton = {
                 TextButton(onClick = {
                     showClearDialog = false
-                    FapFolderCookieManager.clearCookies()
-                    FapFolderProfileCache.clearAll()
+                    FapFolderCookieManager.instance().clearCookies()
+                    FapFolderProfileCache.instance().clearAll()
                     profile = null
                     cookieInput = ""
                     GlobalToasts.show(applicationContext.getString(R.string.cookies_cleared_toast), level = GlobalToasts.ToastLevel.INFO)

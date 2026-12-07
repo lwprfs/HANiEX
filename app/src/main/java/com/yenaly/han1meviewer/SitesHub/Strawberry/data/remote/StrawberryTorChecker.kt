@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import dagger.hilt.android.qualifiers.ApplicationContext
+import android.content.Context
 import android.util.Log
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.logic.network.HDns
@@ -28,10 +33,11 @@ enum class TorFailure {
     Unknown,
 }
 
-object StrawberryTorChecker {
+@Singleton
+class StrawberryTorChecker @Inject constructor(
+    @ApplicationContext private val context: Context,
+) {
 
-    private const val TAG = "StrawberryTorChecker"
-    private const val CHECK_URL = "https://check.torproject.org/api/ip"
 
     private val client = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
@@ -53,7 +59,7 @@ object StrawberryTorChecker {
                         connected = false,
                         isTorExit = false,
                         ip = null,
-                        message = applicationContext.getString(R.string.strawberry_check_torproject_org_returned_http, response.code),
+                        message = context.getString(R.string.strawberry_check_torproject_org_returned_http, response.code),
                         failure = TorFailure.NetworkUnreachable,
                     )
                 }
@@ -67,7 +73,7 @@ object StrawberryTorChecker {
                         connected = true,
                         isTorExit = false,
                         ip = ip,
-                        message = applicationContext.getString(R.string.strawberry_not_routed_through_tor, ip ?: "unknown IP"),
+                        message = context.getString(R.string.strawberry_not_routed_through_tor, ip ?: "unknown IP"),
                         failure = TorFailure.NonTorExit,
                     )
                 } else {
@@ -75,7 +81,7 @@ object StrawberryTorChecker {
                         connected = true,
                         isTorExit = true,
                         ip = ip,
-                        message = applicationContext.getString(R.string.strawberry_connected_through_tor, ip?.let { " ($it)" } ?: ""),
+                        message = context.getString(R.string.strawberry_connected_through_tor, ip?.let { " ($it)" } ?: ""),
                     )
                 }
             }
@@ -85,7 +91,7 @@ object StrawberryTorChecker {
                 connected = false,
                 isTorExit = false,
                 ip = null,
-                message = applicationContext.getString(R.string.strawberry_tor_timeout),
+                message = context.getString(R.string.strawberry_tor_timeout),
                 failure = TorFailure.Timeout,
             )
         } catch (e: UnknownHostException) {
@@ -94,7 +100,7 @@ object StrawberryTorChecker {
                 connected = false,
                 isTorExit = false,
                 ip = null,
-                message = applicationContext.getString(R.string.strawberry_tor_dns_failed),
+                message = context.getString(R.string.strawberry_tor_dns_failed),
                 failure = TorFailure.NetworkUnreachable,
             )
         } catch (e: Exception) {
@@ -103,9 +109,17 @@ object StrawberryTorChecker {
                 connected = false,
                 isTorExit = false,
                 ip = null,
-                message = applicationContext.getString(R.string.strawberry_tor_check_failed, e.message ?: e.javaClass.simpleName),
+                message = context.getString(R.string.strawberry_tor_check_failed, e.message ?: e.javaClass.simpleName),
                 failure = TorFailure.Unknown,
             )
         }
+    }
+
+    companion object {
+        private const val TAG = "StrawberryTorChecker"
+        private const val CHECK_URL = "https://check.torproject.org/api/ip"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): StrawberryTorChecker = SiteObjectsEntryPoint.get(applicationContext).strawberryTorChecker()
     }
 }

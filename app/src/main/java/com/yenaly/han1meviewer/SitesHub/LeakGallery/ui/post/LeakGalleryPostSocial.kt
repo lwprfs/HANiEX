@@ -44,8 +44,8 @@ fun LeakGalleryPostSocialRow(
     modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
-    val epoch by LeakGallerySession.epoch.collectAsStateWithLifecycle()
-    val loggedIn = remember(epoch) { LeakGalleryAuth.isLoggedIn }
+    val epoch by LeakGallerySession.instance().epoch.collectAsStateWithLifecycle()
+    val loggedIn = remember(epoch) { LeakGalleryAuth.instance().isLoggedIn }
     val failed = stringResource(R.string.site_shorts_action_failed)
 
     var liked by remember(info.slug) { mutableStateOf(info.liked) }
@@ -54,12 +54,12 @@ fun LeakGalleryPostSocialRow(
 
     val creatorName = info.creator?.name
     var profile by remember(creatorName) {
-        mutableStateOf<LeakGalleryProfileInfo?>(creatorName?.let { LeakGalleryRepo.cachedProfile(it) })
+        mutableStateOf<LeakGalleryProfileInfo?>(creatorName?.let { LeakGalleryRepo.instance().cachedProfile(it) })
     }
     var followBusy by remember { mutableStateOf(false) }
     LaunchedEffect(creatorName, loggedIn) {
         if (creatorName != null) {
-            profile = LeakGalleryRepo.profileInfo(creatorName).getOrNull() ?: profile
+            profile = LeakGalleryRepo.instance().profileInfo(creatorName).getOrNull() ?: profile
         }
     }
 
@@ -87,11 +87,11 @@ fun LeakGalleryPostSocialRow(
                 likeBusy = true
                 val target = !liked
                 scope.launch {
-                    LeakGalleryRepo.setLiked(info.slug, target)
+                    LeakGalleryRepo.instance().setLiked(info.slug, target)
                         .onSuccess { count ->
                             liked = target
                             likes = count ?: (likes + if (target) 1 else -1).coerceAtLeast(0)
-                            LeakGalleryRepo.updateShort(info.slug) { it.copy(liked = target, likes = likes) }
+                            LeakGalleryRepo.instance().updateShort(info.slug) { it.copy(liked = target, likes = likes) }
                         }
                         .onFailure { GlobalToasts.show(failed, level = GlobalToasts.ToastLevel.ERROR) }
                     likeBusy = false
@@ -115,9 +115,9 @@ fun LeakGalleryPostSocialRow(
                     followBusy = true
                     val target = !current.subscribed
                     scope.launch {
-                        LeakGalleryRepo.setFollowing(current.id, target)
+                        LeakGalleryRepo.instance().setFollowing(current.id, target)
                             .onSuccess {
-                                LeakGalleryRepo.markFollowing(creatorName, target)
+                                LeakGalleryRepo.instance().markFollowing(creatorName, target)
                                 profile = current.copy(subscribed = target)
                             }
                             .onFailure { GlobalToasts.show(failed, level = GlobalToasts.ToastLevel.ERROR) }

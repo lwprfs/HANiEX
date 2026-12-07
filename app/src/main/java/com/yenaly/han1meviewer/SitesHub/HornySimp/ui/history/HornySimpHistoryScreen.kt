@@ -1,6 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.HornySimp.ui.history
 
 import androidx.compose.runtime.Composable
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.yenaly.han1meviewer.R
@@ -17,14 +18,15 @@ fun HornySimpHistoryScreen(
     onNavigateToVideo: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    val entries = remember { HornySimpHistoryRepo.get().loadAll().map { list -> list.map { it.toEntry() } } }
+    val repo = hiltViewModel<HornySimpHistoryViewModel>().repo
+    val entries = remember { repo.loadAll().map { list -> list.map { it.toEntry() } } }
     SiteHistoryScreen(
         site = SiteType.HORNYSIMP,
         entries = entries,
         emptyHint = R.string.hornysimp_no_history,
         imageLoader = { HornySimpImageLoader.get(it) },
-        onDeleteAll = { HornySimpHistoryRepo.get().deleteAll() },
-        onDelete = { HornySimpHistoryRepo.get().deleteByVideoCode(it) },
+        onDeleteAll = { repo.deleteAll() },
+        onDelete = { repo.deleteByVideoCode(it) },
         onNavigateToVideo = onNavigateToVideo,
         onBack = onBack,
     )

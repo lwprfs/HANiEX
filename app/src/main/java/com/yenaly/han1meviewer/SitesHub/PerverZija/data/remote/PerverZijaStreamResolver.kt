@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.PerverZija.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.util.Log
 import com.yenaly.han1meviewer.SitesHub.PerverZija.common.PerverZijaConstants
 import com.yenaly.han1meviewer.SitesHub.PerverZija.common.PerverZijaSettings
@@ -11,9 +15,9 @@ import okhttp3.Request
 import java.net.URI
 import java.util.Base64
 
-object PerverZijaStreamResolver {
+@Singleton
+class PerverZijaStreamResolver @Inject constructor() {
 
-    private const val TAG = "PerverZijaResolver"
 
     private val FILE_REGEX = Regex("""["']?(?:file|src|hls\d*|source)["']?\s*[:=]\s*["'](https?://[^"'\s]+\.(?:m3u8|mp4)[^"'\s]*)["']""")
     private val ANY_PLAYLIST_REGEX = Regex("""https?://[^"'\s\\]+\.m3u8[^"'\s\\]*""")
@@ -222,5 +226,12 @@ object PerverZijaStreamResolver {
             lookup[key] = dict.getOrNull(i)?.takeIf { it.isNotEmpty() } ?: key
         }
         return WORD_REGEX.replace(payload) { lookup[it.value] ?: it.value }
+    }
+
+    companion object {
+        private const val TAG = "PerverZijaResolver"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): PerverZijaStreamResolver = SiteObjectsEntryPoint.get(applicationContext).perverZijaStreamResolver()
     }
 }

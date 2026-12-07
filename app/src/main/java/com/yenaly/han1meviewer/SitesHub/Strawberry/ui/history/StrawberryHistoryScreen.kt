@@ -211,7 +211,7 @@ fun StrawberryHistoryScreen(
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.deleteItem(id)
-                    LocalWatchStore.forget(SiteCheckIn.dishCode(SiteType.STRAWBERRY, id))
+                    LocalWatchStore.instance().forget(SiteCheckIn.dishCode(SiteType.STRAWBERRY, id))
                     pendingDeleteId = null
                     scope.launch { snackbarHostState.showSnackbar(applicationContext.getString(R.string.strawberry_removed)) }
                 }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
@@ -230,7 +230,7 @@ fun StrawberryHistoryScreen(
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.deleteAll()
-                    LocalWatchStore.clear(SiteType.STRAWBERRY)
+                    LocalWatchStore.instance().clear(SiteType.STRAWBERRY)
                     showDeleteAllDialog = false
                     scope.launch { snackbarHostState.showSnackbar(applicationContext.getString(R.string.strawberry_cleared)) }
                 }) { Text(stringResource(R.string.site_delete_all), color = MaterialTheme.colorScheme.error) }

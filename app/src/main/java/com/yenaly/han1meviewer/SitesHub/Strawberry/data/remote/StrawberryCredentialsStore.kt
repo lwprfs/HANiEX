@@ -1,23 +1,28 @@
 package com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import dagger.hilt.android.qualifiers.ApplicationContext
+import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import com.yenaly.han1meviewer.util.applicationContext
 
-object StrawberryCredentialsStore {
+@Singleton
+class StrawberryCredentialsStore @Inject constructor(
+    @ApplicationContext private val context: Context,
+) {
 
-    private const val FILE_NAME = "strawberry_login_credentials"
-    private const val KEY_USERNAME = "username"
-    private const val KEY_PASSWORD = "password"
 
     private val preferences: SharedPreferences? by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         runCatching {
             EncryptedSharedPreferences.create(
-                applicationContext,
+                context,
                 FILE_NAME,
-                MasterKey.Builder(applicationContext)
+                MasterKey.Builder(context)
                     .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
                     .build(),
                 EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
@@ -47,5 +52,14 @@ object StrawberryCredentialsStore {
             remove(KEY_USERNAME)
             remove(KEY_PASSWORD)
         }
+    }
+
+    companion object {
+        private const val FILE_NAME = "strawberry_login_credentials"
+        private const val KEY_USERNAME = "username"
+        private const val KEY_PASSWORD = "password"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): StrawberryCredentialsStore = SiteObjectsEntryPoint.get(applicationContext).strawberryCredentialsStore()
     }
 }

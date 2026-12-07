@@ -2,8 +2,6 @@ package com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.repository
 
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.yenaly.han1meviewer.di.SiteRepoEntryPoint
-import com.yenaly.han1meviewer.util.applicationContext
 
 import com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.local.StrawberryFieldsDatabase
 import com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.local.StrawberryFieldsHistoryDao
@@ -97,8 +95,4 @@ class StrawberryFieldsHistoryRepo @Inject constructor(
         }
     }
 
-    companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
-        fun get(): StrawberryFieldsHistoryRepo = SiteRepoEntryPoint.get(applicationContext).strawberryFieldsHistoryRepo()
-    }
 }

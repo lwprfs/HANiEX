@@ -70,7 +70,7 @@ class RouVideoVideoViewModel @Inject constructor() : ViewModel() {
             it.copy(url = "", quality = "", qualityOptions = emptyMap(), isReady = false, isPlaying = false)
         }
         loadJob = viewModelScope.launch {
-            RouVideoRepo.detail(id)
+            RouVideoRepo.instance().detail(id)
                 .onSuccess { detail ->
                     _detailState.value = RouVideoDetailState.Success(detail)
 
@@ -85,7 +85,7 @@ class RouVideoVideoViewModel @Inject constructor() : ViewModel() {
                     }
                     loadViewer(detail.id, detail.series?.id)
                     if (RouVideoSettings.reportPlays) {
-                        launch { RouVideoRepo.reportPlay(detail.id, detail.tags) }
+                        launch { RouVideoRepo.instance().reportPlay(detail.id, detail.tags) }
                     }
                 }
                 .onFailure {
@@ -97,16 +97,16 @@ class RouVideoVideoViewModel @Inject constructor() : ViewModel() {
     }
 
     fun loadViewer(videoId: String = currentId, seriesId: String? = null) {
-        if (!RouVideoAuth.isLoggedIn) {
+        if (!RouVideoAuth.instance().isLoggedIn) {
             _viewer.value = RouVideoViewerUi()
             return
         }
         val series = seriesId
             ?: (_detailState.value as? RouVideoDetailState.Success)?.detail?.series?.id
         viewModelScope.launch {
-            val state = RouVideoAccountRepo.viewerState(videoId)
+            val state = RouVideoAccountRepo.instance().viewerState(videoId)
             val followed = if (series != null) {
-                RouVideoAccountRepo.followedSeriesIds().getOrNull()?.contains(series) == true
+                RouVideoAccountRepo.instance().followedSeriesIds().getOrNull()?.contains(series) == true
             } else false
             state.onSuccess { v ->
                 _viewer.value = RouVideoViewerUi(
@@ -117,7 +117,7 @@ class RouVideoVideoViewModel @Inject constructor() : ViewModel() {
                 )
             }.onFailure { e ->
                 if (e is RouVideoNotSignedInException) {
-                    RouVideoAuth.onSessionRejected()
+                    RouVideoAuth.instance().onSessionRejected()
                     _viewer.value = RouVideoViewerUi(sessionExpired = true)
                 }
             }
@@ -126,13 +126,13 @@ class RouVideoVideoViewModel @Inject constructor() : ViewModel() {
 
     fun toggleFavorite() {
         val v = _viewer.value
-        if (!RouVideoAuth.isLoggedIn || v.busy || currentId.isEmpty()) return
+        if (!RouVideoAuth.instance().isLoggedIn || v.busy || currentId.isEmpty()) return
         _viewer.value = v.copy(favorite = !v.favorite, busy = true)
         viewModelScope.launch {
-            RouVideoAccountRepo.toggleFavorite(currentId)
+            RouVideoAccountRepo.instance().toggleFavorite(currentId)
                 .onSuccess { _viewer.update { it.copy(busy = false) } }
                 .onFailure { e ->
-                    if (e is RouVideoNotSignedInException) RouVideoAuth.onSessionRejected()
+                    if (e is RouVideoNotSignedInException) RouVideoAuth.instance().onSessionRejected()
                     _viewer.update {
                         it.copy(
                             favorite = v.favorite,
@@ -148,15 +148,15 @@ class RouVideoVideoViewModel @Inject constructor() : ViewModel() {
         val detail = (_detailState.value as? RouVideoDetailState.Success)?.detail ?: return
         val series = detail.series ?: return
         val v = _viewer.value
-        if (!RouVideoAuth.isLoggedIn || v.busy) return
+        if (!RouVideoAuth.instance().isLoggedIn || v.busy) return
         val target = !v.followed
         _viewer.value = v.copy(followed = target, busy = true)
         viewModelScope.launch {
             val episode = detail.episodes.firstOrNull { it.id == detail.id }?.episode
-            RouVideoAccountRepo.setFollow(series.id, target, if (target) episode else null)
+            RouVideoAccountRepo.instance().setFollow(series.id, target, if (target) episode else null)
                 .onSuccess { _viewer.update { it.copy(busy = false) } }
                 .onFailure { e ->
-                    if (e is RouVideoNotSignedInException) RouVideoAuth.onSessionRejected()
+                    if (e is RouVideoNotSignedInException) RouVideoAuth.instance().onSessionRejected()
                     _viewer.update {
                         it.copy(
                             followed = v.followed,
@@ -169,14 +169,14 @@ class RouVideoVideoViewModel @Inject constructor() : ViewModel() {
     }
 
     fun syncProgress(positionMs: Long, ended: Boolean) {
-        if (!RouVideoAuth.isLoggedIn || currentId.isEmpty() || positionMs <= 0L) return
+        if (!RouVideoAuth.instance().isLoggedIn || currentId.isEmpty() || positionMs <= 0L) return
         val id = currentId
         val first = !progressSent
         progressSent = true
-        RouVideoAuth.appScope.launch {
-            RouVideoAccountRepo.saveProgress(id, positionMs / 1000.0, ended, first)
+        RouVideoAuth.instance().appScope.launch {
+            RouVideoAccountRepo.instance().saveProgress(id, positionMs / 1000.0, ended, first)
                 .onFailure { e ->
-                    if (e is RouVideoNotSignedInException) RouVideoAuth.onSessionRejected()
+                    if (e is RouVideoNotSignedInException) RouVideoAuth.instance().onSessionRejected()
                 }
         }
     }

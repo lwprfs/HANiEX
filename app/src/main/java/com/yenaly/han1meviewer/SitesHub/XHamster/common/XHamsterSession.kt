@@ -1,10 +1,15 @@
 package com.yenaly.han1meviewer.SitesHub.XHamster.common
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.Preferences
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-object XHamsterSession {
+@Singleton
+class XHamsterSession @Inject constructor() {
 
     private val _epoch = MutableStateFlow(0)
     val epoch: StateFlow<Int> get() = _epoch
@@ -13,11 +18,6 @@ object XHamsterSession {
         _epoch.value = _epoch.value + 1
     }
 
-    private const val KEY_ORIENTATION = "xhamster_site_orientation"
-    private const val KEY_GEO = "xhamster_site_geo"
-    private const val KEY_LANG = "xhamster_site_lang"
-    private const val KEY_LANG_LABEL = "xhamster_site_lang_label"
-    private const val KEY_COLLECTION = "xhamster_default_collection"
 
     private val sp get() = Preferences.preferenceSp
 
@@ -40,4 +40,15 @@ object XHamsterSession {
     var defaultCollectionId: String
         get() = sp.getString(KEY_COLLECTION, null).orEmpty()
         set(value) = sp.edit().putString(KEY_COLLECTION, value).apply()
+
+    companion object {
+        private const val KEY_ORIENTATION = "xhamster_site_orientation"
+        private const val KEY_GEO = "xhamster_site_geo"
+        private const val KEY_LANG = "xhamster_site_lang"
+        private const val KEY_LANG_LABEL = "xhamster_site_lang_label"
+        private const val KEY_COLLECTION = "xhamster_default_collection"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): XHamsterSession = SiteObjectsEntryPoint.get(applicationContext).xHamsterSession()
+    }
 }

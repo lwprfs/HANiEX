@@ -335,7 +335,7 @@ fun MainNavHost(
                     suppressSettingsPaneTransition(isExpandedWidth) ->
                         EnterTransition.None togetherWith ExitTransition.None
 
-                    !AppearancePreferences.state.value.animationsEnabled ->
+                    !AppearancePreferences.instance().state.value.animationsEnabled ->
                         EnterTransition.None togetherWith ExitTransition.None
                     else -> slideIntoContainer(
                         towards = AnimatedContentTransitionScope.SlideDirection.Start,
@@ -352,13 +352,13 @@ fun MainNavHost(
             popTransitionSpec = {
                 mainPopTransform(
                     suppressSettingsPaneTransition(isExpandedWidth) ||
-                        !AppearancePreferences.state.value.animationsEnabled
+                        !AppearancePreferences.instance().state.value.animationsEnabled
                 )
             },
             predictivePopTransitionSpec = { _ ->
                 mainPopTransform(
                     suppressSettingsPaneTransition(isExpandedWidth) ||
-                        !AppearancePreferences.state.value.animationsEnabled
+                        !AppearancePreferences.instance().state.value.animationsEnabled
                 )
             },
             entryProvider = entryProvider,

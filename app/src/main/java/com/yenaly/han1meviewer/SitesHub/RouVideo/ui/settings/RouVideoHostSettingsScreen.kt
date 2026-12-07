@@ -79,7 +79,7 @@ fun RouVideoHostSettingsScreen(onBack: () -> Unit) {
         val remaining = AtomicInteger(mirrors.size)
         mirrors.forEach { node ->
             executor.execute {
-                val result = if (run.get() == id) MirrorLatency.probe(node) else null
+                val result = if (run.get() == id) MirrorLatency.instance().probe(node) else null
                 handler.post {
                     if (run.get() == id) {
                         if (result != null) results[node.host] = result
@@ -188,7 +188,7 @@ fun RouVideoHostSettingsScreen(onBack: () -> Unit) {
                 }
             },
             onUseFastest = {
-                val fastest = MirrorLatency.fastestHost(results.toMap())
+                val fastest = MirrorLatency.instance().fastestHost(results.toMap())
                 mirrors.firstOrNull { it.host == fastest }?.let { node ->
                     stopTest()
                     pending = node
@@ -217,7 +217,7 @@ fun RouVideoHostSettingsScreen(onBack: () -> Unit) {
                         customActive = false
                     }
                     SiteNetworkPrefs.setSelectedMirrorUrl(SiteType.ROUVIDEO, target.baseUrl)
-                    RouVideoNetwork.rebuildNetwork()
+                    RouVideoNetwork.get().rebuildNetwork()
                     selected = target.baseUrl
                     pending = null
                 }) { Text(stringResource(R.string.missav_switch)) }

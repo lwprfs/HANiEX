@@ -64,7 +64,7 @@ fun HentaiMamaAccountScreen(
     onOpenLibrary: (HentaiMamaLibraryTab) -> Unit,
     viewModel: HentaiMamaLibraryViewModel = hiltViewModel(),
 ) {
-    val auth by HentaiMamaAuth.state.collectAsStateWithLifecycle()
+    val auth by HentaiMamaAuth.instance().state.collectAsStateWithLifecycle()
     val ui by viewModel.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
@@ -79,7 +79,7 @@ fun HentaiMamaAccountScreen(
 
     LaunchedEffect(auth.loggedIn) {
         if (auth.loggedIn) {
-            val check = HentaiMamaAuth.refresh()
+            val check = HentaiMamaAuth.instance().refresh()
             if (check is HentaiMamaSessionCheck.LoggedOut) snackbar.showSnackbar(expiredText)
             else viewModel.loadAccount()
         }
@@ -225,7 +225,7 @@ fun HentaiMamaAccountScreen(
                     if (busy) return@OutlinedButton
                     busy = true
                     scope.launch {
-                        HentaiMamaAuth.logout()
+                        HentaiMamaAuth.instance().logout()
                         busy = false
                         snackbar.showSnackbar(signedOutText)
                     }

@@ -49,16 +49,16 @@ fun LeakGalleryProfileHeader(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val imageLoader = remember { LeakGalleryImageLoader.get(context) }
-    val epoch by LeakGallerySession.epoch.collectAsStateWithLifecycle()
-    val loggedIn = remember(epoch) { LeakGalleryAuth.isLoggedIn }
+    val epoch by LeakGallerySession.instance().epoch.collectAsStateWithLifecycle()
+    val loggedIn = remember(epoch) { LeakGalleryAuth.instance().isLoggedIn }
 
-    var info by remember(username) { mutableStateOf(LeakGalleryRepo.cachedProfile(username)) }
+    var info by remember(username) { mutableStateOf(LeakGalleryRepo.instance().cachedProfile(username)) }
     var busy by remember { mutableStateOf(false) }
     val failed = stringResource(R.string.site_shorts_action_failed)
 
     LaunchedEffect(username, refreshKey, loggedIn) {
-        info = LeakGalleryRepo.cachedProfile(username)
-            ?: LeakGalleryRepo.profileInfo(username).getOrNull()
+        info = LeakGalleryRepo.instance().cachedProfile(username)
+            ?: LeakGalleryRepo.instance().profileInfo(username).getOrNull()
     }
 
     Column(modifier.fillMaxWidth().padding(bottom = 8.dp)) {
@@ -98,9 +98,9 @@ fun LeakGalleryProfileHeader(
                         busy = true
                         scope.launch {
                             val target = !current.subscribed
-                            LeakGalleryRepo.setFollowing(current.id, target)
+                            LeakGalleryRepo.instance().setFollowing(current.id, target)
                                 .onSuccess {
-                                    LeakGalleryRepo.markFollowing(username, target)
+                                    LeakGalleryRepo.instance().markFollowing(username, target)
                                     info = current.copy(subscribed = target)
                                 }
                                 .onFailure {

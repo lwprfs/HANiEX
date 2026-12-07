@@ -88,7 +88,7 @@ fun FapFolderLoginScreen(
         keyboard?.hide()
 
         scope.launch {
-            FapFolderAuthRepo.login(
+            FapFolderAuthRepo.instance().login(
                 usernameOrEmail = user,
                 password = password,
                 remember = remember,
@@ -98,9 +98,9 @@ fun FapFolderLoginScreen(
                         isSubmitting = false
 
                         if (remember) {
-                            FapFolderCredentialStore.save(user, password)
+                            FapFolderCredentialStore.instance().save(user, password)
                         } else {
-                            FapFolderCredentialStore.clear()
+                            FapFolderCredentialStore.instance().clear()
                         }
                         onLoginSuccess()
                     }

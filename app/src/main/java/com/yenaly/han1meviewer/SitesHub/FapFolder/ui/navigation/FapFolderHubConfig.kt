@@ -26,7 +26,7 @@ import com.yenaly.han1meviewer.ui.screen.site.standardSiteHubConfig
 
 @Composable
 fun fapFolderHubConfig(navigator: Navigator, activity: MainActivity): SiteHubConfig {
-    val loggedIn = FapFolderNetwork.hasAuthCookies()
+    val loggedIn = FapFolderNetwork.get().hasAuthCookies()
     val onLogin = { navigator.navigateSafely(FapFolderLoginRoute) }
     val followed = SiteHubEntry(
         key = "followed",

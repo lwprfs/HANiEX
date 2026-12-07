@@ -230,7 +230,7 @@ fun MainActivityContent(
         MainActivityScaffold(
             selectedDestination = selectedTopLevelDestination,
             showNavigationSuite = if (isHanimeFamilySite) currentMainDestination.showNavigationSuite
-            else (!SiteChromeVisibility.navigationSuiteSuppressed &&
+            else (!SiteChromeVisibility.instance().navigationSuiteSuppressed &&
                     (isAtSiteHome || atSubscription || atLibrary || atProfile)),
             siteItems = siteNavItems,
             autoHideBottomNavBar = autoHideBottomNavBar,
@@ -287,13 +287,13 @@ fun MainActivityContent(
                             scope.launch {
 
                                 val file = activity.getUpdateIfExists(latest)
-                                if (UpdateManager.state.value.phase == com.yenaly.han1meviewer.logic.update.UpdatePhase.DOWNLOADING) {
+                                if (UpdateManager.instance().state.value.phase == com.yenaly.han1meviewer.logic.update.UpdatePhase.DOWNLOADING) {
 
                                 } else if (file != null) {
-                                    UpdateManager.syncWithDisk(activity, latest)
+                                    UpdateManager.instance().syncWithDisk(activity, latest)
                                 } else {
                                     activity.requestPostNotificationPermission()
-                                    UpdateManager.start(activity.applicationContext, latest)
+                                    UpdateManager.instance().start(activity.applicationContext, latest)
                                 }
                                 appNavigator.navigateSafely(UpdateSettingsRoute)
                             }

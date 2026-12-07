@@ -73,7 +73,7 @@ fun MissAvVideoAccountActions(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val user by MissAvAuth.user.collectAsStateWithLifecycle()
+    val user by MissAvAuth.instance().user.collectAsStateWithLifecycle()
     var saved by remember(info.itemKey) { mutableStateOf<Boolean?>(null) }
     var savingBusy by remember { mutableStateOf(false) }
     var showPlaylists by remember { mutableStateOf(false) }
@@ -86,7 +86,7 @@ fun MissAvVideoAccountActions(
         val key = info.itemKey
         saved = null
         if (user != null && key != null) {
-            runCatching { MissAvAccountRepo.itemState(key) }.onSuccess { saved = it.saved }
+            runCatching { MissAvAccountRepo.instance().itemState(key) }.onSuccess { saved = it.saved }
         }
     }
 
@@ -116,7 +116,7 @@ fun MissAvVideoAccountActions(
                         val want = saved != true
                         scope.launch {
                             savingBusy = true
-                            try { saved = MissAvAccountRepo.setItemSaved(k, want) }
+                            try { saved = MissAvAccountRepo.instance().setItemSaved(k, want) }
                             catch (e: CancellationException) { throw e }
                             catch (e: Exception) { fail(e) }
                             finally { savingBusy = false }
@@ -177,7 +177,7 @@ private fun PlaylistSheet(
     LaunchedEffect(dvdId) {
         loading = true; error = null
         try {
-            options.clear(); options.addAll(MissAvAccountRepo.playlistOptions(dvdId))
+            options.clear(); options.addAll(MissAvAccountRepo.instance().playlistOptions(dvdId))
         } catch (e: CancellationException) { throw e }
         catch (e: Exception) { error = e.message ?: e.toString() }
         loading = false
@@ -203,8 +203,8 @@ private fun PlaylistSheet(
                                 scope.launch {
                                     busyKey = opt.key
                                     try {
-                                        val nowAdded = if (opt.isAdded) MissAvAccountRepo.removeFromPlaylist(dvdId, opt.key)
-                                        else MissAvAccountRepo.addToPlaylist(dvdId, opt.key)
+                                        val nowAdded = if (opt.isAdded) MissAvAccountRepo.instance().removeFromPlaylist(dvdId, opt.key)
+                                        else MissAvAccountRepo.instance().addToPlaylist(dvdId, opt.key)
                                         val i = options.indexOfFirst { it.key == opt.key }
                                         if (i >= 0) options[i] = opt.copy(isAdded = nowAdded)
                                         if (nowAdded == opt.isAdded) throw IllegalStateException("Server did not change the playlist")

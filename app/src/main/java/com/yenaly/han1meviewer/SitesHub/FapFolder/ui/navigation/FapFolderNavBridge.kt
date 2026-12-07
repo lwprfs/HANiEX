@@ -1,14 +1,17 @@
 package com.yenaly.han1meviewer.SitesHub.FapFolder.ui.navigation
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import androidx.navigation3.runtime.NavKey
 import com.yenaly.han1meviewer.ui.navigation.Navigator
 
 import android.util.Log
 import com.yenaly.han1meviewer.SitesHub.FapFolder.FapFolderSiteType
 
-object FapFolderNavBridge {
-
-    private const val TAG = "FapFolderNavBridge"
+@Singleton
+class FapFolderNavBridge @Inject constructor() {
 
     @Volatile
     private var currentNavigator: Navigator? = null
@@ -154,4 +157,10 @@ object FapFolderNavBridge {
 
     val siteHostname: String get() = FapFolderSiteType.defaultHostname()
     val siteBaseUrl: String get() = FapFolderSiteType.baseUrl()
+
+    companion object {
+        private const val TAG = "FapFolderNavBridge"
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): FapFolderNavBridge = SiteObjectsEntryPoint.get(applicationContext).fapFolderNavBridge()
+    }
 }

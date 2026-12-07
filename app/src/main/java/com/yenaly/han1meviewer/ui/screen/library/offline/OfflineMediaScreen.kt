@@ -127,15 +127,15 @@ fun OfflineMediaScreen(kind: OfflineKind, onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    val allTasks by OfflineDownloads.tasks.collectAsStateWithLifecycle()
+    val allTasks by OfflineDownloads.instance().tasks.collectAsStateWithLifecycle()
     val tasks = remember(allTasks, kind) { allTasks.filter { it.request.kind == kind } }
-    val revision by OfflineDownloads.revision.collectAsStateWithLifecycle()
-    val groupsState by remember(kind) { OfflineGroups.state(kind) }.collectAsStateWithLifecycle()
+    val revision by OfflineDownloads.instance().revision.collectAsStateWithLifecycle()
+    val groupsState by remember(kind) { OfflineGroups.instance().state(kind) }.collectAsStateWithLifecycle()
 
     var items by remember { mutableStateOf<List<OfflineItem>>(emptyList()) }
     var reload by remember { mutableIntStateOf(0) }
     LaunchedEffect(reload, revision, kind) {
-        items = OfflineRepository.scan(context, kind)
+        items = OfflineRepository.instance().scan(context, kind)
     }
 
     val pager = rememberPagerState(pageCount = { 2 })
@@ -269,7 +269,7 @@ fun OfflineMediaScreen(kind: OfflineKind, onBack: () -> Unit) {
                 FilledIconButton(
                     enabled = hasActive || hasResumable,
                     onClick = {
-                        if (hasActive) OfflineDownloads.pauseAll(kind) else OfflineDownloads.resumeAll(kind)
+                        if (hasActive) OfflineDownloads.instance().pauseAll(kind) else OfflineDownloads.instance().resumeAll(kind)
                     },
                 ) {
                     Icon(
@@ -458,10 +458,10 @@ fun OfflineMediaScreen(kind: OfflineKind, onBack: () -> Unit) {
                 photoViewer = null
                 scope.launch {
                     withContext(Dispatchers.IO) {
-                        OfflineFs.delete(context, uri)
+                        OfflineFs.instance().delete(context, uri)
                         if (album.count <= 1) {
-                            OfflineFs.deleteDir(context, album.dirSegments)
-                            OfflineGroups.forget(kind, listOf(album.key))
+                            OfflineFs.instance().deleteDir(context, album.dirSegments)
+                            OfflineGroups.instance().forget(kind, listOf(album.key))
                         }
                     }
                     reload++
@@ -491,7 +491,7 @@ fun OfflineMediaScreen(kind: OfflineKind, onBack: () -> Unit) {
                 confirmDelete = null
                 exitSelection()
                 scope.launch {
-                    OfflineRepository.delete(context, list)
+                    OfflineRepository.instance().delete(context, list)
                     reload++
                 }
             },
@@ -507,7 +507,7 @@ fun OfflineMediaScreen(kind: OfflineKind, onBack: () -> Unit) {
             confirmText = stringResource(R.string.confirm),
             dismissText = stringResource(R.string.cancel),
             destructive = true,
-            onConfirm = { OfflineDownloads.cancel(task.id); cancelTask = null },
+            onConfirm = { OfflineDownloads.instance().cancel(task.id); cancelTask = null },
             onDismiss = { cancelTask = null },
         )
     }
@@ -517,7 +517,7 @@ fun OfflineMediaScreen(kind: OfflineKind, onBack: () -> Unit) {
             title = stringResource(R.string.offl_new_group),
             initial = "",
             onDismiss = { showCreateGroup = false },
-            onConfirm = { OfflineGroups.create(kind, it); showCreateGroup = false },
+            onConfirm = { OfflineGroups.instance().create(kind, it); showCreateGroup = false },
         )
     }
 
@@ -526,8 +526,8 @@ fun OfflineMediaScreen(kind: OfflineKind, onBack: () -> Unit) {
             title = stringResource(R.string.offl_rename_group),
             initial = group.name,
             onDismiss = { editGroup = null },
-            onConfirm = { OfflineGroups.rename(kind, group.id, it); editGroup = null },
-            onDelete = { OfflineGroups.delete(kind, group.id); editGroup = null },
+            onConfirm = { OfflineGroups.instance().rename(kind, group.id, it); editGroup = null },
+            onDelete = { OfflineGroups.instance().delete(kind, group.id); editGroup = null },
         )
     }
 
@@ -537,7 +537,7 @@ fun OfflineMediaScreen(kind: OfflineKind, onBack: () -> Unit) {
             defaultName = ungrouped,
             onDismiss = { showMove = false },
             onPick = { id ->
-                OfflineGroups.move(kind, selected, id)
+                OfflineGroups.instance().move(kind, selected, id)
                 showMove = false
                 exitSelection()
             },
@@ -637,7 +637,7 @@ private fun TaskCard(task: OfflineDownloads.Task, onCancel: () -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(enabled = state == OfflineDownloads.State.FAILED) { OfflineDownloads.resume(task.id) },
+            .clickable(enabled = state == OfflineDownloads.State.FAILED) { OfflineDownloads.instance().resume(task.id) },
         shape = RoundedCornerShape(18.dp),
     ) {
         Row(
@@ -683,11 +683,11 @@ private fun TaskCard(task: OfflineDownloads.Task, onCancel: () -> Unit) {
             }
             when (state) {
                 OfflineDownloads.State.QUEUED, OfflineDownloads.State.DOWNLOADING ->
-                    IconButton(onClick = { OfflineDownloads.pause(task.id) }) {
+                    IconButton(onClick = { OfflineDownloads.instance().pause(task.id) }) {
                         Icon(painterResource(R.drawable.ic_baseline_pause_24), contentDescription = stringResource(R.string.paused))
                     }
                 OfflineDownloads.State.PAUSED, OfflineDownloads.State.FAILED ->
-                    IconButton(onClick = { OfflineDownloads.resume(task.id) }) {
+                    IconButton(onClick = { OfflineDownloads.instance().resume(task.id) }) {
                         Icon(painterResource(R.drawable.ic_baseline_play_arrow_24), contentDescription = stringResource(R.string.retry))
                     }
                 OfflineDownloads.State.DONE -> Unit

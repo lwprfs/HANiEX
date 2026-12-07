@@ -36,7 +36,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun RouVideoProfileEditScreen(onBack: () -> Unit) {
-    val auth by RouVideoAuth.state.collectAsStateWithLifecycle()
+    val auth by RouVideoAuth.instance().state.collectAsStateWithLifecycle()
     val user = auth.user
     val scope = rememberCoroutineScope()
     val launchLogin = rememberRouVideoLoginLauncher()
@@ -47,7 +47,7 @@ fun RouVideoProfileEditScreen(onBack: () -> Unit) {
     var saved by remember { mutableStateOf(false) }
 
     LaunchedEffect(user?.id) {
-        if (user == null && RouVideoAuth.isLoggedIn) RouVideoAuth.refresh()
+        if (user == null && RouVideoAuth.instance().isLoggedIn) RouVideoAuth.instance().refresh()
     }
     LaunchedEffect(user?.name) {
         if (!saved && name.isEmpty()) name = user?.name.orEmpty()
@@ -118,7 +118,7 @@ fun RouVideoProfileEditScreen(onBack: () -> Unit) {
                     saving = true
                     error = null
                     scope.launch {
-                        RouVideoAuth.updateProfileName(name)
+                        RouVideoAuth.instance().updateProfileName(name)
                             .onSuccess { saved = true }
                             .onFailure {
                                 error = if (it is RouVideoNotSignedInException) it.message

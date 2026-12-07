@@ -1,11 +1,16 @@
 package com.yenaly.han1meviewer.SitesHub.FapFolder.data.local
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.model.FapFolderSessionContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-object FapFolderSessionCache {
+@Singleton
+class FapFolderSessionCache @Inject constructor() {
 
     private val _sessionFlow = MutableStateFlow<FapFolderSessionContext?>(null)
     val sessionFlow: StateFlow<FapFolderSessionContext?> = _sessionFlow.asStateFlow()
@@ -77,4 +82,9 @@ object FapFolderSessionCache {
     fun secret(): String? = cachedSession?.secret
 
     fun lastUpdated(): Long = lastUpdatedAt
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): FapFolderSessionCache = SiteObjectsEntryPoint.get(applicationContext).fapFolderSessionCache()
+    }
 }

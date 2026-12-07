@@ -31,7 +31,7 @@ import com.yenaly.han1meviewer.ui.screen.site.standardSiteHubConfig
 
 @Composable
 fun wumaobiHubConfig(navigator: Navigator, activity: MainActivity): SiteHubConfig {
-    val auth by WumaobiAuth.state.collectAsState()
+    val auth by WumaobiAuth.instance().state.collectAsState()
     val loggedIn = auth.loggedIn
     val onLogin = { navigator.navigateSafely(WumaobiAccountRoute) }
 

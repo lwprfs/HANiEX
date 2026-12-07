@@ -159,16 +159,16 @@ fun XHamsterAccountEditor(
     LaunchedEffect(reload) {
         loading = true
         error = null
-        if (!XHamsterAuth.isLoggedIn) {
+        if (!XHamsterAuth.instance().isLoggedIn) {
             error = loginRequired
         } else {
-            XHamsterAccountRepo.loadProfile().onSuccess { p ->
+            XHamsterAccountRepo.instance().loadProfile().onSuccess { p ->
                 profile = p
                 username = p.username; fullName = p.fullName; city = p.city
                 occupation = p.occupation; gender = p.gender
                 orientation = p.orientation; relation = p.relation
             }.onFailure { error = it.message ?: it.javaClass.simpleName }
-            XHamsterAccountRepo.loadPrivacy().onSuccess { f ->
+            XHamsterAccountRepo.instance().loadPrivacy().onSuccess { f ->
                 privacy = f
                 privacyValues.clear()
                 f.fields.forEach { privacyValues[it.key] = it.value }
@@ -252,7 +252,7 @@ fun XHamsterAccountEditor(
                                 onClick = {
                                     scope.launch {
                                         savingProfile = true
-                                        XHamsterAccountRepo.saveProfile(
+                                        XHamsterAccountRepo.instance().saveProfile(
                                             p, username.trim(), fullName.trim(), city.trim(),
                                             occupation.trim(), gender, orientation, relation,
                                         ).onSuccess { snackbar.showSnackbar(savedText); reload++ }
@@ -279,7 +279,7 @@ fun XHamsterAccountEditor(
                                 onClick = {
                                     scope.launch {
                                         savingPrivacy = true
-                                        XHamsterAccountRepo.savePrivacy(form, privacyValues.toMap())
+                                        XHamsterAccountRepo.instance().savePrivacy(form, privacyValues.toMap())
                                             .onSuccess { snackbar.showSnackbar(savedText) }
                                             .onFailure(::failure)
                                         savingPrivacy = false
@@ -324,7 +324,7 @@ fun XHamsterAccountEditor(
 
                                     else -> scope.launch {
                                         savingPassword = true
-                                        XHamsterAccountRepo.changePassword(currentPassword, newPassword)
+                                        XHamsterAccountRepo.instance().changePassword(currentPassword, newPassword)
                                             .onSuccess {
                                                 currentPassword = ""; newPassword = ""; confirmPassword = ""
                                                 snackbar.showSnackbar(passwordDone)

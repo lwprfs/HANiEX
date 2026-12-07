@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.worker
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.content.Context
 import android.util.Log
 import com.yenaly.han1meviewer.HCacheManager
@@ -47,10 +51,9 @@ private fun suffixOf(url: String): String {
     else path.substringAfterLast('.', "").takeIf { it.length in 2..4 } ?: "mp4"
 }
 
-object PlaylistDownloader {
+@Singleton
+class PlaylistDownloader @Inject constructor() {
 
-    private const val TAG = "PlaylistDownloader"
-    private const val RESOLVE_TIMEOUT = 60_000L
 
     data class Item(
         val site: SiteType,
@@ -86,7 +89,7 @@ object PlaylistDownloader {
     fun start(context: Context, key: String, name: String, load: suspend () -> List<Item>) {
         if (jobs[key]?.isActive == true) return
         val app = context.applicationContext
-        if (!OfflineFs.isReady(app)) {
+        if (!OfflineFs.instance().isReady(app)) {
             toast(app.getString(R.string.pl_dl_no_folder), GlobalToasts.ToastLevel.WARNING)
             return
         }
@@ -214,7 +217,7 @@ object PlaylistDownloader {
             )
         )
         video.info?.let {
-            HCacheManager.saveHanimeVideoInfoDetached(context, video.videoCode, it)
+            HCacheManager.instance().saveHanimeVideoInfoDetached(context, video.videoCode, it)
         }
         return true
     }
@@ -276,12 +279,12 @@ object PlaylistDownloader {
                 val path = item.webUrl
                     ?.let { runCatching { java.net.URI(it).path }.getOrNull() }
                     ?.takeIf { it.length > 1 } ?: "/en/$code"
-                val info = com.yenaly.han1meviewer.SitesHub.MissAV.data.remote.MissAvNetworkRepo
+                val info = com.yenaly.han1meviewer.SitesHub.MissAV.data.remote.MissAvNetworkRepo.instance()
                     .getVideoDetail(path)
                     .first { it !is VideoLoadingState.Loading }
                     .require(context)
                 val direct = info.videoUrl?.takeIf { it.isNotBlank() } ?: noVideo()
-                val resolver = com.yenaly.han1meviewer.SitesHub.MissAV.data.remote.MissAvStreamResolver
+                val resolver = com.yenaly.han1meviewer.SitesHub.MissAV.data.remote.MissAvStreamResolver.instance()
                 val streams = resolver.resolve(resolver.toMasterUrl(direct))
                 val label = resolver.pickLabel(Preferences.missAvPreferredQuality, streams)
                 video(
@@ -291,7 +294,7 @@ object PlaylistDownloader {
             }
 
             SiteType.XHAMSTER -> {
-                val repo = com.yenaly.han1meviewer.SitesHub.XHamster.data.remote.XHamsterRepo
+                val repo = com.yenaly.han1meviewer.SitesHub.XHamster.data.remote.XHamsterRepo.instance()
                 val detail = repo.detail(code).getOrThrow()
                 val streams = repo.resolveStreams(detail)
                 val target = com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterSettings
@@ -305,34 +308,34 @@ object PlaylistDownloader {
             }
 
             SiteType.XXXTUBE -> {
-                val detail = com.yenaly.han1meviewer.SitesHub.XXXTube.data.remote.XXXTubeRepo
+                val detail = com.yenaly.han1meviewer.SitesHub.XXXTube.data.remote.XXXTubeRepo.instance()
                     .detail(code).getOrThrow()
                 val source = detail.sources.maxByOrNull { it.height } ?: noVideo()
                 video(source.url, source.label, detail.title, detail.coverUrl)
             }
 
             SiteType.THOTVID -> {
-                val detail = com.yenaly.han1meviewer.SitesHub.Thotvid.data.remote.ThotvidRepo
+                val detail = com.yenaly.han1meviewer.SitesHub.Thotvid.data.remote.ThotvidRepo.instance()
                     .detail(code).getOrThrow()
                 val source = detail.sources.maxByOrNull { it.height } ?: noVideo()
                 video(source.url, source.label, detail.title, detail.coverUrl)
             }
 
             SiteType.FUCKINGSESSION -> {
-                val detail = com.yenaly.han1meviewer.SitesHub.FuckingSession.data.remote.FuckingSessionRepo
+                val detail = com.yenaly.han1meviewer.SitesHub.FuckingSession.data.remote.FuckingSessionRepo.instance()
                     .detail(code).getOrThrow()
                 val source = detail.sources.maxByOrNull { it.height } ?: noVideo()
                 video(source.url, source.label, detail.title, detail.coverUrl)
             }
             SiteType.HORNYSIMP -> {
-                val detail = com.yenaly.han1meviewer.SitesHub.HornySimp.data.remote.HornySimpRepo
+                val detail = com.yenaly.han1meviewer.SitesHub.HornySimp.data.remote.HornySimpRepo.instance()
                     .detail(code).getOrThrow()
                 val source = detail.sources.firstOrNull() ?: noVideo()
                 video(source.url, source.label, detail.title, detail.coverUrl)
             }
 
             SiteType.FULLVIDEOS -> {
-                val detail = com.yenaly.han1meviewer.SitesHub.FullVideos.data.remote.FullVideosRepo
+                val detail = com.yenaly.han1meviewer.SitesHub.FullVideos.data.remote.FullVideosRepo.instance()
                     .detail(code).getOrThrow()
                 val target = com.yenaly.han1meviewer.SitesHub.FullVideos.common.FullVideosSettings
                     .preferredQuality.removeSuffix("p").toIntOrNull() ?: 1080
@@ -357,7 +360,7 @@ object PlaylistDownloader {
                     .detail(code).getOrThrow()
                 for (server in detail.servers) {
                     val stream = try {
-                        com.yenaly.han1meviewer.SitesHub.JavMost.data.remote.JavMostStreamResolver
+                        com.yenaly.han1meviewer.SitesHub.JavMost.data.remote.JavMostStreamResolver.instance()
                             .resolve(detail, server).firstOrNull()
                     } catch (e: CancellationException) {
                         throw e
@@ -383,7 +386,7 @@ object PlaylistDownloader {
             }
 
             SiteType.JAVDOCK -> {
-                val javDock = com.yenaly.han1meviewer.SitesHub.JavDock.data.remote.JavDockStreamResolver
+                val javDock = com.yenaly.han1meviewer.SitesHub.JavDock.data.remote.JavDockStreamResolver.instance()
                 val detail = com.yenaly.han1meviewer.SitesHub.JavDock.data.remote.JavDockRepo
                     .detail(code).getOrThrow()
                 var stream: com.yenaly.han1meviewer.SitesHub.JavDock.data.model.JavDockStream? = null
@@ -398,11 +401,11 @@ object PlaylistDownloader {
             }
 
             SiteType.JAVGURU -> {
-                val detail = com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote.JavGuruRepo
+                val detail = com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote.JavGuruRepo.instance()
                     .detail(code).getOrThrow()
                 for (server in detail.servers) {
                     val stream = try {
-                        com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote.JavGuruStreamResolver
+                        com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote.JavGuruStreamResolver.instance()
                             .resolve(detail, server).firstOrNull()
                     } catch (e: CancellationException) {
                         throw e
@@ -431,7 +434,7 @@ object PlaylistDownloader {
                     .sortedBy { settings.serverRank(it.name) }
                 for (server in ordered) {
                     val stream = try {
-                        com.yenaly.han1meviewer.SitesHub.SupJav.data.remote.SupJavStreamResolver
+                        com.yenaly.han1meviewer.SitesHub.SupJav.data.remote.SupJavStreamResolver.instance()
                             .resolve(server).firstOrNull()
                     } catch (e: CancellationException) {
                         throw e
@@ -447,7 +450,7 @@ object PlaylistDownloader {
             }
 
             SiteType.ROUVIDEO -> {
-                val detail = com.yenaly.han1meviewer.SitesHub.RouVideo.data.remote.RouVideoRepo
+                val detail = com.yenaly.han1meviewer.SitesHub.RouVideo.data.remote.RouVideoRepo.instance()
                     .detail(code).getOrThrow()
                 video(
                     com.yenaly.han1meviewer.SitesHub.RouVideo.common.RouVideoConstants
@@ -457,10 +460,10 @@ object PlaylistDownloader {
             }
 
             SiteType.COSPLAYTELE -> {
-                val detail = com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.remote.CosplayteleRepo
+                val detail = com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.remote.CosplayteleRepo.instance()
                     .detail(code).getOrThrow()
                 val ref = detail.videos.firstOrNull() ?: noVideo()
-                val resolver = com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.remote.CosplayteleStreamResolver
+                val resolver = com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.remote.CosplayteleStreamResolver.instance()
                 val stream = resolver.choose(
                     resolver.resolve(ref, detail.pageUrl),
                     com.yenaly.han1meviewer.SitesHub.Cosplaytele.common.CosplayteleSettings.preferredQuality,
@@ -471,10 +474,10 @@ object PlaylistDownloader {
             }
 
             SiteType.COSPLAYBOOBS -> {
-                val detail = com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.remote.CosplayboobsRepo
+                val detail = com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.remote.CosplayboobsRepo.instance()
                     .detail(code).getOrThrow()
                 val ref = detail.videos.firstOrNull() ?: noVideo()
-                val resolver = com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.remote.CosplayboobsStreamResolver
+                val resolver = com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.remote.CosplayboobsStreamResolver.instance()
                 val stream = resolver.choose(
                     resolver.resolve(ref, detail.pageUrl),
                     com.yenaly.han1meviewer.SitesHub.Cosplayboobs.common.CosplayboobsSettings.preferredQuality,
@@ -487,10 +490,10 @@ object PlaylistDownloader {
             SiteType.BLINKGIRL -> noVideo()
 
             SiteType.COSER -> {
-                val detail = com.yenaly.han1meviewer.SitesHub.Coser.data.remote.CoserRepo
+                val detail = com.yenaly.han1meviewer.SitesHub.Coser.data.remote.CoserRepo.instance()
                     .detail(code).getOrThrow()
                 val ref = detail.videos.firstOrNull() ?: noVideo()
-                val resolver = com.yenaly.han1meviewer.SitesHub.Coser.data.remote.CoserStreamResolver
+                val resolver = com.yenaly.han1meviewer.SitesHub.Coser.data.remote.CoserStreamResolver.instance()
                 val stream = resolver.choose(
                     resolver.resolve(ref, detail.pageUrl, 0),
                     com.yenaly.han1meviewer.SitesHub.Coser.common.CoserSettings.preferredQuality,
@@ -501,12 +504,12 @@ object PlaylistDownloader {
             }
 
             SiteType.STRAWBERRYFIELDS -> {
-                val repo = com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.remote.StrawberryFieldsRepo
+                val repo = com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.remote.StrawberryFieldsRepo.instance()
                 val detail = repo.detail(code).getOrThrow()
                 for (ref in detail.videos) {
                     val stream = try {
                         val embed = ref.url.ifBlank { repo.embedFor(detail, ref.mirrorId) }
-                        com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.remote.StrawberryFieldsStreamResolver
+                        com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.remote.StrawberryFieldsStreamResolver.instance()
                             .resolve(embed, detail.pageUrl)
                     } catch (e: CancellationException) {
                         throw e
@@ -514,7 +517,7 @@ object PlaylistDownloader {
                         Log.w(TAG, "mirror failed", e)
                         continue
                     }
-                    com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.remote.StrawberryFieldsNetwork
+                    com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.remote.StrawberryFieldsNetwork.get()
                         .rememberStreamReferer(code, stream.referer)
                     return video(stream.url, stream.label, detail.title, detail.coverUrl)
                 }
@@ -522,13 +525,13 @@ object PlaylistDownloader {
             }
 
             SiteType.COOMER -> {
-                val detail = com.yenaly.han1meviewer.SitesHub.Coomer.data.remote.CoomerRepo
+                val detail = com.yenaly.han1meviewer.SitesHub.Coomer.data.remote.CoomerRepo.instance()
                     .detail(code).getOrThrow()
                 video(detail.videos.firstOrNull(), "", detail.title, detail.coverUrl)
             }
 
             SiteType.LEAKGALLERY -> {
-                val detail = com.yenaly.han1meviewer.SitesHub.LeakGallery.data.remote.LeakGalleryRepo
+                val detail = com.yenaly.han1meviewer.SitesHub.LeakGallery.data.remote.LeakGalleryRepo.instance()
                     .detail(code).getOrThrow()
                 video(
                     detail.mediaUrl.takeIf { detail.hasVideo }, "",
@@ -537,7 +540,7 @@ object PlaylistDownloader {
             }
 
             SiteType.ONAIR -> {
-                val fetcher = com.yenaly.han1meviewer.SitesHub.OnAir.data.remote.OnAirStreamFetcher
+                val fetcher = com.yenaly.han1meviewer.SitesHub.OnAir.data.remote.OnAirStreamFetcher.instance()
                 val quality = com.yenaly.han1meviewer.SitesHub.OnAir.common.OnAirSitePreferences
                     .preferredQuality
                 val stream = fetcher.fetch(code, quality) ?: fetcher.fetch(code, "original")
@@ -545,7 +548,7 @@ object PlaylistDownloader {
             }
 
             SiteType.STRAWBERRY -> {
-                val fetcher = com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryStreamFetcher
+                val fetcher = com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryStreamFetcher.instance()
                 val quality = com.yenaly.han1meviewer.SitesHub.Strawberry.common.StrawberrySitePreferences
                     .preferredQuality
                 val stream = fetcher.fetch(code, quality) ?: fetcher.fetch(code, "original")
@@ -553,7 +556,7 @@ object PlaylistDownloader {
             }
 
             SiteType.FAPFOLDER -> {
-                val repo = com.yenaly.han1meviewer.SitesHub.FapFolder.data.remote.FapFolderNetworkRepo
+                val repo = com.yenaly.han1meviewer.SitesHub.FapFolder.data.remote.FapFolderNetworkRepo.instance()
                 val post = repo.getPostDetail(code)
                     .first { it !is VideoLoadingState.Loading }
                     .require(context)
@@ -581,7 +584,7 @@ object PlaylistDownloader {
             }
 
             SiteType.BUONDUA -> {
-                val repo = com.yenaly.han1meviewer.SitesHub.Buondua.data.remote.BuonduaRepo
+                val repo = com.yenaly.han1meviewer.SitesHub.Buondua.data.remote.BuonduaRepo.instance()
                 val album = repo.album(code, 1).getOrThrow()
                 val videos = repo.allVideos(code, album)
                 if (videos.isEmpty()) noVideo()
@@ -603,7 +606,7 @@ object PlaylistDownloader {
 
     private suspend fun resolveHentaiMama(context: Context, item: Item): Pair<String, String> {
         val network = com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaNetwork
-        val repo = com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaNetworkRepo
+        val repo = com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaNetworkRepo.instance()
         val settings = com.yenaly.han1meviewer.SitesHub.HentaiMama.settings.HentaiMamaVideoSettings
         val url = item.webUrl?.takeIf { it.contains("episode", ignoreCase = true) }
             ?: "${network.baseUrl.trimEnd('/')}/episodes/${item.code}/"
@@ -636,5 +639,13 @@ object PlaylistDownloader {
             ?: links.firstOrNull()
             ?: throw IOException(context.getString(R.string.pl_dl_no_video))
         return link.url to link.quality
+    }
+
+    companion object {
+        private const val TAG = "PlaylistDownloader"
+        private const val RESOLVE_TIMEOUT = 60_000L
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): PlaylistDownloader = SiteObjectsEntryPoint.get(applicationContext).playlistDownloader()
     }
 }

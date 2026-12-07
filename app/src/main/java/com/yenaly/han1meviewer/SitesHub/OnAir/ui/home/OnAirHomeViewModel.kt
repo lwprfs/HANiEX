@@ -82,7 +82,7 @@ class OnAirHomeViewModel @Inject constructor(@ApplicationContext private val app
         moreJob?.cancel()
         _isLoadingMore.value = false
         homeJob = viewModelScope.launch {
-            OnAirNetworkRepo.getHomePage(
+            OnAirNetworkRepo.instance().getHomePage(
                 page = page,
                 query = currentQuery,
                 field = currentField,
@@ -121,8 +121,8 @@ class OnAirHomeViewModel @Inject constructor(@ApplicationContext private val app
                         }
 
                         info.currentUsername?.let { name ->
-                            OnAirProfileCache.setCurrentUsername(name)
-                            val cached = OnAirProfileCache.get(name)
+                            OnAirProfileCache.instance().setCurrentUsername(name)
+                            val cached = OnAirProfileCache.instance().get(name)
                             if (cached != null) {
                                 _currentUser.value = cached
                             } else {
@@ -168,7 +168,7 @@ class OnAirHomeViewModel @Inject constructor(@ApplicationContext private val app
 
     fun refresh() {
         lastFetchAt = 0L
-        OnAirProfileCache.invalidate()
+        OnAirProfileCache.instance().invalidate()
         _currentUser.value = null
         loadHomePage(force = true)
     }
@@ -183,7 +183,7 @@ class OnAirHomeViewModel @Inject constructor(@ApplicationContext private val app
 
         moreJob = viewModelScope.launch {
             _isLoadingMore.value = true
-            OnAirNetworkRepo.getHomePagePaged(
+            OnAirNetworkRepo.instance().getHomePagePaged(
                 page = nextPage,
                 query = currentQuery,
                 field = currentField,
@@ -254,12 +254,12 @@ class OnAirHomeViewModel @Inject constructor(@ApplicationContext private val app
     }
 
     fun currentUsername(): String? =
-        _currentUser.value?.username ?: OnAirProfileCache.getCurrentUsername()
+        _currentUser.value?.username ?: OnAirProfileCache.instance().getCurrentUsername()
 
     fun refreshCurrentUser(force: Boolean = false) {
-        val name = OnAirProfileCache.getCurrentUsername() ?: return
+        val name = OnAirProfileCache.instance().getCurrentUsername() ?: return
         if (!force) {
-            val cached = OnAirProfileCache.get(name)
+            val cached = OnAirProfileCache.instance().get(name)
             if (cached != null) {
                 _currentUser.value = cached
                 return
@@ -267,12 +267,12 @@ class OnAirHomeViewModel @Inject constructor(@ApplicationContext private val app
         }
         profileJob?.cancel()
         profileJob = viewModelScope.launch {
-            OnAirNetworkRepo.getUserProfile(name).collect { state ->
+            OnAirNetworkRepo.instance().getUserProfile(name).collect { state ->
                 when (state) {
                     is VideoLoadingState.Success -> {
                         val profile = state.info
                         _currentUser.value = profile
-                        OnAirProfileCache.put(name, profile)
+                        OnAirProfileCache.instance().put(name, profile)
                     }
 
                     is VideoLoadingState.Error -> {

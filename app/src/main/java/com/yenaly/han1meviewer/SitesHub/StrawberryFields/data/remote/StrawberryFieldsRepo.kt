@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.StrawberryFields.common.StrawberryFieldsConstants
 import com.yenaly.han1meviewer.SitesHub.StrawberryFields.common.StrawberryFieldsImageHostInterceptor
 import com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.model.StrawberryFieldsDetail
@@ -12,7 +16,8 @@ import okhttp3.Request
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 
-object StrawberryFieldsRepo {
+@Singleton
+class StrawberryFieldsRepo @Inject constructor() {
 
     private val detailCache = object : LinkedHashMap<String, StrawberryFieldsDetail>(8, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, StrawberryFieldsDetail>?) =
@@ -22,7 +27,7 @@ object StrawberryFieldsRepo {
     private val covers = ConcurrentHashMap<String, String>()
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
-        val response = StrawberryFieldsNetwork.service.get(url)
+        val response = StrawberryFieldsNetwork.get().service.get(url)
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
         response.body()?.string().orEmpty()
     }
@@ -39,7 +44,7 @@ object StrawberryFieldsRepo {
                 .header("Referer", pageUrl)
                 .post(body)
                 .build()
-            StrawberryFieldsNetwork.sharedOkHttpClient.newCall(request).execute().use { resp ->
+            StrawberryFieldsNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
                 if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}")
                 resp.body.string()
             }
@@ -80,5 +85,10 @@ object StrawberryFieldsRepo {
     suspend fun detailCached(slug: String): Result<StrawberryFieldsDetail> {
         val hit = synchronized(detailCache) { detailCache[slug] }
         return if (hit != null) Result.success(hit) else detail(slug)
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): StrawberryFieldsRepo = SiteObjectsEntryPoint.get(applicationContext).strawberryFieldsRepo()
     }
 }

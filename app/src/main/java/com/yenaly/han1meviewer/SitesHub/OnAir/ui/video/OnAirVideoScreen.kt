@@ -108,7 +108,7 @@ fun OnAirVideoScreen(
     val playerState by viewModel.playerState.collectAsStateWithLifecycle()
     val showResumeBanner by viewModel.showResumeBanner.collectAsStateWithLifecycle()
     val resumePosition by viewModel.resumePosition.collectAsStateWithLifecycle()
-    val inPip = com.yenaly.han1meviewer.ui.component.player.PipSupport.inPip
+    val inPip = com.yenaly.han1meviewer.ui.component.player.PipSupport.instance().inPip
     com.yenaly.han1meviewer.ui.component.player.SitePipEffect(
         site = com.yenaly.han1meviewer.SiteType.ONAIR,
         isPlaying = playerState.playbackIntent == PlaybackIntent.Playing,
@@ -123,7 +123,7 @@ fun OnAirVideoScreen(
     DisposableEffect(playerState.isFullscreen) {
         val activity = context.findActivity()
         if (playerState.isFullscreen) {
-            activity?.requestedOrientation = PlayerOrientation.fullscreenRequest()
+            activity?.requestedOrientation = PlayerOrientation.instance().fullscreenRequest()
         }
         onDispose {
             if (playerState.isFullscreen) {
@@ -136,7 +136,7 @@ fun OnAirVideoScreen(
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_STOP) {
-                if (!com.yenaly.han1meviewer.ui.component.player.PipSupport.inPip &&
+                if (!com.yenaly.han1meviewer.ui.component.player.PipSupport.instance().inPip &&
                     viewModel.playerState.value.playbackIntent == PlaybackIntent.Playing
                 ) {
                     viewModel.pausePlayback()
@@ -433,7 +433,7 @@ fun OnAirVideoScreen(
                         downloadQuality = playerState.currentQuality,
                         resolveDownloadUrl = {
                             val quality = playerState.currentQuality.ifBlank { com.yenaly.han1meviewer.SitesHub.OnAir.common.OnAirSitePreferences.preferredQuality }
-                            com.yenaly.han1meviewer.SitesHub.OnAir.data.remote.OnAirStreamFetcher
+                            com.yenaly.han1meviewer.SitesHub.OnAir.data.remote.OnAirStreamFetcher.instance()
                                 .fetch(videoId, quality)?.url
                         },
                     )

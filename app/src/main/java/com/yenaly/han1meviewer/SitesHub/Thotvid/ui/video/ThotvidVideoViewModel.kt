@@ -68,7 +68,7 @@ class ThotvidVideoViewModel @Inject constructor() : ViewModel() {
             it.copy(url = "", quality = "", qualityOptions = emptyMap(), isReady = false, isPlaying = false)
         }
         loadJob = viewModelScope.launch {
-            ThotvidRepo.detail(code)
+            ThotvidRepo.instance().detail(code)
                 .onSuccess { detail ->
                     _detailState.value = ThotvidDetailState.Success(detail)
                     applySources(detail)

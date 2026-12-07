@@ -34,7 +34,6 @@ import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
 import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.R
-import com.yenaly.han1meviewer.logic.dao.DownloadDatabase
 import com.yenaly.han1meviewer.logic.network.interceptor.SpeedLimitInterceptor
 import com.yenaly.han1meviewer.ui.activity.MainActivity
 import com.yenaly.han1meviewer.ui.component.ConfirmDialog
@@ -43,8 +42,9 @@ import com.yenaly.han1meviewer.ui.component.TripleButtonDialog
 import com.yenaly.han1meviewer.ui.screen.settings.DownloadSettingsScreen
 import com.yenaly.han1meviewer.ui.screen.settings.DownloadSettingsUiState
 import com.yenaly.han1meviewer.util.SafFileManager
-import com.yenaly.han1meviewer.util.SafFileManager.KEY_TREE_URI
 import com.yenaly.han1meviewer.worker.HanimeDownloadManagerV2
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.viewmodel.DownloadSettingsViewModel
 
 private const val DOWNLOAD_COUNT_LIMIT = "download_count_limit"
 private const val DOWNLOAD_SPEED_LIMIT = "download_speed_limit"
@@ -65,7 +65,7 @@ fun DownloadSettingsRouteScreen(
     var showImportProgress by remember { mutableStateOf(false) }
     var importMigrated by remember { mutableIntStateOf(0) }
     var importTotal by remember { mutableIntStateOf(0) }
-    val dao = remember { DownloadDatabase.instance.hanimeDownloadDao }
+    val dao = hiltViewModel<DownloadSettingsViewModel>().hanimeDownloadDao
     val uiState = remember(refreshKey, context) { buildDownloadSettingsUiState(context) }
 
     val noDirectorySelected = stringResource(R.string.no_directory_selected)
@@ -78,7 +78,7 @@ fun DownloadSettingsRouteScreen(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK && result.data != null) {
-            SafFileManager.persistUriPermission(context, result.data)
+            SafFileManager.instance().persistUriPermission(context, result.data)
             Preferences.preferenceSp.edit { putBoolean(DOWNLOAD_USE_PRIVATE_STORAGE, false) }
             GlobalToasts.show(resources.getString(R.string.directory_saved, result.data.toString()), level = GlobalToasts.ToastLevel.SUCCESS)
             refreshKey++
@@ -121,7 +121,7 @@ fun DownloadSettingsRouteScreen(
         onImportDownloadedFiles = {
             if (!Preferences.isUsePrivateStorage &&
                 !Preferences.safDownloadPath.isNullOrBlank() &&
-                SafFileManager.checkSafPermissions(context)
+                SafFileManager.instance().checkSafPermissions(context)
             ) {
                 showImportConfirm = true
             } else {
@@ -171,7 +171,7 @@ fun DownloadSettingsRouteScreen(
             },
             onPositive = {
                 showDownloadPathDialog = false
-                openDirectoryPicker.launch(SafFileManager.buildOpenDirectoryIntent())
+                openDirectoryPicker.launch(SafFileManager.instance().buildOpenDirectoryIntent())
             },
             onDismiss = { showDownloadPathDialog = false },
         )
@@ -184,7 +184,7 @@ fun DownloadSettingsRouteScreen(
             dismissText = stringResource(R.string.cancel),
             onConfirm = {
                 showDownloadPathDialog = false
-                openDirectoryPicker.launch(SafFileManager.buildOpenDirectoryIntent())
+                openDirectoryPicker.launch(SafFileManager.instance().buildOpenDirectoryIntent())
             },
             onDismiss = { showDownloadPathDialog = false },
         )
@@ -199,7 +199,7 @@ fun DownloadSettingsRouteScreen(
         onConfirm = {
             Preferences.preferenceSp.edit {
                 putBoolean(DOWNLOAD_USE_PRIVATE_STORAGE, true)
-                remove(KEY_TREE_URI)
+                remove(SafFileManager.KEY_TREE_URI)
             }
             refreshKey++
             showRestoreDefaultConfirm = false
@@ -235,7 +235,7 @@ fun DownloadSettingsRouteScreen(
             showImportProgress = true
             importMigrated = 0
             importTotal = 0
-            SafFileManager.migratePrivateToSaf(context, dao) { migrated, total ->
+            SafFileManager.instance().migratePrivateToSaf(context, dao) { migrated, total ->
                 when (total) {
                     0 -> {
                         showImportProgress = false
@@ -301,7 +301,7 @@ fun DownloadSettingsRouteScreen(
 }
 
 private fun buildDownloadSettingsUiState(context: Context): DownloadSettingsUiState {
-    val uri = SafFileManager.getSavedUri()
+    val uri = SafFileManager.instance().getSavedUri()
     val pathSummary = if (Preferences.isUsePrivateStorage) {
         context.getExternalFilesDir(null)?.absolutePath.orEmpty()
     } else {

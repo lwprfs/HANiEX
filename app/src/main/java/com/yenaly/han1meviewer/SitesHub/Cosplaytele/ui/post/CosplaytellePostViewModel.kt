@@ -78,7 +78,7 @@ class CosplaytellePostViewModel @Inject constructor(
             it.copy(url = "", quality = "", qualityOptions = emptyMap(), isReady = false, isPlaying = false)
         }
         loadJob = viewModelScope.launch {
-            CosplayteleRepo.detail(slug)
+            CosplayteleRepo.instance().detail(slug)
                 .onSuccess { detail ->
                     _detailState.value = CosplayteleDetailState.Success(detail)
                     runCatching {
@@ -112,10 +112,10 @@ class CosplaytellePostViewModel @Inject constructor(
             _streamState.value = CosplayteleStreamState.Loading
             _playerState.update { it.copy(url = "", isReady = false) }
             val streams: List<CosplayteleStream> =
-                runCatching { CosplayteleStreamResolver.resolve(ref, detail.pageUrl) }
+                runCatching { CosplayteleStreamResolver.instance().resolve(ref, detail.pageUrl) }
                     .onFailure { Log.e(TAG, "resolve failed", it) }
                     .getOrDefault(emptyList())
-            val stream = CosplayteleStreamResolver.choose(streams, CosplayteleSettings.preferredQuality)
+            val stream = CosplayteleStreamResolver.instance().choose(streams, CosplayteleSettings.preferredQuality)
             if (stream == null) {
                 _streamState.value = CosplayteleStreamState.Failed(ref.url)
                 return@launch

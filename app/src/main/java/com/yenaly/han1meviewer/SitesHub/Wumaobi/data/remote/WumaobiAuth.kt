@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.Wumaobi.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.common.WumaobiConstants
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -12,9 +16,9 @@ data class WumaobiAuthState(
     val userName: String = "",
 )
 
-object WumaobiAuth {
+@Singleton
+class WumaobiAuth @Inject constructor() {
 
-    private const val KEY_USER_NAME = "wumaobi_user_name"
 
     private val sp get() = Preferences.preferenceSp
 
@@ -73,5 +77,12 @@ object WumaobiAuth {
         WumaobiCookieJar.clearAuth()
         saveUserName(null)
         _state.value = WumaobiAuthState()
+    }
+
+    companion object {
+        private const val KEY_USER_NAME = "wumaobi_user_name"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): WumaobiAuth = SiteObjectsEntryPoint.get(applicationContext).wumaobiAuth()
     }
 }

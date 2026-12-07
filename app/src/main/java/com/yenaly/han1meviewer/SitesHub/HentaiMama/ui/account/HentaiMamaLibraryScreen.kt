@@ -76,7 +76,7 @@ fun HentaiMamaLibraryScreen(
     onOpenPlaylist: (playlistId: String) -> Unit,
     viewModel: HentaiMamaLibraryViewModel = hiltViewModel(),
 ) {
-    val auth by HentaiMamaAuth.state.collectAsStateWithLifecycle()
+    val auth by HentaiMamaAuth.instance().state.collectAsStateWithLifecycle()
     val ui by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val launchLogin = rememberHentaiMamaLoginLauncher {

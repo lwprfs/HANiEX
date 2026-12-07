@@ -1,6 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.PerverZija.ui.history
 
 import androidx.compose.runtime.Composable
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.yenaly.han1meviewer.R
@@ -17,14 +18,15 @@ fun PerverZijaHistoryScreen(
     onNavigateToVideo: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    val entries = remember { PerverZijaHistoryRepo.get().loadAll().map { list -> list.map { it.toEntry() } } }
+    val repo = hiltViewModel<PerverZijaHistoryViewModel>().repo
+    val entries = remember { repo.loadAll().map { list -> list.map { it.toEntry() } } }
     SiteHistoryScreen(
         site = SiteType.PERVERZIJA,
         entries = entries,
         emptyHint = R.string.perverzija_no_history,
         imageLoader = { PerverZijaImageLoader.get(it) },
-        onDeleteAll = { PerverZijaHistoryRepo.get().deleteAll() },
-        onDelete = { PerverZijaHistoryRepo.get().deleteByVideoCode(it) },
+        onDeleteAll = { repo.deleteAll() },
+        onDelete = { repo.deleteByVideoCode(it) },
         onNavigateToVideo = onNavigateToVideo,
         onBack = onBack,
     )

@@ -50,7 +50,7 @@ class HentaiMamaLibraryViewModel @Inject constructor() : ViewModel() {
 
     fun loadAccount(force: Boolean = false) {
         viewModelScope.launch {
-            HentaiMamaAccountRepo.getAccount(force)
+            HentaiMamaAccountRepo.instance().getAccount(force)
                 .onSuccess { info -> _state.update { it.copy(account = info, sessionExpired = false) } }
                 .onFailure { handleFailure(it) }
         }
@@ -112,7 +112,7 @@ class HentaiMamaLibraryViewModel @Inject constructor() : ViewModel() {
                 HentaiMamaLibraryTab.SERIES -> {
                     val next = if (reset) 1 else _state.value.series.page + 1
                     _state.update { it.copy(series = it.series.copy(loading = true, error = null)) }
-                    HentaiMamaAccountRepo.getFavoriteSeries(next, sort)
+                    HentaiMamaAccountRepo.instance().getFavoriteSeries(next, sort)
                         .onSuccess { p ->
                             _state.update { it.copy(series = it.series.merged(p, reset) { c -> c.slug }) }
                         }
@@ -127,7 +127,7 @@ class HentaiMamaLibraryViewModel @Inject constructor() : ViewModel() {
                 HentaiMamaLibraryTab.EPISODES -> {
                     val next = if (reset) 1 else _state.value.episodes.page + 1
                     _state.update { it.copy(episodes = it.episodes.copy(loading = true, error = null)) }
-                    HentaiMamaAccountRepo.getFavoriteEpisodes(next, sort)
+                    HentaiMamaAccountRepo.instance().getFavoriteEpisodes(next, sort)
                         .onSuccess { p ->
                             _state.update { it.copy(episodes = it.episodes.merged(p, reset) { e -> e.url }) }
                         }
@@ -142,7 +142,7 @@ class HentaiMamaLibraryViewModel @Inject constructor() : ViewModel() {
                 HentaiMamaLibraryTab.HISTORY -> {
                     val next = if (reset) 1 else _state.value.history.page + 1
                     _state.update { it.copy(history = it.history.copy(loading = true, error = null)) }
-                    HentaiMamaAccountRepo.getHistory(next)
+                    HentaiMamaAccountRepo.instance().getHistory(next)
                         .onSuccess { p ->
                             _state.update { it.copy(history = it.history.merged(p, reset) { e -> e.url }) }
                         }
@@ -163,7 +163,7 @@ class HentaiMamaLibraryViewModel @Inject constructor() : ViewModel() {
         val postId = card.postId ?: return
         val nonce = card.nonce ?: return
         viewModelScope.launch {
-            HentaiMamaAccountRepo.toggleFavorite(postId, nonce)
+            HentaiMamaAccountRepo.instance().toggleFavorite(postId, nonce)
                 .onSuccess { nowFavorited ->
                     if (!nowFavorited) {
                         _state.update { st ->
@@ -177,7 +177,7 @@ class HentaiMamaLibraryViewModel @Inject constructor() : ViewModel() {
 
     fun clearHistory(onDone: (String) -> Unit) {
         viewModelScope.launch {
-            HentaiMamaAccountRepo.clearHistory()
+            HentaiMamaAccountRepo.instance().clearHistory()
                 .onSuccess { msg ->
                     _state.update { it.copy(history = HentaiMamaListState(loaded = true)) }
                     onDone(msg)
@@ -188,7 +188,7 @@ class HentaiMamaLibraryViewModel @Inject constructor() : ViewModel() {
 
     fun setHistoryPaused(paused: Boolean) {
         viewModelScope.launch {
-            HentaiMamaAccountRepo.setHistoryPaused(paused)
+            HentaiMamaAccountRepo.instance().setHistoryPaused(paused)
                 .onSuccess { now -> _state.update { it.copy(historyPaused = now) } }
                 .onFailure { handleFailure(it) }
         }
@@ -196,7 +196,7 @@ class HentaiMamaLibraryViewModel @Inject constructor() : ViewModel() {
 
     fun setFavoritesPublic(type: String, public: Boolean) {
         viewModelScope.launch {
-            HentaiMamaAccountRepo.setFavoritesPublic(type, public)
+            HentaiMamaAccountRepo.instance().setFavoritesPublic(type, public)
                 .onSuccess { now ->
                     _state.update { st ->
                         val acc = st.account ?: return@update st
@@ -216,7 +216,7 @@ class HentaiMamaLibraryViewModel @Inject constructor() : ViewModel() {
 
     private fun handleFailure(e: Throwable) {
         if (e is HentaiMamaNotSignedInException) {
-            HentaiMamaAuth.onSessionRejected()
+            HentaiMamaAuth.instance().onSessionRejected()
             _state.update { it.copy(sessionExpired = true) }
         } else {
             _state.update { it.copy(message = e.message) }

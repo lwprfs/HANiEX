@@ -123,7 +123,7 @@ class CoserListViewModel @Inject constructor() : ViewModel() {
                 for (term in todo) {
                     launch {
                         gate.withPermit {
-                            val cover = CoserRepo.page(
+                            val cover = CoserRepo.instance().page(
                                 CoserConstants.pageUrl(term.path), collectTerms = false,
                             ).getOrNull()?.cards?.firstOrNull { it.coverUrl.isNotBlank() }?.coverUrl
                             if (!cover.isNullOrBlank()) {
@@ -158,7 +158,7 @@ class CoserListViewModel @Inject constructor() : ViewModel() {
     }
 
     private suspend fun fetch(src: CoserSource, url: String): Result<CoserListPage> =
-        CoserRepo.page(url, collectTerms = (src as? CoserSource.Page)?.collectTerms == true)
+        CoserRepo.instance().page(url, collectTerms = (src as? CoserSource.Page)?.collectTerms == true)
 
     private companion object {
         val thumbCache = ConcurrentHashMap<String, String>()

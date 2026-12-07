@@ -135,7 +135,7 @@ fun StrawberryVideoPlayer(
     val playerConfig = com.yenaly.han1meviewer.ui.component.player.SitePlayerSettings
         .config(com.yenaly.han1meviewer.SiteType.STRAWBERRY)
     val hideChrome = com.yenaly.han1meviewer.ui.component.player.LocalPlayerCompact.current ||
-            com.yenaly.han1meviewer.ui.component.player.PipSupport.inPip
+            com.yenaly.han1meviewer.ui.component.player.PipSupport.instance().inPip
     val zoomState = remember { com.yenaly.han1meviewer.ui.component.player.PinchZoomState() }
 
     val zoomEnabled = isFullscreen && playerConfig.pinchZoom &&
@@ -156,7 +156,7 @@ fun StrawberryVideoPlayer(
     var scrubFraction by remember { mutableStateOf(0f) }
     var seekHint by remember { mutableStateOf<String?>(null) }
     var mpvUrl by remember(state.activeUrl) {
-        mutableStateOf(state.activeUrl?.takeIf { StreamFallback.shouldUseMpv(it) })
+        mutableStateOf(state.activeUrl?.takeIf { StreamFallback.instance().shouldUseMpv(it) })
     }
 
     val currentState by rememberUpdatedState(state)
@@ -197,7 +197,7 @@ fun StrawberryVideoPlayer(
                 val failingUrl = currentState.activeUrl
                 if (error.isDecoderProblem() && failingUrl != null) {
 
-                    StreamFallback.markMpv(failingUrl)
+                    StreamFallback.instance().markMpv(failingUrl)
                     player.pause()
                     mpvUrl = failingUrl
                     return
@@ -230,8 +230,8 @@ fun StrawberryVideoPlayer(
             return@LaunchedEffect
         }
 
-        val base = StrawberryNetwork.baseUrl
-        val cookieHeader = StrawberryCookieManager.cookiesRaw
+        val base = StrawberryNetwork.get().baseUrl
+        val cookieHeader = StrawberryCookieManager.instance().cookiesRaw
         val mediaHeaders = mutableMapOf(
             "Referer" to base,
             "Origin" to base.trimEnd('/'),
@@ -584,7 +584,7 @@ fun StrawberryVideoPlayer(
             com.yenaly.han1meviewer.ui.component.player.MpvInlinePlayer(
                 url = mpv,
                 modifier = Modifier.fillMaxSize(),
-                referer = StrawberryNetwork.baseUrl,
+                referer = StrawberryNetwork.get().baseUrl,
                 startPositionMs = state.position.coerceAtLeast(0L),
                 isFullscreen = isFullscreen,
                 onToggleFullscreen = onToggleFullscreen,

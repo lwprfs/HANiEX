@@ -50,5 +50,5 @@ fun HentaiMamaVideoPlayer(
     onBack = onBack,
     onSpeedSelect = onSpeedSelect,
     onQualitySelect = onQualitySelect,
-    mpvReferer = HentaiMamaNetwork.baseUrl.trimEnd('/') + "/",
+    mpvReferer = HentaiMamaNetwork.get().baseUrl.trimEnd('/') + "/",
 )

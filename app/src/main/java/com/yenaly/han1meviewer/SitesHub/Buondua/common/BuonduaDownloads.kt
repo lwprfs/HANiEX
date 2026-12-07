@@ -53,8 +53,8 @@ object BuonduaDownloads {
             context.getString(R.string.buondua_photos_download_started),
             level = GlobalToasts.ToastLevel.INFO,
         )
-        val urls = BuonduaRepo.allPhotoUrls(code, loadedUrls, totalPages, expectedCount)
-        SiteImageSaver.saveBatchInBackground(
+        val urls = BuonduaRepo.instance().allPhotoUrls(code, loadedUrls, totalPages, expectedCount)
+        SiteImageSaver.instance().saveBatchInBackground(
             context = context,
             urls = urls,
             segments = photoSegments(title),
@@ -76,7 +76,7 @@ object BuonduaDownloads {
     }
 
     suspend fun savePhoto(context: Context, title: String, url: String, index: Int): SiteImageSaver.SaveResult =
-        SiteImageSaver.saveOne(
+        SiteImageSaver.instance().saveOne(
             context = context,
             url = url,
             segments = photoSegments(title),

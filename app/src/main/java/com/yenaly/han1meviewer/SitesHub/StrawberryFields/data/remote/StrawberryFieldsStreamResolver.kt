@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.model.StrawberryFieldsStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -7,7 +11,8 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
 import java.io.IOException
 
-object StrawberryFieldsStreamResolver {
+@Singleton
+class StrawberryFieldsStreamResolver @Inject constructor() {
 
     private val M3U8_REGEX = Regex("""https?://[^"'\s<>\\]+\.m3u8[^"'\s<>\\]*""")
     private val MP4_REGEX = Regex("""https?://[^"'\s<>\\]+\.mp4[^"'\s<>\\]*""")
@@ -26,7 +31,7 @@ object StrawberryFieldsStreamResolver {
 
         val finalUrl = page?.url ?: embed
         var media = page?.let { streamtape(it.html, finalUrl) ?: doodstream(it.html, finalUrl) ?: generic(it.html) }
-        if (media == null) media = StrawberryFieldsWebSniffer.sniff(embed, pageUrl)
+        if (media == null) media = StrawberryFieldsWebSniffer.instance().sniff(embed, pageUrl)
         if (media == null) throw IOException("No playable stream in embed page")
         val origin = originOf(finalUrl)
         StrawberryFieldsStream(media, "auto", "$origin/", origin)
@@ -37,7 +42,7 @@ object StrawberryFieldsStreamResolver {
 
     private fun get(url: String, referer: String): Page {
         val request = Request.Builder().url(url).header("Referer", referer).get().build()
-        StrawberryFieldsNetwork.sharedOkHttpClient.newCall(request).execute().use { resp ->
+        StrawberryFieldsNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
             if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}")
             return Page(resp.body.string(), resp.request.url.toString())
         }
@@ -70,5 +75,10 @@ object StrawberryFieldsStreamResolver {
         val alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
         val rand = (1..10).map { alphabet.random() }.joinToString("")
         return "$base$rand?token=$token&expiry=${System.currentTimeMillis()}"
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): StrawberryFieldsStreamResolver = SiteObjectsEntryPoint.get(applicationContext).strawberryFieldsStreamResolver()
     }
 }

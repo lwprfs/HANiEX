@@ -68,11 +68,11 @@ fun RedGifsCreatorScreen(
     val context = LocalContext.current
     val imageLoader = remember { RedGifsImageLoader.get(context) }
     val scope = rememberCoroutineScope()
-    val epoch by RedGifsSession.epoch.collectAsStateWithLifecycle()
+    val epoch by RedGifsSession.instance().epoch.collectAsStateWithLifecycle()
     val loginRequired = stringResource(R.string.site_shorts_login_required)
     val actionFailed = stringResource(R.string.site_shorts_action_failed)
 
-    var user by remember(name) { mutableStateOf<RedGifsUser?>(RedGifsRepo.cachedUser(name)) }
+    var user by remember(name) { mutableStateOf<RedGifsUser?>(RedGifsRepo.instance().cachedUser(name)) }
     var following by remember(name) { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var socials by remember(name) { mutableStateOf<List<String>>(emptyList()) }
@@ -88,19 +88,19 @@ fun RedGifsCreatorScreen(
     val imagesLabel = stringResource(R.string.redgifs_tab_images)
 
     LaunchedEffect(name) {
-        RedGifsRepo.user(name).onSuccess { user = it }
-        RedGifsRepo.socials(name).onSuccess { socials = it }
-        RedGifsRepo.creatorTags(name, "gifs").onSuccess { creatorTags = it.take(40) }
-        RedGifsRepo.creatorTags(name, "images").onSuccess { imageTags = it.take(40) }
+        RedGifsRepo.instance().user(name).onSuccess { user = it }
+        RedGifsRepo.instance().socials(name).onSuccess { socials = it }
+        RedGifsRepo.instance().creatorTags(name, "gifs").onSuccess { creatorTags = it.take(40) }
+        RedGifsRepo.instance().creatorTags(name, "images").onSuccess { imageTags = it.take(40) }
     }
     LaunchedEffect(name, epoch) {
-        following = RedGifsRepo.followingNames().contains(name.lowercase())
+        following = RedGifsRepo.instance().followingNames().contains(name.lowercase())
     }
 
     LaunchedEffect(name) {
         while (true) {
             delay(1000)
-            if (!busy && RedGifsAuth.isLoggedIn) following = RedGifsRepo.isFollowingCached(name)
+            if (!busy && RedGifsAuth.instance().isLoggedIn) following = RedGifsRepo.instance().isFollowingCached(name)
         }
     }
 
@@ -116,14 +116,14 @@ fun RedGifsCreatorScreen(
         Column(Modifier.fillMaxSize().padding(padding)) {
             val u = user
             val toggleFollow: () -> Unit = {
-                if (!RedGifsAuth.isLoggedIn) {
+                if (!RedGifsAuth.instance().isLoggedIn) {
                     GlobalToasts.show(loginRequired, level = GlobalToasts.ToastLevel.ERROR)
                     onLogin()
                 } else if (!busy) {
                     busy = true
                     val want = !following
                     scope.launch {
-                        RedGifsRepo.setFollowing(name, want)
+                        RedGifsRepo.instance().setFollowing(name, want)
                             .onSuccess { following = want }
                             .onFailure {
                                 GlobalToasts.show(it.message ?: actionFailed, level = GlobalToasts.ToastLevel.ERROR)

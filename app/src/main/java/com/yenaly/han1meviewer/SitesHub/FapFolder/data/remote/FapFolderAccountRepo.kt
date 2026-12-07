@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.FapFolder.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.util.Log
 import com.yenaly.han1meviewer.SitesHub.FapFolder.common.FapFolderConstants
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.local.FapFolderSessionCache
@@ -11,17 +15,11 @@ import okhttp3.Request
 import org.json.JSONObject
 import org.jsoup.Jsoup
 
-object FapFolderAccountRepo {
+@Singleton
+class FapFolderAccountRepo @Inject constructor() {
 
-    private const val TAG = "FapFolderAccountRepo"
 
-    private const val FALLBACK_TURNSTILE_SITEKEY = "0x4AAAAAAAxBb109PHtwK69p"
 
-    const val PATH_SIGNUP = "signup"
-    const val PATH_SETTINGS = "settings"
-    const val PATH_SETTINGS_PRIVACY = "settings/privacy"
-    const val ENDPOINT_SIGNUP = "includes/ajax/core/signup.php"
-    const val ENDPOINT_SETTINGS = "includes/ajax/users/settings.php"
 
     data class Viewer(val username: String?, val avatarUrl: String?, val loggedIn: Boolean)
 
@@ -50,15 +48,12 @@ object FapFolderAccountRepo {
         data class Error(val message: String) : RegisterResult
     }
 
-    const val VISIBILITY_PUBLIC = "public"
-    const val VISIBILITY_FRIENDS = "friends"
-    const val VISIBILITY_ME = "me"
 
     private fun url(path: String) = FapFolderConstants.BASE_URL + path.trimStart('/')
 
     private fun getPage(path: String): Pair<Int, String> {
         val request = Request.Builder().url(url(path)).get().build()
-        FapFolderNetwork.sharedOkHttpClient.newCall(request).execute().use { resp ->
+        FapFolderNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
             return resp.code to resp.body.string().orEmpty()
         }
     }
@@ -77,13 +72,13 @@ object FapFolderAccountRepo {
             .header("content-type", FapFolderConstants.CONTENT_TYPE_FORM)
             .header("accept", FapFolderConstants.ACCEPT_AJAX)
             .build()
-        FapFolderNetwork.sharedOkHttpClient.newCall(request).execute().use { resp ->
+        FapFolderNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
             return resp.code to resp.body.string().orEmpty()
         }
     }
 
     private fun interpretAction(code: Int, body: String): ActionResult {
-        if (FapFolderNetwork.isChallengeResponse(body)) {
+        if (FapFolderNetwork.get().isChallengeResponse(body)) {
             return ActionResult.Error("Cloudflare challenge. Wait a moment and try again.")
         }
         val json = runCatching { JSONObject(body) }.getOrNull()
@@ -112,9 +107,9 @@ object FapFolderAccountRepo {
         if (raw.isNullOrBlank()) "" else Jsoup.parse(raw).text().trim()
 
     suspend fun fetchViewer(): Viewer = withContext(Dispatchers.IO) {
-        FapFolderSessionCache.current()?.takeIf { it.loggedIn && it.viewer.username != null }
+        FapFolderSessionCache.instance().current()?.takeIf { it.loggedIn && it.viewer.username != null }
             ?.let { return@withContext Viewer(it.viewer.username, it.viewer.avatarUrl, true) }
-        if (!FapFolderNetwork.hasAuthCookies()) return@withContext Viewer(null, null, false)
+        if (!FapFolderNetwork.get().hasAuthCookies()) return@withContext Viewer(null, null, false)
         try {
             val (code, body) = getPage(PATH_SETTINGS)
             if (code !in 200..299 || body.isBlank()) return@withContext Viewer(null, null, false)
@@ -125,14 +120,14 @@ object FapFolderAccountRepo {
             Viewer(username, session.viewer.avatarUrl, session.loggedIn || username != null)
         } catch (e: Exception) {
             Log.e(TAG, "fetchViewer failed", e)
-            Viewer(null, null, FapFolderNetwork.hasAuthCookies())
+            Viewer(null, null, FapFolderNetwork.get().hasAuthCookies())
         }
     }
 
     suspend fun fetchAccountSettings(): Result<AccountSettings> = withContext(Dispatchers.IO) {
         runCatching {
             val (code, body) = getPage(PATH_SETTINGS)
-            if (FapFolderNetwork.isChallengeResponse(body)) error("Cloudflare challenge.")
+            if (FapFolderNetwork.get().isChallengeResponse(body)) error("Cloudflare challenge.")
             if (code !in 200..299) error("HTTP $code")
             val doc = Jsoup.parse(body, url(PATH_SETTINGS))
             val form = doc.selectFirst("form[data-url*=edit=account]")
@@ -168,7 +163,7 @@ object FapFolderAccountRepo {
     suspend fun fetchPrivacy(): Result<PrivacySettings> = withContext(Dispatchers.IO) {
         runCatching {
             val (code, body) = getPage(PATH_SETTINGS_PRIVACY)
-            if (FapFolderNetwork.isChallengeResponse(body)) error("Cloudflare challenge.")
+            if (FapFolderNetwork.get().isChallengeResponse(body)) error("Cloudflare challenge.")
             if (code !in 200..299) error("HTTP $code")
             val doc = Jsoup.parse(body, url(PATH_SETTINGS_PRIVACY))
             val form = doc.selectFirst("form[data-url*=edit=privacy]")
@@ -250,7 +245,7 @@ object FapFolderAccountRepo {
             )
             Log.d(TAG, "register: code=$code bodyLen=${body.length}")
 
-            if (FapFolderNetwork.isChallengeResponse(body)) {
+            if (FapFolderNetwork.get().isChallengeResponse(body)) {
                 return@withContext RegisterResult.Error(
                     "Cloudflare challenge. Wait a moment and try again."
                 )
@@ -264,9 +259,9 @@ object FapFolderAccountRepo {
                     stripHtml(json.optString("message")).ifBlank { "Sign up failed." }
                 )
             }
-            if (FapFolderNetwork.hasAuthCookies()) {
-                FapFolderNetwork.persistCookies()
-                FapFolderSessionCache.clear()
+            if (FapFolderNetwork.get().hasAuthCookies()) {
+                FapFolderNetwork.get().persistCookies()
+                FapFolderSessionCache.instance().clear()
                 RegisterResult.LoggedIn
             } else {
                 RegisterResult.Created(
@@ -280,5 +275,21 @@ object FapFolderAccountRepo {
             Log.e(TAG, "register failed", e)
             RegisterResult.Error(e.message ?: "Could not reach FapFolder.")
         }
+    }
+
+    companion object {
+        private const val TAG = "FapFolderAccountRepo"
+        private const val FALLBACK_TURNSTILE_SITEKEY = "0x4AAAAAAAxBb109PHtwK69p"
+        const val PATH_SIGNUP = "signup"
+        const val PATH_SETTINGS = "settings"
+        const val PATH_SETTINGS_PRIVACY = "settings/privacy"
+        const val ENDPOINT_SIGNUP = "includes/ajax/core/signup.php"
+        const val ENDPOINT_SETTINGS = "includes/ajax/users/settings.php"
+        const val VISIBILITY_PUBLIC = "public"
+        const val VISIBILITY_FRIENDS = "friends"
+        const val VISIBILITY_ME = "me"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): FapFolderAccountRepo = SiteObjectsEntryPoint.get(applicationContext).fapFolderAccountRepo()
     }
 }

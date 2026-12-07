@@ -56,8 +56,8 @@ fun LeakGalleryAccountScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val imageLoader = remember { LeakGalleryImageLoader.get(context) }
-    val epoch by LeakGallerySession.epoch.collectAsStateWithLifecycle()
-    val loggedIn = remember(epoch) { LeakGalleryAuth.isLoggedIn }
+    val epoch by LeakGallerySession.instance().epoch.collectAsStateWithLifecycle()
+    val loggedIn = remember(epoch) { LeakGalleryAuth.instance().isLoggedIn }
 
     var me by remember { mutableStateOf<LeakGalleryMe?>(null) }
     var premium by remember { mutableStateOf<LeakGalleryPremium?>(null) }
@@ -70,10 +70,10 @@ fun LeakGalleryAccountScreen(
         unread = 0
         stats = emptyList()
         if (!loggedIn) return@LaunchedEffect
-        LeakGalleryRepo.me().onSuccess { me = it }
-        LeakGalleryRepo.premium().onSuccess { premium = it }
-        LeakGalleryRepo.unreadNotifications().onSuccess { unread = it }
-        LeakGalleryRepo.statistics().onSuccess { stats = it }
+        LeakGalleryRepo.instance().me().onSuccess { me = it }
+        LeakGalleryRepo.instance().premium().onSuccess { premium = it }
+        LeakGalleryRepo.instance().unreadNotifications().onSuccess { unread = it }
+        LeakGalleryRepo.instance().statistics().onSuccess { stats = it }
     }
 
     Scaffold(
@@ -89,7 +89,7 @@ fun LeakGalleryAccountScreen(
             LoginLockedContent(onSignIn = onLogin, modifier = Modifier.padding(padding))
             return@Scaffold
         }
-        val name = me?.username ?: LeakGalleryAuth.username.orEmpty()
+        val name = me?.username ?: LeakGalleryAuth.instance().username.orEmpty()
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()),
         ) {
@@ -99,14 +99,14 @@ fun LeakGalleryAccountScreen(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 SiteAvatar(
-                    url = me?.avatarUrl?.ifBlank { null } ?: LeakGalleryAuth.avatarUrl,
+                    url = me?.avatarUrl?.ifBlank { null } ?: LeakGalleryAuth.instance().avatarUrl,
                     name = name.ifBlank { "?" },
                     size = 64.dp,
                     imageLoader = imageLoader,
                 )
                 Column {
                     Text(name, style = MaterialTheme.typography.titleLarge)
-                    (me?.email ?: LeakGalleryAuth.email)?.takeIf { it.isNotBlank() }?.let {
+                    (me?.email ?: LeakGalleryAuth.instance().email)?.takeIf { it.isNotBlank() }?.let {
                         Text(
                             it,
                             style = MaterialTheme.typography.bodySmall,
@@ -180,7 +180,7 @@ fun LeakGalleryAccountScreen(
                 },
             )
             OutlinedButton(
-                onClick = { scope.launch { LeakGalleryRepo.logout() } },
+                onClick = { scope.launch { LeakGalleryRepo.instance().logout() } },
                 modifier = Modifier.padding(16.dp),
             ) { Text(stringResource(R.string.leakgallery_sign_out)) }
         }

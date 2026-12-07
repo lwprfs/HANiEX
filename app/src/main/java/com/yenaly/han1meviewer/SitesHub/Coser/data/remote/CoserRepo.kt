@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.Coser.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.Coser.common.CoserConstants
 import com.yenaly.han1meviewer.SitesHub.Coser.data.model.CoserDetail
 import com.yenaly.han1meviewer.SitesHub.Coser.data.model.CoserListPage
@@ -8,7 +12,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
 
-object CoserRepo {
+@Singleton
+class CoserRepo @Inject constructor() {
 
     private val detailCache = object : LinkedHashMap<String, CoserDetail>(8, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, CoserDetail>?) = size > 12
@@ -39,5 +44,10 @@ object CoserRepo {
     suspend fun detailCached(slug: String): Result<CoserDetail> {
         val hit = synchronized(detailCache) { detailCache[slug] }
         return if (hit != null) Result.success(hit) else detail(slug)
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): CoserRepo = SiteObjectsEntryPoint.get(applicationContext).coserRepo()
     }
 }

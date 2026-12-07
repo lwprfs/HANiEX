@@ -1,5 +1,10 @@
 package com.yenaly.han1meviewer.ui.component.player
 
+
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.app.Activity
 import android.app.AppOpsManager
 import android.app.PictureInPictureParams
@@ -50,7 +55,8 @@ import kotlin.math.roundToInt
 
 val LocalPlayerCompact = compositionLocalOf { false }
 
-object PipSupport {
+@Singleton
+class PipSupport @Inject constructor() {
 
     var inPip by mutableStateOf(false)
         private set
@@ -138,6 +144,11 @@ object PipSupport {
             )
         )
     }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): PipSupport = SiteObjectsEntryPoint.get(applicationContext).pipSupport()
+    }
 }
 
 private fun Context.findMainActivity(): MainActivity? {
@@ -158,7 +169,7 @@ fun SitePipEffect(
     val context = LocalContext.current
     val activity = remember(context) { context.findMainActivity() }
     val config = SitePlayerSettings.config(site)
-    val enabled = config.autoPip && PipSupport.isSupported(context)
+    val enabled = config.autoPip && PipSupport.instance().isSupported(context)
 
     val currentEnabled by rememberUpdatedState(enabled)
     val currentPlaying by rememberUpdatedState(isPlaying)
@@ -169,10 +180,10 @@ fun SitePipEffect(
             override fun showCommentBadge(count: Int) = Unit
 
             override fun shouldEnterPip(): Boolean =
-                currentEnabled && currentPlaying && PipSupport.isPermissionGranted(context)
+                currentEnabled && currentPlaying && PipSupport.instance().isPermissionGranted(context)
 
             override fun enterPipMode() {
-                if (activity != null) PipSupport.enter(activity, currentAspect)
+                if (activity != null) PipSupport.instance().enter(activity, currentAspect)
             }
 
             override fun onPipModeChanged(isInPip: Boolean) = Unit
@@ -204,9 +215,9 @@ fun SitePipEffect(
         ) {
             runCatching {
                 activity.setPictureInPictureParams(
-                    PipSupport.buildParams(
+                    PipSupport.instance().buildParams(
                         aspectRatio,
-                        autoEnter = autoEnter && PipSupport.isPermissionGranted(activity),
+                        autoEnter = autoEnter && PipSupport.instance().isPermissionGranted(activity),
                     )
                 )
             }
@@ -309,7 +320,7 @@ fun rememberPipEnableHandler(setEnabled: (Boolean) -> Unit): (Boolean) -> Unit {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME && waitingForPermission) {
                 waitingForPermission = false
-                if (PipSupport.isPermissionGranted(context)) {
+                if (PipSupport.instance().isPermissionGranted(context)) {
                     currentSetEnabled(true)
                 } else {
                     currentSetEnabled(false)
@@ -327,8 +338,8 @@ fun rememberPipEnableHandler(setEnabled: (Boolean) -> Unit): (Boolean) -> Unit {
     return { enable ->
         when {
             !enable -> currentSetEnabled(false)
-            !PipSupport.isSupported(context) -> currentSetEnabled(false)
-            PipSupport.isPermissionGranted(context) -> currentSetEnabled(true)
+            !PipSupport.instance().isSupported(context) -> currentSetEnabled(false)
+            PipSupport.instance().isPermissionGranted(context) -> currentSetEnabled(true)
             else -> {
                 currentSetEnabled(false)
                 GlobalToasts.show(
@@ -336,7 +347,7 @@ fun rememberPipEnableHandler(setEnabled: (Boolean) -> Unit): (Boolean) -> Unit {
                     level = GlobalToasts.ToastLevel.WARNING,
                 )
                 waitingForPermission = true
-                PipSupport.openPermissionSettings(context)
+                PipSupport.instance().openPermissionSettings(context)
             }
         }
     }

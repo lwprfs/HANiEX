@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.MissAV.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.model.MissAvActress
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.model.MissAvActressProfile
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.model.MissAvTweetsPage
@@ -21,9 +25,10 @@ import org.json.JSONObject
 import retrofit2.Response
 import okhttp3.ResponseBody
 
-object MissAvAccountRepo {
+@Singleton
+class MissAvAccountRepo @Inject constructor() {
 
-    private val service get() = MissAvNetwork.missAvService
+    private val service get() = MissAvNetwork.get().missAvService
     private fun base() = Preferences.missAvBaseUrl.trimEnd('/')
     private fun host() = base().toHttpUrl().host
     private fun xsrf() = MissAvCookieJar.xsrfToken(host())
@@ -39,7 +44,7 @@ object MissAvAccountRepo {
     private fun Response<ResponseBody>.checked(requireAuth: Boolean = false): String {
         val text = (if (isSuccessful) body() else errorBody())?.string().orEmpty()
         if (code() == 401 || code() == 419) {
-            if (requireAuth) MissAvAuth.onSessionExpired()
+            if (requireAuth) MissAvAuth.instance().onSessionExpired()
             throw MissAvAuthException("Please log in again")
         }
         if (!isSuccessful) throw MissAvAuthException("Request failed (${code()})")
@@ -99,7 +104,7 @@ object MissAvAccountRepo {
 
     private suspend fun viewState(kind: String, id: String): MissAvSavedState = withContext(Dispatchers.IO) {
         val text = service.getJson("${base()}/api/$kind/$id/view", xsrf = xsrf()).checked()
-        MissAvAccountParser.parseViewState(text).also { MissAvAuth.onServerUserSeen(it.loggedIn) }
+        MissAvAccountParser.parseViewState(text).also { MissAvAuth.instance().onServerUserSeen(it.loggedIn) }
     }
 
     suspend fun itemState(itemKey: String) = viewState("items", itemKey)
@@ -152,5 +157,10 @@ object MissAvAccountRepo {
         val r = service.postForm(spec.action, fields)
         r.checked(true)
         MissAvAccountParser.parsePlaylists(service.getPageUrl(url("/en/playlists")).checked(true))
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): MissAvAccountRepo = SiteObjectsEntryPoint.get(applicationContext).missAvAccountRepo()
     }
 }

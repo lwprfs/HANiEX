@@ -78,7 +78,7 @@ class CosplayboobsPostViewModel @Inject constructor(
             it.copy(url = "", quality = "", qualityOptions = emptyMap(), isReady = false, isPlaying = false)
         }
         loadJob = viewModelScope.launch {
-            CosplayboobsRepo.detail(slug)
+            CosplayboobsRepo.instance().detail(slug)
                 .onSuccess { detail ->
                     _detailState.value = CosplayboobsDetailState.Success(detail)
                     runCatching {
@@ -112,10 +112,10 @@ class CosplayboobsPostViewModel @Inject constructor(
             _streamState.value = CosplayboobsStreamState.Loading
             _playerState.update { it.copy(url = "", isReady = false) }
             val streams: List<CosplayboobsStream> =
-                runCatching { CosplayboobsStreamResolver.resolve(ref, detail.pageUrl) }
+                runCatching { CosplayboobsStreamResolver.instance().resolve(ref, detail.pageUrl) }
                     .onFailure { Log.e(TAG, "resolve failed", it) }
                     .getOrDefault(emptyList())
-            val stream = CosplayboobsStreamResolver.choose(streams, CosplayboobsSettings.preferredQuality)
+            val stream = CosplayboobsStreamResolver.instance().choose(streams, CosplayboobsSettings.preferredQuality)
             if (stream == null) {
                 _streamState.value = CosplayboobsStreamState.Failed(ref.url)
                 return@launch

@@ -41,12 +41,12 @@ internal object RedGifsShortsSource : SiteShortsSource {
     override val site: SiteType = SiteType.REDGIFS
 
     override val streamClient: OkHttpClient?
-        get() = RedGifsNetwork.streamClient
+        get() = RedGifsNetwork.get().streamClient
 
     override fun imageLoader(context: Context): ImageLoader? = RedGifsImageLoader.get(context)
 
     override val isLoggedIn: Boolean
-        get() = RedGifsAuth.isLoggedIn
+        get() = RedGifsAuth.instance().isLoggedIn
 
     override val supportsRating: Boolean = true
 
@@ -54,12 +54,12 @@ internal object RedGifsShortsSource : SiteShortsSource {
 
     override suspend fun loadMetas(shorts: List<SiteShort>): Result<Map<String, SiteShortMeta>> =
         runCatching {
-            val liked = RedGifsRepo.likedIds()
-            val follows = RedGifsRepo.followingNames()
+            val liked = RedGifsRepo.instance().likedIds()
+            val follows = RedGifsRepo.instance().followingNames()
             shorts.mapNotNull { s ->
-                val gif = RedGifsRepo.cachedGif(s.id) ?: RedGifsRepo.gif(s.id).getOrNull()
+                val gif = RedGifsRepo.instance().cachedGif(s.id) ?: RedGifsRepo.instance().gif(s.id).getOrNull()
                 ?: return@mapNotNull null
-                val user = RedGifsRepo.cachedUser(gif.userName)
+                val user = RedGifsRepo.instance().cachedUser(gif.userName)
                 val owner = gif.userName.takeIf { it.isNotBlank() }?.let { name ->
                     SiteShortOwner(
                         name = name,
@@ -83,19 +83,19 @@ internal object RedGifsShortsSource : SiteShortsSource {
     override val supportsDownload: Boolean = true
 
     override suspend fun downloadShort(context: Context, short: SiteShort, creator: String?): Result<Unit> =
-        com.yenaly.han1meviewer.util.SiteImageSaver.saveGif(
+        com.yenaly.han1meviewer.util.SiteImageSaver.instance().saveGif(
             context = context,
             site = SiteType.REDGIFS,
             url = short.videoUrl,
-            creator = creator ?: RedGifsRepo.cachedGif(short.id)?.userName,
+            creator = creator ?: RedGifsRepo.instance().cachedGif(short.id)?.userName,
             baseName = short.id,
             title = short.title,
             coverUrl = short.coverUrl,
             pageUrl = short.pageUrl.ifBlank { null },
             views = short.views,
             durationSeconds = short.durationSeconds,
-            tags = RedGifsRepo.cachedGif(short.id)?.tags.orEmpty().take(12),
-            client = RedGifsNetwork.streamClient,
+            tags = RedGifsRepo.instance().cachedGif(short.id)?.tags.orEmpty().take(12),
+            client = RedGifsNetwork.get().streamClient,
             headers = mapOf(
                 "Referer" to com.yenaly.han1meviewer.SitesHub.RedGifs.common.RedGifsConstants.REFERER,
                 "Origin" to com.yenaly.han1meviewer.SitesHub.RedGifs.common.RedGifsConstants.ORIGIN,
@@ -105,12 +105,12 @@ internal object RedGifsShortsSource : SiteShortsSource {
     override suspend fun rate(short: SiteShort, like: Boolean): Result<Unit> {
         if (!isLoggedIn) return Result.failure(Exception(SiteShortsSource.LOGIN_REQUIRED))
         if (!like) return SiteShortsSource.unsupported()
-        return RedGifsRepo.like(short.id)
+        return RedGifsRepo.instance().like(short.id)
     }
 
     override suspend fun undoRate(short: SiteShort): Result<Unit> {
         if (!isLoggedIn) return Result.failure(Exception(SiteShortsSource.LOGIN_REQUIRED))
-        return RedGifsRepo.unlike(short.id)
+        return RedGifsRepo.instance().unlike(short.id)
     }
 
     override suspend fun setOwnerFollowed(
@@ -119,7 +119,7 @@ internal object RedGifsShortsSource : SiteShortsSource {
         follow: Boolean,
     ): Result<Unit> {
         if (!isLoggedIn) return Result.failure(Exception(SiteShortsSource.LOGIN_REQUIRED))
-        return RedGifsRepo.setFollowing(owner.name, follow)
+        return RedGifsRepo.instance().setFollowing(owner.name, follow)
     }
 }
 

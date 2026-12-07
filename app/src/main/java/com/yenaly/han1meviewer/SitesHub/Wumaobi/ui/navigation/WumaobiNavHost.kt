@@ -147,7 +147,7 @@ fun WumaobiNavHost(
         }
 
         screen<WumaobiFavoritesRoute> {
-            val auth by WumaobiAuth.state.collectAsStateWithLifecycle()
+            val auth by WumaobiAuth.instance().state.collectAsStateWithLifecycle()
             LoginGate(
                 loggedIn = auth.loggedIn,
                 title = stringResource(R.string.wumaobi_favorites),
@@ -163,7 +163,7 @@ fun WumaobiNavHost(
 
         screen<WumaobiFavFolderRoute> {
             val route = it
-            val auth by WumaobiAuth.state.collectAsStateWithLifecycle()
+            val auth by WumaobiAuth.instance().state.collectAsStateWithLifecycle()
             LoginGate(
                 loggedIn = auth.loggedIn,
                 title = route.name,

@@ -78,7 +78,7 @@ class CoserPhotosViewModel @Inject constructor() : ViewModel() {
         job?.cancel()
         _state.value = CoserDetailState.Loading
         job = viewModelScope.launch {
-            val result = if (force) CoserRepo.detail(slug) else CoserRepo.detailCached(slug)
+            val result = if (force) CoserRepo.instance().detail(slug) else CoserRepo.instance().detailCached(slug)
             result
                 .onSuccess { _state.value = CoserDetailState.Success(it) }
                 .onFailure { _state.value = CoserDetailState.Error(it.message ?: it.javaClass.simpleName) }
@@ -111,7 +111,7 @@ fun CoserPhotosScreen(
         imageGate {
             savingAll = true
             scope.launch {
-                val result = SiteImageSaver.saveBatch(
+                val result = SiteImageSaver.instance().saveBatch(
                     context = context,
                     urls = info.photos,
                     segments = listOf("Coser", coserSafeName(info.title)),

@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.common.CosplayteleConstants
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.model.CosplayteleCard
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.model.CosplayteleDetail
@@ -13,7 +17,8 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Request
 import java.io.IOException
 
-object CosplayteleRepo {
+@Singleton
+class CosplayteleRepo @Inject constructor() {
 
     private val detailCache = object : LinkedHashMap<String, CosplayteleDetail>(8, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, CosplayteleDetail>?) = size > 12
@@ -89,5 +94,10 @@ object CosplayteleRepo {
                 CosplayteleParser.parseAjaxSearch(resp.body.string())
             }
         }
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): CosplayteleRepo = SiteObjectsEntryPoint.get(applicationContext).cosplayteleRepo()
     }
 }

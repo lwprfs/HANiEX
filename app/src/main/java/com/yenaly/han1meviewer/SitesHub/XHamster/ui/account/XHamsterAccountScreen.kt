@@ -50,7 +50,7 @@ fun XHamsterAccountScreen(
     onOpenSettings: () -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
-    var user by remember { mutableStateOf(XHamsterAuth.cachedUser()) }
+    var user by remember { mutableStateOf(XHamsterAuth.instance().cachedUser()) }
     var username by rememberSaveable { mutableStateOf("") }
 
     var password by remember { mutableStateOf("") }
@@ -58,13 +58,13 @@ fun XHamsterAccountScreen(
     var error by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
-        if (user != null) user = XHamsterAuth.refresh()
+        if (user != null) user = XHamsterAuth.instance().refresh()
     }
 
     var playlists by remember { mutableStateOf<List<XHamsterLink>>(emptyList()) }
     LaunchedEffect(user?.id) {
         playlists = if (user != null) {
-            XHamsterRepo.playlists().getOrDefault(emptyList())
+            XHamsterRepo.instance().playlists().getOrDefault(emptyList())
         } else emptyList()
     }
 
@@ -75,7 +75,7 @@ fun XHamsterAccountScreen(
         busy = true
         error = null
         scope.launch {
-            XHamsterAuth.login(username.trim(), password)
+            XHamsterAuth.instance().login(username.trim(), password)
                 .onSuccess {
                     user = it
                     password = ""
@@ -135,7 +135,7 @@ fun XHamsterAccountScreen(
                 OutlinedButton(
                     onClick = {
                         scope.launch {
-                            XHamsterAuth.logout()
+                            XHamsterAuth.instance().logout()
                             user = null
                         }
                     },

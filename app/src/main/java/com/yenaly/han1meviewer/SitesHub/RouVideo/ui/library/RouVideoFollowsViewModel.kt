@@ -50,7 +50,7 @@ class RouVideoFollowsViewModel @Inject constructor() : ViewModel() {
         job?.cancel()
         _state.value = RouVideoFollowsUiState(onlyNew = onlyNew, isLoading = true)
         job = viewModelScope.launch {
-            RouVideoAccountRepo.follows(onlyNew, 1)
+            RouVideoAccountRepo.instance().follows(onlyNew, 1)
                 .onSuccess { result ->
                     _state.value = RouVideoFollowsUiState(
                         rows = result.rows.distinctBy { it.seriesId },
@@ -62,7 +62,7 @@ class RouVideoFollowsViewModel @Inject constructor() : ViewModel() {
                 }
                 .onFailure { e ->
                     val signedOut = e is RouVideoNotSignedInException
-                    if (signedOut) RouVideoAuth.onSessionRejected()
+                    if (signedOut) RouVideoAuth.instance().onSessionRejected()
                     _state.value = RouVideoFollowsUiState(
                         onlyNew = onlyNew,
                         error = e.message ?: e.javaClass.simpleName,
@@ -80,7 +80,7 @@ class RouVideoFollowsViewModel @Inject constructor() : ViewModel() {
         _state.update { it.copy(isLoadingMore = true) }
         job = viewModelScope.launch {
             val next = page + 1
-            RouVideoAccountRepo.follows(current.onlyNew, next)
+            RouVideoAccountRepo.instance().follows(current.onlyNew, next)
                 .onSuccess { result ->
                     page = next
                     _state.update { old ->
@@ -99,7 +99,7 @@ class RouVideoFollowsViewModel @Inject constructor() : ViewModel() {
         val before = _state.value
         _state.update { it.copy(rows = it.rows.filterNot { r -> r.seriesId == row.seriesId }) }
         viewModelScope.launch {
-            RouVideoAccountRepo.setFollow(row.seriesId, followed = false)
+            RouVideoAccountRepo.instance().setFollow(row.seriesId, followed = false)
                 .onSuccess {
                     _state.update {
                         it.copy(message = applicationContext.getString(R.string.rouvideo_unfollowed))
@@ -123,7 +123,7 @@ class RouVideoFollowsViewModel @Inject constructor() : ViewModel() {
             )
         }
         viewModelScope.launch {
-            RouVideoAccountRepo.markSeen(row.seriesId).onFailure {
+            RouVideoAccountRepo.instance().markSeen(row.seriesId).onFailure {
                 _state.value = before.copy(
                     message = applicationContext.getString(R.string.rouvideo_action_failed)
                 )
@@ -137,7 +137,7 @@ class RouVideoFollowsViewModel @Inject constructor() : ViewModel() {
             it.copy(rows = it.rows.map { r -> r.copy(unseen = 0) }, newCount = 0)
         }
         viewModelScope.launch {
-            RouVideoAccountRepo.markSeen(null)
+            RouVideoAccountRepo.instance().markSeen(null)
                 .onSuccess {
                     _state.update {
                         it.copy(message = applicationContext.getString(R.string.rouvideo_all_seen))

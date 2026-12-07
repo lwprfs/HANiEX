@@ -69,7 +69,7 @@ class FapFolderFollowedCommunitiesViewModel @Inject constructor(
             )
         }
 
-        val cachedUsername = FapFolderSessionCache.viewerUsername()
+        val cachedUsername = FapFolderSessionCache.instance().viewerUsername()
         if (cachedUsername.isNullOrBlank()) {
             _uiState.update {
                 it.copy(
@@ -82,7 +82,7 @@ class FapFolderFollowedCommunitiesViewModel @Inject constructor(
         }
 
         headerJob = viewModelScope.launch {
-            FapFolderNetworkRepo.getFollowedCommunitiesFirstPage(cachedUsername)
+            FapFolderNetworkRepo.instance().getFollowedCommunitiesFirstPage(cachedUsername)
                 .collect { state ->
                     when (state) {
                         is VideoLoadingState.Loading -> Unit
@@ -148,7 +148,7 @@ class FapFolderFollowedCommunitiesViewModel @Inject constructor(
         moreJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoadingMore = true, errorMessage = null) }
 
-            FapFolderNetworkRepo.loadMoreFollowedCommunities(uid, state.currentOffset)
+            FapFolderNetworkRepo.instance().loadMoreFollowedCommunities(uid, state.currentOffset)
                 .collect { page ->
                     when (page) {
                         is PageLoadingState.Loading -> Unit

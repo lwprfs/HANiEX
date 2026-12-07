@@ -26,7 +26,7 @@ open class CloudflareChallengeInterceptor(
         val host = request.url.host
         if (!isTargetHost(host)) return response
         if (!isChallenge(response)) return response
-        if (OfflinePlaybackGuard.active) return response
+        if (OfflinePlaybackGuard.instance().active) return response
 
         Log.w(tag, "Cloudflare challenge detected for ${request.url.host}")
         response.close()

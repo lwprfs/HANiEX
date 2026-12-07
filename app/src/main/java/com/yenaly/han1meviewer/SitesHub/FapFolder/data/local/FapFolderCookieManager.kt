@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.FapFolder.data.local
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.util.Log
 import androidx.core.content.edit
 import com.yenaly.han1meviewer.Preferences
@@ -28,11 +32,10 @@ enum class FapFolderCookieFormat {
     UNKNOWN,
 }
 
-object FapFolderCookieManager {
+@Singleton
+class FapFolderCookieManager @Inject constructor() {
 
-    private const val TAG = "FapFolderCookieManager"
 
-    private const val PREF_FAPFOLDER_COOKIES = "fapfolder_cookies_raw"
 
     private val requiredCookieNames = setOf("PHPSESSID", "c_user", "xs")
 
@@ -58,13 +61,13 @@ object FapFolderCookieManager {
 
     fun saveCookies(raw: String) {
         val jar = FapFolderCookieJar()
-        val parsed = parseToCookies(raw, FapFolderNetwork.baseUrl)
+        val parsed = parseToCookies(raw, FapFolderNetwork.get().baseUrl)
         if (parsed.isNotEmpty()) {
             jar.seed(parsed)
         }
         jar.persistToPreferences()
         _cookiesFlow.value = cookiesRaw
-        FapFolderNetwork.rebuildNetwork()
+        FapFolderNetwork.get().rebuildNetwork()
         Log.d(
             TAG,
             "saveCookies: ${raw.length} chars, parsed=${parsed.size} " +
@@ -74,7 +77,7 @@ object FapFolderCookieManager {
 
     fun persistOnly(raw: String) {
         val jar = FapFolderCookieJar()
-        val parsed = parseToCookies(raw, FapFolderNetwork.baseUrl)
+        val parsed = parseToCookies(raw, FapFolderNetwork.get().baseUrl)
         if (parsed.isNotEmpty()) {
             jar.seed(parsed)
         }
@@ -83,7 +86,7 @@ object FapFolderCookieManager {
     }
 
     fun replaceWithJarSnapshot() {
-        val snapshot = FapFolderNetwork.snapshotCookies()
+        val snapshot = FapFolderNetwork.get().snapshotCookies()
         if (snapshot.isBlank()) {
             Log.w(TAG, "replaceWithJarSnapshot: jar is empty, skipping")
             return
@@ -92,13 +95,13 @@ object FapFolderCookieManager {
     }
 
     fun clearCookies() {
-        FapFolderSecurePrefs.instance.edit { remove(PREF_FAPFOLDER_COOKIES) }
+        FapFolderSecurePrefs.instance().instance.edit { remove(PREF_FAPFOLDER_COOKIES) }
         Preferences.preferenceSp.edit { remove(PREF_FAPFOLDER_COOKIES) }
         FapFolderCookieJar().clearCookies()
         FapFolderCookieJar().clearPersistedPreferences()
-        FapFolderNetwork.clearCookies()
+        FapFolderNetwork.get().clearCookies()
 
-        FapFolderCredentialStore.clear()
+        FapFolderCredentialStore.instance().clear()
         _cookiesFlow.value = ""
         Log.d(TAG, "clearCookies")
     }
@@ -119,7 +122,7 @@ object FapFolderCookieManager {
             return FapFolderCookieValidationResult(false, 0, "No cookies provided")
         }
         val now = System.currentTimeMillis()
-        val usable = parseToCookies(raw, FapFolderNetwork.baseUrl)
+        val usable = parseToCookies(raw, FapFolderNetwork.get().baseUrl)
             .filter { it.name in recognizedCookieNames }
             .filter { it.value.isNotBlank() && !it.value.equals("deleted", ignoreCase = true) }
             .filter { it.expiresAt > now }
@@ -276,5 +279,13 @@ object FapFolderCookieManager {
                 .onFailure { Log.w(TAG, "parseRawCookieString skip $name: ${it.message}") }
         }
         return result
+    }
+
+    companion object {
+        private const val TAG = "FapFolderCookieManager"
+        private const val PREF_FAPFOLDER_COOKIES = "fapfolder_cookies_raw"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): FapFolderCookieManager = SiteObjectsEntryPoint.get(applicationContext).fapFolderCookieManager()
     }
 }

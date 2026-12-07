@@ -1,11 +1,15 @@
 package com.yenaly.han1meviewer.SitesHub.OnAir.data.local
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.OnAir.data.model.OnAirUserProfile
 import java.util.concurrent.ConcurrentHashMap
 
-object OnAirProfileCache {
+@Singleton
+class OnAirProfileCache @Inject constructor() {
 
-    private const val DEFAULT_TTL_MS = 5 * 60 * 1000L
 
     data class Entry(val profile: OnAirUserProfile, val fetchedAt: Long)
 
@@ -54,5 +58,12 @@ object OnAirProfileCache {
     fun clearAll() {
         cache.clear()
         currentUsername = null
+    }
+
+    companion object {
+        private const val DEFAULT_TTL_MS = 5 * 60 * 1000L
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): OnAirProfileCache = SiteObjectsEntryPoint.get(applicationContext).onAirProfileCache()
     }
 }

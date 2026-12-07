@@ -9,8 +9,6 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.yenaly.han1meviewer.logic.entity.HanimeAdvancedSearchHistoryEntity
 import com.yenaly.han1meviewer.logic.entity.SearchHistoryEntity
 import com.yenaly.han1meviewer.logic.entity.WatchHistoryEntity
-import com.yenaly.han1meviewer.di.DatabaseEntryPoint
-import com.yenaly.han1meviewer.util.applicationContext
 
 @Database(
     entities = [SearchHistoryEntity::class,
@@ -25,11 +23,6 @@ abstract class HistoryDatabase : RoomDatabase() {
     abstract val watchHistory: WatchHistoryDao
 
     abstract val hanimeAdvancedSearchHistory: HanimeAdvancedSearchHistoryDao
-
-    companion object {
-        val instance: HistoryDatabase
-            get() = DatabaseEntryPoint.get(applicationContext).historyDatabase()
-    }
 
     object Migration1To2 : Migration(1, 2) {
         override fun migrate(db: SupportSQLiteDatabase) {

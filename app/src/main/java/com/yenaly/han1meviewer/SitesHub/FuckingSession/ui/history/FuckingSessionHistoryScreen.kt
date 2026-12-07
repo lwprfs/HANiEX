@@ -1,6 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.FuckingSession.ui.history
 
 import androidx.compose.runtime.Composable
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.yenaly.han1meviewer.R
@@ -17,14 +18,15 @@ fun FuckingSessionHistoryScreen(
     onNavigateToVideo: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    val entries = remember { FuckingSessionHistoryRepo.get().loadAll().map { list -> list.map { it.toEntry() } } }
+    val repo = hiltViewModel<FuckingSessionHistoryViewModel>().repo
+    val entries = remember { repo.loadAll().map { list -> list.map { it.toEntry() } } }
     SiteHistoryScreen(
         site = SiteType.FUCKINGSESSION,
         entries = entries,
         emptyHint = R.string.fuckingsession_no_history,
         imageLoader = { FuckingSessionImageLoader.get(it) },
-        onDeleteAll = { FuckingSessionHistoryRepo.get().deleteAll() },
-        onDelete = { FuckingSessionHistoryRepo.get().deleteByVideoCode(it) },
+        onDeleteAll = { repo.deleteAll() },
+        onDelete = { repo.deleteByVideoCode(it) },
         onNavigateToVideo = onNavigateToVideo,
         onBack = onBack,
     )

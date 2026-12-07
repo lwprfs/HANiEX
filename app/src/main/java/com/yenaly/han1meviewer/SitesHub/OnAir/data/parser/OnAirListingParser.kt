@@ -142,7 +142,7 @@ object OnAirListingParser {
                 views = parseViews(viewsRaw)
             }
         }
-        OnAirThumbCache.put(videoId, thumbUrl)
+        OnAirThumbCache.instance().put(videoId, thumbUrl)
         return OnAirVideoCard(
             videoId = videoId,
             title = title,

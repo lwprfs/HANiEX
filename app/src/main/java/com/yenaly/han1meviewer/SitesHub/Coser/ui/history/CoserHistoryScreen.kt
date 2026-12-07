@@ -1,6 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Coser.ui.history
 
 import androidx.compose.runtime.Composable
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.yenaly.han1meviewer.SitesHub.Coser.common.CoserImageLoader
@@ -17,14 +18,15 @@ fun CoserHistoryScreen(
     onNavigateToPost: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    val entries = remember { CoserHistoryRepo.get().loadAll().map { list -> list.map { it.toEntry() } } }
+    val repo = hiltViewModel<CoserHistoryViewModel>().repo
+    val entries = remember { repo.loadAll().map { list -> list.map { it.toEntry() } } }
     SiteHistoryScreen(
         site = SiteType.COSER,
         entries = entries,
         emptyHint = R.string.coser_no_history,
         imageLoader = { CoserImageLoader.get(it) },
-        onDeleteAll = { CoserHistoryRepo.get().deleteAll() },
-        onDelete = { CoserHistoryRepo.get().deleteByVideoCode(it) },
+        onDeleteAll = { repo.deleteAll() },
+        onDelete = { repo.deleteByVideoCode(it) },
         onNavigateToVideo = onNavigateToPost,
         onBack = onBack,
     )

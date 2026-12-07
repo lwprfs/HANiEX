@@ -41,7 +41,6 @@ import `is`.xyz.mpv.MPVLib
 import okhttp3.OkHttpClient
 import java.net.ProxySelector
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.remote.MissAvNetwork
-import com.yenaly.han1meviewer.SitesHub.MissAV.ui.video.MissAvSubtitleHelper
 import com.yenaly.han1meviewer.SitesHub.SupJav.common.SupJavImageLoader
 import java.util.concurrent.TimeUnit
 import androidx.hilt.work.HiltWorkerFactory
@@ -131,23 +130,21 @@ class HanimeApplication : BaseApplication(), SingletonImageLoader.Factory, Confi
         super.onCreate()
         if (!isMainProcess()) return
 
-        AppDataStore.init(this)
+        AppDataStore.instance().init(this)
 
         SettingsStore.init(this)
 
-        ShortsSessionCache.onAppStart(this)
+        ShortsSessionCache.instance().onAppStart(this)
 
         SingletonImageLoader.setSafe { context -> SupJavImageLoader.buildGlobal(context) }
 
         initNetworks()
 
-        MissAvSubtitleHelper.init(this)
-
-        HentaiMamaCardSettings.load()
+        HentaiMamaCardSettings.instance().load()
 
         initCrashX()
-        com.yenaly.han1meviewer.util.LogRecorder.init(this)
-        AppearancePreferences.init(this)
+        com.yenaly.han1meviewer.util.LogRecorder.instance().init(this)
+        AppearancePreferences.instance().init(this)
         ThemeUtils.applyDarkModeFromPreferences(this)
         ProxySelector.setDefault(HProxySelector())
         HProxySelector.rebuildNetwork()
@@ -168,14 +165,7 @@ class HanimeApplication : BaseApplication(), SingletonImageLoader.Factory, Confi
 
     private fun initNetworks() {
         try {
-            MissAvNetwork.init(applicationContext)
-            Log.d(TAG, "MissAvNetwork initialized successfully")
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to initialize MissAvNetwork", e)
-        }
-
-        try {
-            HentaiMamaNetwork.rebuildNetwork()
+            HentaiMamaNetwork.get().rebuildNetwork()
             Log.d(TAG, "HentaiMamaNetwork initialized successfully")
         } catch (e: Exception) {
             Log.e(TAG, "Failed to initialize HentaiMamaNetwork", e)
@@ -183,28 +173,14 @@ class HanimeApplication : BaseApplication(), SingletonImageLoader.Factory, Confi
 
 
         try {
-            HentaiMamaCardSettings.load()
+            HentaiMamaCardSettings.instance().load()
             Log.d(TAG, "HentaiMamaCardSettings loaded successfully")
         } catch (e: Exception) {
             Log.e(TAG, "Failed to load HentaiMamaCardSettings", e)
         }
 
         try {
-            OnAirNetwork.init(applicationContext)
-            Log.d(TAG, "OnAirNetwork initialized successfully")
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to initialize OnAirNetwork", e)
-        }
-
-        try {
-            StrawberryNetwork.init(applicationContext)
-            Log.d(TAG, "StrawberryNetwork initialized successfully")
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to initialize StrawberryNetwork", e)
-        }
-
-        try {
-            FapFolderNetwork.init(applicationContext)
+            FapFolderNetwork.get().initialize()
             Log.d(TAG, "FapFolderNetwork initialized successfully")
         } catch (e: Exception) {
             Log.e(TAG, "Failed to initialize FapFolderNetwork", e)

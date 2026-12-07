@@ -46,7 +46,7 @@ class XXXTubeListViewModel @Inject constructor() : ViewModel() {
         job?.cancel()
         _state.value = XXXTubeListUiState(isLoading = true)
         job = viewModelScope.launch {
-            XXXTubeRepo.videos(firstUrl(newSource))
+            XXXTubeRepo.instance().videos(firstUrl(newSource))
                 .onSuccess { applyFirst(it) }
                 .onFailure { e ->
                     _state.value = XXXTubeListUiState(error = e.message ?: e.javaClass.simpleName)
@@ -64,7 +64,7 @@ class XXXTubeListViewModel @Inject constructor() : ViewModel() {
         if (current.isLoading || current.isLoadingMore || !current.hasNext) return
         _state.update { it.copy(isLoadingMore = true) }
         job = viewModelScope.launch {
-            XXXTubeRepo.videos(url)
+            XXXTubeRepo.instance().videos(url)
                 .onSuccess { result ->
                     nextUrl = result.nextUrl?.takeIf { it != url }
                     _state.update { old ->

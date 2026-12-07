@@ -27,7 +27,7 @@ data class OnAirHistoryUiState(
 
 @HiltViewModel
 class OnAirHistoryViewModel @Inject constructor(
-    private val onAirHistoryRepo: OnAirHistoryRepo,
+    val onAirHistoryRepo: OnAirHistoryRepo,
     @ApplicationContext private val application: Context) : ViewModel() {
 
     companion object {

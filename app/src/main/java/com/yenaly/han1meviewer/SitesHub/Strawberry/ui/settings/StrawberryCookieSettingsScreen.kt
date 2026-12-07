@@ -116,8 +116,8 @@ fun StrawberryCookieSettingsScreen(
     val clipboardScope = rememberCoroutineScope()
     val scope = rememberCoroutineScope()
 
-    val liveCookies by StrawberryCookieManager.cookiesFlow.collectAsState()
-    var cookieInput by remember { mutableStateOf(StrawberryCookieManager.cookiesRaw) }
+    val liveCookies by StrawberryCookieManager.instance().cookiesFlow.collectAsState()
+    var cookieInput by remember { mutableStateOf(StrawberryCookieManager.instance().cookiesRaw) }
     var inputDirty by remember { mutableStateOf(false) }
     var isSaving by remember { mutableStateOf(false) }
     var showSavedDialog by remember { mutableStateOf(false) }
@@ -131,9 +131,9 @@ fun StrawberryCookieSettingsScreen(
     var showProgressBar by remember { mutableStateOf(false) }
 
     val hasCookies = liveCookies.isNotBlank()
-    var profile by remember { mutableStateOf<StrawberryUserProfile?>(StrawberryProfileCache.current()) }
+    var profile by remember { mutableStateOf<StrawberryUserProfile?>(StrawberryProfileCache.instance().current()) }
     var profileLoading by remember { mutableIntStateOf(0) }
-    val usernameHint = remember(hasCookies) { StrawberryAuthRepo.currentUsernameHint() }
+    val usernameHint = remember(hasCookies) { StrawberryAuthRepo.instance().currentUsernameHint() }
 
     LaunchedEffect(liveCookies) {
         if (!inputDirty || liveCookies.isBlank()) {
@@ -144,12 +144,12 @@ fun StrawberryCookieSettingsScreen(
 
     LaunchedEffect(Unit) {
         while (true) {
-            StrawberryCookieManager.syncFromJar()
+            StrawberryCookieManager.instance().syncFromJar()
             delay(1_500L)
         }
     }
 
-    val detectedFormat = remember(cookieInput) { StrawberryCookieManager.detectFormat(cookieInput) }
+    val detectedFormat = remember(cookieInput) { StrawberryCookieManager.instance().detectFormat(cookieInput) }
     val formatLabel = when (detectedFormat) {
         CookieFormat.JSON -> "JSON"
         CookieFormat.NETSCAPE -> "Netscape"
@@ -159,16 +159,16 @@ fun StrawberryCookieSettingsScreen(
 
     fun refreshProfile() {
         val name = profile?.username
-            ?: StrawberryProfileCache.getCurrentUsername()
+            ?: StrawberryProfileCache.instance().getCurrentUsername()
             ?: usernameHint
             ?: return
         profileLoading += 1
         scope.launch {
-            StrawberryNetworkRepo.getUserProfile(name).collect { s ->
+            StrawberryNetworkRepo.instance().getUserProfile(name).collect { s ->
                 when (s) {
                     is VideoLoadingState.Success -> {
                         profile = s.info
-                        StrawberryProfileCache.put(s.info.username, s.info)
+                        StrawberryProfileCache.instance().put(s.info.username, s.info)
                     }
                     else -> Unit
                 }
@@ -186,7 +186,7 @@ fun StrawberryCookieSettingsScreen(
             torState = TorBubbleState.Checking
             showProgressBar = false
             reloadProgress = 0f
-            val status = StrawberryTorChecker.check()
+            val status = StrawberryTorChecker.instance().check()
             torStatus = status
             if (status.isTorExit) {
                 torState = TorBubbleState.Passed
@@ -194,13 +194,13 @@ fun StrawberryCookieSettingsScreen(
                 showProgressBar = true
                 reloadProgress = 0f
                 runCatching {
-                    StrawberryNetwork.rebuildNetwork()
-                    val url = StrawberryNetwork.baseUrl.trimEnd('/') + "/"
+                    StrawberryNetwork.get().rebuildNetwork()
+                    val url = StrawberryNetwork.get().baseUrl.trimEnd('/') + "/"
                     val req = okhttp3.Request.Builder()
                         .url(url)
                         .header("Accept", "text/html")
                         .build()
-                    val call = StrawberryNetwork.sharedOkHttpClient.newCall(req)
+                    val call = StrawberryNetwork.get().sharedOkHttpClient.newCall(req)
                     val total = 20
                     for (i in 1..total) {
                         reloadProgress = i.toFloat() / total
@@ -229,10 +229,10 @@ fun StrawberryCookieSettingsScreen(
     fun performLogout() {
         loggingOut = true
         scope.launch {
-            val result = StrawberryAuthRepo.performLogout()
+            val result = StrawberryAuthRepo.instance().performLogout()
             loggingOut = false
             showLogoutDialog = false
-            StrawberryProfileCache.clearAll()
+            StrawberryProfileCache.instance().clearAll()
             profile = null
             when (result) {
                 is StrawberryAuthRepo.AuthResult.Success -> {
@@ -447,10 +447,10 @@ fun StrawberryCookieSettingsScreen(
                     onClick = {
                         isSaving = true
                         scope.launch {
-                            val result = StrawberryCookieManager.validate(cookieInput)
+                            val result = StrawberryCookieManager.instance().validate(cookieInput)
                             isSaving = false
                             if (result.valid) {
-                                StrawberryCookieManager.saveCookies(cookieInput)
+                                StrawberryCookieManager.instance().saveCookies(cookieInput)
                                 inputDirty = false
                                 showSavedDialog = true
                             } else {
@@ -504,8 +504,8 @@ fun StrawberryCookieSettingsScreen(
             confirmButton = {
                 TextButton(onClick = {
                     showClearDialog = false
-                    StrawberryCookieManager.clearCookies()
-                    StrawberryProfileCache.clearAll()
+                    StrawberryCookieManager.instance().clearCookies()
+                    StrawberryProfileCache.instance().clearAll()
                     profile = null
                     cookieInput = ""
                     inputDirty = false

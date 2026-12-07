@@ -53,7 +53,7 @@ fun StrawberryCategoriesScreen(
     val pins = rememberTermPins("Strawberry:categories")
 
     LaunchedEffect(tick) {
-        StrawberryNetworkRepo.getCategories().collect { state = it }
+        StrawberryNetworkRepo.instance().getCategories().collect { state = it }
     }
 
     Scaffold(

@@ -104,7 +104,7 @@ class HornySimpVideoViewModel @Inject constructor() : ViewModel() {
             it.copy(url = "", quality = "", qualityOptions = emptyMap(), isReady = false, isPlaying = false)
         }
         loadJob = viewModelScope.launch {
-            HornySimpRepo.detail(code)
+            HornySimpRepo.instance().detail(code)
                 .onSuccess { detail ->
                     currentDetail = detail
                     _engagement.value = HornySimpEngagementState(
@@ -130,7 +130,7 @@ class HornySimpVideoViewModel @Inject constructor() : ViewModel() {
         if (detail.postId <= 0L || detail.nonce.isBlank()) return
         syncJob?.cancel()
         syncJob = viewModelScope.launch {
-            HornySimpRepo.syncEngagement(detail.postId, detail.nonce, detail.pageUrl)
+            HornySimpRepo.instance().syncEngagement(detail.postId, detail.nonce, detail.pageUrl)
                 .onSuccess { applyEngagement(it) }
                 .onFailure { Log.w(TAG, "engagement sync failed", it) }
         }
@@ -153,7 +153,7 @@ class HornySimpVideoViewModel @Inject constructor() : ViewModel() {
         _engagement.update { it.copy(submitting = true) }
         voteJob?.cancel()
         voteJob = viewModelScope.launch {
-            HornySimpRepo.vote(detail.postId, detail.nonce, detail.pageUrl, vote.wire)
+            HornySimpRepo.instance().vote(detail.postId, detail.nonce, detail.pageUrl, vote.wire)
                 .onSuccess { applyEngagement(it) }
                 .onFailure {
                     Log.e(TAG, "vote failed", it)

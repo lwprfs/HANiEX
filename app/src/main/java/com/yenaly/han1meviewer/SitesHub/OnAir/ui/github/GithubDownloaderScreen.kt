@@ -55,14 +55,14 @@ import kotlinx.coroutines.launch
 @Composable
 fun GithubDownloaderScreen(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
-    LaunchedEffect(Unit) { GithubDownloaderStore.ensureLoaded() }
+    LaunchedEffect(Unit) { GithubDownloaderStore.instance().ensureLoaded() }
 
-    var repoUrl by remember { mutableStateOf(GithubDownloaderStore.repoUrl) }
-    var branch by remember { mutableStateOf(GithubDownloaderStore.branch) }
-    var token by remember { mutableStateOf(GithubDownloaderStore.token) }
-    var authorName by remember { mutableStateOf(GithubDownloaderStore.authorName) }
-    var authorEmail by remember { mutableStateOf(GithubDownloaderStore.authorEmail) }
-    var repoReady by remember { mutableStateOf(GithubDownloaderStore.repoReady) }
+    var repoUrl by remember { mutableStateOf(GithubDownloaderStore.instance().repoUrl) }
+    var branch by remember { mutableStateOf(GithubDownloaderStore.instance().branch) }
+    var token by remember { mutableStateOf(GithubDownloaderStore.instance().token) }
+    var authorName by remember { mutableStateOf(GithubDownloaderStore.instance().authorName) }
+    var authorEmail by remember { mutableStateOf(GithubDownloaderStore.instance().authorEmail) }
+    var repoReady by remember { mutableStateOf(GithubDownloaderStore.instance().repoReady) }
     var note by remember { mutableStateOf("") }
     var manualLink by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
@@ -70,14 +70,14 @@ fun GithubDownloaderScreen(onBack: () -> Unit) {
     var editingRepo by remember { mutableStateOf(!repoReady) }
     var handEdit by remember { mutableStateOf(false) }
     var draft by remember { mutableStateOf("") }
-    val queued by GithubDownloaderStore.queuedIds.collectAsState()
+    val queued by GithubDownloaderStore.instance().queuedIds.collectAsState()
 
     fun saveSettings() {
-        GithubDownloaderStore.repoUrl = repoUrl
-        GithubDownloaderStore.branch = branch
-        GithubDownloaderStore.token = token
-        GithubDownloaderStore.authorName = authorName
-        GithubDownloaderStore.authorEmail = authorEmail
+        GithubDownloaderStore.instance().repoUrl = repoUrl
+        GithubDownloaderStore.instance().branch = branch
+        GithubDownloaderStore.instance().token = token
+        GithubDownloaderStore.instance().authorName = authorName
+        GithubDownloaderStore.instance().authorEmail = authorEmail
     }
 
     fun run(label: String, block: suspend () -> String) {
@@ -140,11 +140,11 @@ fun GithubDownloaderScreen(onBack: () -> Unit) {
                     lineLimits = TextFieldLineLimits.SingleLine, modifier = Modifier.weight(1f),
                 )
                 OutlinedButton(onClick = {
-                    val id = GithubDownloaderStore.extractId(manualLink)
+                    val id = GithubDownloaderStore.instance().extractId(manualLink)
                     if (id == null) {
                         GlobalToasts.show("Not a valid OnAir video link", level = GlobalToasts.ToastLevel.WARNING)
                     } else {
-                        val added = GithubDownloaderStore.addVideo(id)
+                        val added = GithubDownloaderStore.instance().addVideo(id)
                         if (!added) {
                             GlobalToasts.show("Already queued or downloaded", level = GlobalToasts.ToastLevel.INFO)
                         }
@@ -155,11 +155,11 @@ fun GithubDownloaderScreen(onBack: () -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("${queued.size} link(s)", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                 OutlinedButton(onClick = {
-                    if (!handEdit) draft = GithubDownloaderStore.readLinks().joinToString("\n")
+                    if (!handEdit) draft = GithubDownloaderStore.instance().readLinks().joinToString("\n")
                     handEdit = !handEdit
                 }) { Text(if (handEdit) "Cancel edit" else "Edit by hand") }
                 if (queued.isNotEmpty() && !handEdit) {
-                    OutlinedButton(onClick = { GithubDownloaderStore.writeLinks(emptyList()) }) { Text("Clear all") }
+                    OutlinedButton(onClick = { GithubDownloaderStore.instance().writeLinks(emptyList()) }) { Text("Clear all") }
                 }
             }
             if (handEdit) {
@@ -169,7 +169,7 @@ fun GithubDownloaderScreen(onBack: () -> Unit) {
                     lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 4, maxHeightInLines = 12), modifier = Modifier.fillMaxWidth(),
                 )
                 Button(modifier = Modifier.fillMaxWidth(), onClick = {
-                    val dropped = GithubDownloaderStore.setLinksFromText(draft)
+                    val dropped = GithubDownloaderStore.instance().setLinksFromText(draft)
                     handEdit = false
                     if (dropped > 0) {
                         GlobalToasts.show("$dropped line(s) ignored (no video id)", level = GlobalToasts.ToastLevel.WARNING)
@@ -186,9 +186,9 @@ fun GithubDownloaderScreen(onBack: () -> Unit) {
                                 Modifier.fillMaxWidth().padding(start = 14.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Text(GithubDownloaderStore.linkFor(id), Modifier.weight(1f),
+                                Text(GithubDownloaderStore.instance().linkFor(id), Modifier.weight(1f),
                                     style = MaterialTheme.typography.bodySmall, maxLines = 2)
-                                IconButton(onClick = { GithubDownloaderStore.removeVideo(id) }) {
+                                IconButton(onClick = { GithubDownloaderStore.instance().removeVideo(id) }) {
                                     Icon(Icons.Filled.Close, contentDescription = "Remove")
                                 }
                             }
@@ -235,16 +235,16 @@ fun GithubDownloaderScreen(onBack: () -> Unit) {
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 )
                 Button(
-                    enabled = !busy && GithubDownloaderStore.parseRepo(repoUrl) != null,
+                    enabled = !busy && GithubDownloaderStore.instance().parseRepo(repoUrl) != null,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
                         saveSettings()
                         run("Downloading repo…") {
-                            val n = GithubDownloaderRepo.setUp()
+                            val n = GithubDownloaderRepo.instance().setUp()
                             repoReady = true
                             editingRepo = false
-                            branch = GithubDownloaderStore.branch
-                            "Repo downloaded ($n files, branch ${GithubDownloaderStore.branch})"
+                            branch = GithubDownloaderStore.instance().branch
+                            "Repo downloaded ($n files, branch ${GithubDownloaderStore.instance().branch})"
                         }
                     },
                 ) { Text("Download repo into the app") }
@@ -253,13 +253,13 @@ fun GithubDownloaderScreen(onBack: () -> Unit) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text("Repo connected", style = MaterialTheme.typography.titleSmall)
                         Text(
-                            "${GithubDownloaderStore.repoUrl}  ·  ${GithubDownloaderStore.branch.ifBlank { "default" }}",
+                            "${GithubDownloaderStore.instance().repoUrl}  ·  ${GithubDownloaderStore.instance().branch.ifBlank { "default" }}",
                             style = MaterialTheme.typography.bodySmall,
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedButton(enabled = !busy, onClick = {
                                 run("Refreshing repo…") {
-                                    val n = GithubDownloaderRepo.refresh()
+                                    val n = GithubDownloaderRepo.instance().refresh()
                                     "Repo refreshed ($n files)"
                                 }
                             }) { Text("Refresh repo") }
@@ -291,7 +291,7 @@ fun GithubDownloaderScreen(onBack: () -> Unit) {
                     onClick = {
                         saveSettings()
                         run("Pushing…") {
-                            val r = GithubDownloaderRepo.push(note)
+                            val r = GithubDownloaderRepo.instance().push(note)
                             "Pushed ${r.links} link(s), ${r.cookies} live cookie(s)" +
                                     (if (r.newDoneIds > 0) ", +${r.newDoneIds} downloaded id(s)" else "") +
                                     ".\nWorkflow triggered by ${GithubDownloaderStore.COMMIT_TAG}. Link list cleared.\n${r.commitUrl}"

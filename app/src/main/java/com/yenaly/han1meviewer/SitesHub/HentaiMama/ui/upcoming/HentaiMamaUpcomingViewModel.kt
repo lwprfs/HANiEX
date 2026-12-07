@@ -70,9 +70,9 @@ class HentaiMamaUpcomingViewModel @Inject constructor(@ApplicationContext privat
         monthsJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoadingMonths = true, error = null) }
             try {
-                val url = "${HentaiMamaNetwork.baseUrl}/upcoming/"
+                val url = "${HentaiMamaNetwork.get().baseUrl}/upcoming/"
                 val body = withContext(Dispatchers.IO) {
-                    val response = HentaiMamaNetwork.service.getVideoDetail(url)
+                    val response = HentaiMamaNetwork.get().service.getVideoDetail(url)
                     if (response.isSuccessful) response.body()?.string().orEmpty() else ""
                 }
                 if (!isActive) return@launch
@@ -140,9 +140,9 @@ class HentaiMamaUpcomingViewModel @Inject constructor(@ApplicationContext privat
         loadJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
             try {
-                val url = "${HentaiMamaNetwork.baseUrl}/upcoming/$slug/"
+                val url = "${HentaiMamaNetwork.get().baseUrl}/upcoming/$slug/"
                 val body = withContext(Dispatchers.IO) {
-                    val response = HentaiMamaNetwork.service.getVideoDetail(url)
+                    val response = HentaiMamaNetwork.get().service.getVideoDetail(url)
                     if (response.isSuccessful) response.body()?.string().orEmpty() else ""
                 }
                 if (!isActive) return@launch

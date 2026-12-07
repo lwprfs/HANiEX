@@ -41,7 +41,7 @@ class FullVideosEntityViewModel @Inject constructor() : ViewModel() {
         job?.cancel()
         _state.value = FullVideosEntityUiState(isLoading = true)
         job = viewModelScope.launch {
-            FullVideosRepo.entities(newKind, newSortPath, 1)
+            FullVideosRepo.instance().entities(newKind, newSortPath, 1)
                 .onSuccess {
                     _state.value = FullVideosEntityUiState(
                         items = it.items,
@@ -65,7 +65,7 @@ class FullVideosEntityViewModel @Inject constructor() : ViewModel() {
         _state.update { it.copy(isLoadingMore = true) }
         job = viewModelScope.launch {
             val next = page + 1
-            FullVideosRepo.entities(k, sortPath, next)
+            FullVideosRepo.instance().entities(k, sortPath, next)
                 .onSuccess { result ->
                     page = next
                     _state.update { old ->

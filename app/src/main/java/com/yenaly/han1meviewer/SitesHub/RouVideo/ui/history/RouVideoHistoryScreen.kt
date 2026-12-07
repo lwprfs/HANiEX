@@ -1,6 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.RouVideo.ui.history
 
 import androidx.compose.runtime.Composable
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.yenaly.han1meviewer.R
@@ -18,17 +19,18 @@ fun RouVideoHistoryScreen(
     onNavigateToVideo: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    val entries = remember { RouVideoHistoryRepo.get().loadAll().map { list -> list.map { it.toEntry() } } }
+    val repo = hiltViewModel<RouVideoHistoryViewModel>().repo
+    val entries = remember { repo.loadAll().map { list -> list.map { it.toEntry() } } }
     SiteHistoryScreen(
         site = SiteType.ROUVIDEO,
         entries = entries,
         emptyHint = R.string.rouvideo_no_history,
         imageLoader = { RouVideoImageLoader.get(it) },
-        onDeleteAll = { RouVideoHistoryRepo.get().deleteAll() },
-        onDelete = { RouVideoHistoryRepo.get().deleteByVideoCode(it) },
+        onDeleteAll = { repo.deleteAll() },
+        onDelete = { repo.deleteByVideoCode(it) },
         onNavigateToVideo = onNavigateToVideo,
         onBack = onBack,
-        titleOf = { AppTranslation.title(it) },
+        titleOf = { AppTranslation.instance().title(it) },
     )
 }
 

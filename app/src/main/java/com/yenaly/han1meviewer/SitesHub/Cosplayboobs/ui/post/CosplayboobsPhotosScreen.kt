@@ -78,7 +78,7 @@ class CosplayboobsPhotosViewModel @Inject constructor() : ViewModel() {
         job?.cancel()
         _state.value = CosplayboobsDetailState.Loading
         job = viewModelScope.launch {
-            val result = if (force) CosplayboobsRepo.detail(slug) else CosplayboobsRepo.detailCached(slug)
+            val result = if (force) CosplayboobsRepo.instance().detail(slug) else CosplayboobsRepo.instance().detailCached(slug)
             result
                 .onSuccess { _state.value = CosplayboobsDetailState.Success(it) }
                 .onFailure { _state.value = CosplayboobsDetailState.Error(it.message ?: it.javaClass.simpleName) }
@@ -111,7 +111,7 @@ fun CosplayboobsPhotosScreen(
         imageGate {
             savingAll = true
             scope.launch {
-                val result = SiteImageSaver.saveBatch(
+                val result = SiteImageSaver.instance().saveBatch(
                     context = context,
                     urls = info.photos,
                     segments = listOf("Cosplayboobs", cosplayboobsSafeName(info.title)),

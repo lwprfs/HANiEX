@@ -1069,7 +1069,7 @@ private fun PlaylistBottomSheet(
                 key = "series:${uniquePlaylistVideos.firstOrNull()?.videoCode}",
                 name = playlist.playlistName.orEmpty(),
                 modifier = Modifier.padding(horizontal = 8.dp),
-            ) { PlaylistSources.itemsOf(SiteType.HANIME, uniquePlaylistVideos) }
+            ) { PlaylistSources.instance().itemsOf(SiteType.HANIME, uniquePlaylistVideos) }
 
             Spacer(modifier = Modifier.height(12.dp))
 

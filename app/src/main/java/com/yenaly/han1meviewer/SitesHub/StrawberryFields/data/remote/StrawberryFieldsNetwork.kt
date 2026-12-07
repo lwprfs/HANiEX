@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteNetworkEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.StrawberryFields.common.StrawberryFieldsConstants
 import com.yenaly.han1meviewer.logic.network.HDns
 import com.yenaly.han1meviewer.logic.network.HProxySelector
@@ -10,7 +14,8 @@ import retrofit2.Retrofit
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
-object StrawberryFieldsNetwork {
+@Singleton
+class StrawberryFieldsNetwork @Inject constructor() {
 
     @Volatile private var _service: StrawberryFieldsService? = null
     @Volatile private var _client: OkHttpClient? = null
@@ -66,5 +71,10 @@ object StrawberryFieldsNetwork {
     fun rebuildNetwork() {
         _service = null
         _client = null
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): StrawberryFieldsNetwork = SiteNetworkEntryPoint.get(applicationContext).strawberryFieldsNetwork()
     }
 }

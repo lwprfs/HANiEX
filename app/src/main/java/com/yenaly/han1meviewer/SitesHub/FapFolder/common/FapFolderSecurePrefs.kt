@@ -1,15 +1,16 @@
 package com.yenaly.han1meviewer.SitesHub.FapFolder.common
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import com.yenaly.han1meviewer.util.applicationContext
 
-object FapFolderSecurePrefs {
-
-    private const val FILE_NAME = "fapfolder_secure"
-    private const val FALLBACK_FILE_NAME = "fapfolder_secure_fallback"
+@Singleton
+class FapFolderSecurePrefs @Inject constructor() {
 
     @Volatile
     private var encrypted: Boolean = false
@@ -60,4 +61,11 @@ object FapFolderSecurePrefs {
             .getSharedPreferences(FALLBACK_FILE_NAME, Context.MODE_PRIVATE)
             .getString(key, null)
     }.getOrNull()
+
+    companion object {
+        private const val FILE_NAME = "fapfolder_secure"
+        private const val FALLBACK_FILE_NAME = "fapfolder_secure_fallback"
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): FapFolderSecurePrefs = SiteObjectsEntryPoint.get(applicationContext).fapFolderSecurePrefs()
+    }
 }

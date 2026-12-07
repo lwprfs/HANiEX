@@ -19,9 +19,13 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import com.yenaly.han1meviewer.logic.dao.download.HanimeDownloadDao
 
 @HiltViewModel
-class DownloadViewModel @Inject constructor(@ApplicationContext application: Context) : BaseViewModel(application) {
+class DownloadViewModel @Inject constructor(
+    @ApplicationContext application: Context,
+    val hanimeDownloadDao: HanimeDownloadDao,
+) : BaseViewModel(application) {
 
     private val _downloaded = MutableStateFlow(mutableListOf<VideoWithCategories>())
     val downloaded = _downloaded.asStateFlow()

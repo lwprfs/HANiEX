@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.FuckingSession.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.util.logHost
 
 import android.util.Log
@@ -7,9 +11,9 @@ import com.yenaly.han1meviewer.SitesHub.FuckingSession.data.model.FuckingSession
 import okhttp3.Request
 import org.jsoup.Jsoup
 
-object FuckingSessionStreamResolver {
+@Singleton
+class FuckingSessionStreamResolver @Inject constructor() {
 
-    private const val TAG = "FuckingSessionResolver"
 
     private val MEDIA_REGEX = Regex(
         """https?://[^\s"'<>\\]+?\.(?:mp4|m3u8)(?:\?[^\s"'<>\\]*)?""",
@@ -22,7 +26,6 @@ object FuckingSessionStreamResolver {
         "trafficjunky", "doubleclick",
     )
 
-    private const val MAX_EMBEDS = 3
 
     fun resolve(embeds: List<String>, pageUrl: String): List<FuckingSessionSource> {
         for (embed in embeds.take(MAX_EMBEDS)) {
@@ -80,5 +83,13 @@ object FuckingSessionStreamResolver {
             }
             FuckingSessionSource(label = label, url = url, height = height, referer = referer)
         }.distinctBy { it.label }.sortedByDescending { it.height }
+    }
+
+    companion object {
+        private const val TAG = "FuckingSessionResolver"
+        private const val MAX_EMBEDS = 3
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): FuckingSessionStreamResolver = SiteObjectsEntryPoint.get(applicationContext).fuckingSessionStreamResolver()
     }
 }

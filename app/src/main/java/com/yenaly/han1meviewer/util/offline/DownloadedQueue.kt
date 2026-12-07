@@ -1,16 +1,24 @@
 package com.yenaly.han1meviewer.util.offline
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home.download.DownloadSort
 import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home.download.downloadSortComparator
 import com.yenaly.han1meviewer.logic.SiteCheckIn
-import com.yenaly.han1meviewer.logic.dao.DownloadDatabase
 import com.yenaly.han1meviewer.logic.entity.download.HanimeDownloadEntity
 import com.yenaly.han1meviewer.logic.entity.download.VideoWithCategories
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.yenaly.han1meviewer.logic.dao.download.HanimeDownloadDao
+import dagger.Lazy
 
-object DownloadedQueue {
+@Singleton
+class DownloadedQueue @Inject constructor(
+    private val hanimeDownloadDao: Lazy<HanimeDownloadDao>,
+) {
 
     sealed interface Scope {
         data object All : Scope
@@ -35,7 +43,7 @@ object DownloadedQueue {
 
     suspend fun load(currentCode: String?): List<HanimeDownloadEntity> = withContext(Dispatchers.IO) {
         val all = runCatching {
-            DownloadDatabase.instance.hanimeDownloadDao.getFinishedNewestFirst()
+            hanimeDownloadDao.get().getFinishedNewestFirst()
         }.getOrDefault(emptyList()).distinctBy { it.videoCode }
         val scoped = when (val s = scope) {
             Scope.All -> all
@@ -75,5 +83,10 @@ object DownloadedQueue {
         if (before < perSide) after = minOf(list.lastIndex - i, maxTotal - before)
         if (after < perSide) before = minOf(i, maxTotal - after)
         return list.subList(i - before, i) + list.subList(i + 1, i + 1 + after)
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): DownloadedQueue = SiteObjectsEntryPoint.get(applicationContext).downloadedQueue()
     }
 }

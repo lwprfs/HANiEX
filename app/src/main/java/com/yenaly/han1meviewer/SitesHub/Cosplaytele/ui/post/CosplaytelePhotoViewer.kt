@@ -138,7 +138,7 @@ fun CosplaytelePhotoViewer(
                             imageGate {
                                 saving = true
                                 scope.launch {
-                                    val result = SiteImageSaver.saveOne(
+                                    val result = SiteImageSaver.instance().saveOne(
                                         context = context,
                                         url = photos[index],
                                         segments = listOf("Cosplaytele", cosplayteleSafeName(title)),

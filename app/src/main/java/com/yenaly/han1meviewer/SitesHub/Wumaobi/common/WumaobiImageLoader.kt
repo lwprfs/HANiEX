@@ -50,7 +50,7 @@ class WumaobiImageLoader @Inject constructor(
     }
 
     private val wumaobiClient: OkHttpClient by lazy {
-        val builder = WumaobiNetwork.sharedOkHttpClient.newBuilder()
+        val builder = WumaobiNetwork.get().sharedOkHttpClient.newBuilder()
             .connectTimeout(20, TimeUnit.SECONDS)
             .dispatcher(ImageHttp.dispatcher())
             .readTimeout(30, TimeUnit.SECONDS)

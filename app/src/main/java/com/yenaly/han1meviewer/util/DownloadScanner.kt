@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.util
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
@@ -145,57 +149,12 @@ internal data class DownloadInfo(
     val videoUrls: Map<String, String>,
 )
 
-object DownloadScanner {
+@Singleton
+class DownloadScanner @Inject constructor() {
 
-    private const val TAG = "DownloadScanner"
-    private const val MAX_DEPTH = 8
-    private const val MAX_FOLDERS = 20_000
-    private const val MIN_VIDEO_BYTES = 1024L
-    private val IMAGE_EXTENSIONS = setOf("jpg", "jpeg", "png", "webp")
     private val mutex = Mutex()
-    private val json = Json { ignoreUnknownKeys = true }
-
-    private fun ext(name: String) = name.substringAfterLast('.', "").lowercase()
 
     private class Leaf(val segments: List<String>, val node: DownloadTreeNode, val children: List<DownloadTreeNode>)
-
-    private val dupSuffixRegex = Regex("""\s*\(\d+\)$""")
-
-    internal fun normalizeQuality(raw: String): String {
-        var q = raw.replace(dupSuffixRegex, "").trim()
-        while (true) {
-            val dot = q.lastIndexOf('.')
-            if (dot <= 0) break
-            if (q.substring(dot + 1).lowercase() !in DownloadLayout.VIDEO_EXTENSIONS) break
-            q = q.substring(0, dot).trim()
-        }
-        return q.ifBlank { "default" }
-    }
-
-    fun parseVideoFileName(fileName: String): Pair<String, String> {
-        val base = fileName.substringBeforeLast('.', fileName)
-        val i = base.lastIndexOf('_')
-        return if (i <= 0 || i == base.length - 1) base to "default"
-        else base.substring(0, i) to normalizeQuality(base.substring(i + 1))
-    }
-
-    internal fun parseInfo(text: String): DownloadInfo? = runCatching {
-        val o: JsonObject = json.parseToJsonElement(text).jsonObject
-        fun s(k: String) = (o[k] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
-        val urls = HashMap<String, String>()
-        (o["videoUrls"] as? JsonObject)?.forEach { (q, v) ->
-            ((v as? JsonObject)?.get("link") as? JsonPrimitive)?.contentOrNull?.let { urls[q] = it }
-        }
-        DownloadInfo(
-            videoCode = s("videoCode"),
-            title = s("title"),
-            coverUrl = s("coverUrl"),
-            quality = s("quality"),
-            videoFile = s("videoFile"),
-            addDate = (o["addDate"] as? JsonPrimitive)?.longOrNull,
-            videoUrls = urls,
-        )
-    }.getOrNull()
 
     suspend fun scan(
         dao: HanimeDownloadDao,
@@ -242,7 +201,7 @@ object DownloadScanner {
                     val infoNode = leaf.children.firstOrNull { !it.isDirectory && it.name.equals("info.json", true) }
                     var info: DownloadInfo? = null
                     if (infoNode != null) {
-                        info = infoNode.openInput()?.use { it.bufferedReader().readText() }?.let(::parseInfo)
+                        info = infoNode.openInput()?.use { it.bufferedReader().readText() }?.let { parseInfo(it) }
                         if (info == null) failures += ImportFailure(leaf.node.name, ImportFailureReason.UNREADABLE_INFO_JSON)
                     }
                     val code = info?.videoCode ?: DownloadLayout.videoCodeFromSegments(leaf.segments)
@@ -257,7 +216,7 @@ object DownloadScanner {
                         val byQuality = LinkedHashMap<String, MutableList<DownloadTreeNode>>()
                         for (video in allVideos) {
                             val fromInfoQ = info?.takeIf { it.videoFile.equals(video.name, true) }?.quality
-                            val q = fromInfoQ?.let(::normalizeQuality) ?: parseVideoFileName(video.name).second
+                            val q = fromInfoQ?.let { normalizeQuality(it) } ?: parseVideoFileName(video.name).second
                             byQuality.getOrPut(q) { mutableListOf() } += video
                         }
                         val videos = byQuality.map { (q, group) ->
@@ -343,5 +302,58 @@ object DownloadScanner {
                 failures = failures,
             )
         }
+    }
+
+    companion object {
+        private const val TAG = "DownloadScanner"
+        private const val MAX_DEPTH = 8
+        private const val MAX_FOLDERS = 20_000
+        private const val MIN_VIDEO_BYTES = 1024L
+        private val IMAGE_EXTENSIONS = setOf("jpg", "jpeg", "png", "webp")
+        private val json = Json { ignoreUnknownKeys = true }
+
+        private fun ext(name: String) = name.substringAfterLast('.', "").lowercase()
+
+        private val dupSuffixRegex = Regex("""\s*\(\d+\)$""")
+
+        internal fun normalizeQuality(raw: String): String {
+            var q = raw.replace(dupSuffixRegex, "").trim()
+            while (true) {
+                val dot = q.lastIndexOf('.')
+                if (dot <= 0) break
+                if (q.substring(dot + 1).lowercase() !in DownloadLayout.VIDEO_EXTENSIONS) break
+                q = q.substring(0, dot).trim()
+            }
+            return q.ifBlank { "default" }
+        }
+
+        fun parseVideoFileName(fileName: String): Pair<String, String> {
+            val base = fileName.substringBeforeLast('.', fileName)
+            val i = base.lastIndexOf('_')
+            return if (i <= 0 || i == base.length - 1) base to "default"
+            else base.substring(0, i) to normalizeQuality(base.substring(i + 1))
+        }
+
+        internal fun parseInfo(text: String): DownloadInfo? = runCatching {
+            val o: JsonObject = json.parseToJsonElement(text).jsonObject
+            fun s(k: String) = (o[k] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
+            val urls = HashMap<String, String>()
+            (o["videoUrls"] as? JsonObject)?.forEach { (q, v) ->
+                ((v as? JsonObject)?.get("link") as? JsonPrimitive)?.contentOrNull?.let { urls[q] = it }
+            }
+            DownloadInfo(
+                videoCode = s("videoCode"),
+                title = s("title"),
+                coverUrl = s("coverUrl"),
+                quality = s("quality"),
+                videoFile = s("videoFile"),
+                addDate = (o["addDate"] as? JsonPrimitive)?.longOrNull,
+                videoUrls = urls,
+            )
+        }.getOrNull()
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): DownloadScanner =
+            SiteObjectsEntryPoint.get(applicationContext).downloadScanner()
     }
 }

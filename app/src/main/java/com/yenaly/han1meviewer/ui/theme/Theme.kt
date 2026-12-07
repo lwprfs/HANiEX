@@ -44,7 +44,7 @@ fun HanimeTheme(
     darkTheme: Boolean? = null,
     content: @Composable () -> Unit,
 ) {
-    val appearance by AppearancePreferences.state.collectAsState()
+    val appearance by AppearancePreferences.instance().state.collectAsState()
     val configuration = LocalConfiguration.current
     val isDark = darkTheme ?: when (appearance.darkMode) {
         "always_on" -> true
@@ -269,7 +269,7 @@ private fun animateColorScheme(target: ColorScheme): ColorScheme = target.copy(
 private fun animateSchemeColor(target: Color, label: String): Color =
     animateColorAsState(
         targetValue = target,
-        animationSpec = if (AppearancePreferences.state.value.animationsEnabled) {
+        animationSpec = if (AppearancePreferences.instance().state.value.animationsEnabled) {
             ThemeColorAnimationSpec
         } else {
             NoColorAnimationSpec

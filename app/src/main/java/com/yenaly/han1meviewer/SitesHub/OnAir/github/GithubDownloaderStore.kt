@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.OnAir.github
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import dagger.hilt.android.qualifiers.ApplicationContext
 import android.content.Context
 import androidx.core.content.edit
 import com.yenaly.han1meviewer.SitesHub.OnAir.data.remote.OnAirCookieManager
@@ -11,15 +15,14 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
-object GithubDownloaderStore {
+@Singleton
+class GithubDownloaderStore @Inject constructor(
+    @ApplicationContext private val context: Context,
+) {
 
-    const val LINKS_FILE = "links_haniex.txt"
-    const val COOKIES_FILE = "cookies_haniex.txt"
-    const val DOWNLOADED_IDS_FILE = "downloaded_id.txt"
-    const val COMMIT_TAG = "[haniex]"
 
     private val prefs by lazy {
-        applicationContext.getSharedPreferences("onair_github_downloader", Context.MODE_PRIVATE)
+        context.getSharedPreferences("onair_github_downloader", Context.MODE_PRIVATE)
     }
 
     var repoUrl: String
@@ -59,7 +62,7 @@ object GithubDownloaderStore {
         return owner to repo
     }
 
-    private fun root(): File = File(applicationContext.filesDir, "github_downloader").apply { mkdirs() }
+    private fun root(): File = File(context.filesDir, "github_downloader").apply { mkdirs() }
     fun repoDir(): File = File(root(), "repo")
     private fun localLinksFile(): File = File(root(), LINKS_FILE)
 
@@ -94,7 +97,7 @@ object GithubDownloaderStore {
             ?: line.trim().takeIf { it.matches(Regex("\\d{1,12}")) }
 
     fun linkFor(videoId: String): String =
-        "${OnAirNetwork.baseUrl.trimEnd('/')}/watch/$videoId?quality=original"
+        "${OnAirNetwork.get().baseUrl.trimEnd('/')}/watch/$videoId?quality=original"
 
     fun readLinks(): List<String> = runCatching {
         localLinksFile().takeIf { it.exists() }?.readLines().orEmpty()
@@ -133,10 +136,10 @@ object GithubDownloaderStore {
     }
 
     fun cookiesAsJson(): String? {
-        runCatching { OnAirCookieManager.syncFromJar() }
-        val raw = OnAirCookieManager.cookiesFlow.value.ifBlank { OnAirCookieManager.cookiesRaw }.trim()
+        runCatching { OnAirCookieManager.instance().syncFromJar() }
+        val raw = OnAirCookieManager.instance().cookiesFlow.value.ifBlank { OnAirCookieManager.instance().cookiesRaw }.trim()
         if (raw.isBlank()) return null
-        val cookies = runCatching { OnAirCookieManager.parseToCookies(raw, OnAirNetwork.baseUrl) }
+        val cookies = runCatching { OnAirCookieManager.instance().parseToCookies(raw, OnAirNetwork.get().baseUrl) }
             .getOrDefault(emptyList())
         if (cookies.isEmpty()) return null
         val arr = JSONArray()
@@ -153,5 +156,15 @@ object GithubDownloaderStore {
             })
         }
         return arr.toString(2)
+    }
+
+    companion object {
+        const val LINKS_FILE = "links_haniex.txt"
+        const val COOKIES_FILE = "cookies_haniex.txt"
+        const val DOWNLOADED_IDS_FILE = "downloaded_id.txt"
+        const val COMMIT_TAG = "[haniex]"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): GithubDownloaderStore = SiteObjectsEntryPoint.get(applicationContext).onAirGithubDownloaderStore()
     }
 }

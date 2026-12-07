@@ -82,7 +82,7 @@ class CoserPostViewModel @Inject constructor(
             it.copy(url = "", quality = "", qualityOptions = emptyMap(), isReady = false, isPlaying = false)
         }
         loadJob = viewModelScope.launch {
-            CoserRepo.detail(slug)
+            CoserRepo.instance().detail(slug)
                 .onSuccess { detail ->
                     _detailState.value = CoserDetailState.Success(detail)
                     runCatching {
@@ -125,10 +125,10 @@ class CoserPostViewModel @Inject constructor(
             _streamState.value = CoserStreamState.Loading
             _playerState.update { it.copy(url = "", isReady = false) }
             val streams: List<CoserStream> =
-                runCatching { CoserStreamResolver.resolve(ref, detail.pageUrl, mirror) }
+                runCatching { CoserStreamResolver.instance().resolve(ref, detail.pageUrl, mirror) }
                     .onFailure { Log.e(TAG, "resolve failed", it) }
                     .getOrDefault(emptyList())
-            val stream = CoserStreamResolver.choose(streams, CoserSettings.preferredQuality)
+            val stream = CoserStreamResolver.instance().choose(streams, CoserSettings.preferredQuality)
             if (stream == null) {
                 _streamState.value = CoserStreamState.Failed(ref.url)
                 return@launch

@@ -1,6 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Cosplayboobs.ui.history
 
 import androidx.compose.runtime.Composable
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.common.CosplayboobsImageLoader
@@ -17,14 +18,15 @@ fun CosplayboobsHistoryScreen(
     onNavigateToPost: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    val entries = remember { CosplayboobsHistoryRepo.get().loadAll().map { list -> list.map { it.toEntry() } } }
+    val repo = hiltViewModel<CosplayboobsHistoryViewModel>().repo
+    val entries = remember { repo.loadAll().map { list -> list.map { it.toEntry() } } }
     SiteHistoryScreen(
         site = SiteType.COSPLAYBOOBS,
         entries = entries,
         emptyHint = R.string.cosplayboobs_no_history,
         imageLoader = { CosplayboobsImageLoader.get(it) },
-        onDeleteAll = { CosplayboobsHistoryRepo.get().deleteAll() },
-        onDelete = { CosplayboobsHistoryRepo.get().deleteByVideoCode(it) },
+        onDeleteAll = { repo.deleteAll() },
+        onDelete = { repo.deleteByVideoCode(it) },
         onNavigateToVideo = onNavigateToPost,
         onBack = onBack,
     )

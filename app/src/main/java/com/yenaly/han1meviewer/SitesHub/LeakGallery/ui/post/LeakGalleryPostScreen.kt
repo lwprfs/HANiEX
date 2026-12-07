@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.LeakGallery.ui.post
 
+import com.yenaly.han1meviewer.SitesHub.LeakGallery.ui.history.LeakGalleryHistoryViewModel
 import androidx.compose.material.icons.rounded.Language
 import com.yenaly.han1meviewer.ui.component.ExpandableRichText
 import com.yenaly.han1meviewer.ui.component.SiteInfoRow
@@ -146,7 +147,7 @@ private tailrec fun Context.findHostActivity(): Activity? = when (this) {
 }
 
 private fun buildMediaSource(context: Context, url: String, referer: String, origin: String): MediaSource {
-    val http = OkHttpDataSource.Factory(LeakGalleryNetwork.sharedOkHttpClient)
+    val http = OkHttpDataSource.Factory(LeakGalleryNetwork.get().sharedOkHttpClient)
         .setDefaultRequestProperties(hashMapOf("Referer" to referer, "Origin" to origin))
     val dsFactory = DefaultDataSource.Factory(context, http)
     val item = MediaItem.Builder().setUri(url).build()
@@ -170,6 +171,7 @@ fun LeakGalleryPostScreen(
     onOpenShorts: (mode: String, startId: String) -> Unit = { _, _ -> },
     onLogin: () -> Unit = {},
 ) {
+    val historyRepo = hiltViewModel<LeakGalleryHistoryViewModel>().repo
     val context = LocalContext.current
     val activity = remember(context) { context.findHostActivity() }
 
@@ -190,7 +192,7 @@ fun LeakGalleryPostScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP && !PipSupport.inPip && viewModel.playerState.value.isPlaying) {
+            if (event == Lifecycle.Event.ON_STOP && !PipSupport.instance().inPip && viewModel.playerState.value.isPlaying) {
                 viewModel.setPlaying(false)
             }
         }
@@ -244,7 +246,7 @@ fun LeakGalleryPostScreen(
     }
 
     val playerConfig = SitePlayerSettings.config(SiteType.LEAKGALLERY)
-    val inPip = PipSupport.inPip
+    val inPip = PipSupport.instance().inPip
     SitePipEffect(site = SiteType.LEAKGALLERY, isPlaying = playerState.isPlaying)
     LaunchedEffect(playerConfig.defaultSpeed) { viewModel.setSpeed(playerConfig.defaultSpeed) }
     LaunchedEffect(playerState.isReady, playerState.url, playerConfig.autoPlay) {
@@ -261,7 +263,7 @@ fun LeakGalleryPostScreen(
     }
 
     LaunchedEffect(slug, resumePosition) {
-        val history = withContext(Dispatchers.IO) { LeakGalleryHistoryRepo.get().getByVideoCode(slug) }
+        val history = withContext(Dispatchers.IO) { historyRepo.getByVideoCode(slug) }
         pendingResume = when {
             resumePosition > 0L -> resumePosition
             history != null && history.lastPosition > RESUME_THRESHOLD_MS &&
@@ -293,7 +295,7 @@ fun LeakGalleryPostScreen(
             if (total > 0L && pos > 0L && delta in 0L..DELTA_GUARD_MS) {
                 withContext(Dispatchers.IO) {
                     runCatching {
-                        LeakGalleryHistoryRepo.get().upsertWatchProgress(
+                        historyRepo.upsertWatchProgress(
                             videoCode = slug,
                             title = detail.title,
                             coverUrl = detail.coverUrl,
@@ -309,7 +311,7 @@ fun LeakGalleryPostScreen(
     }
 
     fun enterFullscreen() {
-        activity?.requestedOrientation = PlayerOrientation.fullscreenRequest()
+        activity?.requestedOrientation = PlayerOrientation.instance().fullscreenRequest()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             activity?.window?.insetsController?.hide(
                 android.view.WindowInsets.Type.statusBars() or android.view.WindowInsets.Type.navigationBars()
@@ -489,7 +491,7 @@ private fun LeakGalleryPostContent(
         imageGate {
             savingAll = true
             scope.launch {
-                val result = SiteImageSaver.saveBatch(
+                val result = SiteImageSaver.instance().saveBatch(
                     context = context,
                     urls = info.photos,
                     segments = listOf("LeakGallery", leakgallerySafeName(info.creator?.name.orEmpty().ifBlank { info.title })),

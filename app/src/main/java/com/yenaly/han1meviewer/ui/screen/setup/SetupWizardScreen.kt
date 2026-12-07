@@ -103,7 +103,7 @@ fun SetupWizardHost(
 @Composable
 private fun accessibleDensity(): Density {
     val base = LocalDensity.current
-    val appearance by AppearancePreferences.state.collectAsState()
+    val appearance by AppearancePreferences.instance().state.collectAsState()
     val explicit = Preferences.preferenceSp.contains(SettingsPreferenceKeys.APP_FONT_SCALE)
     val scale = AppFontScale.resolve(
         Resources.getSystem().configuration.fontScale,

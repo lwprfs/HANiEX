@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.HornySimp.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.HornySimp.common.HornySimpConstants
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.model.HornySimpDetail
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.model.HornySimpEngagement
@@ -14,7 +18,8 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.io.IOException
 
-object HornySimpRepo {
+@Singleton
+class HornySimpRepo @Inject constructor() {
 
     private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
         val response = HornySimpNetwork.get().service.get(url)
@@ -84,7 +89,7 @@ object HornySimpRepo {
                 ?: throw IOException("Could not read video page")
         }
         val sources = withContext(Dispatchers.IO) {
-            HornySimpStreamResolver.resolve(parsed.embeds, parsed.pageUrl)
+            HornySimpStreamResolver.instance().resolve(parsed.embeds, parsed.pageUrl)
         }
         sources.firstOrNull()?.referer?.takeIf { it.isNotBlank() }?.let {
             HornySimpNetwork.get().rememberStreamReferer(code, it)
@@ -127,5 +132,10 @@ object HornySimpRepo {
             nonce,
             pageUrl,
         )
+    }
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): HornySimpRepo = SiteObjectsEntryPoint.get(applicationContext).hornySimpRepo()
     }
 }

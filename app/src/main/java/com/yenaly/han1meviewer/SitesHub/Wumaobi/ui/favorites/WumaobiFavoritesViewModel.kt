@@ -32,7 +32,7 @@ class WumaobiFavoritesViewModel @Inject constructor() : ViewModel() {
             WumaobiRepo.favFolders()
                 .onSuccess { _state.value = WumaobiFavoritesUiState(folders = it) }
                 .onFailure { e ->
-                    if (e is WumaobiNotSignedInException) WumaobiAuth.onSessionRejected()
+                    if (e is WumaobiNotSignedInException) WumaobiAuth.instance().onSessionRejected()
                     _state.value = WumaobiFavoritesUiState(error = e.message ?: e.javaClass.simpleName)
                 }
         }

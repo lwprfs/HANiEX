@@ -42,7 +42,7 @@ class HornySimpSearchViewModel @Inject constructor() : ViewModel() {
         _typing.value = _typing.value.copy(forQuery = q, isLoading = true)
         typingJob = viewModelScope.launch {
             delay(DEBOUNCE_MS)
-            val items = HornySimpRepo.suggest(q).getOrDefault(emptyList())
+            val items = HornySimpRepo.instance().suggest(q).getOrDefault(emptyList())
             _typing.value = HornySimpSuggestUiState(forQuery = q, items = items)
         }
     }
@@ -62,7 +62,7 @@ class HornySimpSearchViewModel @Inject constructor() : ViewModel() {
         }
         _related.value = HornySimpSuggestUiState(forQuery = q, isLoading = true)
         relatedJob = viewModelScope.launch {
-            val items = HornySimpRepo.suggest(q).getOrDefault(emptyList())
+            val items = HornySimpRepo.instance().suggest(q).getOrDefault(emptyList())
             _related.value = HornySimpSuggestUiState(forQuery = q, items = items)
         }
     }

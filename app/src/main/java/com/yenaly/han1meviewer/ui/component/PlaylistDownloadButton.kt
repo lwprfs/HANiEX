@@ -27,14 +27,14 @@ fun PlaylistDownloadButton(
     load: suspend () -> List<PlaylistDownloader.Item>,
 ) {
     val context = LocalContext.current
-    val all by PlaylistDownloader.progress.collectAsStateWithLifecycle()
+    val all by PlaylistDownloader.instance().progress.collectAsStateWithLifecycle()
     val progress = all[key]
     val color = if (contentColor == Color.Unspecified) LocalContentColor.current else contentColor
     TextButton(
         modifier = modifier,
         onClick = {
-            if (progress == null) PlaylistDownloader.start(context, key, name, load)
-            else PlaylistDownloader.cancel(context, key)
+            if (progress == null) PlaylistDownloader.instance().start(context, key, name, load)
+            else PlaylistDownloader.instance().cancel(context, key)
         },
     ) {
         Icon(

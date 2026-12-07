@@ -46,7 +46,7 @@ class XHamsterListViewModel @Inject constructor() : ViewModel() {
     private var loadedEpoch = -1
 
     fun setSource(newSource: XHamsterSource, force: Boolean = false) {
-        val epoch = com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterSession.epoch.value
+        val epoch = com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterSession.instance().epoch.value
         val stale = loadedEpoch != epoch
         if (!force && !stale && newSource == source && _state.value.items.isNotEmpty()) return
         loadedEpoch = epoch
@@ -73,7 +73,7 @@ class XHamsterListViewModel @Inject constructor() : ViewModel() {
         if (current.isLoading || current.isLoadingMore || !current.hasNext) return
         _state.update { it.copy(isLoadingMore = true) }
         job = viewModelScope.launch {
-            XHamsterRepo.list(url)
+            XHamsterRepo.instance().list(url)
                 .onSuccess { result ->
                     _state.update { old ->
                         val merged = (old.items + result.items).distinctBy { it.videoCode }
@@ -101,11 +101,11 @@ class XHamsterListViewModel @Inject constructor() : ViewModel() {
 
     private suspend fun firstPage(src: XHamsterSource): Result<XHamsterListPage> = when (src) {
         is XHamsterSource.Path ->
-            if (src.path.startsWith("/my/") && !XHamsterAuth.isLoggedIn) {
+            if (src.path.startsWith("/my/") && !XHamsterAuth.instance().isLoggedIn) {
                 Result.failure(IOException(applicationContext.getString(R.string.xhamster_login_required)))
             } else {
-                XHamsterRepo.list(XHamsterConstants.listUrl(src.path))
+                XHamsterRepo.instance().list(XHamsterConstants.listUrl(src.path))
             }
-        is XHamsterSource.Search -> XHamsterRepo.search(src.query)
+        is XHamsterSource.Search -> XHamsterRepo.instance().search(src.query)
     }
 }

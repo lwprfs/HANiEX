@@ -13,32 +13,22 @@ import com.yenaly.han1meviewer.logic.model.github.CommitComparison
 import com.yenaly.han1meviewer.logic.model.github.Latest
 import com.yenaly.han1meviewer.logic.update.DeltaUnavailableReason
 import com.yenaly.han1meviewer.logic.update.UpdateManager
-import com.yenaly.han1meviewer.logic.network.HUpdater.checkForUpdate
-import com.yenaly.han1meviewer.logic.network.HUpdater.injectUpdate
 import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.util.checkNeedUpdate
 import com.yenaly.han1meviewer.util.copyTo
 import com.yenaly.han1meviewer.util.runSuspendCatching
 import okio.use
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
 import java.io.File
 import java.util.zip.ZipInputStream
 import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.network.HanimeNetwork
 
-object HUpdater {
-
-    const val TAG = "HUpdater"
-
-    const val DEFAULT_BRANCH = "main"
-
-    private const val MESSAGE_DETAIL_LIMIT = 120
+@Singleton
+class HUpdater @Inject constructor() {
 
     private val linefeedRegex = Regex("\\n{2,}")
-
-    private const val APK_ARTIFACT_PREFIX = "app-release-"
-
-    private const val DELTA_ARTIFACT_PREFIX = "delta-"
-
-    private const val DELTA_ASSET_MARKER = "-delta-"
 
     private val baseHashRegex = Regex("base-([0-9a-f]{16})", RegexOption.IGNORE_CASE)
 
@@ -220,18 +210,18 @@ object HUpdater {
         fullSize: Long = 0L,
         progress: (suspend (Int, Long, Long) -> Unit)? = null,
     ) {
-        UpdateManager.onFullApkInfo(fullName, fullSize)
+        UpdateManager.instance().onFullApkInfo(fullName, fullSize)
         if (deltas.isNotEmpty()) {
             Log.d(TAG, "尝试增量更新，候选 ${deltas.size} 个")
-            if (HDeltaUpdater.tryApply(this, deltas, progress)) return
+            if (HDeltaUpdater.instance().tryApply(this, deltas, progress)) return
             Log.d(TAG, "增量更新不可用，回退到完整 APK")
             delete()
         } else {
-            UpdateManager.onDeltaUnavailable(DeltaUnavailableReason.NO_DELTA_PUBLISHED)
+            UpdateManager.instance().onDeltaUnavailable(DeltaUnavailableReason.NO_DELTA_PUBLISHED)
         }
         val isZip = url.endsWith("zip")
         Log.d(TAG, "开始下载更新包（${if (isZip) "CI zip" else "release"}）：${url.logHost()}")
-        UpdateManager.onFullDownloadStarted()
+        UpdateManager.instance().onFullDownloadStarted()
         downloadTo(url, isZip, progress)
     }
 
@@ -309,5 +299,22 @@ object HUpdater {
             val message = commit.commit.message.replace(linefeedRegex, "\n")
             "↓ (@${commit.commit.author.name})\n$message"
         }
+    }
+
+    companion object {
+        const val TAG = "HUpdater"
+
+        const val DEFAULT_BRANCH = "main"
+
+        private const val MESSAGE_DETAIL_LIMIT = 120
+
+        private const val APK_ARTIFACT_PREFIX = "app-release-"
+
+        private const val DELTA_ARTIFACT_PREFIX = "delta-"
+
+        private const val DELTA_ASSET_MARKER = "-delta-"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): HUpdater = SiteObjectsEntryPoint.get(applicationContext).hUpdater()
     }
 }

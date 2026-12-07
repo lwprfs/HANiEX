@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import com.yenaly.han1meviewer.logic.DatabaseRepo
-import com.yenaly.han1meviewer.logic.dao.DownloadDatabase
 import com.yenaly.han1meviewer.logic.entity.download.HanimeDownloadEntity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -66,7 +65,7 @@ class DownloadActionReceiver : BroadcastReceiver() {
     }
 
     private suspend fun pendingEntities(): List<HanimeDownloadEntity> =
-        DownloadDatabase.instance.hanimeDownloadDao.loadAllDownloadingHanimeOnce()
+        DatabaseRepo.HanimeDownload.loadAllDownloadingHanimeOnce()
 
     private companion object {
         const val TAG = "DownloadActionReceiver"

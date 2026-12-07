@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.logic.network
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.logic.network.interceptor.UserAgentInterceptor
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -15,9 +19,8 @@ sealed interface MirrorProbeResult {
     data class Failed(val message: String) : MirrorProbeResult
 }
 
-object MirrorLatency {
-
-    private const val ROUND_TRIPS = 2.5
+@Singleton
+class MirrorLatency @Inject constructor() {
 
     private val client: OkHttpClient by lazy {
         OkHttpClient.Builder()
@@ -69,4 +72,10 @@ object MirrorLatency {
             .mapNotNull { (host, result) -> (result as? MirrorProbeResult.Ok)?.let { host to it.millis } }
             .minByOrNull { it.second }
             ?.first
+
+    companion object {
+        private const val ROUND_TRIPS = 2.5
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): MirrorLatency = SiteObjectsEntryPoint.get(applicationContext).mirrorLatency()
+    }
 }

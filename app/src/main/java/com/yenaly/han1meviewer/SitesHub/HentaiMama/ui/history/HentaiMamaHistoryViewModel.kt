@@ -27,7 +27,7 @@ data class HentaiMamaHistoryUiState(
 
 @HiltViewModel
 class HentaiMamaHistoryViewModel @Inject constructor(
-    private val hentaiMamaHistoryRepo: HentaiMamaHistoryRepo,
+    val hentaiMamaHistoryRepo: HentaiMamaHistoryRepo,
     @ApplicationContext private val application: Context) : ViewModel() {
 
     companion object {
@@ -121,7 +121,7 @@ class HentaiMamaHistoryViewModel @Inject constructor(
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
                 hentaiMamaHistoryRepo.deleteByVideoCode(videoCode)
-                com.yenaly.han1meviewer.util.offline.LocalWatchStore.forget(com.yenaly.han1meviewer.logic.SiteCheckIn.dishCode(com.yenaly.han1meviewer.SiteType.HENTAIMAMA, videoCode))
+                com.yenaly.han1meviewer.util.offline.LocalWatchStore.instance().forget(com.yenaly.han1meviewer.logic.SiteCheckIn.dishCode(com.yenaly.han1meviewer.SiteType.HENTAIMAMA, videoCode))
             }
             _uiState.update { prev: HentaiMamaHistoryUiState ->
                 val updated: List<HentaiMamaHistoryEntity> =
@@ -139,7 +139,7 @@ class HentaiMamaHistoryViewModel @Inject constructor(
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
                 hentaiMamaHistoryRepo.deleteAll()
-                com.yenaly.han1meviewer.util.offline.LocalWatchStore.clear(com.yenaly.han1meviewer.SiteType.HENTAIMAMA)
+                com.yenaly.han1meviewer.util.offline.LocalWatchStore.instance().clear(com.yenaly.han1meviewer.SiteType.HENTAIMAMA)
             }
             currentOffset = 0
             _uiState.update { state: HentaiMamaHistoryUiState ->

@@ -137,11 +137,11 @@ data class SiteLoginStatus(
 
 fun siteLoginStatus(context: Context, site: SiteType): SiteLoginStatus = when (site) {
     SiteType.ONAIR -> {
-        val profile = OnAirProfileCache.current()
-        val loggedIn = profile != null || OnAirCookieManager.hasSessionCookie()
+        val profile = OnAirProfileCache.instance().current()
+        val loggedIn = profile != null || OnAirCookieManager.instance().hasSessionCookie()
         if (loggedIn) {
             SiteLoginStatus(
-                title = profile?.displayName?.takeIf { it.isNotBlank() } ?: context.getString(R.string.login_status_logged_in_site, CrossSiteNavigator.siteLabel(SiteType.ONAIR)),
+                title = profile?.displayName?.takeIf { it.isNotBlank() } ?: context.getString(R.string.login_status_logged_in_site, CrossSiteNavigator.instance().siteLabel(SiteType.ONAIR)),
                 subtitle = profile?.username?.let { "@$it" } ?: context.getString(R.string.login_status_tap_account),
                 avatarUrl = profile?.avatarUrl,
                 loggedIn = true,
@@ -159,11 +159,11 @@ fun siteLoginStatus(context: Context, site: SiteType): SiteLoginStatus = when (s
     }
 
     SiteType.STRAWBERRY -> {
-        val profile = StrawberryProfileCache.current()
-        val loggedIn = profile != null || StrawberryCookieManager.hasSessionCookie()
+        val profile = StrawberryProfileCache.instance().current()
+        val loggedIn = profile != null || StrawberryCookieManager.instance().hasSessionCookie()
         if (loggedIn) {
             SiteLoginStatus(
-                title = profile?.displayName?.takeIf { it.isNotBlank() } ?: context.getString(R.string.login_status_logged_in_site, CrossSiteNavigator.siteLabel(SiteType.STRAWBERRY)),
+                title = profile?.displayName?.takeIf { it.isNotBlank() } ?: context.getString(R.string.login_status_logged_in_site, CrossSiteNavigator.instance().siteLabel(SiteType.STRAWBERRY)),
                 subtitle = profile?.username?.let { "@$it" } ?: context.getString(R.string.login_status_tap_account),
                 avatarUrl = profile?.avatarUrl,
                 loggedIn = true,
@@ -181,10 +181,10 @@ fun siteLoginStatus(context: Context, site: SiteType): SiteLoginStatus = when (s
     }
 
     SiteType.FAPFOLDER -> {
-        val loggedIn = runCatching { FapFolderNetwork.hasAuthCookies() }.getOrDefault(false)
+        val loggedIn = runCatching { FapFolderNetwork.get().hasAuthCookies() }.getOrDefault(false)
         if (loggedIn) {
             SiteLoginStatus(
-                title = context.getString(R.string.login_status_logged_in_site, CrossSiteNavigator.siteLabel(SiteType.FAPFOLDER)),
+                title = context.getString(R.string.login_status_logged_in_site, CrossSiteNavigator.instance().siteLabel(SiteType.FAPFOLDER)),
                 subtitle = context.getString(R.string.login_status_tap_manage_cookies),
                 avatarUrl = null,
                 loggedIn = true,
@@ -193,7 +193,7 @@ fun siteLoginStatus(context: Context, site: SiteType): SiteLoginStatus = when (s
         } else {
             SiteLoginStatus(
                 title = context.getString(R.string.not_logged_in),
-                subtitle = context.getString(R.string.login_status_tap_sign_in, CrossSiteNavigator.siteLabel(SiteType.FAPFOLDER)),
+                subtitle = context.getString(R.string.login_status_tap_sign_in, CrossSiteNavigator.instance().siteLabel(SiteType.FAPFOLDER)),
                 avatarUrl = null,
                 loggedIn = false,
                 onClick = { it.navigateSafely(FapFolderLoginRoute) },
@@ -202,10 +202,10 @@ fun siteLoginStatus(context: Context, site: SiteType): SiteLoginStatus = when (s
     }
 
     SiteType.MISSAV -> {
-        val user = MissAvAuth.currentUser()
+        val user = MissAvAuth.instance().currentUser()
         if (user != null) {
             SiteLoginStatus(
-                title = user.displayName.ifBlank { context.getString(R.string.login_status_logged_in_site, CrossSiteNavigator.siteLabel(SiteType.MISSAV)) },
+                title = user.displayName.ifBlank { context.getString(R.string.login_status_logged_in_site, CrossSiteNavigator.instance().siteLabel(SiteType.MISSAV)) },
                 subtitle = context.getString(R.string.login_status_tap_account),
                 avatarUrl = null,
                 loggedIn = true,
@@ -214,7 +214,7 @@ fun siteLoginStatus(context: Context, site: SiteType): SiteLoginStatus = when (s
         } else {
             SiteLoginStatus(
                 title = context.getString(R.string.not_logged_in),
-                subtitle = context.getString(R.string.login_status_tap_sign_in, CrossSiteNavigator.siteLabel(SiteType.MISSAV)),
+                subtitle = context.getString(R.string.login_status_tap_sign_in, CrossSiteNavigator.instance().siteLabel(SiteType.MISSAV)),
                 avatarUrl = null,
                 loggedIn = false,
                 onClick = { it.navigateSafely(MissAvLoginRoute) },
@@ -226,20 +226,20 @@ fun siteLoginStatus(context: Context, site: SiteType): SiteLoginStatus = when (s
     SiteType.FUCKINGSESSION, SiteType.HORNYSIMP, SiteType.XXXTUBE, SiteType.THOTVID, SiteType.JAVMOST, SiteType.PERVERZIJA, SiteType.JAVDOCK, SiteType.JAVGURU, SiteType.COOMER ->
         SiteLoginStatus(
             title = context.getString(R.string.login_status_no_account),
-            subtitle = context.getString(R.string.login_status_unavailable, CrossSiteNavigator.siteLabel(site)),
+            subtitle = context.getString(R.string.login_status_unavailable, CrossSiteNavigator.instance().siteLabel(site)),
             avatarUrl = null,
             loggedIn = false,
             onClick = null,
         )
 
     SiteType.HENTAIMAMA -> {
-        com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaAuth.reload()
-        val auth = com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaAuth.state.value
+        com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaAuth.instance().reload()
+        val auth = com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaAuth.instance().state.value
         val route = com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.navigation.HentaiMamaAccountRoute
         if (auth.loggedIn) {
             SiteLoginStatus(
                 title = auth.userName.ifBlank {
-                    context.getString(R.string.login_status_logged_in_site, CrossSiteNavigator.siteLabel(SiteType.HENTAIMAMA))
+                    context.getString(R.string.login_status_logged_in_site, CrossSiteNavigator.instance().siteLabel(SiteType.HENTAIMAMA))
                 },
                 subtitle = context.getString(R.string.login_status_tap_account),
                 avatarUrl = auth.avatarUrl.ifBlank { null },
@@ -249,7 +249,7 @@ fun siteLoginStatus(context: Context, site: SiteType): SiteLoginStatus = when (s
         } else {
             SiteLoginStatus(
                 title = context.getString(R.string.not_logged_in),
-                subtitle = context.getString(R.string.login_status_tap_sign_in, CrossSiteNavigator.siteLabel(SiteType.HENTAIMAMA)),
+                subtitle = context.getString(R.string.login_status_tap_sign_in, CrossSiteNavigator.instance().siteLabel(SiteType.HENTAIMAMA)),
                 avatarUrl = null,
                 loggedIn = false,
                 onClick = { it.navigateSafely(route) },
@@ -258,12 +258,12 @@ fun siteLoginStatus(context: Context, site: SiteType): SiteLoginStatus = when (s
     }
 
     SiteType.WUMAOBI -> {
-        com.yenaly.han1meviewer.SitesHub.Wumaobi.data.remote.WumaobiAuth.reload()
-        val auth = com.yenaly.han1meviewer.SitesHub.Wumaobi.data.remote.WumaobiAuth.state.value
+        com.yenaly.han1meviewer.SitesHub.Wumaobi.data.remote.WumaobiAuth.instance().reload()
+        val auth = com.yenaly.han1meviewer.SitesHub.Wumaobi.data.remote.WumaobiAuth.instance().state.value
         if (auth.loggedIn) {
             SiteLoginStatus(
                 title = auth.userName.ifBlank {
-                    context.getString(R.string.login_status_logged_in_site, CrossSiteNavigator.siteLabel(SiteType.WUMAOBI))
+                    context.getString(R.string.login_status_logged_in_site, CrossSiteNavigator.instance().siteLabel(SiteType.WUMAOBI))
                 },
                 subtitle = context.getString(R.string.login_status_tap_account),
                 avatarUrl = null,
@@ -273,7 +273,7 @@ fun siteLoginStatus(context: Context, site: SiteType): SiteLoginStatus = when (s
         } else {
             SiteLoginStatus(
                 title = context.getString(R.string.not_logged_in),
-                subtitle = context.getString(R.string.login_status_tap_sign_in, CrossSiteNavigator.siteLabel(SiteType.WUMAOBI)),
+                subtitle = context.getString(R.string.login_status_tap_sign_in, CrossSiteNavigator.instance().siteLabel(SiteType.WUMAOBI)),
                 avatarUrl = null,
                 loggedIn = false,
                 onClick = { it.navigateSafely(com.yenaly.han1meviewer.SitesHub.Wumaobi.ui.navigation.WumaobiAccountRoute) },
@@ -282,12 +282,12 @@ fun siteLoginStatus(context: Context, site: SiteType): SiteLoginStatus = when (s
     }
 
     SiteType.ROUVIDEO -> {
-        RouVideoAuth.reload()
-        val auth = RouVideoAuth.state.value
+        RouVideoAuth.instance().reload()
+        val auth = RouVideoAuth.instance().state.value
         if (auth.loggedIn) {
             SiteLoginStatus(
                 title = auth.user?.displayName
-                    ?: context.getString(R.string.login_status_logged_in_site, CrossSiteNavigator.siteLabel(SiteType.ROUVIDEO)),
+                    ?: context.getString(R.string.login_status_logged_in_site, CrossSiteNavigator.instance().siteLabel(SiteType.ROUVIDEO)),
                 subtitle = context.getString(R.string.login_status_tap_account),
                 avatarUrl = null,
                 loggedIn = true,
@@ -296,7 +296,7 @@ fun siteLoginStatus(context: Context, site: SiteType): SiteLoginStatus = when (s
         } else {
             SiteLoginStatus(
                 title = context.getString(R.string.not_logged_in),
-                subtitle = context.getString(R.string.login_status_tap_sign_in, CrossSiteNavigator.siteLabel(SiteType.ROUVIDEO)),
+                subtitle = context.getString(R.string.login_status_tap_sign_in, CrossSiteNavigator.instance().siteLabel(SiteType.ROUVIDEO)),
                 avatarUrl = null,
                 loggedIn = false,
                 onClick = { it.navigateSafely(RouVideoAccountRoute) },
@@ -305,7 +305,7 @@ fun siteLoginStatus(context: Context, site: SiteType): SiteLoginStatus = when (s
     }
 
     SiteType.XHAMSTER -> {
-        val user = if (XHamsterAuth.isLoggedIn) XHamsterAuth.cachedUser() else null
+        val user = if (XHamsterAuth.instance().isLoggedIn) XHamsterAuth.instance().cachedUser() else null
         if (user != null) {
             SiteLoginStatus(
                 title = user.name,
@@ -317,7 +317,7 @@ fun siteLoginStatus(context: Context, site: SiteType): SiteLoginStatus = when (s
         } else {
             SiteLoginStatus(
                 title = context.getString(R.string.not_logged_in),
-                subtitle = context.getString(R.string.login_status_tap_sign_in, CrossSiteNavigator.siteLabel(SiteType.XHAMSTER)),
+                subtitle = context.getString(R.string.login_status_tap_sign_in, CrossSiteNavigator.instance().siteLabel(SiteType.XHAMSTER)),
                 avatarUrl = null,
                 loggedIn = false,
                 onClick = { it.navigateSafely(XHamsterAccountRoute) },
@@ -326,11 +326,11 @@ fun siteLoginStatus(context: Context, site: SiteType): SiteLoginStatus = when (s
     }
 
     SiteType.LEAKGALLERY -> {
-        val auth = com.yenaly.han1meviewer.SitesHub.LeakGallery.data.remote.LeakGalleryAuth
+        val auth = com.yenaly.han1meviewer.SitesHub.LeakGallery.data.remote.LeakGalleryAuth.instance()
         val route = com.yenaly.han1meviewer.SitesHub.LeakGallery.ui.navigation.LeakGalleryAccountRoute
         if (auth.isLoggedIn) {
             SiteLoginStatus(
-                title = auth.username ?: context.getString(R.string.login_status_logged_in_site, CrossSiteNavigator.siteLabel(SiteType.LEAKGALLERY)),
+                title = auth.username ?: context.getString(R.string.login_status_logged_in_site, CrossSiteNavigator.instance().siteLabel(SiteType.LEAKGALLERY)),
                 subtitle = context.getString(R.string.login_status_tap_account),
                 avatarUrl = auth.avatarUrl,
                 loggedIn = true,
@@ -339,7 +339,7 @@ fun siteLoginStatus(context: Context, site: SiteType): SiteLoginStatus = when (s
         } else {
             SiteLoginStatus(
                 title = context.getString(R.string.not_logged_in),
-                subtitle = context.getString(R.string.login_status_tap_sign_in, CrossSiteNavigator.siteLabel(SiteType.LEAKGALLERY)),
+                subtitle = context.getString(R.string.login_status_tap_sign_in, CrossSiteNavigator.instance().siteLabel(SiteType.LEAKGALLERY)),
                 avatarUrl = null,
                 loggedIn = false,
                 onClick = { it.navigateSafely(route) },
@@ -348,21 +348,21 @@ fun siteLoginStatus(context: Context, site: SiteType): SiteLoginStatus = when (s
     }
 
     SiteType.REDGIFS -> {
-        val name = if (com.yenaly.han1meviewer.SitesHub.RedGifs.data.remote.RedGifsAuth.isLoggedIn) {
-            com.yenaly.han1meviewer.SitesHub.RedGifs.data.remote.RedGifsAuth.username
+        val name = if (com.yenaly.han1meviewer.SitesHub.RedGifs.data.remote.RedGifsAuth.instance().isLoggedIn) {
+            com.yenaly.han1meviewer.SitesHub.RedGifs.data.remote.RedGifsAuth.instance().username
         } else null
-        if (com.yenaly.han1meviewer.SitesHub.RedGifs.data.remote.RedGifsAuth.isLoggedIn) {
+        if (com.yenaly.han1meviewer.SitesHub.RedGifs.data.remote.RedGifsAuth.instance().isLoggedIn) {
             SiteLoginStatus(
-                title = name ?: context.getString(R.string.login_status_logged_in_site, CrossSiteNavigator.siteLabel(SiteType.REDGIFS)),
+                title = name ?: context.getString(R.string.login_status_logged_in_site, CrossSiteNavigator.instance().siteLabel(SiteType.REDGIFS)),
                 subtitle = context.getString(R.string.login_status_tap_account),
-                avatarUrl = com.yenaly.han1meviewer.SitesHub.RedGifs.data.remote.RedGifsAuth.avatarUrl,
+                avatarUrl = com.yenaly.han1meviewer.SitesHub.RedGifs.data.remote.RedGifsAuth.instance().avatarUrl,
                 loggedIn = true,
                 onClick = { it.navigateSafely(com.yenaly.han1meviewer.SitesHub.RedGifs.ui.navigation.RedGifsAccountRoute) },
             )
         } else {
             SiteLoginStatus(
                 title = context.getString(R.string.not_logged_in),
-                subtitle = context.getString(R.string.login_status_tap_sign_in, CrossSiteNavigator.siteLabel(SiteType.REDGIFS)),
+                subtitle = context.getString(R.string.login_status_tap_sign_in, CrossSiteNavigator.instance().siteLabel(SiteType.REDGIFS)),
                 avatarUrl = null,
                 loggedIn = false,
                 onClick = { it.navigateSafely(com.yenaly.han1meviewer.SitesHub.RedGifs.ui.navigation.RedGifsAccountRoute) },

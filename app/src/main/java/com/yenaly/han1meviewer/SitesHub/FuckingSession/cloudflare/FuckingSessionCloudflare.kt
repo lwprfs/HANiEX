@@ -38,14 +38,23 @@ class FuckingSessionCloudflareInterceptor(
     context = context,
     tag = "FSCloudflareInterceptor",
     cookieStore = FuckingSessionCloudflareCookieManager.get(),
-    manager = FuckingSessionCloudflareManager,
+    manager = FuckingSessionCloudflareManager.get(),
     hostnames = { FuckingSessionConstants.HOSTNAME },
     baseUrls = { listOf(FuckingSessionConstants.BASE_URL) },
 )
 
-object FuckingSessionCloudflareManager : CloudflareVerificationManager(
+@Singleton
+class FuckingSessionCloudflareManager @Inject constructor(
+    cookieStore: FuckingSessionCloudflareCookieManager,
+) : CloudflareVerificationManager(
     tag = "FSCloudflareManager",
-    cookieStore = FuckingSessionCloudflareCookieManager.get(),
+    cookieStore = cookieStore,
     activityClass = FuckingSessionCloudflareActivity::class.java,
     baseUrl = { FuckingSessionConstants.BASE_URL },
-)
+) {
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): FuckingSessionCloudflareManager = SiteNetworkEntryPoint.get(applicationContext).fuckingSessionCloudflareManager()
+    }
+}

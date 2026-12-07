@@ -78,7 +78,7 @@ class StrawberryFieldsPhotosViewModel @Inject constructor() : ViewModel() {
         job?.cancel()
         _state.value = StrawberryFieldsDetailState.Loading
         job = viewModelScope.launch {
-            val result = if (force) StrawberryFieldsRepo.detail(slug) else StrawberryFieldsRepo.detailCached(slug)
+            val result = if (force) StrawberryFieldsRepo.instance().detail(slug) else StrawberryFieldsRepo.instance().detailCached(slug)
             result
                 .onSuccess { _state.value = StrawberryFieldsDetailState.Success(it) }
                 .onFailure { _state.value = StrawberryFieldsDetailState.Error(it.message ?: it.javaClass.simpleName) }
@@ -111,7 +111,7 @@ fun StrawberryFieldsPhotosScreen(
         imageGate {
             savingAll = true
             scope.launch {
-                val result = SiteImageSaver.saveBatch(
+                val result = SiteImageSaver.instance().saveBatch(
                     context = context,
                     urls = info.photos,
                     segments = listOf("StrawberryFields", strawberryFieldsSafeName(info.title)),

@@ -168,7 +168,7 @@ class OnAirSearchViewModel @Inject constructor(
 
         searchJob = viewModelScope.launch {
             if (!tag.isNullOrBlank()) {
-                OnAirNetworkRepo.getTagPage(
+                OnAirNetworkRepo.instance().getTagPage(
                     tagName = tag,
                     page = page,
                     query = q.takeIf { it.isNotBlank() },
@@ -178,7 +178,7 @@ class OnAirSearchViewModel @Inject constructor(
                     sort = _sort.value,
                 ).collect { s -> handleState(s, page) }
             } else {
-                OnAirNetworkRepo.searchVideos(
+                OnAirNetworkRepo.instance().searchVideos(
                     page = page,
                     query = q,
                     field = _field.value,
@@ -202,7 +202,7 @@ class OnAirSearchViewModel @Inject constructor(
         _isLoadingMore.value = true
         searchJob = viewModelScope.launch {
             if (!tag.isNullOrBlank()) {
-                OnAirNetworkRepo.getTagPage(
+                OnAirNetworkRepo.instance().getTagPage(
                     tagName = tag,
                     page = next,
                     query = q.takeIf { it.isNotBlank() },
@@ -212,7 +212,7 @@ class OnAirSearchViewModel @Inject constructor(
                     sort = _sort.value,
                 ).collect { s -> handleState(s, next) }
             } else {
-                OnAirNetworkRepo.searchVideos(
+                OnAirNetworkRepo.instance().searchVideos(
                     page = next,
                     query = q,
                     field = _field.value,

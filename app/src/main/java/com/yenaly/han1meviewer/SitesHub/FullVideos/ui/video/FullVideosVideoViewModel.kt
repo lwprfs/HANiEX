@@ -69,7 +69,7 @@ class FullVideosVideoViewModel @Inject constructor() : ViewModel() {
             it.copy(url = "", quality = "", qualityOptions = emptyMap(), isReady = false, isPlaying = false)
         }
         loadJob = viewModelScope.launch {
-            FullVideosRepo.detail(code)
+            FullVideosRepo.instance().detail(code)
                 .onSuccess { detail ->
                     _detailState.value = FullVideosDetailState.Success(detail)
                     applySources(detail)
@@ -109,7 +109,7 @@ class FullVideosVideoViewModel @Inject constructor() : ViewModel() {
     suspend fun refreshStream(): RefreshedStream? {
         if (recoverAttempts >= 3 || currentCode.isBlank()) return null
         recoverAttempts++
-        val detail = FullVideosRepo.detail(currentCode).getOrNull() ?: return null
+        val detail = FullVideosRepo.instance().detail(currentCode).getOrNull() ?: return null
         val label = _playerState.value.quality
         val src = detail.sources.firstOrNull { it.label == label } ?: pick(detail.sources) ?: return null
         return RefreshedStream(src.label, src.url, detail.sources.associate { it.label to it.url })

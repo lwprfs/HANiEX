@@ -103,7 +103,7 @@ class FapFolderPostDetailViewModel @Inject constructor(
         commentsJob?.cancel()
 
         postJob = viewModelScope.launch {
-            FapFolderNetworkRepo.getPostDetail(slugOrId).collect { state ->
+            FapFolderNetworkRepo.instance().getPostDetail(slugOrId).collect { state ->
                 when (state) {
                     is VideoLoadingState.Loading -> Unit
                     is VideoLoadingState.Success -> {
@@ -237,7 +237,7 @@ class FapFolderPostDetailViewModel @Inject constructor(
             val action = if (wasReacted) ACTION_UNREACT_POST else ACTION_REACT_POST
             val reaction = if (wasReacted) null else targetReaction
 
-            FapFolderNetworkRepo.reactToPost(
+            FapFolderNetworkRepo.instance().reactToPost(
                 postId = post.postId,
                 action = action,
                 reaction = reaction,
@@ -272,7 +272,7 @@ class FapFolderPostDetailViewModel @Inject constructor(
         saveJob?.cancel()
         saveJob = viewModelScope.launch {
             val action = if (willSave) ACTION_SAVE_POST else ACTION_UNSAVE_POST
-            FapFolderNetworkRepo.reactToPost(postId = post.postId, action = action)
+            FapFolderNetworkRepo.instance().reactToPost(postId = post.postId, action = action)
                 .collect { result ->
                     when (result) {
                         is WebsiteState.Loading -> Unit
@@ -325,7 +325,7 @@ class FapFolderPostDetailViewModel @Inject constructor(
 
         voteJob?.cancel()
         voteJob = viewModelScope.launch {
-            FapFolderNetworkRepo.reactToPost(
+            FapFolderNetworkRepo.instance().reactToPost(
                 postId = post.postId,
                 action = action,
                 reaction = null,
@@ -359,7 +359,7 @@ class FapFolderPostDetailViewModel @Inject constructor(
 
         commentJob?.cancel()
         commentJob = viewModelScope.launch {
-            FapFolderNetworkRepo.postComment(post.postId, trimmed).collect { result ->
+            FapFolderNetworkRepo.instance().postComment(post.postId, trimmed).collect { result ->
                 when (result) {
                     is WebsiteState.Loading -> Unit
                     is WebsiteState.Success -> {
@@ -415,7 +415,7 @@ class FapFolderPostDetailViewModel @Inject constructor(
         repliesJob?.cancel()
         repliesJob = viewModelScope.launch {
             val postId = state.post?.postId ?: return@launch
-            FapFolderNetworkRepo.loadMoreReplies(
+            FapFolderNetworkRepo.instance().loadMoreReplies(
                 postId = postId,
                 commentId = commentId,
                 offset = 1,
@@ -461,7 +461,7 @@ class FapFolderPostDetailViewModel @Inject constructor(
             )
         }
         viewModelScope.launch {
-            FapFolderNetworkRepo.reactToComment(
+            FapFolderNetworkRepo.instance().reactToComment(
                 commentId = commentId,
                 action = if (wasLiked) ACTION_UNREACT_POST else ACTION_REACT_POST,
                 reaction = if (wasLiked) null else REACTION_LIKE,
@@ -489,7 +489,7 @@ class FapFolderPostDetailViewModel @Inject constructor(
         commentsJob = viewModelScope.launch {
             _uiState.update { it.copy(commentsLoading = true, commentsError = null) }
 
-            FapFolderNetworkRepo.getComments(
+            FapFolderNetworkRepo.instance().getComments(
                 postId = post.postId,
                 filter = state.commentsActiveFilter,
                 page = page,

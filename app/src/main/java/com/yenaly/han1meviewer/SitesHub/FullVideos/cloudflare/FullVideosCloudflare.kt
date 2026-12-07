@@ -38,14 +38,23 @@ class FullVideosCloudflareInterceptor(
     context = context,
     tag = "FVCloudflareInterceptor",
     cookieStore = FullVideosCloudflareCookieManager.get(),
-    manager = FullVideosCloudflareManager,
+    manager = FullVideosCloudflareManager.get(),
     hostnames = { FullVideosConstants.HOSTNAME },
     baseUrls = { listOf(FullVideosConstants.BASE_URL) },
 )
 
-object FullVideosCloudflareManager : CloudflareVerificationManager(
+@Singleton
+class FullVideosCloudflareManager @Inject constructor(
+    cookieStore: FullVideosCloudflareCookieManager,
+) : CloudflareVerificationManager(
     tag = "FVCloudflareManager",
-    cookieStore = FullVideosCloudflareCookieManager.get(),
+    cookieStore = cookieStore,
     activityClass = FullVideosCloudflareActivity::class.java,
     baseUrl = { FullVideosConstants.BASE_URL },
-)
+) {
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): FullVideosCloudflareManager = SiteNetworkEntryPoint.get(applicationContext).fullVideosCloudflareManager()
+    }
+}

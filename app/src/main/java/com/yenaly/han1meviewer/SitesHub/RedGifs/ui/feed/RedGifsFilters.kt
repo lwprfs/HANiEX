@@ -114,7 +114,7 @@ fun RedGifsChoiceRow(
 @Composable
 fun rememberHasImages(source: RedGifsFeedSource, vararg keys: Any?): Boolean {
     var has by remember(source, *keys) { mutableStateOf(false) }
-    LaunchedEffect(source, *keys) { has = RedGifsRepo.hasImages(source) }
+    LaunchedEffect(source, *keys) { has = RedGifsRepo.instance().hasImages(source) }
     return has
 }
 

@@ -134,7 +134,7 @@ fun HentaiMamaPlaylistDetailScreen(
                         PlaylistDownloadButton(
                             key = "hentaimama:$playlistId",
                             name = hero.title,
-                        ) { PlaylistSources.hentaiMama(playlistId) }
+                        ) { PlaylistSources.instance().hentaiMama(playlistId) }
                     }
                     IconButton(onClick = { viewModel.loadDetail(playlistId) }) {
                         Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.site_refresh))

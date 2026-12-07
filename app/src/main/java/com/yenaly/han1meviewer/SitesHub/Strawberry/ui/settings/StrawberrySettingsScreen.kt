@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Strawberry.ui.settings
 
+import com.yenaly.han1meviewer.SitesHub.Strawberry.ui.history.StrawberryHistoryViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.ui.res.stringResource
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.ui.component.SiteBackButton
@@ -98,6 +100,7 @@ fun StrawberrySettingsScreen(
     onLoggedOut: () -> Unit,
     onOpenProfile: (String) -> Unit = {},
 ) {
+    val historyRepo = hiltViewModel<StrawberryHistoryViewModel>().strawberryHistoryRepo
     val scope = rememberCoroutineScope()
     var showHostDialog by remember { mutableStateOf(false) }
     var showQualityDialog by remember { mutableStateOf(false) }
@@ -106,23 +109,23 @@ fun StrawberrySettingsScreen(
     var showLogoutDialog by remember { mutableStateOf(false) }
     var loggingOut by remember { mutableStateOf(false) }
     var currentHost by remember { mutableStateOf(StrawberrySitePreferences.currentHostname()) }
-    val hasCookies = StrawberryCookieManager.hasCookies
-    var profile by remember { mutableStateOf<StrawberryUserProfile?>(StrawberryProfileCache.current()) }
+    val hasCookies = StrawberryCookieManager.instance().hasCookies
+    var profile by remember { mutableStateOf<StrawberryUserProfile?>(StrawberryProfileCache.instance().current()) }
     var profileLoading by remember { mutableIntStateOf(0) }
-    val usernameHint = remember(hasCookies) { StrawberryAuthRepo.currentUsernameHint() }
+    val usernameHint = remember(hasCookies) { StrawberryAuthRepo.instance().currentUsernameHint() }
 
     fun refreshProfile() {
         val name = profile?.username
-            ?: StrawberryProfileCache.getCurrentUsername()
+            ?: StrawberryProfileCache.instance().getCurrentUsername()
             ?: usernameHint
             ?: return
         profileLoading += 1
         MainScope().launch {
-            StrawberryNetworkRepo.getUserProfile(name).collect { s ->
+            StrawberryNetworkRepo.instance().getUserProfile(name).collect { s ->
                 when (s) {
                     is VideoLoadingState.Success -> {
                         profile = s.info
-                        StrawberryProfileCache.put(s.info.username, s.info)
+                        StrawberryProfileCache.instance().put(s.info.username, s.info)
                     }
                     else -> Unit
                 }
@@ -138,10 +141,10 @@ fun StrawberrySettingsScreen(
     fun performLogout() {
         loggingOut = true
         scope.launch {
-            val result = StrawberryAuthRepo.performLogout()
+            val result = StrawberryAuthRepo.instance().performLogout()
             loggingOut = false
             showLogoutDialog = false
-            StrawberryProfileCache.clearAll()
+            StrawberryProfileCache.instance().clearAll()
             profile = null
             when (result) {
                 is StrawberryAuthRepo.AuthResult.Success -> {
@@ -380,7 +383,7 @@ fun StrawberrySettingsScreen(
                             onClick = {
                                 StrawberrySitePreferences.setMirrorIndex(index)
                                 currentHost = host
-                                StrawberryNetwork.rebuildNetwork()
+                                StrawberryNetwork.get().rebuildNetwork()
                                 showHostDialog = false
                             },
                         )
@@ -426,7 +429,7 @@ fun StrawberrySettingsScreen(
             confirmButton = {
                 TextButton(onClick = {
                     showClearHistoryDialog = false
-                    MainScope().launch { StrawberryHistoryRepo.get().deleteAll() }
+                    MainScope().launch { historyRepo.deleteAll() }
                 }) { Text(stringResource(R.string.site_clear), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {

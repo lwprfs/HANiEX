@@ -114,10 +114,10 @@ fun HentaiMamaFilterSheet(
     var producerQuery by remember { mutableStateOf("") }
     var slugQuery by remember { mutableStateOf(initialGenreSlug.orEmpty()) }
 
-    val allOrders = remember { HentaiMamaOptions.orders }
-    val allGenres = remember { HentaiMamaOptions.genres }
-    val allYears = remember { HentaiMamaOptions.years }
-    val allProducers = remember { HentaiMamaOptions.producers }
+    val allOrders = remember { HentaiMamaOptions.instance().orders }
+    val allGenres = remember { HentaiMamaOptions.instance().genres }
+    val allYears = remember { HentaiMamaOptions.instance().years }
+    val allProducers = remember { HentaiMamaOptions.instance().producers }
 
     val genreSlugs: List<String> = remember(allGenres) {
         allGenres.map { g ->

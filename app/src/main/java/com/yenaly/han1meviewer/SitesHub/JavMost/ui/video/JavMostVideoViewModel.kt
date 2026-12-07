@@ -126,7 +126,7 @@ class JavMostVideoViewModel @Inject constructor() : ViewModel() {
             for (i in order) {
                 val server = detail.servers[i]
                 _selectedServer.value = i
-                val streams = runCatching { JavMostStreamResolver.resolve(detail, server) }
+                val streams = runCatching { JavMostStreamResolver.instance().resolve(detail, server) }
                     .onFailure { Log.e(TAG, "resolve ${server.name} failed", it) }
                     .getOrDefault(emptyList())
                 val stream = streams.firstOrNull() ?: continue

@@ -126,7 +126,7 @@ fun DownloadScreen(
     var sort by rememberSaveable { mutableStateOf(DownloadSort.DATE_DESC) }
     var showSearchBar by rememberSaveable { mutableStateOf(false) }
     var watchFilter by rememberSaveable { mutableStateOf(DownloadWatchFilter.ALL) }
-    val watchEntries by com.yenaly.han1meviewer.util.offline.LocalWatchStore.entries.collectAsStateWithLifecycle()
+    val watchEntries by com.yenaly.han1meviewer.util.offline.LocalWatchStore.instance().entries.collectAsStateWithLifecycle()
     var showSortMenu by remember { mutableStateOf(false) }
     var pendingBatchDelete by remember { mutableStateOf<List<VideoWithCategories>?>(null) }
 
@@ -162,11 +162,11 @@ fun DownloadScreen(
     val folders = remember(filteredDownloadedItems, displayGroups, folderBySite) {
         if (folderBySite) {
             filteredDownloadedItems
-                .groupBy { DownloadedQueue.siteOf(it.video.videoCode) }
+                .groupBy { DownloadedQueue.instance().siteOf(it.video.videoCode) }
                 .map { (site, videos) ->
                     DownloadFolder(
                         key = "s:${site.name}",
-                        title = CrossSiteNavigator.siteLabel(site),
+                        title = CrossSiteNavigator.instance().siteLabel(site),
                         videos = videos,
                         scope = DownloadedQueue.Scope.Site(site),
                     )
@@ -253,7 +253,7 @@ fun DownloadScreen(
                     )
                     else -> openFolder?.scope ?: DownloadedQueue.Scope.All
                 }
-                DownloadedQueue.setContext(queueScope, sort)
+                DownloadedQueue.instance().setContext(queueScope, sort)
                 onEvent(event)
             }
             is DownloadEvent.OnCreateGroupDialogChange -> showCreateGroupDialog = event.visible

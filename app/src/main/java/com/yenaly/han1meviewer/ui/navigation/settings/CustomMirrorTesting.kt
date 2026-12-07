@@ -85,7 +85,7 @@ internal fun testCustomMirrorSite(
 internal fun testGenericMirrorSite(context: Context, homeUrl: String, appendPath: Boolean): String {
     return runCatching {
         val request = Request.Builder().url(homeUrl).get().build()
-        MirrorLatency.httpClient.newCall(request).execute().use { response ->
+        MirrorLatency.instance().httpClient.newCall(request).execute().use { response ->
             val finalUrl = response.request.url.toString()
             val code = response.code
             if (code >= 500 || (code in 400..499 && code != 403)) {

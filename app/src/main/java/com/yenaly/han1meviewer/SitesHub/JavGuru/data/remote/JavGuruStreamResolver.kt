@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.util.Base64
 import android.util.Log
 import com.yenaly.han1meviewer.SitesHub.JavGuru.common.JavGuruConstants
@@ -15,9 +19,9 @@ import org.json.JSONObject
 import org.jsoup.Jsoup
 import java.net.URI
 
-object JavGuruStreamResolver {
+@Singleton
+class JavGuruStreamResolver @Inject constructor() {
 
-    private const val TAG = "JavGuruResolver"
 
     private val STREAMTAPE_REGEX = Regex(
         """getElementById\('(?:robotlink|ideoooolink|norobotlink)'\)\.innerHTML\s*=\s*'([^']*)'\s*\+\s*\('([^']*)'\)((?:\.substring\(\d+\))*)"""
@@ -417,5 +421,12 @@ object JavGuruStreamResolver {
             lookup[key] = dict.getOrNull(i)?.takeIf { it.isNotEmpty() } ?: key
         }
         return WORD_REGEX.replace(payload) { lookup[it.value] ?: it.value }
+    }
+
+    companion object {
+        private const val TAG = "JavGuruResolver"
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): JavGuruStreamResolver = SiteObjectsEntryPoint.get(applicationContext).javGuruStreamResolver()
     }
 }

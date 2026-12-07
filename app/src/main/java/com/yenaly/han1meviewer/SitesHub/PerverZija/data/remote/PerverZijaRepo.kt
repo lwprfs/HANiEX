@@ -63,7 +63,7 @@ object PerverZijaRepo {
 
     suspend fun streams(detail: PerverZijaDetail): List<PerverZijaStream> {
         if (detail.playerUrl.isBlank()) return emptyList()
-        return PerverZijaStreamResolver.resolve(detail.playerUrl)
+        return PerverZijaStreamResolver.instance().resolve(detail.playerUrl)
     }
 
     suspend fun detail(code: String): Result<PerverZijaDetail> = runCatching {

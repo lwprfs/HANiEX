@@ -66,8 +66,8 @@ fun StrawberryLoginScreen(
     val scope = rememberCoroutineScope()
     var challenge by remember { mutableStateOf<StrawberryAuthRepo.CaptchaChallenge?>(null) }
     var captchaLoading by remember { mutableStateOf(true) }
-    var username by remember { mutableStateOf(StrawberryCredentialsStore.username()) }
-    var password by remember { mutableStateOf(StrawberryCredentialsStore.password()) }
+    var username by remember { mutableStateOf(StrawberryCredentialsStore.instance().username()) }
+    var password by remember { mutableStateOf(StrawberryCredentialsStore.instance().password()) }
     var captchaAnswer by remember { mutableStateOf("") }
     var submitting by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
@@ -85,7 +85,7 @@ fun StrawberryLoginScreen(
         captchaAnswer = ""
         scope.launch {
             try {
-                StrawberryAuthRepo.fetchLoginCaptcha().collect { ch ->
+                StrawberryAuthRepo.instance().fetchLoginCaptcha().collect { ch ->
                     challenge = ch
                     captchaLoading = false
                 }
@@ -103,7 +103,7 @@ fun StrawberryLoginScreen(
         scope.launch {
             submitting = true
             errorMessage = null
-            StrawberryAuthRepo.login(
+            StrawberryAuthRepo.instance().login(
                 challenge = challenge!!,
                 username = username.trim(),
                 password = password,
@@ -112,7 +112,7 @@ fun StrawberryLoginScreen(
                 submitting = false
                 when (result) {
                     is StrawberryAuthRepo.AuthResult.Success -> {
-                        StrawberryCredentialsStore.save(username.trim(), password)
+                        StrawberryCredentialsStore.instance().save(username.trim(), password)
                         GlobalToasts.show(
                             applicationContext.getString(R.string.strawberry_logged_in_successfully),
                             level = GlobalToasts.ToastLevel.SUCCESS,
@@ -261,7 +261,7 @@ fun StrawberryLoginScreen(
                 Text(stringResource(R.string.strawberry_no_account_yet_sign_up))
             }
 
-            if (StrawberryCookieManager.hasCookies) {
+            if (StrawberryCookieManager.instance().hasCookies) {
                 Text(
                     text = stringResource(R.string.strawberry_you_already_have_cookies_saved_logging),
                     style = MaterialTheme.typography.bodySmall,

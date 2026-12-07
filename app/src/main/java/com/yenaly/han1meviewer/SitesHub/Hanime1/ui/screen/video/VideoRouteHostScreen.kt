@@ -93,14 +93,12 @@ import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.logic.SiteCheckIn
 import com.yenaly.han1meviewer.getHanimeVideoLink
 import com.yenaly.han1meviewer.logic.DatabaseRepo
-import com.yenaly.han1meviewer.logic.dao.CheckInRecordDatabase
 import com.yenaly.han1meviewer.logic.entity.HKeyframeEntity
 import com.yenaly.han1meviewer.logic.entity.WatchHistoryEntity
 import com.yenaly.han1meviewer.logic.entity.download.HanimeDownloadEntity
 import com.yenaly.han1meviewer.util.DownloadRepair
 import com.yenaly.han1meviewer.util.offline.DownloadedQueue
 import com.yenaly.han1meviewer.util.offline.LocalWatchRecorder
-import com.yenaly.han1meviewer.logic.dao.DownloadDatabase
 import com.yenaly.han1meviewer.logic.exception.ParseException
 import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.model.HanimeVideo
 import com.yenaly.han1meviewer.logic.state.VideoLoadingState
@@ -192,7 +190,7 @@ fun VideoRouteHostScreen(
         val preferred = KernelType.fromString(Preferences.switchPlayerKernel)
 
         if (SiteCheckIn.siteOfDishCode(route.videoCode) == SiteType.HENTAIMAMA ||
-            com.yenaly.han1meviewer.ui.component.player.StreamFallback.shouldUseMpv(route.localUri)
+            com.yenaly.han1meviewer.ui.component.player.StreamFallback.instance().shouldUseMpv(route.localUri)
         ) {
             KernelType.MpvPlayer
         } else preferred
@@ -315,7 +313,7 @@ fun VideoRouteHostScreen(
         }
     }
 
-    val pipAllowed = Preferences.allowPipMode && PipSupport.isPermissionGranted(activity)
+    val pipAllowed = Preferences.allowPipMode && PipSupport.instance().isPermissionGranted(activity)
 
     val pipEligible = playerUiState.state == PlayerState.PLAYING
 
@@ -395,7 +393,7 @@ fun VideoRouteHostScreen(
 
             override fun shouldEnterPip(): Boolean {
                 return controller.isActiveForPip && Preferences.allowPipMode &&
-                        PipSupport.isPermissionGranted(activity)
+                        PipSupport.instance().isPermissionGranted(activity)
             }
 
             override fun enterPipMode() {
@@ -562,9 +560,9 @@ fun VideoRouteHostScreen(
 
     DisposableEffect(route.videoCode, route.localUri) {
         val offline = route.localUri != null || route.videoCode == "-1"
-        if (offline) com.yenaly.han1meviewer.util.offline.OfflinePlaybackGuard.enter()
+        if (offline) com.yenaly.han1meviewer.util.offline.OfflinePlaybackGuard.instance().enter()
         onDispose {
-            if (offline) com.yenaly.han1meviewer.util.offline.OfflinePlaybackGuard.exit()
+            if (offline) com.yenaly.han1meviewer.util.offline.OfflinePlaybackGuard.instance().exit()
         }
     }
 
@@ -583,13 +581,13 @@ fun VideoRouteHostScreen(
     LaunchedEffect(route.videoCode, route.localUri) {
         if (route.localUri == null || route.videoCode == "-1") return@LaunchedEffect
         val entity = withContext(Dispatchers.IO) {
-            runCatching { DownloadDatabase.instance.hanimeDownloadDao.find(route.videoCode) }.getOrNull()
+            runCatching { viewModel.hanimeDownloadDao.find(route.videoCode) }.getOrNull()
         }
         while (true) {
             kotlinx.coroutines.delay(10_000)
             val pos = controller.currentPositionMs
             if (controller.isPlaying && pos >= 3_000L) {
-                LocalWatchRecorder.record(
+                LocalWatchRecorder.instance().record(
                     route.videoCode, entity?.title ?: videoTitle.orEmpty(), entity?.coverUrl.orEmpty(),
                     pos, controller.durationMs, true,
                 )
@@ -604,8 +602,8 @@ fun VideoRouteHostScreen(
                 val dur = controller.durationMs
                 if (pos >= 3_000L) {
                     kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
-                        val e = runCatching { DownloadDatabase.instance.hanimeDownloadDao.find(route.videoCode) }.getOrNull()
-                        LocalWatchRecorder.record(route.videoCode, e?.title.orEmpty(), e?.coverUrl.orEmpty(), pos, dur, false)
+                        val e = runCatching { viewModel.hanimeDownloadDao.find(route.videoCode) }.getOrNull()
+                        LocalWatchRecorder.instance().record(route.videoCode, e?.title.orEmpty(), e?.coverUrl.orEmpty(), pos, dur, false)
                     }
                 }
             }
@@ -702,19 +700,19 @@ fun VideoRouteHostScreen(
         initialValue = emptyList<HanimeDownloadEntity>(),
         route.videoCode, isDownloadedPlayback, queueVersion,
     ) {
-        value = if (isDownloadedPlayback) DownloadedQueue.load(route.videoCode) else emptyList()
+        value = if (isDownloadedPlayback) DownloadedQueue.instance().load(route.videoCode) else emptyList()
     }
     val previousDownload = if (isDownloadedPlayback) {
-        DownloadedQueue.previousOf(downloadQueue, route.videoCode)
+        DownloadedQueue.instance().previousOf(downloadQueue, route.videoCode)
     } else null
     val nextDownload = if (isDownloadedPlayback) {
-        DownloadedQueue.nextOf(downloadQueue, route.videoCode)
+        DownloadedQueue.instance().nextOf(downloadQueue, route.videoCode)
     } else null
 
     fun openDownloaded(entity: HanimeDownloadEntity) {
         if (isFullscreen) exitFullscreen()
         scope.launch {
-            val uri = DownloadRepair.usableVideoUri(activity, entity)
+            val uri = DownloadRepair.instance().usableVideoUri(activity, entity)
             activity.navigator.replaceTop(VideoRoute(entity.videoCode, uri, autoPlay = true))
         }
     }
@@ -1257,7 +1255,7 @@ private fun VideoTabsHost(
                 record.copy(sideDishes = "${record.sideDishes}\u001E${videoCode}")
             }
             scope.launch(Dispatchers.IO) {
-                CheckInRecordDatabase.getDatabase(activity).checkInDao()
+                viewModel.checkInRecordDao
                     .insert(normalizedRecord)
                 withContext(Dispatchers.Main) {
                     GlobalToasts.show(

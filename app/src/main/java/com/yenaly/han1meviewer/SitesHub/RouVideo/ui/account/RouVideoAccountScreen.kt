@@ -57,7 +57,7 @@ fun RouVideoAccountScreen(
     onOpenLibrary: (RouVideoLibraryTab) -> Unit,
     onEditProfile: () -> Unit,
 ) {
-    val auth by RouVideoAuth.state.collectAsStateWithLifecycle()
+    val auth by RouVideoAuth.instance().state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     val launchLogin = rememberRouVideoLoginLauncher()
@@ -66,8 +66,8 @@ fun RouVideoAccountScreen(
     val signedOutText = stringResource(R.string.rouvideo_logout_done)
 
     LaunchedEffect(Unit) {
-        if (RouVideoAuth.isLoggedIn) {
-            val check = RouVideoAuth.refresh()
+        if (RouVideoAuth.instance().isLoggedIn) {
+            val check = RouVideoAuth.instance().refresh()
             if (check is RouVideoSessionCheck.LoggedOut) snackbar.showSnackbar(expiredText)
         }
     }
@@ -174,7 +174,7 @@ fun RouVideoAccountScreen(
                     if (busy) return@OutlinedButton
                     busy = true
                     scope.launch {
-                        RouVideoAuth.logout()
+                        RouVideoAuth.instance().logout()
                         busy = false
                         snackbar.showSnackbar(signedOutText)
                     }

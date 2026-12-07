@@ -85,7 +85,7 @@ fun HentaiMamaHomeScreen(
     viewModel: HentaiMamaViewModel = hiltViewModel(),
 ) {
     LaunchedEffect(Unit) {
-        HentaiMamaCardSettings.load()
+        HentaiMamaCardSettings.instance().load()
     }
 
     val categoryRows by viewModel.categoryRows.collectAsStateWithLifecycle()
@@ -149,7 +149,7 @@ fun HentaiMamaHomeScreen(
                                     title = row.category.title,
                                     onMoreClick = {
                                         if (row.isGenre) {
-                                            val slug = HentaiMamaNetworkRepo.extractGenreSlug(
+                                            val slug = HentaiMamaNetworkRepo.instance().extractGenreSlug(
                                                 row.category.genrePath
                                             )
                                             if (slug.isNotBlank()) {
@@ -210,8 +210,8 @@ private fun rememberCategoryCardWidth(
     availableWidthDp: Dp,
 ): Dp {
     val baseCount = horizontalCardCountConfig.countForWidthDp(availableWidthDp.value.toInt())
-    val cardMultiplier by HentaiMamaCardSettings.cardMultiplierState
-    val widthMultiplier by HentaiMamaCardSettings.widthMultiplierState
+    val cardMultiplier by HentaiMamaCardSettings.instance().cardMultiplierState
+    val widthMultiplier by HentaiMamaCardSettings.instance().widthMultiplierState
     val effectiveCount = (baseCount * cardMultiplier).coerceAtLeast(1f)
     val availableForCards = availableWidthDp - SpacingLarge * 2 - SpacingNormal * (effectiveCount - 1)
     return (availableForCards / effectiveCount) * widthMultiplier
@@ -234,7 +234,7 @@ private fun CategoryRowContent(
                     modifier = Modifier.width(cardWidth),
                     card = card,
                     onClick = { slug ->
-                        val path = HentaiMamaNetwork.normalizeUrl("/$slug")
+                        val path = HentaiMamaNetwork.get().normalizeUrl("/$slug")
                         onNavigateToVideo(slug, path)
                     },
                 )
@@ -260,7 +260,7 @@ private fun GenreRowContent(
                     modifier = Modifier.width(cardWidth),
                     series = item,
                     onClick = { slug ->
-                        val path = HentaiMamaNetwork.normalizeUrl("/tvshows/$slug/")
+                        val path = HentaiMamaNetwork.get().normalizeUrl("/tvshows/$slug/")
                         onNavigateToVideo(slug, path)
                     },
                 )
@@ -286,7 +286,7 @@ private fun VideoRowContent(
                     modifier = Modifier.width(cardWidth),
                     videoItem = video,
                     onClick = {
-                        val path = HentaiMamaNetwork.normalizeUrl("/${video.videoCode}")
+                        val path = HentaiMamaNetwork.get().normalizeUrl("/${video.videoCode}")
                         onNavigateToVideo(video.videoCode, path)
                     },
                 )
@@ -299,7 +299,7 @@ private fun VideoRowContent(
 private fun CategorySkeletonRowContent(
     horizontalCardCountConfig: com.yenaly.han1meviewer.HorizontalCardCountConfig,
 ) {
-    val aspectRatio by HentaiMamaCardSettings.effectiveAspectRatioState
+    val aspectRatio by HentaiMamaCardSettings.instance().effectiveAspectRatioState
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
         val cardWidth = rememberCategoryCardWidth(horizontalCardCountConfig, maxWidth)
         LazyRow(

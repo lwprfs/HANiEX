@@ -265,7 +265,7 @@ fun MissAvSearchScreen(
 
     val activeChips = buildList<ActiveChip> {
         selectedGenre?.let { key ->
-            val label = MissAvOptions.genreLabel(key) ?: key
+            val label = MissAvOptions.instance().genreLabel(key) ?: key
             add(
                 ActiveChip(stringResource(R.string.site_genre_2, label)) {
                     viewModel.setGenre(null)
@@ -275,7 +275,7 @@ fun MissAvSearchScreen(
             )
         }
         selectedSort?.let { key ->
-            val label = MissAvOptions.displayName(MissAvGroup.SORT, key) ?: key
+            val label = MissAvOptions.instance().displayName(MissAvGroup.SORT, key) ?: key
             add(
                 ActiveChip(stringResource(R.string.site_sort_3, label)) {
                     viewModel.setSort(null)
@@ -285,7 +285,7 @@ fun MissAvSearchScreen(
             )
         }
         selectedFilter?.let { key ->
-            val label = MissAvOptions.displayName(MissAvGroup.FILTER, key) ?: key
+            val label = MissAvOptions.instance().displayName(MissAvGroup.FILTER, key) ?: key
             add(
                 ActiveChip(stringResource(R.string.missav_filter, label)) {
                     viewModel.setFilter(null)
@@ -611,7 +611,7 @@ private fun GenreSearchSheet(
 
         AdvancedPicker.Sort -> SimplePickerDialog(
             title = stringResource(R.string.site_sort_2),
-            options = MissAvOptions.sortOptions,
+            options = MissAvOptions.instance().sortOptions,
             selectedKey = sort,
             onSelect = { sort = it },
             onDismiss = { activePicker = null },
@@ -619,7 +619,7 @@ private fun GenreSearchSheet(
 
         AdvancedPicker.Filter -> SimplePickerDialog(
             title = stringResource(R.string.site_filter),
-            options = MissAvOptions.filterOptions,
+            options = MissAvOptions.instance().filterOptions,
             selectedKey = filter,
             onSelect = { filter = it },
             onDismiss = { activePicker = null },
@@ -683,7 +683,7 @@ private fun GenreSearchSheet(
                 ) {
                     AdvancedChip(
                         title = if (genre != null) {
-                            stringResource(R.string.site_genre_2, MissAvOptions.genreLabel(genre) ?: genre.orEmpty())
+                            stringResource(R.string.site_genre_2, MissAvOptions.instance().genreLabel(genre) ?: genre.orEmpty())
                         } else stringResource(R.string.site_genre),
                         checked = genre != null,
                         modifier = Modifier.weight(1f),
@@ -694,7 +694,7 @@ private fun GenreSearchSheet(
                     )
                     AdvancedChip(
                         title = if (sort != null) {
-                            stringResource(R.string.site_sort_3, MissAvOptions.displayName(MissAvGroup.SORT, sort) ?: sort.orEmpty())
+                            stringResource(R.string.site_sort_3, MissAvOptions.instance().displayName(MissAvGroup.SORT, sort) ?: sort.orEmpty())
                         } else stringResource(R.string.site_sort_2),
                         checked = sort != null,
                         modifier = Modifier.weight(1f),
@@ -705,7 +705,7 @@ private fun GenreSearchSheet(
                     )
                     AdvancedChip(
                         title = if (filter != null) {
-                            stringResource(R.string.missav_filter, MissAvOptions.displayName(MissAvGroup.FILTER, filter) ?: filter.orEmpty())
+                            stringResource(R.string.missav_filter, MissAvOptions.instance().displayName(MissAvGroup.FILTER, filter) ?: filter.orEmpty())
                         } else stringResource(R.string.site_filter),
                         checked = filter != null,
                         modifier = Modifier.weight(1f),
@@ -837,9 +837,9 @@ private fun GenrePickerDialog(
     var openGroup by remember { mutableStateOf<String?>(null) }
     var query by remember { mutableStateOf("") }
 
-    val groups = remember { MissAvOptions.genreGroupNames }
+    val groups = remember { MissAvOptions.instance().genreGroupNames }
     val genresByGroup = remember {
-        MissAvOptions.genreOptions.groupBy { it.group.orEmpty() }
+        MissAvOptions.instance().genreOptions.groupBy { it.group.orEmpty() }
     }
 
     val filteredGroups = remember(query, groups) {
@@ -1134,7 +1134,7 @@ private fun HistoryCard(
     val conditions = buildList {
         entry.sort?.let { add(stringResource(R.string.site_sort_3, it)) }
         entry.filter?.let { add(stringResource(R.string.missav_filter, it)) }
-        entry.genre?.let { add(stringResource(R.string.site_genre_2, MissAvOptions.genreLabel(it) ?: it)) }
+        entry.genre?.let { add(stringResource(R.string.site_genre_2, MissAvOptions.instance().genreLabel(it) ?: it)) }
     }.joinToString(" || ")
 
     Surface(

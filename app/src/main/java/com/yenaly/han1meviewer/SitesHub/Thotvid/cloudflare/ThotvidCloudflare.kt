@@ -38,14 +38,23 @@ class ThotvidCloudflareInterceptor(
     context = context,
     tag = "ThotvidCloudflareInterceptor",
     cookieStore = ThotvidCloudflareCookieManager.get(),
-    manager = ThotvidCloudflareManager,
+    manager = ThotvidCloudflareManager.get(),
     hostnames = { ThotvidConstants.HOSTNAME },
     baseUrls = { listOf(ThotvidConstants.BASE_URL) },
 )
 
-object ThotvidCloudflareManager : CloudflareVerificationManager(
+@Singleton
+class ThotvidCloudflareManager @Inject constructor(
+    cookieStore: ThotvidCloudflareCookieManager,
+) : CloudflareVerificationManager(
     tag = "ThotvidCloudflareManager",
-    cookieStore = ThotvidCloudflareCookieManager.get(),
+    cookieStore = cookieStore,
     activityClass = ThotvidCloudflareActivity::class.java,
     baseUrl = { ThotvidConstants.BASE_URL },
-)
+) {
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): ThotvidCloudflareManager = SiteNetworkEntryPoint.get(applicationContext).thotvidCloudflareManager()
+    }
+}

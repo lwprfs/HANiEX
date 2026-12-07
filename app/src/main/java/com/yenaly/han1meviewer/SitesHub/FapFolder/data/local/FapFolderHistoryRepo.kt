@@ -2,8 +2,6 @@ package com.yenaly.han1meviewer.SitesHub.FapFolder.data.local
 
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.yenaly.han1meviewer.di.SiteRepoEntryPoint
-import com.yenaly.han1meviewer.util.applicationContext
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -175,7 +173,5 @@ class FapFolderHistoryRepo @Inject constructor(
         private const val MIN_RESUME_THRESHOLD_MS = 5_000L
         private const val MIN_WATCH_DELTA_MS = 1_000L
         private const val MIN_WATCH_DATE_BUMP_MS = 5_000L
-        /** Legacy static access for callers that cannot be injected yet. */
-        fun get(): FapFolderHistoryRepo = SiteRepoEntryPoint.get(applicationContext).fapFolderHistoryRepo()
     }
 }

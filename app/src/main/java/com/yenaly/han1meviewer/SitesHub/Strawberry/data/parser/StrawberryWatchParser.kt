@@ -196,7 +196,7 @@ object StrawberryWatchParser {
             }
         resolveCover(poster, baseUrl)?.let { return it }
 
-        StrawberryThumbCache.get(videoId)?.let { return it }
+        StrawberryThumbCache.instance().get(videoId)?.let { return it }
 
         val meta = listOf(
             "meta[property=og:image]" to "content",

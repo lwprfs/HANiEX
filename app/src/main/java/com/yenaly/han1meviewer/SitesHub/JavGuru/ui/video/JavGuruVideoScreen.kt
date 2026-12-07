@@ -1,4 +1,5 @@
 package com.yenaly.han1meviewer.SitesHub.JavGuru.ui.video
+import com.yenaly.han1meviewer.SitesHub.JavGuru.ui.history.JavGuruHistoryViewModel
 import com.yenaly.han1meviewer.SitesHub.JavGuru.data.model.JavGuruLink
 import com.yenaly.han1meviewer.ui.component.ExpandableRichText
 import com.yenaly.han1meviewer.ui.component.SiteVideoTags
@@ -181,6 +182,7 @@ fun JavGuruVideoScreen(
     resumePosition: Long = 0L,
     viewModel: JavGuruVideoViewModel = hiltViewModel(),
 ) {
+    val historyRepo = hiltViewModel<JavGuruHistoryViewModel>().repo
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val activity = remember(context) { context.findHostActivity() }
@@ -250,7 +252,7 @@ fun JavGuruVideoScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP && !PipSupport.inPip && viewModel.playerState.value.isPlaying) {
+            if (event == Lifecycle.Event.ON_STOP && !PipSupport.instance().inPip && viewModel.playerState.value.isPlaying) {
                 viewModel.setPlaying(false)
             }
         }
@@ -307,7 +309,7 @@ fun JavGuruVideoScreen(
     }
 
     val playerConfig = SitePlayerSettings.config(SiteType.JAVGURU)
-    val inPip = PipSupport.inPip
+    val inPip = PipSupport.instance().inPip
     SitePipEffect(site = SiteType.JAVGURU, isPlaying = playerState.isPlaying)
     LaunchedEffect(playerConfig.defaultSpeed) {
         viewModel.setSpeed(playerConfig.defaultSpeed)
@@ -328,7 +330,7 @@ fun JavGuruVideoScreen(
     }
 
     LaunchedEffect(videoCode, resumePosition) {
-        val history = withContext(Dispatchers.IO) { JavGuruHistoryRepo.get().getByVideoCode(videoCode) }
+        val history = withContext(Dispatchers.IO) { historyRepo.getByVideoCode(videoCode) }
         pendingResume = when {
             resumePosition > 0L -> resumePosition
             history != null && history.lastPosition > RESUME_THRESHOLD_MS &&
@@ -362,7 +364,7 @@ fun JavGuruVideoScreen(
             if (total > 0L && pos > 0L && delta in 0L..DELTA_GUARD_MS) {
                 withContext(Dispatchers.IO) {
                     runCatching {
-                        JavGuruHistoryRepo.get().upsertWatchProgress(
+                        historyRepo.upsertWatchProgress(
                             videoCode = videoCode,
                             title = detail.title,
                             coverUrl = detail.coverUrl,
@@ -378,7 +380,7 @@ fun JavGuruVideoScreen(
     }
 
     fun enterFullscreen() {
-        activity?.requestedOrientation = PlayerOrientation.fullscreenRequest()
+        activity?.requestedOrientation = PlayerOrientation.instance().fullscreenRequest()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             activity?.window?.insetsController?.hide(
                 android.view.WindowInsets.Type.statusBars() or

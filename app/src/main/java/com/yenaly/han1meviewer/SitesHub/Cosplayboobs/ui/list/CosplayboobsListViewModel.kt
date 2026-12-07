@@ -115,7 +115,7 @@ class CosplayboobsListViewModel @Inject constructor() : ViewModel() {
                 for (term in todo) {
                     launch {
                         gate.withPermit {
-                            val cover = CosplayboobsRepo.page(
+                            val cover = CosplayboobsRepo.instance().page(
                                 CosplayboobsConstants.pageUrl(term.path), collectTerms = false,
                             ).getOrNull()?.cards?.firstOrNull { it.coverUrl.isNotBlank() }?.coverUrl
                             if (!cover.isNullOrBlank()) {
@@ -150,7 +150,7 @@ class CosplayboobsListViewModel @Inject constructor() : ViewModel() {
     }
 
     private suspend fun fetch(src: CosplayboobsSource, url: String): Result<CosplayboobsListPage> =
-        CosplayboobsRepo.page(url, collectTerms = (src as? CosplayboobsSource.Page)?.collectTerms == true)
+        CosplayboobsRepo.instance().page(url, collectTerms = (src as? CosplayboobsSource.Page)?.collectTerms == true)
 
     private companion object {
         val thumbCache = ConcurrentHashMap<String, String>()

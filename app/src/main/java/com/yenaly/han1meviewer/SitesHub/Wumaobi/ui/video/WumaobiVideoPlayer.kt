@@ -55,5 +55,5 @@ fun WumaobiVideoPlayer(
     onQualitySelect = onQualitySelect,
     subtitleText = subtitleText,
     imageLoader = { WumaobiImageLoader.get(it) },
-    mpvReferer = referer.ifBlank { WumaobiNetwork.baseUrl.trimEnd('/') + "/" },
+    mpvReferer = referer.ifBlank { WumaobiNetwork.get().baseUrl.trimEnd('/') + "/" },
 )

@@ -1,6 +1,9 @@
 package com.yenaly.han1meviewer.util
 
 import android.content.Context
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
 import android.content.Intent
 import android.net.Uri
 import android.os.Environment
@@ -29,16 +32,10 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.OutputStream
 
-object SafFileManager {
-
-    const val KEY_TREE_URI = "saf_download_path"
-    private const val TAG = "SafFileManager"
-    private const val NO_MEDIA_NAME = ".nomedia"
-    private const val INFO_JSON_NAME = "info.json"
-    private const val NO_MEDIA_MIME = "application/octet-stream"
-    private val IMAGE_EXTENSIONS = setOf("jpg", "jpeg", "png", "webp")
-
-    private val noMediaDupRegex = Regex("""^\s*\(\d+\)\.nomedia$|^\.nomedia\s*\(\d+\)$""")
+@Singleton
+class SafFileManager @Inject constructor(
+    private val downloadScanner: DownloadScanner,
+) {
 
     private val safFolderLock = Any()
 
@@ -325,7 +322,7 @@ object SafFileManager {
         topDirs.forEach { deleteEmpty(it) }
 
         try {
-            if (dao != null) DownloadScanner.scan(dao, SafTreeNode.root(context, treeUri))
+            if (dao != null) downloadScanner.scan(dao, SafTreeNode.root(context, treeUri))
         } catch (e: Exception) {
             Log.e("saf", e.message.toString())
         }
@@ -358,7 +355,7 @@ object SafFileManager {
         val (root, status) = scanRoot(context)
         if (root == null) return ImportResult(status = status)
         return try {
-            DownloadScanner.scan(dao, root, onProgress)
+            downloadScanner.scan(dao, root, onProgress)
         } catch (e: kotlinx.coroutines.CancellationException) {
             Log.d(TAG, "scan cancelled")
             ImportResult(status = ImportResult.Status.CANCELLED)
@@ -485,5 +482,20 @@ object SafFileManager {
             dir = dir.findFile(segment)?.takeIf { it.isDirectory } ?: return null
         }
         return dir
+    }
+
+    companion object {
+        const val KEY_TREE_URI = "saf_download_path"
+        private const val TAG = "SafFileManager"
+        private const val NO_MEDIA_NAME = ".nomedia"
+        private const val INFO_JSON_NAME = "info.json"
+        private const val NO_MEDIA_MIME = "application/octet-stream"
+        private val IMAGE_EXTENSIONS = setOf("jpg", "jpeg", "png", "webp")
+
+        private val noMediaDupRegex = Regex("""^\s*\(\d+\)\.nomedia$|^\.nomedia\s*\(\d+\)$""")
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): SafFileManager =
+            SiteObjectsEntryPoint.get(applicationContext).safFileManager()
     }
 }

@@ -58,14 +58,14 @@ class TermPins internal constructor(
 
 @Composable
 fun rememberTermPins(scope: String): TermPins {
-    val all by PinnedTermStore.pins.collectAsState()
+    val all by PinnedTermStore.instance().pins.collectAsState()
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val keys = all[scope].orEmpty()
     return remember(scope, keys) {
         TermPins(scope, keys) { key ->
             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-            val pinned = PinnedTermStore.toggle(scope, key)
+            val pinned = PinnedTermStore.instance().toggle(scope, key)
             Toast.makeText(
                 context,
                 context.getString(if (pinned) R.string.term_pinned else R.string.term_unpinned),

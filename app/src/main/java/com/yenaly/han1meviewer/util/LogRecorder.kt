@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.util
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.content.Context
 import android.os.Process
 import android.util.Log
@@ -14,13 +18,8 @@ import java.util.Date
 import java.util.Locale
 import kotlin.concurrent.thread
 
-object LogRecorder {
-
-    private const val TAG = "LogRecorder"
-    private const val KEY_ENABLED = "log_recorder_enabled"
-    private const val MAX_FILE_BYTES = 2L * 1024 * 1024
-    private const val CURRENT = "app.log"
-    private const val PREVIOUS = "app.1.log"
+@Singleton
+class LogRecorder @Inject constructor() {
 
     private val SECRET_HEADER =
         Regex("""(?i)\b(set-cookie|cookie|authorization|x-app-token)(["']?\s*[:=]\s*).+""")
@@ -141,5 +140,15 @@ object LogRecorder {
             }
             previous?.uncaughtException(crashed, error)
         }
+    }
+
+    companion object {
+        private const val TAG = "LogRecorder"
+        private const val KEY_ENABLED = "log_recorder_enabled"
+        private const val MAX_FILE_BYTES = 2L * 1024 * 1024
+        private const val CURRENT = "app.log"
+        private const val PREVIOUS = "app.1.log"
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): LogRecorder = SiteObjectsEntryPoint.get(applicationContext).logRecorder()
     }
 }

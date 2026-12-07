@@ -58,7 +58,7 @@ import com.yenaly.han1meviewer.R
 @Composable
 fun MissAvGenreSheet(
     initialGenre: String?,
-    genreOptions: List<MissAvTag> = MissAvOptions.genreOptions,
+    genreOptions: List<MissAvTag> = MissAvOptions.instance().genreOptions,
     onDismiss: () -> Unit,
     onApply: (genre: String?) -> Unit,
     onReset: () -> Unit,
@@ -267,7 +267,7 @@ fun MissAvGenreSheet(
             }
 
             selectedGenre?.let { key ->
-                val label = MissAvOptions.genreLabel(key) ?: key
+                val label = MissAvOptions.instance().genreLabel(key) ?: key
                 Spacer(Modifier.height(8.dp))
                 Surface(
                     modifier = Modifier.fillMaxWidth(),

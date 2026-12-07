@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Strawberry.ui.components
 
+import com.yenaly.han1meviewer.SitesHub.Strawberry.ui.history.StrawberryHistoryViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -13,8 +15,9 @@ import kotlinx.coroutines.flow.map
 @Composable
 fun rememberStrawberryWatched(): Set<String> {
     val context = LocalContext.current
+    val repo = hiltViewModel<StrawberryHistoryViewModel>().strawberryHistoryRepo
     val flow = remember {
-        StrawberryHistoryRepo.get().loadAll()
+        repo.loadAll()
             .map { list -> list.map { it.videoId }.toSet() }
             .catch { emit(emptySet()) }
     }

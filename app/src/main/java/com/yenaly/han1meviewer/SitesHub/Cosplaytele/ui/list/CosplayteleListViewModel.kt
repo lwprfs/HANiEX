@@ -115,7 +115,7 @@ class CosplayteleListViewModel @Inject constructor() : ViewModel() {
                 for (term in todo) {
                     launch {
                         gate.withPermit {
-                            val cover = CosplayteleRepo.page(
+                            val cover = CosplayteleRepo.instance().page(
                                 CosplayteleConstants.pageUrl(term.path), collectTerms = false,
                             ).getOrNull()?.cards?.firstOrNull { it.coverUrl.isNotBlank() }?.coverUrl
                             if (!cover.isNullOrBlank()) {
@@ -150,7 +150,7 @@ class CosplayteleListViewModel @Inject constructor() : ViewModel() {
     }
 
     private suspend fun fetch(src: CosplayteleSource, url: String): Result<CosplayteleListPage> =
-        CosplayteleRepo.page(url, collectTerms = (src as? CosplayteleSource.Page)?.collectTerms == true)
+        CosplayteleRepo.instance().page(url, collectTerms = (src as? CosplayteleSource.Page)?.collectTerms == true)
 
     private companion object {
         val thumbCache = ConcurrentHashMap<String, String>()

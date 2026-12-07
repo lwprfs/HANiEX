@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.ui.component.shorts
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.app.Activity
 import android.app.Application
 import android.content.Context
@@ -35,22 +39,15 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.math.abs
 
-internal class ShortsWindowEntry(val offset: Int, val key: String?, val url: String?)
+class ShortsWindowEntry(val offset: Int, val key: String?, val url: String?)
 
 @androidx.annotation.OptIn(UnstableApi::class)
 @Suppress("DEPRECATION")
-internal object ShortsSessionCache {
+@Singleton
+class ShortsSessionCache @Inject constructor() {
 
-    private const val TAG = "ShortsSessionCache"
 
-    const val MAX_ITEMS = 6
-    const val PRELOAD_AHEAD = 3
 
-    private const val ROOT_DIR = "shorts_session"
-    private const val FAILURE_BACKOFF_MS = 15_000L
-    private const val NO_SLOT_BACKOFF_MS = 2_000L
-    private const val UNKNOWN_DISTANCE = 100
-    private const val MIB = 1024L * 1024L
 
     private val PRELOAD_CAP_BYTES = longArrayOf(10 * MIB, 6 * MIB, 4 * MIB)
 
@@ -418,4 +415,18 @@ internal object ShortsSessionCache {
 
     private fun isPriorityTooLow(e: Throwable): Boolean =
         generateSequence(e) { it.cause }.any { it is PriorityTaskManager.PriorityTooLowException }
+
+    companion object {
+        private const val TAG = "ShortsSessionCache"
+        const val MAX_ITEMS = 6
+        const val PRELOAD_AHEAD = 3
+        private const val ROOT_DIR = "shorts_session"
+        private const val FAILURE_BACKOFF_MS = 15_000L
+        private const val NO_SLOT_BACKOFF_MS = 2_000L
+        private const val UNKNOWN_DISTANCE = 100
+        private const val MIB = 1024L * 1024L
+
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): ShortsSessionCache = SiteObjectsEntryPoint.get(applicationContext).shortsSessionCache()
+    }
 }

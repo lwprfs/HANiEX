@@ -38,14 +38,23 @@ class JavMostCloudflareInterceptor(
     context = context,
     tag = "SJCloudflareInterceptor",
     cookieStore = JavMostCloudflareCookieManager.get(),
-    manager = JavMostCloudflareManager,
+    manager = JavMostCloudflareManager.get(),
     hostnames = { JavMostConstants.HOSTNAME },
     baseUrls = { listOf(JavMostConstants.BASE_URL) },
 )
 
-object JavMostCloudflareManager : CloudflareVerificationManager(
+@Singleton
+class JavMostCloudflareManager @Inject constructor(
+    cookieStore: JavMostCloudflareCookieManager,
+) : CloudflareVerificationManager(
     tag = "SJCloudflareManager",
-    cookieStore = JavMostCloudflareCookieManager.get(),
+    cookieStore = cookieStore,
     activityClass = JavMostCloudflareActivity::class.java,
     baseUrl = { JavMostConstants.BASE_URL },
-)
+) {
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun get(): JavMostCloudflareManager = SiteNetworkEntryPoint.get(applicationContext).javMostCloudflareManager()
+    }
+}

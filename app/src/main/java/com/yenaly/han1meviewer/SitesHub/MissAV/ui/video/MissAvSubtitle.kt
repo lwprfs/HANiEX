@@ -6,6 +6,11 @@ import com.yenaly.han1meviewer.util.logHost
 
 import androidx.compose.ui.res.stringResource
 import android.content.Context
+import javax.inject.Inject
+import javax.inject.Singleton
+import dagger.hilt.android.qualifiers.ApplicationContext
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import android.net.Uri
 import android.util.Log
 import androidx.compose.foundation.clickable
@@ -90,37 +95,25 @@ sealed class SubtitleLangStatus {
     data object Missing : SubtitleLangStatus()
 }
 
-object MissAvSubtitleHelper {
-    private const val SUBTITLE_CAT_BASE = "https://www.subtitlecat.com"
-    private const val TAG = "SubtitleHelper"
+@Singleton
+class MissAvSubtitleHelper @Inject constructor(
+    @ApplicationContext private val appContext: Context,
+) {
 
-    @Volatile
-    private var client: OkHttpClient? = null
+    private val client: OkHttpClient by lazy {
+        val cacheDir = File(appContext.cacheDir, "subtitle_http_cache")
+        if (!cacheDir.exists()) cacheDir.mkdirs()
 
-    fun init(context: Context) {
-        if (client != null) return
-        synchronized(this) {
-            if (client != null) return
-            val cacheDir = File(context.cacheDir, "subtitle_http_cache")
-            if (!cacheDir.exists()) cacheDir.mkdirs()
-
-            client = OkHttpClient.Builder()
-                .cache(Cache(cacheDir, 10L * 1024 * 1024))
-                .connectTimeout(15, TimeUnit.SECONDS)
-                .readTimeout(20, TimeUnit.SECONDS)
-                .followRedirects(true)
-                .followSslRedirects(true)
-                .build()
-        }
+        OkHttpClient.Builder()
+            .cache(Cache(cacheDir, 10L * 1024 * 1024))
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(20, TimeUnit.SECONDS)
+            .followRedirects(true)
+            .followSslRedirects(true)
+            .build()
     }
 
-    private fun requireClient(): OkHttpClient {
-        return client ?: synchronized(this) {
-            client ?: throw IllegalStateException(
-                "MissAvSubtitleHelper.init(context) must be called first"
-            )
-        }
-    }
+    private fun requireClient(): OkHttpClient = client
 
     suspend fun searchSubtitles(query: String): List<SubtitleResult> = withContext(Dispatchers.IO) {
         try {
@@ -467,8 +460,6 @@ object MissAvSubtitleHelper {
         }
     }
 
-    private const val SUBDOG_BASE = "https://api.sub-dog.top"
-
     suspend fun subDogExists(videoCode: String): Boolean = withContext(Dispatchers.IO) {
         try {
             val id = videoCode.trim().uppercase()
@@ -534,6 +525,16 @@ object MissAvSubtitleHelper {
         href.startsWith("/") -> "$SUBTITLE_CAT_BASE$href"
         else -> "$SUBTITLE_CAT_BASE/$href"
     }
+
+    companion object {
+        private const val SUBTITLE_CAT_BASE = "https://www.subtitlecat.com"
+        private const val TAG = "SubtitleHelper"
+        private const val SUBDOG_BASE = "https://api.sub-dog.top"
+
+        /** Legacy static access for composables that cannot be injected yet. */
+        fun instance(): MissAvSubtitleHelper =
+            SiteObjectsEntryPoint.get(applicationContext).missAvSubtitleHelper()
+    }
 }
 
 @Composable
@@ -559,10 +560,6 @@ private fun MissAvSubDogSubtitleSection(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    remember(context) {
-        MissAvSubtitleHelper.init(context)
-        true
-    }
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf<String?>(null) }
@@ -575,12 +572,12 @@ private fun MissAvSubDogSubtitleSection(
         status = "Looking for a Sub-Dog subtitle…"
         scope.launch {
             try {
-                if (!MissAvSubtitleHelper.subDogExists(videoCode)) {
+                if (!MissAvSubtitleHelper.instance().subDogExists(videoCode)) {
                     isError = true
                     status = context.getString(R.string.missav_sub_subdog_none)
                     return@launch
                 }
-                val uri = MissAvSubtitleHelper.downloadSubDogSubtitle(
+                val uri = MissAvSubtitleHelper.instance().downloadSubDogSubtitle(
                     context, videoCode, "${videoCode}_subdog.srt",
                 )
                 if (uri != null) {
@@ -626,10 +623,6 @@ private fun MissAvSubtitleCatSection(
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
 
-    remember(context) {
-        MissAvSubtitleHelper.init(context)
-        true
-    }
 
     val langName = MissAvSubtitleSettingsRepo.languageName(langCode)
 
@@ -655,7 +648,7 @@ private fun MissAvSubtitleCatSection(
         checkingStates = checkingStates + (key to true)
         scope.launch {
             try {
-                statuses = statuses + (key to MissAvSubtitleHelper.checkLanguage(key, langCode))
+                statuses = statuses + (key to MissAvSubtitleHelper.instance().checkLanguage(key, langCode))
             } catch (e: Exception) {
                 Log.e("MissAvSubtitle", "Check failed: ${e.message}")
                 statuses = statuses + (key to null)
@@ -682,7 +675,7 @@ private fun MissAvSubtitleCatSection(
 
         scope.launch {
             try {
-                val results = MissAvSubtitleHelper.searchSubtitles(query).take(7)
+                val results = MissAvSubtitleHelper.instance().searchSubtitles(query).take(7)
                 searchResults = results
                 isLoading = false
 
@@ -710,11 +703,11 @@ private fun MissAvSubtitleCatSection(
                 val fileName = "${videoCode}_subtitle_$langCode.srt"
                 val uri = when (status) {
                     is SubtitleLangStatus.Available ->
-                        MissAvSubtitleHelper.downloadSubtitle(context, status.url, fileName)
+                        MissAvSubtitleHelper.instance().downloadSubtitle(context, status.url, fileName)
 
                     is SubtitleLangStatus.Translatable -> {
                         if (!translateEnabled) null
-                        else MissAvSubtitleHelper.translateSubtitle(
+                        else MissAvSubtitleHelper.instance().translateSubtitle(
                             context, status, langCode, fileName,
                         ) { done, total ->
                             progressStates = progressStates +

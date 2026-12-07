@@ -91,7 +91,7 @@ fun StrawberryPasswordScreen(onBack: () -> Unit) {
                     busy = true
                     response = null
                     scope.launch {
-                        val r = StrawberryNetworkRepo.changePassword(old, new, confirm)
+                        val r = StrawberryNetworkRepo.instance().changePassword(old, new, confirm)
                         busy = false
                         response = r.message ?: if (r.ok) "OK" else "Failed"
                         if (r.ok) {

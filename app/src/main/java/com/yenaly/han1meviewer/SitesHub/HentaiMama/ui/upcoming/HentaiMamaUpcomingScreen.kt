@@ -90,7 +90,7 @@ fun HentaiMamaUpcomingScreen(
     var settingsReady by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        HentaiMamaCardSettings.load()
+        HentaiMamaCardSettings.instance().load()
         settingsReady = true
     }
 
@@ -237,7 +237,7 @@ private fun UpcomingGrid(
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val gridWidth = maxWidth
-        val columns = HentaiMamaCardSettings
+        val columns = HentaiMamaCardSettings.instance()
             .effectiveUpcomingCardCount(gridWidth.value / 150f)
             .toInt()
             .coerceAtLeast(2)
@@ -290,7 +290,7 @@ private fun UpcomingCardView(
     onOpenSeries: (String) -> Unit,
     onOpenStudio: (String) -> Unit,
 ) {
-    val aspectRatio by HentaiMamaCardSettings.upcomingEffectiveAspectRatioState
+    val aspectRatio by HentaiMamaCardSettings.instance().upcomingEffectiveAspectRatioState
     val context = LocalContext.current
     val imageLoader = remember(context) { HentaiMamaImageLoader.get(context) }
 

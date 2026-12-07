@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.XHamster.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterConstants
 import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterSession
 import com.yenaly.han1meviewer.SitesHub.XHamster.data.model.XHamsterCommentResult
@@ -27,7 +31,8 @@ import java.io.IOException
 import java.net.URLEncoder
 import java.util.UUID
 
-object XHamsterMomentsRepo {
+@Singleton
+class XHamsterMomentsRepo @Inject constructor() {
 
     enum class Feed { SHORTS, GIFS }
 
@@ -64,7 +69,7 @@ object XHamsterMomentsRepo {
         }
 
     private fun run(request: Request): String =
-        XHamsterNetwork.sharedOkHttpClient.newCall(request).execute().use { response ->
+        XHamsterNetwork.get().sharedOkHttpClient.newCall(request).execute().use { response ->
             if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
             response.body.string()
         }
@@ -139,7 +144,7 @@ object XHamsterMomentsRepo {
     private val xapiJson = Json { ignoreUnknownKeys = true; isLenient = true }
 
     private fun postXApi(payload: String, referer: String): String =
-        XHamsterNetwork.sharedOkHttpClient.newCall(
+        XHamsterNetwork.get().sharedOkHttpClient.newCall(
             builder("${base()}/x-api", referer).post(payload.toRequestBody(TEXT_TYPE)).build()
         ).execute().use { it.body.string() }
 
@@ -158,8 +163,8 @@ object XHamsterMomentsRepo {
         watchId: String?,
         referer: String,
     ): XHamsterCommentResult {
-        val userId = XHamsterAccountRepo.currentUserId()
-        return XHamsterUserRepo.postComment(
+        val userId = XHamsterAccountRepo.instance().currentUserId()
+        return XHamsterUserRepo.instance().postComment(
             entityModel = "videoModel",
             entityId = videoId,
             text = text,
@@ -214,7 +219,7 @@ object XHamsterMomentsRepo {
         }.toString()
 
     private fun requireLogin() {
-        if (!XHamsterNetwork.hasAuthCookies()) throw IOException("LOGIN_REQUIRED")
+        if (!XHamsterNetwork.get().hasAuthCookies()) throw IOException("LOGIN_REQUIRED")
     }
 
     suspend fun rate(videoId: Long, like: Boolean, pageUrl: String): Result<Unit> =
@@ -258,10 +263,10 @@ object XHamsterMomentsRepo {
         withContext(Dispatchers.IO) {
             runCatching {
                 requireLogin()
-                var collection = XHamsterSession.defaultCollectionId
+                var collection = XHamsterSession.instance().defaultCollectionId
                 if (collection.isBlank()) {
-                    XHamsterPrefsRepo.load()
-                    collection = XHamsterSession.defaultCollectionId
+                    XHamsterPrefsRepo.instance().load()
+                    collection = XHamsterSession.instance().defaultCollectionId
                 }
                 if (collection.isBlank()) throw IOException("No favourites playlist found")
                 val payload = buildJsonObject {
@@ -280,4 +285,9 @@ object XHamsterMomentsRepo {
     fun reportUrl(pageUrl: String): String =
         "${base()}/info/contact?subject=abuse&content=video&source=" +
                 URLEncoder.encode(pageUrl, "UTF-8")
+
+    companion object {
+        /** Legacy static access for callers that cannot be injected yet. */
+        fun instance(): XHamsterMomentsRepo = SiteObjectsEntryPoint.get(applicationContext).xHamsterMomentsRepo()
+    }
 }

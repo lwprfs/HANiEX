@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.OnAir.ui.settings
 
+import com.yenaly.han1meviewer.SitesHub.OnAir.ui.history.OnAirHistoryViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.ui.res.stringResource
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.ui.component.SiteBackButton
@@ -98,6 +100,7 @@ fun OnAirSettingsScreen(
     onLoggedOut: () -> Unit,
     onOpenProfile: (String) -> Unit = {},
 ) {
+    val historyRepo = hiltViewModel<OnAirHistoryViewModel>().onAirHistoryRepo
     val scope = rememberCoroutineScope()
     var showHostDialog by remember { mutableStateOf(false) }
     var showQualityDialog by remember { mutableStateOf(false) }
@@ -106,23 +109,23 @@ fun OnAirSettingsScreen(
     var showLogoutDialog by remember { mutableStateOf(false) }
     var loggingOut by remember { mutableStateOf(false) }
     var currentHost by remember { mutableStateOf(OnAirSitePreferences.currentHostname()) }
-    val hasCookies = OnAirCookieManager.hasCookies
-    var profile by remember { mutableStateOf<OnAirUserProfile?>(OnAirProfileCache.current()) }
+    val hasCookies = OnAirCookieManager.instance().hasCookies
+    var profile by remember { mutableStateOf<OnAirUserProfile?>(OnAirProfileCache.instance().current()) }
     var profileLoading by remember { mutableIntStateOf(0) }
-    val usernameHint = remember(hasCookies) { OnAirAuthRepo.currentUsernameHint() }
+    val usernameHint = remember(hasCookies) { OnAirAuthRepo.instance().currentUsernameHint() }
 
     fun refreshProfile() {
         val name = profile?.username
-            ?: OnAirProfileCache.getCurrentUsername()
+            ?: OnAirProfileCache.instance().getCurrentUsername()
             ?: usernameHint
             ?: return
         profileLoading += 1
         MainScope().launch {
-            OnAirNetworkRepo.getUserProfile(name).collect { s ->
+            OnAirNetworkRepo.instance().getUserProfile(name).collect { s ->
                 when (s) {
                     is VideoLoadingState.Success -> {
                         profile = s.info
-                        OnAirProfileCache.put(s.info.username, s.info)
+                        OnAirProfileCache.instance().put(s.info.username, s.info)
                     }
                     else -> Unit
                 }
@@ -138,10 +141,10 @@ fun OnAirSettingsScreen(
     fun performLogout() {
         loggingOut = true
         scope.launch {
-            val result = OnAirAuthRepo.performLogout()
+            val result = OnAirAuthRepo.instance().performLogout()
             loggingOut = false
             showLogoutDialog = false
-            OnAirProfileCache.clearAll()
+            OnAirProfileCache.instance().clearAll()
             profile = null
             when (result) {
                 is OnAirAuthRepo.AuthResult.Success -> {
@@ -380,7 +383,7 @@ fun OnAirSettingsScreen(
                             onClick = {
                                 OnAirSitePreferences.setMirrorIndex(index)
                                 currentHost = host
-                                OnAirNetwork.rebuildNetwork()
+                                OnAirNetwork.get().rebuildNetwork()
                                 showHostDialog = false
                             },
                         )
@@ -426,7 +429,7 @@ fun OnAirSettingsScreen(
             confirmButton = {
                 TextButton(onClick = {
                     showClearHistoryDialog = false
-                    MainScope().launch { OnAirHistoryRepo.get().deleteAll() }
+                    MainScope().launch { historyRepo.deleteAll() }
                 }) { Text(stringResource(R.string.site_clear), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {

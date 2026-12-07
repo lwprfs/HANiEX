@@ -71,7 +71,7 @@ class FapFolderSavedViewModel @Inject constructor(@ApplicationContext private va
             )
         }
         firstJob = viewModelScope.launch {
-            FapFolderNetworkRepo.getSavedPage().collect { state ->
+            FapFolderNetworkRepo.instance().getSavedPage().collect { state ->
                 when (state) {
                     is WebsiteState.Loading -> Unit
                     is WebsiteState.Success -> {
@@ -129,7 +129,7 @@ class FapFolderSavedViewModel @Inject constructor(@ApplicationContext private va
                 time = FapFolderConstants.TIME_NO_FILTER,
             )
 
-            FapFolderNetworkRepo.loadMore(request).collect { page ->
+            FapFolderNetworkRepo.instance().loadMore(request).collect { page ->
                 when (page) {
                     is PageLoadingState.Loading -> Unit
                     is PageLoadingState.Success -> {
