@@ -1,6 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.viewmodel.mylist
 
-import android.app.Application
+import android.content.Context
 import androidx.lifecycle.viewModelScope
 import com.yenaly.han1meviewer.base.BaseViewModel
 import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.NetworkRepo
@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-abstract class MyListSubViewModel(application: Application) : BaseViewModel(application) {
+abstract class MyListSubViewModel(application: Context) : BaseViewModel(application) {
 
     protected val itemsStateFlow: MutableStateFlow<PageLoadingState<MyListItems<HanimeInfo>>> =
         MutableStateFlow(PageLoadingState.Loading)

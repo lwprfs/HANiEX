@@ -1,8 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.Strawberry.ui.chat
 
-import android.app.Application
+import androidx.lifecycle.ViewModel
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import android.util.Log
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.model.StrawberryChatMessage
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryChatRepo
@@ -28,7 +29,7 @@ data class StrawberryChatUiState(
 )
 
 @HiltViewModel
-class StrawberryChatViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
+class StrawberryChatViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
 
     companion object {
         private const val TAG = "StrawberryChatViewModel"

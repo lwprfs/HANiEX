@@ -1,11 +1,12 @@
 package com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.video
 
+import androidx.lifecycle.ViewModel
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import com.yenaly.han1meviewer.util.logHost
 
 import com.yenaly.han1meviewer.ui.component.player.SitePlayerState
-import android.app.Application
 import android.util.Log
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.EpisodeDetailPage
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.HentaiMamaEpisode
@@ -39,7 +40,7 @@ sealed interface HentaiMamaExtractionState {
 }
 
 @HiltViewModel
-class HentaiMamaVideoViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
+class HentaiMamaVideoViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
 
     companion object {
         private const val TAG = "HentaiMamaVideoVM"

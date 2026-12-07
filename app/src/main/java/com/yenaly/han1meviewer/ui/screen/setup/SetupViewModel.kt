@@ -1,6 +1,7 @@
 package com.yenaly.han1meviewer.ui.screen.setup
 
-import android.app.Application
+import androidx.lifecycle.ViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import android.content.Context
 import android.content.Intent
 import android.content.res.Resources
@@ -13,7 +14,6 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.yenaly.han1meviewer.AppearancePreferences
@@ -63,11 +63,11 @@ data class SetupFinishResult(
 
 @HiltViewModel
 class SetupViewModel @Inject constructor(
-    application: Application,
+    @ApplicationContext private val application: Context,
     private val savedState: SavedStateHandle,
-) : AndroidViewModel(application) {
+) : ViewModel() {
 
-    private val app: Application get() = getApplication()
+    private val app: Context get() = application
 
     val allSites: List<SiteType> = DefaultSiteSwitchOptions.map { it.siteType }
 

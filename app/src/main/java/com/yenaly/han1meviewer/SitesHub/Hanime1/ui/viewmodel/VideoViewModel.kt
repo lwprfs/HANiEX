@@ -1,6 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.viewmodel
 
-import android.app.Application
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,7 +55,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
 @HiltViewModel
-class VideoViewModel @Inject constructor(application: Application) : BaseViewModel(application) {
+class VideoViewModel @Inject constructor(@ApplicationContext application: Context) : BaseViewModel(application) {
 
     data class IntroScrollState(
         val firstVisibleItemIndex: Int = 0,

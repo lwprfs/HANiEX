@@ -1,8 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.OnAir.ui.home
 
-import android.app.Application
+import androidx.lifecycle.ViewModel
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import android.util.Log
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.yenaly.han1meviewer.SitesHub.OnAir.data.local.OnAirProfileCache
 import com.yenaly.han1meviewer.SitesHub.OnAir.data.model.OnAirPageInfo
@@ -23,7 +24,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
 @HiltViewModel
-class OnAirHomeViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
+class OnAirHomeViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
 
     companion object {
         private const val TAG = "OnAirHomeViewModel"
@@ -102,7 +103,7 @@ class OnAirHomeViewModel @Inject constructor(application: Application) : Android
                             _startPage.value = 1
                             _homeState.value = WebsiteState.Error(
                                 IllegalStateException(
-                                    getApplication<Application>()
+                                    application
                                         .getString(R.string.onair_page_empty, page)
                                 )
                             )

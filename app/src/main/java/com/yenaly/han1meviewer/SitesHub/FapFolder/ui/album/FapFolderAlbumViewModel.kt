@@ -1,8 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.FapFolder.ui.album
 
-import android.app.Application
+import androidx.lifecycle.ViewModel
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import android.util.Log
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.yenaly.han1meviewer.SitesHub.FapFolder.common.FapFolderConstants
 import com.yenaly.han1meviewer.SitesHub.FapFolder.common.FapFolderUrlUtils
@@ -42,7 +43,7 @@ data class FapFolderAlbumUiState(
 )
 
 @HiltViewModel
-class FapFolderAlbumViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
+class FapFolderAlbumViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
 
     companion object {
         private const val TAG = "FapFolderAlbumVM"

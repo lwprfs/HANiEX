@@ -1,8 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.recent
 
-import android.app.Application
+import androidx.lifecycle.ViewModel
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import android.util.Log
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.RecentEpisode
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.RecentEpisodesPageInfo
@@ -31,8 +32,8 @@ data class HentaiMamaRecentUiState(
 )
 
 @HiltViewModel
-class HentaiMamaRecentEpisodesViewModel @Inject constructor(application: Application)
-    : AndroidViewModel(application) {
+class HentaiMamaRecentEpisodesViewModel @Inject constructor(@ApplicationContext private val application: Context)
+    : ViewModel() {
 
     companion object {
         private const val TAG = "HentaiMamaRecentVM"

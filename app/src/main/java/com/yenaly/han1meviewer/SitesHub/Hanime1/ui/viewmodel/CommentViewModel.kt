@@ -1,6 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.viewmodel
 
-import android.app.Application
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import android.util.Log
 import androidx.annotation.StringRes
 import androidx.lifecycle.viewModelScope
@@ -32,7 +33,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
 @HiltViewModel
-class CommentViewModel @Inject constructor(application: Application) : BaseViewModel(application) {
+class CommentViewModel @Inject constructor(@ApplicationContext application: Context) : BaseViewModel(application) {
 
     data class CommentUiState(
         val firstVisibleItemIndex: Int = 0,

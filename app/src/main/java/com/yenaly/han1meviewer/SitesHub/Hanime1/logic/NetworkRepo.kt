@@ -654,6 +654,8 @@ class NetworkRepo @Inject constructor() {
      * Hilt singleton; remove once callers inject [NetworkRepo] directly.
      */
     companion object {
+        private fun getString(resId: Int) = applicationContext.getString(resId)
+
         internal fun Response<ResponseBody>.throwRequestException(): Nothing {
             val body = errorBody()?.string()
             when (val code = code()) {

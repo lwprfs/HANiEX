@@ -1,6 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.viewmodel
 
-import android.app.Application
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import com.yenaly.han1meviewer.base.BaseViewModel
 import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.viewmodel.mylist.FavSubViewModel
 import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.viewmodel.mylist.WatchLaterSubViewModel
@@ -11,7 +12,7 @@ import javax.inject.Provider
 
 @HiltViewModel
 class MyListViewModel @Inject constructor(
-    application: Application,
+    @ApplicationContext application: Context,
     watchLaterProvider: Provider<WatchLaterSubViewModel>,
     favProvider: Provider<FavSubViewModel>,
 ) : BaseViewModel(application) {

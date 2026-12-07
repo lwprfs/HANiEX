@@ -1,6 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.viewmodel
 
-import android.app.Application
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import androidx.lifecycle.viewModelScope
 import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.R
@@ -24,7 +25,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
 @HiltViewModel
-class CreatorCenterViewModel @Inject constructor(application: Application) : BaseViewModel(application) {
+class CreatorCenterViewModel @Inject constructor(@ApplicationContext application: Context) : BaseViewModel(application) {
 
     private val _selectedTab = MutableStateFlow(CreatorTab.Uploaded)
 

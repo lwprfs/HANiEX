@@ -1,9 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.MissAV.ui.home
-import android.app.Application
+import androidx.lifecycle.ViewModel
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.ui.screen.SiteHomeSettings
 import android.util.Log
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.logic.model.HanimeInfo
@@ -28,7 +29,7 @@ data class HomeCategoryRowState(
 )
 
 @HiltViewModel
-class MissAvHomeViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
+class MissAvHomeViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
 
     companion object {
         private const val TAG = "MissAvHomeViewModel"
@@ -62,7 +63,7 @@ class MissAvHomeViewModel @Inject constructor(application: Application) : Androi
     }
 
     private suspend fun loadCategories() {
-        _allCategories.value = MissAvHomeCategoryRepo.load(getApplication())
+        _allCategories.value = MissAvHomeCategoryRepo.load(application)
         categoriesLoaded = true
     }
 

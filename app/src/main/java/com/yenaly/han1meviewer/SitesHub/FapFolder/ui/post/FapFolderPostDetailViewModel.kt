@@ -1,8 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.FapFolder.ui.post
 
-import android.app.Application
+import androidx.lifecycle.ViewModel
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import android.util.Log
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.local.FapFolderHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.model.FapFolderComment
@@ -51,7 +52,7 @@ data class FapFolderPostDetailUiState(
 )
 
 @HiltViewModel
-class FapFolderPostDetailViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
+class FapFolderPostDetailViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
 
     companion object {
         private const val TAG = "FapFolderPostDetailVM"

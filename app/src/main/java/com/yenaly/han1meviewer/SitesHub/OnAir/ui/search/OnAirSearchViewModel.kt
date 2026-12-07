@@ -1,9 +1,10 @@
 package com.yenaly.han1meviewer.SitesHub.OnAir.ui.search
 
-import android.app.Application
+import androidx.lifecycle.ViewModel
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.ui.screen.SiteSearchSettings
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.yenaly.han1meviewer.SitesHub.OnAir.common.OnAirConstants
@@ -26,9 +27,9 @@ import javax.inject.Inject
 
 @HiltViewModel
 class OnAirSearchViewModel @Inject constructor(
-    application: Application,
+    @ApplicationContext private val application: Context,
     private val savedStateHandle: SavedStateHandle,
-) : AndroidViewModel(application) {
+) : ViewModel() {
 
     private val _query = MutableStateFlow(savedStateHandle.get<String>("q") ?: "")
     val query = _query.asStateFlow()

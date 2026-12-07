@@ -1,6 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.viewmodel
 
-import android.app.Application
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import androidx.lifecycle.viewModelScope
 import com.yenaly.han1meviewer.HanimeConstants.HANIME_URL
 import com.yenaly.han1meviewer.Preferences
@@ -18,7 +19,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
 @HiltViewModel
-class PreviewViewModel @Inject constructor(application: Application) : BaseViewModel(application) {
+class PreviewViewModel @Inject constructor(@ApplicationContext application: Context) : BaseViewModel(application) {
 
     private val previewCache = linkedMapOf<String, WebsiteState<HanimePreview>>()
     private val enrichAttempted = mutableSetOf<String>()

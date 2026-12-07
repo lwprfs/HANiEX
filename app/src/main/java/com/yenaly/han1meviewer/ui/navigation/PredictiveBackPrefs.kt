@@ -7,3 +7,6 @@ val Preferences.disablePredictiveBack: Boolean
         com.yenaly.han1meviewer.ui.navigation.settings.SettingsPreferenceKeys.DISABLE_PREDICTIVE_BACK,
         false,
     )
+
+val Preferences.Companion.disablePredictiveBack: Boolean
+    get() = get().disablePredictiveBack

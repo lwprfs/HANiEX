@@ -1,10 +1,11 @@
 package com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.home
 
-import android.app.Application
+import androidx.lifecycle.ViewModel
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.ui.screen.SiteHomeSettings
 import android.util.Log
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.local.HentaiMamaSeriesRepo
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.GenreHeader
@@ -49,7 +50,7 @@ data class HentaiMamaCategoryRowState(
 )
 
 @HiltViewModel
-class HentaiMamaViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
+class HentaiMamaViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
 
     companion object {
         private const val TAG = "HentaiMamaVM"
@@ -168,7 +169,7 @@ class HentaiMamaViewModel @Inject constructor(application: Application) : Androi
     }
 
     private suspend fun loadCategories() {
-        _allCategories.value = HentaiMamaHomeCategoryRepo.load(getApplication())
+        _allCategories.value = HentaiMamaHomeCategoryRepo.load(application)
         categoriesLoaded = true
     }
 
@@ -447,7 +448,7 @@ class HentaiMamaViewModel @Inject constructor(application: Application) : Androi
 
     private fun updateCategories(newList: List<HentaiMamaHomeCategory>) {
         _allCategories.value = newList
-        viewModelScope.launch { HentaiMamaHomeCategoryRepo.save(getApplication(), newList) }
+        viewModelScope.launch { HentaiMamaHomeCategoryRepo.save(application, newList) }
         syncCategoryRows()
     }
 

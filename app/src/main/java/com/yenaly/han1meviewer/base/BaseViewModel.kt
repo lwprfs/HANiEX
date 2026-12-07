@@ -1,11 +1,11 @@
 package com.yenaly.han1meviewer.base
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
+import android.content.Context
+import androidx.lifecycle.ViewModel
 
 open class BaseViewModel(
-    @JvmField protected val application: Application
-) : AndroidViewModel(application) {
+    @JvmField protected val application: Context
+) : ViewModel() {
 
     var parent: BaseViewModel? = null
         private set

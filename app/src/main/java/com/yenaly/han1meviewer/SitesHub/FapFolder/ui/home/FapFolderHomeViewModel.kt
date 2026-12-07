@@ -1,8 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.FapFolder.ui.home
 
-import android.app.Application
+import androidx.lifecycle.ViewModel
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import android.util.Log
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.yenaly.han1meviewer.SitesHub.FapFolder.common.FapFolderConstants
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.model.FapFolderFeedItem
@@ -108,7 +109,7 @@ sealed interface FapFolderHomeEvent {
 }
 
 @HiltViewModel
-class FapFolderHomeViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
+class FapFolderHomeViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
 
     companion object {
         private const val TAG = "FapFolderHomeVM"

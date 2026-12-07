@@ -1,6 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.viewmodel.mylist
 
-import android.app.Application
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.NetworkRepo
 import com.yenaly.han1meviewer.logic.model.HanimeInfo
@@ -15,7 +16,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 
-class WatchLaterSubViewModel @Inject constructor(application: Application) : MyListSubViewModel(application) {
+class WatchLaterSubViewModel @Inject constructor(@ApplicationContext application: Context) : MyListSubViewModel(application) {
 
     var watchLaterPage = 1
 

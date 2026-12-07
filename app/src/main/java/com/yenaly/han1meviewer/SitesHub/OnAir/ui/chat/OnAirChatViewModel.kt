@@ -1,8 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.OnAir.ui.chat
 
-import android.app.Application
+import androidx.lifecycle.ViewModel
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import android.util.Log
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.yenaly.han1meviewer.SitesHub.OnAir.data.model.OnAirChatMessage
 import com.yenaly.han1meviewer.SitesHub.OnAir.data.remote.OnAirChatRepo
@@ -28,7 +29,7 @@ data class OnAirChatUiState(
 )
 
 @HiltViewModel
-class OnAirChatViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
+class OnAirChatViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
 
     companion object {
         private const val TAG = "OnAirChatViewModel"

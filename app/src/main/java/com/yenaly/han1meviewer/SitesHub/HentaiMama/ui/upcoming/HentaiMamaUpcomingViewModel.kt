@@ -1,10 +1,11 @@
 package com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.upcoming
 
+import androidx.lifecycle.ViewModel
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import com.yenaly.han1meviewer.util.logId
 
-import android.app.Application
 import android.util.Log
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.UpcomingCard
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.UpcomingMonthOption
@@ -34,7 +35,7 @@ data class HentaiMamaUpcomingUiState(
 )
 
 @HiltViewModel
-class HentaiMamaUpcomingViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
+class HentaiMamaUpcomingViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
 
     companion object {
         private const val TAG = "HentaiMamaUpcomingVM"

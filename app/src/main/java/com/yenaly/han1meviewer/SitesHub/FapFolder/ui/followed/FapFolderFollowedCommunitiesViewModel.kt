@@ -1,8 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.FapFolder.ui.followed
 
-import android.app.Application
+import androidx.lifecycle.ViewModel
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import android.util.Log
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.local.FapFolderSessionCache
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.model.FapFolderGroupRow
@@ -33,8 +34,8 @@ data class FapFolderFollowedCommunitiesUiState(
 
 @HiltViewModel
 class FapFolderFollowedCommunitiesViewModel @Inject constructor(
-    application: Application,
-) : AndroidViewModel(application) {
+    @ApplicationContext private val application: Context,
+) : ViewModel() {
 
     companion object {
         private const val TAG = "FapFollowedCommVM"

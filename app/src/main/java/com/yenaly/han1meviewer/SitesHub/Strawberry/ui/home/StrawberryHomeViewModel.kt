@@ -1,8 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.Strawberry.ui.home
 
-import android.app.Application
+import androidx.lifecycle.ViewModel
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import android.util.Log
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.local.StrawberryProfileCache
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.model.StrawberryPageInfo
@@ -23,7 +24,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
 @HiltViewModel
-class StrawberryHomeViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
+class StrawberryHomeViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
 
     companion object {
         private const val TAG = "StrawberryHomeViewModel"
@@ -102,7 +103,7 @@ class StrawberryHomeViewModel @Inject constructor(application: Application) : An
                             _startPage.value = 1
                             _homeState.value = WebsiteState.Error(
                                 IllegalStateException(
-                                    getApplication<Application>()
+                                    application
                                         .getString(R.string.strawberry_page_empty, page)
                                 )
                             )

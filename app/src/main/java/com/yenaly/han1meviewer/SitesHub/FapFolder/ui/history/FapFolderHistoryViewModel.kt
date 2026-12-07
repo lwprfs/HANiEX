@@ -1,8 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.FapFolder.ui.history
 
-import android.app.Application
+import androidx.lifecycle.ViewModel
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import android.util.Log
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.local.FapFolderHistoryEntity
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.local.FapFolderHistoryRepo
@@ -29,7 +30,7 @@ data class FapFolderHistoryUiState(
 }
 
 @HiltViewModel
-class FapFolderHistoryViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
+class FapFolderHistoryViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
 
     companion object {
         private const val TAG = "FapFolderHistoryVM"

@@ -1,6 +1,8 @@
 package com.yenaly.han1meviewer.ui.screen.history
 
-import android.app.Application
+import androidx.lifecycle.ViewModel
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -48,7 +50,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -141,7 +142,7 @@ data class UnifiedHistoryItem(
 }
 
 @HiltViewModel
-class UnifiedHistoryViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
+class UnifiedHistoryViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
 
     init {
 

@@ -1,6 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.viewmodel
 
-import android.app.Application
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import android.os.Parcelable
 import android.util.Log
 import android.util.SparseArray
@@ -37,7 +38,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SearchViewModel @Inject constructor(
-    application: Application,
+    @ApplicationContext application: Context,
     private val state: SavedStateHandle
 ) : BaseViewModel(application) {
 

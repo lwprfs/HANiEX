@@ -1,8 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.OnAir.ui.video
 
-import android.app.Application
+import androidx.lifecycle.ViewModel
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import android.util.Log
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.yenaly.han1meviewer.SitesHub.OnAir.common.OnAirQuality
 import com.yenaly.han1meviewer.SitesHub.OnAir.common.OnAirSitePreferences
@@ -65,7 +66,7 @@ data class OnAirPlayerState(
 }
 
 @HiltViewModel
-class OnAirVideoViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
+class OnAirVideoViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
 
     companion object {
         private const val TAG = "OnAirVideoViewModel"

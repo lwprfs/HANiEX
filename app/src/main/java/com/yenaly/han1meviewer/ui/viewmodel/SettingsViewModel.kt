@@ -1,6 +1,7 @@
 package com.yenaly.han1meviewer.ui.viewmodel
 
-import android.app.Application
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import androidx.lifecycle.viewModelScope
 import com.yenaly.han1meviewer.base.BaseViewModel
 import com.yenaly.han1meviewer.logic.DatabaseRepo
@@ -12,7 +13,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
 @HiltViewModel
-class SettingsViewModel @Inject constructor(application: Application) : BaseViewModel(application) {
+class SettingsViewModel @Inject constructor(@ApplicationContext application: Context) : BaseViewModel(application) {
 
     fun loadAllHKeyframes(keyword: String? = null) =
         DatabaseRepo.HKeyframe.loadAll(keyword).flowOn(Dispatchers.IO)

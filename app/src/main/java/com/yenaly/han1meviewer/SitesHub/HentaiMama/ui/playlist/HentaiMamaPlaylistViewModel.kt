@@ -1,8 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.playlist
 
-import android.app.Application
+import androidx.lifecycle.ViewModel
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import android.util.Log
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.PlaylistCard
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.PlaylistDetailPage
@@ -46,8 +47,8 @@ data class PlaylistDetailUiState(
 )
 
 @HiltViewModel
-class HentaiMamaPlaylistViewModel @Inject constructor(application: Application) :
-    AndroidViewModel(application) {
+class HentaiMamaPlaylistViewModel @Inject constructor(@ApplicationContext private val application: Context) :
+    ViewModel() {
 
     companion object {
         private const val TAG = "HentaiMamaPlaylistVM"

@@ -1,6 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.MissAV.ui.history
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import androidx.lifecycle.viewModelScope
 import com.yenaly.han1meviewer.logic.model.HanimeInfo
 import com.yenaly.han1meviewer.logic.state.PageLoadingState
@@ -52,7 +53,7 @@ data class MissAvHistoryItem(
 }
 
 @HiltViewModel
-class MissAvHistoryViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
+class MissAvHistoryViewModel @Inject constructor(@ApplicationContext private val application: Context) : ViewModel() {
 
     private val _historyState =
         MutableStateFlow<PageLoadingState<List<MissAvHistoryItem>>>(PageLoadingState.NoMoreData)
@@ -83,7 +84,7 @@ class MissAvHistoryViewModel @Inject constructor(application: Application) : And
 
     suspend fun loadHistoryPage(page: Int) {
         try {
-            val dao = MissAvDatabase.getInstance(getApplication()).missAvHistoryDao()
+            val dao = MissAvDatabase.getInstance(application).missAvHistoryDao()
 
             if (page == 1) {
                 totalCount = withContext(Dispatchers.IO) { dao.getTotalCount() }
