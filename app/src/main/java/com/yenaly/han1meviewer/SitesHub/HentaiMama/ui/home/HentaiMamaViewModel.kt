@@ -34,6 +34,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jsoup.Jsoup
 import java.util.concurrent.ConcurrentHashMap
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 data class HentaiMamaCategoryRowState(
     val category: HentaiMamaHomeCategory,
@@ -46,7 +48,8 @@ data class HentaiMamaCategoryRowState(
     val isGenre: Boolean = false,
 )
 
-class HentaiMamaViewModel(application: Application) : AndroidViewModel(application) {
+@HiltViewModel
+class HentaiMamaViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
 
     companion object {
         private const val TAG = "HentaiMamaVM"

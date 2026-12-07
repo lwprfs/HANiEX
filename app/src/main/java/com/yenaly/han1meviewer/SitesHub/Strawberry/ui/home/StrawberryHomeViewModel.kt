@@ -19,8 +19,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class StrawberryHomeViewModel(application: Application) : AndroidViewModel(application) {
+@HiltViewModel
+class StrawberryHomeViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
 
     companion object {
         private const val TAG = "StrawberryHomeViewModel"

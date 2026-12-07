@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 data class PlaylistsIndexUiState(
     val items: List<PlaylistCard> = emptyList(),
@@ -43,7 +45,8 @@ data class PlaylistDetailUiState(
     val error: Throwable? = null,
 )
 
-class HentaiMamaPlaylistViewModel(application: Application) :
+@HiltViewModel
+class HentaiMamaPlaylistViewModel @Inject constructor(application: Application) :
     AndroidViewModel(application) {
 
     companion object {

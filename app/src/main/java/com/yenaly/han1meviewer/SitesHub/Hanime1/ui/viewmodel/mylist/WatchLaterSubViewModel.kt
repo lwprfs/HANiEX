@@ -13,8 +13,11 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class WatchLaterSubViewModel(application: Application) : MyListSubViewModel(application) {
+@HiltViewModel
+class WatchLaterSubViewModel @Inject constructor(application: Application) : MyListSubViewModel(application) {
 
     var watchLaterPage = 1
 

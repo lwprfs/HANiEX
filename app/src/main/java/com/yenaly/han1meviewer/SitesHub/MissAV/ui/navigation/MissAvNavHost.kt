@@ -18,7 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.ui.activity.MainActivity
 import com.yenaly.han1meviewer.ui.navigation.NavigationManager
 import com.yenaly.han1meviewer.SiteType
@@ -110,8 +110,8 @@ fun MissAvNavHost(
     contentPadding: PaddingValues = PaddingValues(0.dp),
 ) {
 
-    val sharedMissAvViewModel: MissAvViewModel = viewModel()
-    val sharedHomeViewModel: MissAvHomeViewModel = viewModel()
+    val sharedMissAvViewModel: MissAvViewModel = hiltViewModel()
+    val sharedHomeViewModel: MissAvHomeViewModel = hiltViewModel()
 
     val entryProvider = entryProvider<NavKey> {
         screen<MissAvHomeRoute> {

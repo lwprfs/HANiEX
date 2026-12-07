@@ -16,7 +16,7 @@ import com.yenaly.han1meviewer.R
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.HentaiMamaLibraryTab
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaNetwork
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.account.HentaiMamaAccountScreen
@@ -169,7 +169,7 @@ fun HentaiMamaNavHost(
 
         screen<HentaiMamaVideoRoute> { backStackEntry ->
             val route = backStackEntry
-            val videoViewModel: HentaiMamaVideoViewModel = viewModel(
+            val videoViewModel: HentaiMamaVideoViewModel = hiltViewModel(
                 key = route.videoCode,
             )
             HentaiMamaVideoScreen(

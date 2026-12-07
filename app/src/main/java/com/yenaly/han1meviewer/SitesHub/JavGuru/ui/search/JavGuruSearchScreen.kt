@@ -39,7 +39,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.JavGuru.common.JavGuruConstants
 import com.yenaly.han1meviewer.SitesHub.JavGuru.ui.home.JavGuruListViewModel
 import com.yenaly.han1meviewer.SitesHub.JavGuru.ui.home.JavGuruSource
@@ -55,7 +55,7 @@ fun JavGuruSearchScreen(
     onBack: () -> Unit,
     onNavigateToVideo: (String) -> Unit,
     onOpenOtherSite: (PendingVideoOpen) -> Unit = {},
-    viewModel: JavGuruListViewModel = viewModel(),
+    viewModel: JavGuruListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }

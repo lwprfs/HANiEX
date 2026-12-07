@@ -94,7 +94,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.model.MissAvActress
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.model.MissAvActressProfile
@@ -218,7 +218,7 @@ private fun ActressItem(actress: MissAvActress, onClick: () -> Unit) {
 fun MissAvLoginScreen(
     onBack: () -> Unit,
     onLoggedIn: () -> Unit,
-    viewModel: MissAvAccountViewModel = viewModel(),
+    viewModel: MissAvAccountViewModel = hiltViewModel(),
 ) {
     val ui by viewModel.login.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -286,7 +286,7 @@ fun MissAvAccountScreen(
     onSiteHistory: () -> Unit,
     onLocalHistory: () -> Unit,
     onActresses: () -> Unit,
-    viewModel: MissAvAccountViewModel = viewModel(),
+    viewModel: MissAvAccountViewModel = hiltViewModel(),
 ) {
     val user by viewModel.user.collectAsStateWithLifecycle()
     Scaffold(topBar = {
@@ -343,7 +343,7 @@ fun MissAvSavedScreen(
     onNavigateToVideo: (String, String) -> Unit,
     onNavigateToActress: (path: String, name: String) -> Unit,
     onLogin: () -> Unit,
-    viewModel: MissAvAccountViewModel = viewModel(),
+    viewModel: MissAvAccountViewModel = hiltViewModel(),
 ) {
     val user by viewModel.user.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 1)) }
@@ -373,7 +373,7 @@ fun MissAvSiteHistoryScreen(
     onBack: () -> Unit,
     onNavigateToVideo: (String, String) -> Unit,
     onLogin: () -> Unit,
-    viewModel: MissAvAccountViewModel = viewModel(),
+    viewModel: MissAvAccountViewModel = hiltViewModel(),
 ) {
     val user by viewModel.user.collectAsStateWithLifecycle()
     val state by viewModel.history.state.collectAsStateWithLifecycle()
@@ -416,7 +416,7 @@ fun MissAvPlaylistsScreen(
     onOpenPlaylist: (key: String, name: String) -> Unit,
     onCreate: () -> Unit,
     onLogin: () -> Unit,
-    viewModel: MissAvAccountViewModel = viewModel(),
+    viewModel: MissAvAccountViewModel = hiltViewModel(),
 ) {
     val user by viewModel.user.collectAsStateWithLifecycle()
     val state by viewModel.playlists.collectAsStateWithLifecycle()
@@ -462,7 +462,7 @@ fun MissAvPlaylistScreen(
     onBack: () -> Unit,
     onNavigateToVideo: (String, String) -> Unit,
     onLogin: () -> Unit,
-    viewModel: MissAvAccountViewModel = viewModel(),
+    viewModel: MissAvAccountViewModel = hiltViewModel(),
 ) {
     val user by viewModel.user.collectAsStateWithLifecycle()
     Scaffold(topBar = {
@@ -491,7 +491,7 @@ fun MissAvPlaylistScreen(
 fun MissAvCreatePlaylistScreen(
     onBack: () -> Unit,
     onLogin: () -> Unit,
-    viewModel: MissAvAccountViewModel = viewModel(),
+    viewModel: MissAvAccountViewModel = hiltViewModel(),
 ) {
     val user by viewModel.user.collectAsStateWithLifecycle()
     val creating by viewModel.creating.collectAsStateWithLifecycle()
@@ -526,7 +526,7 @@ fun MissAvCreatePlaylistScreen(
 fun MissAvActressesScreen(
     onBack: () -> Unit,
     onNavigateToActress: (path: String, name: String) -> Unit,
-    viewModel: MissAvAccountViewModel = viewModel(),
+    viewModel: MissAvAccountViewModel = hiltViewModel(),
 ) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val path = if (tab == 0) "/en/actresses" else "/en/actresses/ranking"
@@ -637,7 +637,7 @@ fun MissAvActressScreen(
     onBack: () -> Unit,
     onNavigateToVideo: (String, String) -> Unit,
     onLogin: () -> Unit,
-    viewModel: MissAvAccountViewModel = viewModel(),
+    viewModel: MissAvAccountViewModel = hiltViewModel(),
 ) {
     val user by viewModel.user.collectAsStateWithLifecycle()
     val detail = viewModel.actressDetail(path)

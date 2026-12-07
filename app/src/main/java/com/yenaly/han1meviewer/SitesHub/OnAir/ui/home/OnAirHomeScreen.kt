@@ -59,7 +59,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.yenaly.han1meviewer.SitesHub.OnAir.data.model.OnAirUserProfile
 import com.yenaly.han1meviewer.SitesHub.OnAir.data.model.OnAirVideoCard
@@ -91,7 +91,7 @@ fun OnAirHomeScreen(
     onOpenHistory: () -> Unit,
     onOpenAnnouncement: () -> Unit,
     onLoadFailure: (String) -> Unit = {},
-    viewModel: OnAirHomeViewModel = viewModel(),
+    viewModel: OnAirHomeViewModel = hiltViewModel(),
 ) {
     val homeState by viewModel.homeState.collectAsStateWithLifecycle()
     val cards by viewModel.cards.collectAsStateWithLifecycle()

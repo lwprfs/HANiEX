@@ -51,7 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.local.FapFolderHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.SupJav.data.repository.SupJavHistoryRepo
@@ -108,6 +108,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.util.Date
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 data class UnifiedHistoryItem(
     val site: SiteType,
@@ -138,7 +140,8 @@ data class UnifiedHistoryItem(
     )
 }
 
-class UnifiedHistoryViewModel(application: Application) : AndroidViewModel(application) {
+@HiltViewModel
+class UnifiedHistoryViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
 
     init {
 
@@ -781,7 +784,7 @@ private fun siteBadge(site: SiteType): String = when (site) {
 fun UnifiedHistoryScreen(
     activity: MainActivity,
     onBack: () -> Unit,
-    viewModel: UnifiedHistoryViewModel = viewModel(),
+    viewModel: UnifiedHistoryViewModel = hiltViewModel(),
 ) {
     val items by viewModel.items.collectAsStateWithLifecycle()
     var filter by remember { mutableStateOf<SiteType?>(null) }

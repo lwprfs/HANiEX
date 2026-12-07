@@ -44,7 +44,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
@@ -66,7 +66,7 @@ fun BlinkgirlAlbumScreen(
     onNavigateToAlbum: (String) -> Unit,
     onNavigateToCategory: (url: String, title: String) -> Unit,
     onOpenPhotos: () -> Unit = {},
-    viewModel: BlinkgirlAlbumViewModel = viewModel(),
+    viewModel: BlinkgirlAlbumViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current

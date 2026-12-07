@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 sealed interface CoomerSource {
 
@@ -30,7 +32,8 @@ data class CoomerListUiState(
     val error: String? = null,
 )
 
-class CoomerListViewModel : ViewModel() {
+@HiltViewModel
+class CoomerListViewModel @Inject constructor() : ViewModel() {
 
     private val _state = MutableStateFlow(CoomerListUiState())
     val state: StateFlow<CoomerListUiState> = _state.asStateFlow()

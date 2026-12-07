@@ -18,7 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.StrawberryFields.common.StrawberryFieldsConstants
 import com.yenaly.han1meviewer.SitesHub.StrawberryFields.ui.list.StrawberryFieldsCardGrid
 import com.yenaly.han1meviewer.SitesHub.StrawberryFields.ui.list.StrawberryFieldsListViewModel
@@ -36,7 +36,7 @@ fun StrawberryFieldsHomeScreen(
     onNavigateToSearch: (String?) -> Unit,
     onNavigateToHistory: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: StrawberryFieldsListViewModel = viewModel(),
+    viewModel: StrawberryFieldsListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var selectedKey by rememberSaveable { mutableStateOf(StrawberryFieldsConstants.HOME_SECTIONS.first().key) }

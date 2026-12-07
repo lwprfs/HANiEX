@@ -23,6 +23,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 enum class PlaybackIntent { NotStarted, Playing, Paused }
 
@@ -63,7 +65,8 @@ data class StrawberryPlayerState(
     val isSwitchLoading: Boolean get() = pendingQuality != null
 }
 
-class StrawberryVideoViewModel(application: Application) : AndroidViewModel(application) {
+@HiltViewModel
+class StrawberryVideoViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
 
     companion object {
         private const val TAG = "StrawberryVideoViewModel"

@@ -43,7 +43,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.Coser.common.CoserConstants
 import com.yenaly.han1meviewer.SitesHub.Coser.common.CoserImageLoader
 import com.yenaly.han1meviewer.SitesHub.Coser.data.model.CoserCard
@@ -68,7 +68,7 @@ fun CoserSearchScreen(
     onBack: () -> Unit,
     onNavigateToPost: (String) -> Unit,
     onNavigateToTerm: (CoserTerm) -> Unit,
-    viewModel: CoserListViewModel = viewModel(),
+    viewModel: CoserListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }

@@ -15,7 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SitesHub.RouVideo.common.RouVideoTagLabels
 import com.yenaly.han1meviewer.SitesHub.RouVideo.common.RouVideoConstants.Sort
@@ -32,7 +32,7 @@ fun RouVideoTagScreen(
     onBack: () -> Unit,
     onNavigateToVideo: (String) -> Unit,
     onNavigateToTag: (String) -> Unit,
-    viewModel: RouVideoListViewModel = viewModel(),
+    viewModel: RouVideoListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var sortName by rememberSaveable { mutableStateOf(Sort.NEWEST.name) }

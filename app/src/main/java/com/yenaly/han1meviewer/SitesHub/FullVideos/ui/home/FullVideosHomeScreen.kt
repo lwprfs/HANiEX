@@ -19,7 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.FullVideos.common.FullVideosConstants
 import com.yenaly.han1meviewer.SitesHub.FullVideos.common.FullVideosSettings
 import com.yenaly.han1meviewer.R
@@ -35,7 +35,7 @@ fun FullVideosHomeScreen(
     onNavigateToSearch: (String?) -> Unit,
     onNavigateToHistory: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: FullVideosListViewModel = viewModel(),
+    viewModel: FullVideosListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val sections = remember { FullVideosSettings.visibleSections() }

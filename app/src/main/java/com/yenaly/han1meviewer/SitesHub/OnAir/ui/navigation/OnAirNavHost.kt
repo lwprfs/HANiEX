@@ -31,7 +31,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.OnAir.data.local.OnAirProfileCache
 import com.yenaly.han1meviewer.SitesHub.OnAir.data.remote.OnAirAuthProbe
 import com.yenaly.han1meviewer.SitesHub.OnAir.data.remote.OnAirNetwork
@@ -180,7 +180,7 @@ fun OnAirNavHost(
         }
         screen<OnAirHomeRoute> {
             if (gatePassed) {
-                val homeViewModel: OnAirHomeViewModel = viewModel()
+                val homeViewModel: OnAirHomeViewModel = hiltViewModel()
 
                 LaunchedEffect(Unit) {
                     if (OnAirProfileCache.getCurrentUsername() != null &&
@@ -213,7 +213,7 @@ fun OnAirNavHost(
 
         screen<OnAirSearchRoute> { entry ->
             val route = entry
-            val vm: OnAirSearchViewModel = viewModel()
+            val vm: OnAirSearchViewModel = hiltViewModel()
             LaunchedEffect(route) {
                 if (!route.query.isNullOrBlank()) vm.setQuery(route.query)
                 if (!route.field.isNullOrBlank()) vm.setField(route.field)
@@ -379,7 +379,7 @@ fun OnAirNavHost(
 
         screen<OnAirVideoRoute> { entry ->
             val route = entry
-            val vm: OnAirVideoViewModel = viewModel()
+            val vm: OnAirVideoViewModel = hiltViewModel()
             OnAirVideoScreen(
                 videoId = route.videoId,
                 preferredQuality = route.preferredQuality,

@@ -14,8 +14,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class PreviewViewModel(application: Application) : BaseViewModel(application) {
+@HiltViewModel
+class PreviewViewModel @Inject constructor(application: Application) : BaseViewModel(application) {
 
     private val previewCache = linkedMapOf<String, WebsiteState<HanimePreview>>()
     private val enrichAttempted = mutableSetOf<String>()

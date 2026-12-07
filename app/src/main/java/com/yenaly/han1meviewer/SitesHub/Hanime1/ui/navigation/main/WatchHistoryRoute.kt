@@ -1,7 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.navigation.main
 
 import androidx.compose.runtime.Composable
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home.WatchHistoryTabScreen
 import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home.homepage.HomePageViewModel
 import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.viewmodel.OnlineWatchHistoryViewModel
@@ -11,8 +11,8 @@ fun WatchHistoryRouteScreen(
     onBack: () -> Unit,
     onNavigateToVideo: (String) -> Unit,
 ) {
-    val localViewModel: HomePageViewModel = viewModel()
-    val onlineViewModel: OnlineWatchHistoryViewModel = viewModel()
+    val localViewModel: HomePageViewModel = hiltViewModel()
+    val onlineViewModel: OnlineWatchHistoryViewModel = hiltViewModel()
     WatchHistoryTabScreen(
         localHistoriesFlow = localViewModel.loadAllWatchHistories(),
         onlineItems = onlineViewModel.items,

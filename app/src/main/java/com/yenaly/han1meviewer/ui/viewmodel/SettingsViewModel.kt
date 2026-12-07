@@ -8,8 +8,11 @@ import com.yenaly.han1meviewer.logic.entity.HKeyframeEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class SettingsViewModel(application: Application) : BaseViewModel(application) {
+@HiltViewModel
+class SettingsViewModel @Inject constructor(application: Application) : BaseViewModel(application) {
 
     fun loadAllHKeyframes(keyword: String? = null) =
         DatabaseRepo.HKeyframe.loadAll(keyword).flowOn(Dispatchers.IO)

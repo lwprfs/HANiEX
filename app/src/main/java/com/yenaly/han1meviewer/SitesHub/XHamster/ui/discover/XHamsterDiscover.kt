@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterConstants
 import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterImageLoader
@@ -47,6 +47,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 data class XHamsterDiscoverActions(
     val onOpenCreator: (path: String, title: String) -> Unit,
@@ -63,7 +65,8 @@ data class XHamsterDiscoverState(
     val feed: List<XHamsterFeedItem> = emptyList(),
 )
 
-class XHamsterDiscoverViewModel : ViewModel() {
+@HiltViewModel
+class XHamsterDiscoverViewModel @Inject constructor() : ViewModel() {
     private val _state = MutableStateFlow(
         if (cacheEpoch == XHamsterSession.epoch.value) cache ?: XHamsterDiscoverState()
         else XHamsterDiscoverState()
@@ -134,7 +137,7 @@ private fun StripTitle(text: String, onSeeAll: () -> Unit) {
 fun XHamsterDiscoverStrips(
     actions: XHamsterDiscoverActions,
     showFeed: Boolean = true,
-    viewModel: XHamsterDiscoverViewModel = viewModel(),
+    viewModel: XHamsterDiscoverViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val loader = XHamsterImageLoader.get(LocalContext.current)

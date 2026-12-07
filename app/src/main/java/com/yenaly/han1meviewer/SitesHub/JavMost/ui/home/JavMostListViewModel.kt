@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 sealed interface JavMostSource {
     data class Listing(val type: String, val group: String) : JavMostSource
@@ -25,7 +27,8 @@ data class JavMostListUiState(
     val error: String? = null,
 )
 
-class JavMostListViewModel : ViewModel() {
+@HiltViewModel
+class JavMostListViewModel @Inject constructor() : ViewModel() {
 
     private val _state = MutableStateFlow(JavMostListUiState())
     val state: StateFlow<JavMostListUiState> = _state.asStateFlow()

@@ -13,7 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SitesHub.Thotvid.common.ThotvidConstants
 import com.yenaly.han1meviewer.SitesHub.Thotvid.data.model.ThotvidEntity
@@ -27,7 +27,7 @@ fun ThotvidEntityScreen(
     kind: ThotvidConstants.EntityKind,
     onBack: () -> Unit,
     onOpen: (ThotvidEntity) -> Unit,
-    viewModel: ThotvidEntityViewModel = viewModel(),
+    viewModel: ThotvidEntityViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(kind) { viewModel.setSource(ThotvidEntitySource(kind)) }

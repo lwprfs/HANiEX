@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 data class StrawberryFieldsListUiState(
     val cards: List<StrawberryFieldsCard> = emptyList(),
@@ -22,7 +24,8 @@ data class StrawberryFieldsListUiState(
     val error: String? = null,
 )
 
-class StrawberryFieldsListViewModel : ViewModel() {
+@HiltViewModel
+class StrawberryFieldsListViewModel @Inject constructor() : ViewModel() {
 
     private val _state = MutableStateFlow(StrawberryFieldsListUiState())
     val state: StateFlow<StrawberryFieldsListUiState> = _state.asStateFlow()

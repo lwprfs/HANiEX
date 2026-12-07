@@ -26,7 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.ui.component.SitePullToRefresh
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.ui.component.SiteHomeTopBar
@@ -42,7 +42,7 @@ fun SupJavHomeScreen(
     onNavigateToSearch: (String?) -> Unit,
     onNavigateToHistory: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: SupJavListViewModel = viewModel(),
+    viewModel: SupJavListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var selectedKey by rememberSaveable { mutableStateOf(SupJavConstants.CATEGORIES.first().key) }

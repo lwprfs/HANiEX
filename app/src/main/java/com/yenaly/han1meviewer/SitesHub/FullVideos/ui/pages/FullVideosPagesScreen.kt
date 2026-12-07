@@ -29,7 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.FullVideos.common.FullVideosConstants
 import com.yenaly.han1meviewer.SitesHub.FullVideos.common.FullVideosImageLoader
 import com.yenaly.han1meviewer.SitesHub.FullVideos.ui.home.EntityCard
@@ -68,8 +68,8 @@ fun FullVideosPagesScreen(
     onNavigateToVideo: (String) -> Unit,
     onOpenEntity: (title: String, path: String) -> Unit,
     modifier: Modifier = Modifier,
-    listViewModel: FullVideosListViewModel = viewModel(),
-    entityViewModel: FullVideosEntityViewModel = viewModel(),
+    listViewModel: FullVideosListViewModel = hiltViewModel(),
+    entityViewModel: FullVideosEntityViewModel = hiltViewModel(),
 ) {
     val listState by listViewModel.state.collectAsStateWithLifecycle()
     val entityState by entityViewModel.state.collectAsStateWithLifecycle()

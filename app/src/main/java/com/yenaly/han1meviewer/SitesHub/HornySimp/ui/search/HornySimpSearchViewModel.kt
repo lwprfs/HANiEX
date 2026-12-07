@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 data class HornySimpSuggestUiState(
     val forQuery: String = "",
@@ -18,7 +20,8 @@ data class HornySimpSuggestUiState(
     val isLoading: Boolean = false,
 )
 
-class HornySimpSearchViewModel : ViewModel() {
+@HiltViewModel
+class HornySimpSearchViewModel @Inject constructor() : ViewModel() {
 
     private val _typing = MutableStateFlow(HornySimpSuggestUiState())
     val typing: StateFlow<HornySimpSuggestUiState> = _typing.asStateFlow()

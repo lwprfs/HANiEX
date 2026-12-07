@@ -60,7 +60,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.model.StrawberryChatMessage
 
@@ -69,7 +69,7 @@ import com.yenaly.han1meviewer.SitesHub.Strawberry.data.model.StrawberryChatMess
 fun StrawberryChatScreen(
     onBack: () -> Unit,
     onOpenUser: (String) -> Unit,
-    viewModel: StrawberryChatViewModel = viewModel(),
+    viewModel: StrawberryChatViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()

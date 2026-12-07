@@ -2,8 +2,8 @@ package com.yenaly.han1meviewer.SitesHub.SupJav.data.local
 
 import android.content.Context
 import androidx.room.Database
-import androidx.room.Room
 import androidx.room.RoomDatabase
+import com.yenaly.han1meviewer.di.DatabaseEntryPoint
 
 @Database(
     entities = [SupJavHistoryEntity::class],
@@ -14,20 +14,8 @@ abstract class SupJavDatabase : RoomDatabase() {
     abstract fun supJavHistoryDao(): SupJavHistoryDao
 
     companion object {
-        @Volatile
-        private var INSTANCE: SupJavDatabase? = null
 
-        fun getInstance(context: Context): SupJavDatabase {
-            return INSTANCE ?: synchronized(this) {
-                INSTANCE ?: Room.databaseBuilder(
-                    context.applicationContext,
-                    SupJavDatabase::class.java,
-                    "supjav_history.db",
-                )
-                    .fallbackToDestructiveMigration(dropAllTables = true)
-                    .build()
-                    .also { INSTANCE = it }
-            }
-        }
+        fun getInstance(context: Context): SupJavDatabase =
+            DatabaseEntryPoint.get(context).supJavDatabase()
     }
 }

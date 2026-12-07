@@ -18,7 +18,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.Coomer.common.CoomerConstants
 import com.yenaly.han1meviewer.SitesHub.Coomer.data.model.CoomerTerm
 import com.yenaly.han1meviewer.SitesHub.Coomer.ui.list.CoomerCardGrid
@@ -35,7 +35,7 @@ fun CoomerSearchScreen(
     onBack: () -> Unit,
     onNavigateToPost: (String) -> Unit,
     onNavigateToTerm: (CoomerTerm) -> Unit,
-    viewModel: CoomerListViewModel = viewModel(),
+    viewModel: CoomerListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }

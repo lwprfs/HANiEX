@@ -19,7 +19,9 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class CheckInWidgetProvider : AppWidgetProvider() {
 
     companion object {

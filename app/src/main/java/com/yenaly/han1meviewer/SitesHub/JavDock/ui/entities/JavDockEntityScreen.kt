@@ -13,7 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SitesHub.JavDock.common.JavDockConstants
 import com.yenaly.han1meviewer.SitesHub.JavDock.data.model.JavDockEntity
@@ -27,7 +27,7 @@ fun JavDockEntityScreen(
     kind: JavDockConstants.EntityKind,
     onBack: () -> Unit,
     onOpen: (JavDockEntity) -> Unit,
-    viewModel: JavDockEntityViewModel = viewModel(),
+    viewModel: JavDockEntityViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(kind) { viewModel.setSource(JavDockEntitySource(kind)) }

@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 data class PagedUiState<T>(
     val items: List<T> = emptyList(),
@@ -83,7 +85,8 @@ class PagedLoader<T>(
 
 data class LoginUiState(val loading: Boolean = false, val error: String? = null)
 
-class MissAvAccountViewModel : ViewModel() {
+@HiltViewModel
+class MissAvAccountViewModel @Inject constructor() : ViewModel() {
 
     val user: StateFlow<MissAvUser?> = MissAvAuth.user
 

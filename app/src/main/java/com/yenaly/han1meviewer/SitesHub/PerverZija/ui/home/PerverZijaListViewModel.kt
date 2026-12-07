@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 sealed interface PerverZijaSource {
 
@@ -26,7 +28,8 @@ data class PerverZijaListUiState(
     val error: String? = null,
 )
 
-class PerverZijaListViewModel : ViewModel() {
+@HiltViewModel
+class PerverZijaListViewModel @Inject constructor() : ViewModel() {
 
     private val _state = MutableStateFlow(PerverZijaListUiState())
     val state: StateFlow<PerverZijaListUiState> = _state.asStateFlow()

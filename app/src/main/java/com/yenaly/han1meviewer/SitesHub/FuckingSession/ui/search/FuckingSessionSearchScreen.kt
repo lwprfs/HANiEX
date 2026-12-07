@@ -31,7 +31,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.common.FuckingSessionConstants
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.ui.home.FuckingSessionListViewModel
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.ui.home.FuckingSessionListSource
@@ -46,7 +46,7 @@ fun FuckingSessionSearchScreen(
     initialQuery: String?,
     onBack: () -> Unit,
     onNavigateToVideo: (String) -> Unit,
-    viewModel: FuckingSessionListViewModel = viewModel(),
+    viewModel: FuckingSessionListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }

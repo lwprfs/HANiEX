@@ -60,7 +60,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterConstants
 import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterFormat
@@ -86,22 +86,27 @@ import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
 import com.yenaly.han1meviewer.ui.screen.RetryableImage
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class XHamsterChannelsViewModel : XHamsterPagedViewModel<XHamsterChannel>() {
+@HiltViewModel
+class XHamsterChannelsViewModel @Inject constructor() : XHamsterPagedViewModel<XHamsterChannel>() {
     override suspend fun load(url: String): Result<XHamsterPage<XHamsterChannel>> =
         XHamsterRepo.channels(url)
 
     override fun keyOf(item: XHamsterChannel): Any = item.path
 }
 
-class XHamsterCreatorsViewModel : XHamsterPagedViewModel<XHamsterCreator>() {
+@HiltViewModel
+class XHamsterCreatorsViewModel @Inject constructor() : XHamsterPagedViewModel<XHamsterCreator>() {
     override suspend fun load(url: String): Result<XHamsterPage<XHamsterCreator>> =
         XHamsterRepo.creators(url)
 
     override fun keyOf(item: XHamsterCreator): Any = item.path
 }
 
-class XHamsterPhotosViewModel : XHamsterPagedViewModel<XHamsterGallery>() {
+@HiltViewModel
+class XHamsterPhotosViewModel @Inject constructor() : XHamsterPagedViewModel<XHamsterGallery>() {
     override suspend fun load(url: String): Result<XHamsterPage<XHamsterGallery>> =
         XHamsterRepo.galleries(url)
 
@@ -193,7 +198,7 @@ private fun formatCount(value: Long?): String? = XHamsterFormat.count(value)
 fun XHamsterChannelsScreen(
     onBack: () -> Unit,
     onOpenChannel: (path: String, title: String) -> Unit,
-    viewModel: XHamsterChannelsViewModel = viewModel(),
+    viewModel: XHamsterChannelsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.setUrl(XHamsterConstants.listUrl("/channels")) }
@@ -255,7 +260,7 @@ fun XHamsterCreatorsScreen(
     onBack: () -> Unit,
     onOpenCreator: (path: String, title: String) -> Unit,
     onOpenTopVideos: () -> Unit,
-    viewModel: XHamsterCreatorsViewModel = viewModel(),
+    viewModel: XHamsterCreatorsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.setUrl(XHamsterConstants.listUrl("/creators")) }
@@ -319,7 +324,7 @@ fun XHamsterCreatorsScreen(
 fun XHamsterTopCreatorVideosScreen(
     onBack: () -> Unit,
     onNavigateToVideo: (String) -> Unit,
-    viewModel: XHamsterListViewModel = viewModel(),
+    viewModel: XHamsterListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var path by remember { mutableStateOf("/creators/videos/sa") }
@@ -351,7 +356,7 @@ fun XHamsterPhotosScreen(
     onBack: () -> Unit,
     onOpenGallery: (url: String) -> Unit,
     onOpenAuthor: (path: String, title: String) -> Unit,
-    viewModel: XHamsterPhotosViewModel = viewModel(),
+    viewModel: XHamsterPhotosViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var path by remember { mutableStateOf("/photos") }
@@ -641,7 +646,8 @@ fun XHamsterAccountSettingsScreen(
     XHamsterAccountEditor(onBack = onBack, onOpenInBrowser = onOpenInBrowser)
 }
 
-class XHamsterPhotoSearchViewModel : XHamsterPagedViewModel<XHamsterGallery>() {
+@HiltViewModel
+class XHamsterPhotoSearchViewModel @Inject constructor() : XHamsterPagedViewModel<XHamsterGallery>() {
     override suspend fun load(url: String): Result<XHamsterPage<XHamsterGallery>> =
         XHamsterUserRepo.photoSearch(url)
 
@@ -653,7 +659,7 @@ fun XHamsterPhotoSearchResults(
     url: String,
     onOpenGallery: (url: String) -> Unit,
     onOpenAuthor: (path: String, title: String) -> Unit,
-    viewModel: XHamsterPhotoSearchViewModel = viewModel(),
+    viewModel: XHamsterPhotoSearchViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(url) { viewModel.setUrl(url) }
@@ -717,7 +723,7 @@ fun XHamsterStarsScreen(
     onBack: () -> Unit,
     onOpenStar: (path: String, title: String) -> Unit,
     discover: XHamsterDiscoverActions,
-    viewModel: XHamsterCreatorsViewModel = viewModel(),
+    viewModel: XHamsterCreatorsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var tabName by rememberSaveable { mutableStateOf(StarTab.POPULAR.name) }

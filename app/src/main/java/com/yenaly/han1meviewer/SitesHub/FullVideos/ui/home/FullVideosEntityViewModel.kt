@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 data class FullVideosEntityUiState(
     val items: List<FullVideosEntity> = emptyList(),
@@ -20,7 +22,8 @@ data class FullVideosEntityUiState(
     val error: String? = null,
 )
 
-class FullVideosEntityViewModel : ViewModel() {
+@HiltViewModel
+class FullVideosEntityViewModel @Inject constructor() : ViewModel() {
 
     private val _state = MutableStateFlow(FullVideosEntityUiState())
     val state: StateFlow<FullVideosEntityUiState> = _state.asStateFlow()

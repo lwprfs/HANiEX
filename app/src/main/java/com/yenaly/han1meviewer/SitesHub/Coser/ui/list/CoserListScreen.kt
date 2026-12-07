@@ -13,7 +13,7 @@ import androidx.compose.runtime.setValue
 import com.yenaly.han1meviewer.SitesHub.Coser.common.CoserConstants
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.Coser.data.model.CoserTerm
 import com.yenaly.han1meviewer.ui.component.SitePullToRefresh
 import com.yenaly.han1meviewer.ui.component.SiteScrollToTopButton
@@ -27,7 +27,7 @@ fun CoserListScreen(
     onBack: () -> Unit,
     onNavigateToPost: (String) -> Unit,
     onNavigateToTerm: (CoserTerm) -> Unit,
-    viewModel: CoserListViewModel = viewModel(),
+    viewModel: CoserListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var filters by rememberSaveable(stateSaver = CoserFiltersSaver) { mutableStateOf(CoserConstants.Filters()) }

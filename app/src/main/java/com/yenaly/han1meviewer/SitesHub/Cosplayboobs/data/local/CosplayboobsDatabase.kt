@@ -2,8 +2,8 @@ package com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.local
 
 import android.content.Context
 import androidx.room.Database
-import androidx.room.Room
 import androidx.room.RoomDatabase
+import com.yenaly.han1meviewer.di.DatabaseEntryPoint
 
 @Database(
     entities = [CosplayboobsHistoryEntity::class],
@@ -14,19 +14,8 @@ abstract class CosplayboobsDatabase : RoomDatabase() {
     abstract fun cosplayboobsHistoryDao(): CosplayboobsHistoryDao
 
     companion object {
-        @Volatile
-        private var INSTANCE: CosplayboobsDatabase? = null
 
         fun getInstance(context: Context): CosplayboobsDatabase =
-            INSTANCE ?: synchronized(this) {
-                INSTANCE ?: Room.databaseBuilder(
-                    context.applicationContext,
-                    CosplayboobsDatabase::class.java,
-                    "cosplayboobs_history.db",
-                )
-                    .fallbackToDestructiveMigration(dropAllTables = true)
-                    .build()
-                    .also { INSTANCE = it }
-            }
+            DatabaseEntryPoint.get(context).cosplayboobsDatabase()
     }
 }

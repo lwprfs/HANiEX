@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 data class HentaiMamaHistoryUiState(
     val items: List<HentaiMamaHistoryEntity> = emptyList(),
@@ -22,7 +24,8 @@ data class HentaiMamaHistoryUiState(
     val error: Throwable? = null,
 )
 
-class HentaiMamaHistoryViewModel(application: Application) : AndroidViewModel(application) {
+@HiltViewModel
+class HentaiMamaHistoryViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
 
     companion object {
         private const val TAG = "HentaiMamaHistoryVM"

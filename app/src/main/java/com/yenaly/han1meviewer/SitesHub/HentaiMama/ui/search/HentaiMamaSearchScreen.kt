@@ -74,7 +74,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.local.HentaiMamaSearchHistoryEntry
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.local.HentaiMamaSearchHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.GenreLayout
@@ -124,7 +124,7 @@ fun HentaiMamaSearchScreen(
     initialGenre: String? = null,
     initialOrder: String? = null,
     initialGenreSlug: String? = null,
-    viewModel: HentaiMamaViewModel = viewModel(),
+    viewModel: HentaiMamaViewModel = hiltViewModel(),
 ) {
     LaunchedEffect(Unit) {
         HentaiMamaCardSettings.load()

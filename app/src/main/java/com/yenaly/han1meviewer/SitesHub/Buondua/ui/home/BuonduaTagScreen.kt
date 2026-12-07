@@ -10,7 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.ui.component.SiteBackButton
 import com.yenaly.han1meviewer.ui.component.SitePullToRefresh
 import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
@@ -21,7 +21,7 @@ fun BuonduaTagScreen(
     title: String,
     onBack: () -> Unit,
     onNavigateToAlbum: (String) -> Unit,
-    viewModel: BuonduaListViewModel = viewModel(),
+    viewModel: BuonduaListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(url) { viewModel.setSource(BuonduaSource.Url(url)) }

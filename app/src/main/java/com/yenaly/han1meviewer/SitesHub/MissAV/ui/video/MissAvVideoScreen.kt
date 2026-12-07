@@ -59,7 +59,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.media3.common.Player
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
@@ -91,12 +91,12 @@ fun MissAvVideoScreen(
     onNavigateToLogin: () -> Unit = {},
     onNavigateToActress: (path: String, name: String) -> Unit = { _, _ -> },
     onNavigateToPlaylists: () -> Unit = {},
-    viewModel: MissAvViewModel = viewModel(),
+    viewModel: MissAvViewModel = hiltViewModel(),
     modifier: Modifier = Modifier,
 ) {
     val videoState by viewModel.videoFlow.collectAsStateWithLifecycle()
     val relatedState by viewModel.relatedFlow.collectAsStateWithLifecycle()
-    val historyViewModel: MissAvHistoryViewModel = viewModel()
+    val historyViewModel: MissAvHistoryViewModel = hiltViewModel()
     val normalizedPath = if (path.startsWith("/")) path else "/$path"
 
     var playerStarted by remember { mutableStateOf(false) }

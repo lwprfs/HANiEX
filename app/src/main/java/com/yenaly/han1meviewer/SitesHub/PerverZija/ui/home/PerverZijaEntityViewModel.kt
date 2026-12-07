@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 data class PerverZijaEntityUiState(
     val items: List<PerverZijaEntity> = emptyList(),
@@ -20,7 +22,8 @@ data class PerverZijaEntityUiState(
     val error: String? = null,
 )
 
-class PerverZijaEntityViewModel : ViewModel() {
+@HiltViewModel
+class PerverZijaEntityViewModel @Inject constructor() : ViewModel() {
 
     private val _state = MutableStateFlow(PerverZijaEntityUiState())
     val state: StateFlow<PerverZijaEntityUiState> = _state.asStateFlow()

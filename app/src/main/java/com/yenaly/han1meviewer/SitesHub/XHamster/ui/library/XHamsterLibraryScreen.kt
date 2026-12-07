@@ -45,7 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterConstants
 import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterImageLoader
@@ -73,6 +73,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 enum class XHamsterLibraryTab(val titleRes: Int) {
     HISTORY(R.string.xhamster_watch_history),
@@ -83,7 +85,8 @@ enum class XHamsterLibraryTab(val titleRes: Int) {
     SUBSCRIPTIONS(R.string.xhamster_subscriptions_feed),
 }
 
-class XHamsterMyListViewModel : XHamsterPagedViewModel<HanimeInfo>() {
+@HiltViewModel
+class XHamsterMyListViewModel @Inject constructor() : XHamsterPagedViewModel<HanimeInfo>() {
     var kind: XHamsterListKind = XHamsterListKind.FAVORITES
 
     override suspend fun load(url: String): Result<XHamsterPage<HanimeInfo>> =
@@ -99,7 +102,8 @@ data class XHamsterPlaylistsState(
     val actionError: String? = null,
 )
 
-class XHamsterPlaylistsViewModel : ViewModel() {
+@HiltViewModel
+class XHamsterPlaylistsViewModel @Inject constructor() : ViewModel() {
     private val _state = MutableStateFlow(XHamsterPlaylistsState())
     val state: StateFlow<XHamsterPlaylistsState> = _state.asStateFlow()
 
@@ -125,7 +129,8 @@ class XHamsterPlaylistsViewModel : ViewModel() {
     fun clearActionError() = _state.update { it.copy(actionError = null) }
 }
 
-class XHamsterFeedViewModel : ViewModel() {
+@HiltViewModel
+class XHamsterFeedViewModel @Inject constructor() : ViewModel() {
     private val _state = MutableStateFlow<Triple<List<XHamsterFeedItem>, Boolean, String?>>(
         Triple(emptyList(), false, null),
     )
@@ -191,7 +196,7 @@ private fun VideosTab(
     tab: XHamsterLibraryTab,
     onOpenVideo: (String) -> Unit,
     discover: XHamsterDiscoverActions,
-    viewModel: XHamsterMyListViewModel = viewModel(),
+    viewModel: XHamsterMyListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val loginText = stringResource(R.string.xhamster_login_required)
@@ -249,7 +254,7 @@ private fun VideosTab(
 private fun FeedTab(
     onOpenVideo: (String) -> Unit,
     discover: XHamsterDiscoverActions,
-    viewModel: XHamsterFeedViewModel = viewModel(),
+    viewModel: XHamsterFeedViewModel = hiltViewModel(),
 ) {
     val (items, loading, error) = viewModel.state.collectAsStateWithLifecycle().value
     val loginText = stringResource(R.string.xhamster_login_required)
@@ -270,7 +275,7 @@ private fun FeedTab(
 @Composable
 private fun PlaylistsTab(
     onOpen: (String, String) -> Unit,
-    viewModel: XHamsterPlaylistsViewModel = viewModel(),
+    viewModel: XHamsterPlaylistsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val loginText = stringResource(R.string.xhamster_login_required)
@@ -389,7 +394,7 @@ fun XHamsterCollectionScreen(
     title: String,
     onBack: () -> Unit,
     onNavigateToVideo: (String) -> Unit,
-    viewModel: XHamsterMyListViewModel = viewModel(),
+    viewModel: XHamsterMyListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(path) {

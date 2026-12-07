@@ -44,7 +44,9 @@ import com.yenaly.han1meviewer.USER_AGENT
 import com.yenaly.han1meviewer.ui.component.appbar.HanimeScaffold
 import com.yenaly.han1meviewer.ui.theme.HanimeTheme
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class RouVideoLoginActivity : AppCompatActivity() {
 
     companion object {

@@ -76,7 +76,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.yenaly.han1meviewer.SitesHub.OnAir.data.local.OnAirProfileCache
 import com.yenaly.han1meviewer.SitesHub.OnAir.data.model.OnAirUserProfile
@@ -390,7 +390,7 @@ fun OnAirCookieSettingsScreen(
                 onClick = { runTorAndReload() },
             )
 
-            val mirrorStatusVm: OnAirMirrorStatusViewModel = viewModel()
+            val mirrorStatusVm: OnAirMirrorStatusViewModel = hiltViewModel()
             OnAirMirrorStatusCard(
                 viewModel = mirrorStatusVm,
                 onSwitchSite = onSwitchSite,

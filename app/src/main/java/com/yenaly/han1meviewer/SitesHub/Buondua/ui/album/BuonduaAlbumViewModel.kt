@@ -17,6 +17,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 data class BuonduaAlbumUiState(
     val isLoading: Boolean = true,
@@ -41,7 +43,8 @@ data class BuonduaAlbumUiState(
     val hasVideos: Boolean get() = videos.isNotEmpty() || (videoCount ?: 0) > 0
 }
 
-class BuonduaAlbumViewModel : ViewModel() {
+@HiltViewModel
+class BuonduaAlbumViewModel @Inject constructor() : ViewModel() {
 
     private val _state = MutableStateFlow(BuonduaAlbumUiState())
     val state: StateFlow<BuonduaAlbumUiState> = _state.asStateFlow()

@@ -47,7 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.FapFolder.ui.components.FapFolderGroupRowCard
 import com.yenaly.han1meviewer.R
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -57,7 +57,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 fun FapFolderFollowedCommunitiesScreen(
     onBack: () -> Unit,
     onOpenGroup: (String) -> Unit,
-    viewModel: FapFolderFollowedCommunitiesViewModel = viewModel(),
+    viewModel: FapFolderFollowedCommunitiesViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()

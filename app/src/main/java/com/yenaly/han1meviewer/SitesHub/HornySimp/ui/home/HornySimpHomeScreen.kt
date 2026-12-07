@@ -19,7 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.HornySimp.common.HornySimpConstants
 import com.yenaly.han1meviewer.SitesHub.HornySimp.common.HornySimpSettings
 import com.yenaly.han1meviewer.R
@@ -35,7 +35,7 @@ fun HornySimpHomeScreen(
     onNavigateToSearch: (String?) -> Unit,
     onNavigateToHistory: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: HornySimpListViewModel = viewModel(),
+    viewModel: HornySimpListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val sections = remember { HornySimpSettings.visibleSections() }

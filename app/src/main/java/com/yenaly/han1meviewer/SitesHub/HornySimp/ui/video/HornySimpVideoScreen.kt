@@ -105,7 +105,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.datasource.DefaultDataSource
@@ -190,7 +190,7 @@ fun HornySimpVideoScreen(
     onNavigateToSearch: (String?) -> Unit,
     onNavigateToList: (String, String) -> Unit,
     resumePosition: Long = 0L,
-    viewModel: HornySimpVideoViewModel = viewModel(),
+    viewModel: HornySimpVideoViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()

@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 typealias CoomerPlayerState = SitePlayerState
 
@@ -23,7 +25,8 @@ sealed interface CoomerDetailState {
     data class Error(val message: String) : CoomerDetailState
 }
 
-class CoomerPostViewModel : ViewModel() {
+@HiltViewModel
+class CoomerPostViewModel @Inject constructor() : ViewModel() {
 
     private companion object {
         const val TAG = "CoomerPostVM"

@@ -52,7 +52,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.local.FapFolderHistoryEntity
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
@@ -66,7 +66,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 fun FapFolderHistoryScreen(
     onBack: () -> Unit,
     onOpenPost: (String) -> Unit,
-    viewModel: FapFolderHistoryViewModel = viewModel(),
+    viewModel: FapFolderHistoryViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()

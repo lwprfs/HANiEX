@@ -41,7 +41,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.common.WumaobiConstants
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.common.WumaobiImageLoader
@@ -65,7 +65,7 @@ fun WumaobiBrowseScreen(
     kindKey: String,
     onBack: () -> Unit,
     onOpenEntity: (title: String, path: String) -> Unit,
-    viewModel: WumaobiEntityViewModel = viewModel(),
+    viewModel: WumaobiEntityViewModel = hiltViewModel(),
 ) {
     val kind = remember(kindKey) { WumaobiConstants.EntityKind.fromKey(kindKey) }
     val sorts = remember(kind) { WumaobiConstants.entitySorts(kind) }

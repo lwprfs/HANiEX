@@ -16,8 +16,11 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.io.File
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class UserAccountViewModel(application: Application) : BaseViewModel(application) {
+@HiltViewModel
+class UserAccountViewModel @Inject constructor(application: Application) : BaseViewModel(application) {
 
     private val _accountState = MutableStateFlow<WebsiteState<UserAccount>>(WebsiteState.Loading)
     val accountState = _accountState.asStateFlow()

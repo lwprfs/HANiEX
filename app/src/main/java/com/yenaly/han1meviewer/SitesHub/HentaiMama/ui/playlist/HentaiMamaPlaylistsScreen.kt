@@ -56,7 +56,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.common.HentaiMamaImageLoader
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.PlaylistCard
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.PlaylistSortOption
@@ -71,7 +71,7 @@ fun HentaiMamaPlaylistsScreen(
     onBack: () -> Unit,
     onOpenPlaylist: (playlistId: String) -> Unit,
     onPlayFirstEpisode: (playlistId: String, episodeUrl: String) -> Unit,
-    viewModel: HentaiMamaPlaylistViewModel = viewModel(),
+    viewModel: HentaiMamaPlaylistViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.indexState.collectAsStateWithLifecycle()
     val gridState = rememberLazyGridState()

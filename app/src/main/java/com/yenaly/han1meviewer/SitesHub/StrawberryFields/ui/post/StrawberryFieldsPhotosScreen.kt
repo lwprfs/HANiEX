@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.StrawberryFields.common.StrawberryFieldsImageLoader
 import com.yenaly.han1meviewer.SitesHub.StrawberryFields.common.StrawberryFieldsSettings
 import com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.remote.StrawberryFieldsRepo
@@ -61,8 +61,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class StrawberryFieldsPhotosViewModel : ViewModel() {
+@HiltViewModel
+class StrawberryFieldsPhotosViewModel @Inject constructor() : ViewModel() {
     private val _state = MutableStateFlow<StrawberryFieldsDetailState>(StrawberryFieldsDetailState.Loading)
     val state: StateFlow<StrawberryFieldsDetailState> = _state.asStateFlow()
 
@@ -87,7 +90,7 @@ class StrawberryFieldsPhotosViewModel : ViewModel() {
 fun StrawberryFieldsPhotosScreen(
     slug: String,
     onBack: () -> Unit,
-    viewModel: StrawberryFieldsPhotosViewModel = viewModel(),
+    viewModel: StrawberryFieldsPhotosViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()

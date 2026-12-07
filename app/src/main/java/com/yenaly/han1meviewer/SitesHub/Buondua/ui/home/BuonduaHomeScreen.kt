@@ -18,7 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.Buondua.common.BuonduaConstants
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
@@ -34,7 +34,7 @@ fun BuonduaHomeScreen(
     onNavigateToSearch: (String?) -> Unit,
     onNavigateToHistory: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: BuonduaListViewModel = viewModel(),
+    viewModel: BuonduaListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var selectedKey by rememberSaveable { mutableStateOf(BuonduaConstants.CATEGORIES.first().key) }

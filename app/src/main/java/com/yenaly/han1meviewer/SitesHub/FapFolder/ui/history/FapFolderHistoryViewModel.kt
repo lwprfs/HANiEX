@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 data class FapFolderHistoryUiState(
     val entries: List<FapFolderHistoryEntity> = emptyList(),
@@ -26,7 +28,8 @@ data class FapFolderHistoryUiState(
         get() = !isLoading && entries.isEmpty()
 }
 
-class FapFolderHistoryViewModel(application: Application) : AndroidViewModel(application) {
+@HiltViewModel
+class FapFolderHistoryViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
 
     companion object {
         private const val TAG = "FapFolderHistoryVM"

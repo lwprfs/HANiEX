@@ -17,6 +17,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 sealed interface CosplayboobsSource {
 
@@ -33,7 +35,8 @@ data class CosplayboobsListUiState(
     val error: String? = null,
 )
 
-class CosplayboobsListViewModel : ViewModel() {
+@HiltViewModel
+class CosplayboobsListViewModel @Inject constructor() : ViewModel() {
 
     private val _state = MutableStateFlow(CosplayboobsListUiState())
     val state: StateFlow<CosplayboobsListUiState> = _state.asStateFlow()

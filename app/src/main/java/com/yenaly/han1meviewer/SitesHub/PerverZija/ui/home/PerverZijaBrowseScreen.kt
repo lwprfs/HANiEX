@@ -38,7 +38,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.yenaly.han1meviewer.SitesHub.PerverZija.common.PerverZijaConstants
 import com.yenaly.han1meviewer.SitesHub.PerverZija.common.PerverZijaImageLoader
@@ -60,7 +60,7 @@ fun PerverZijaBrowseScreen(
     kindKey: String,
     onBack: () -> Unit,
     onOpenEntity: (title: String, path: String) -> Unit,
-    viewModel: PerverZijaEntityViewModel = viewModel(),
+    viewModel: PerverZijaEntityViewModel = hiltViewModel(),
 ) {
     val kind = remember(kindKey) { PerverZijaConstants.EntityKind.fromKey(kindKey) }
     val state by viewModel.state.collectAsStateWithLifecycle()

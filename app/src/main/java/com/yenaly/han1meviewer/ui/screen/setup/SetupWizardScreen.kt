@@ -70,7 +70,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.fragment.app.FragmentActivity
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.AppearancePreferences
 import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.R
@@ -85,7 +85,7 @@ fun SetupWizardHost(
     activity: FragmentActivity,
     onFinished: (SetupFinishResult?) -> Unit,
 ) {
-    val vm: SetupViewModel = viewModel()
+    val vm: SetupViewModel = hiltViewModel()
     val accent = presetColorScheme(ThemeColorPreset.fromKey(vm.appearance.themeColor), dark = true)
     val scheme = remember(accent) { cinematicColorScheme(accent) }
 

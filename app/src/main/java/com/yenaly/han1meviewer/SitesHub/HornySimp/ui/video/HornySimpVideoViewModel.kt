@@ -19,6 +19,8 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 typealias HornySimpPlayerState = SitePlayerState
 
@@ -52,7 +54,8 @@ data class HornySimpEngagementState(
     val submitting: Boolean = false,
 )
 
-class HornySimpVideoViewModel : ViewModel() {
+@HiltViewModel
+class HornySimpVideoViewModel @Inject constructor() : ViewModel() {
 
     private companion object {
         const val TAG = "HornySimpVideoVM"

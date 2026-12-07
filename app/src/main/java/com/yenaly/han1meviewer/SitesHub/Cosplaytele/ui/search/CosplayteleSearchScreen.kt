@@ -43,7 +43,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.common.CosplayteleConstants
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.common.CosplayteleImageLoader
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.model.CosplayteleCard
@@ -66,7 +66,7 @@ fun CosplayteleSearchScreen(
     onBack: () -> Unit,
     onNavigateToPost: (String) -> Unit,
     onNavigateToTerm: (CosplayteleTerm) -> Unit,
-    viewModel: CosplayteleListViewModel = viewModel(),
+    viewModel: CosplayteleListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }

@@ -31,7 +31,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.local.StrawberryProfileCache
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryAuthProbe
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryNetwork
@@ -251,7 +251,7 @@ fun StrawberryNavHost(
         }
         screen<StrawberryHomeRoute> {
             if (gatePassed) {
-                val homeViewModel: StrawberryHomeViewModel = viewModel()
+                val homeViewModel: StrawberryHomeViewModel = hiltViewModel()
 
                 LaunchedEffect(Unit) {
                     if (StrawberryProfileCache.getCurrentUsername() != null &&
@@ -296,7 +296,7 @@ fun StrawberryNavHost(
 
         screen<StrawberrySearchRoute> { entry ->
             val route = entry
-            val vm: StrawberrySearchViewModel = viewModel()
+            val vm: StrawberrySearchViewModel = hiltViewModel()
             LaunchedEffect(route) {
                 if (!route.query.isNullOrBlank()) vm.setQuery(route.query)
                 if (!route.field.isNullOrBlank()) vm.setField(route.field)
@@ -467,7 +467,7 @@ fun StrawberryNavHost(
 
         screen<StrawberryVideoRoute> { entry ->
             val route = entry
-            val vm: StrawberryVideoViewModel = viewModel()
+            val vm: StrawberryVideoViewModel = hiltViewModel()
             StrawberryVideoScreen(
                 videoId = route.videoId,
                 preferredQuality = route.preferredQuality,

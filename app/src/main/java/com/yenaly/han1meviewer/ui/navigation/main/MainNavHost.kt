@@ -17,7 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -230,7 +230,7 @@ fun MainNavHost(
             )
         }
         screen<CreatorCenterRoute> {
-            val creatorViewModel: CreatorCenterViewModel = viewModel()
+            val creatorViewModel: CreatorCenterViewModel = hiltViewModel()
             CreatorCenterScreen(
                 viewModel = creatorViewModel,
                 onBack = onBack,
@@ -239,7 +239,7 @@ fun MainNavHost(
             )
         }
         screen<AccountRoute> {
-            val accountViewModel: UserAccountViewModel = viewModel()
+            val accountViewModel: UserAccountViewModel = hiltViewModel()
             AccountScreen(
                 viewModel = accountViewModel,
                 onBack = onBack,

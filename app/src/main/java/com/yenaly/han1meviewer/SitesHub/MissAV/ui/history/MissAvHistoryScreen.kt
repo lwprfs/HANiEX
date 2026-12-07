@@ -53,7 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
@@ -67,7 +67,7 @@ fun MissAvHistoryScreen(
     onNavigateToVideo: (String, String) -> Unit,
     onBack: () -> Unit = {},
     modifier: Modifier = Modifier,
-    viewModel: MissAvHistoryViewModel = viewModel(),
+    viewModel: MissAvHistoryViewModel = hiltViewModel(),
 ) {
     val historyState by viewModel.historyState.collectAsStateWithLifecycle()
     val historyItems by viewModel.historyItems.collectAsStateWithLifecycle()

@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.update
 import com.yenaly.han1meviewer.util.applicationContext
 import kotlinx.coroutines.launch
 import java.io.IOException
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 sealed interface XHamsterSource {
 
@@ -31,7 +33,8 @@ data class XHamsterListUiState(
     val error: String? = null,
 )
 
-class XHamsterListViewModel : ViewModel() {
+@HiltViewModel
+class XHamsterListViewModel @Inject constructor() : ViewModel() {
 
     private val _state = MutableStateFlow(XHamsterListUiState())
     val state: StateFlow<XHamsterListUiState> = _state.asStateFlow()

@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 typealias FuckingSessionPlayerState = SitePlayerState
 
@@ -30,7 +32,8 @@ sealed interface FuckingSessionStreamState {
     data object Success : FuckingSessionStreamState
 }
 
-class FuckingSessionVideoViewModel : ViewModel() {
+@HiltViewModel
+class FuckingSessionVideoViewModel @Inject constructor() : ViewModel() {
 
     private companion object {
         const val TAG = "FuckingSessionVideoVM"

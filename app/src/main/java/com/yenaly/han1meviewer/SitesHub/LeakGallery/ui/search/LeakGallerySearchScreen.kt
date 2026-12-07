@@ -18,7 +18,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.common.LeakGalleryConstants
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.data.model.LeakGalleryTerm
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.ui.list.LeakGalleryCardGrid
@@ -35,7 +35,7 @@ fun LeakGallerySearchScreen(
     onBack: () -> Unit,
     onNavigateToPost: (String) -> Unit,
     onNavigateToTerm: (LeakGalleryTerm) -> Unit,
-    viewModel: LeakGalleryListViewModel = viewModel(),
+    viewModel: LeakGalleryListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }

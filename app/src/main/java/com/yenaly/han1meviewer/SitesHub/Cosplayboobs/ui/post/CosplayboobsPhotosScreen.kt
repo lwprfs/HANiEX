@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.common.CosplayboobsImageLoader
 import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.common.CosplayboobsSettings
 import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.remote.CosplayboobsRepo
@@ -61,8 +61,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class CosplayboobsPhotosViewModel : ViewModel() {
+@HiltViewModel
+class CosplayboobsPhotosViewModel @Inject constructor() : ViewModel() {
     private val _state = MutableStateFlow<CosplayboobsDetailState>(CosplayboobsDetailState.Loading)
     val state: StateFlow<CosplayboobsDetailState> = _state.asStateFlow()
 
@@ -87,7 +90,7 @@ class CosplayboobsPhotosViewModel : ViewModel() {
 fun CosplayboobsPhotosScreen(
     slug: String,
     onBack: () -> Unit,
-    viewModel: CosplayboobsPhotosViewModel = viewModel(),
+    viewModel: CosplayboobsPhotosViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()

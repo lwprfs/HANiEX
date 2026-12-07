@@ -19,6 +19,9 @@ import kotlinx.coroutines.delay
 import java.util.Calendar
 import java.util.Locale
 import java.util.concurrent.TimeUnit
+import androidx.hilt.work.HiltWorker
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedInject
 
 object DownloadSchedule {
 
@@ -136,9 +139,10 @@ object DownloadSchedule {
     }
 }
 
-class DownloadWakeWorker(
-    context: Context,
-    params: WorkerParameters,
+@HiltWorker
+class DownloadWakeWorker @AssistedInject constructor(
+    @Assisted context: Context,
+    @Assisted params: WorkerParameters,
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {

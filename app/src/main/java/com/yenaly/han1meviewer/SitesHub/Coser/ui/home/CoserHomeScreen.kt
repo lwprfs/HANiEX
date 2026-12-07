@@ -20,7 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.Coser.common.CoserConstants
 import com.yenaly.han1meviewer.SitesHub.Coser.data.model.CoserTerm
 import com.yenaly.han1meviewer.SitesHub.Coser.ui.list.CoserCardGrid
@@ -42,7 +42,7 @@ fun CoserHomeScreen(
     onNavigateToHistory: () -> Unit,
     onNavigateToTerm: (CoserTerm) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: CoserListViewModel = viewModel(),
+    viewModel: CoserListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var selectedKey by rememberSaveable { mutableStateOf(CoserConstants.HOME_SECTIONS.first().key) }

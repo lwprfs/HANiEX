@@ -2,8 +2,8 @@ package com.yenaly.han1meviewer.logic.dao
 
 import android.content.Context
 import androidx.room.Database
-import androidx.room.Room
 import androidx.room.RoomDatabase
+import com.yenaly.han1meviewer.di.DatabaseEntryPoint
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.yenaly.han1meviewer.logic.entity.CheckInRecordEntity
@@ -19,10 +19,8 @@ abstract class CheckInRecordDatabase : RoomDatabase() {
     abstract fun sideDishDao(): SideDishDao
 
     companion object {
-        @Volatile
-        private var INSTANCE: CheckInRecordDatabase? = null
 
-        private val MIGRATION_1_2 = object : Migration(1, 2) {
+        internal val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
                     """
@@ -52,7 +50,7 @@ abstract class CheckInRecordDatabase : RoomDatabase() {
             }
         }
 
-        private val MIGRATION_2_3 = object : Migration(2, 3) {
+        internal val MIGRATION_2_3 = object : Migration(2, 3) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
                     "ALTER TABLE check_in_records ADD COLUMN time TEXT NOT NULL DEFAULT ''"
@@ -60,7 +58,7 @@ abstract class CheckInRecordDatabase : RoomDatabase() {
             }
         }
 
-        private val MIGRATION_3_4 = object : Migration(3, 4) {
+        internal val MIGRATION_3_4 = object : Migration(3, 4) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
                     """
@@ -74,19 +72,7 @@ abstract class CheckInRecordDatabase : RoomDatabase() {
             }
         }
 
-        fun getDatabase(context: Context): CheckInRecordDatabase {
-            return INSTANCE ?: synchronized(this) {
-                val instance = Room.databaseBuilder(
-                    context.applicationContext,
-                    CheckInRecordDatabase::class.java,
-                    "check_in_records"
-                )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
-                    .fallbackToDestructiveMigration(true)
-                    .build()
-                INSTANCE = instance
-                instance
-            }
-        }
+        fun getDatabase(context: Context): CheckInRecordDatabase =
+            DatabaseEntryPoint.get(context).checkInRecordDatabase()
     }
 }

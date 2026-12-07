@@ -240,6 +240,9 @@ dependencies {
     // Hilt (Phase 0: plumbing only)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.hilt.work)
+    ksp(libs.androidx.hilt.compiler)
 
     // DataStore (Phase 1: mirror of SharedPreferences; same artifacts as upstream)
     implementation(libs.androidx.datastore)

@@ -29,6 +29,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 enum class FapFolderGroupTab(@StringRes val labelRes: Int, val param: String) {
     POSTS(R.string.fap_tab_posts, "posts"),
@@ -79,7 +81,8 @@ data class FapFolderGroupUiState(
         get() = FapFolderProfileParser.toMediaImages(photoTiles)
 }
 
-class FapFolderGroupViewModel(application: Application) : AndroidViewModel(application) {
+@HiltViewModel
+class FapFolderGroupViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
 
     companion object {
         private const val TAG = "FapFolderGroupVM"

@@ -49,7 +49,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SitesHub.RouVideo.common.RouVideoConstants.FavoriteOrder
@@ -84,8 +84,8 @@ fun RouVideoLibraryScreen(
     initialTab: RouVideoLibraryTab,
     onBack: () -> Unit,
     onNavigateToVideo: (String) -> Unit,
-    listViewModel: RouVideoListViewModel = viewModel(),
-    followsViewModel: RouVideoFollowsViewModel = viewModel(),
+    listViewModel: RouVideoListViewModel = hiltViewModel(),
+    followsViewModel: RouVideoFollowsViewModel = hiltViewModel(),
 ) {
     val auth by RouVideoAuth.state.collectAsStateWithLifecycle()
     var tabName by rememberSaveable { mutableStateOf(initialTab.name) }

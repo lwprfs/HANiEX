@@ -48,7 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.ui.component.SitePullToRefresh
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.GenreSeries
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.SeriesCard
@@ -82,7 +82,7 @@ fun HentaiMamaHomeScreen(
     onNavigateToUpcoming: () -> Unit = {},
     onNavigateToHome: () -> Unit = {},
     modifier: Modifier = Modifier,
-    viewModel: HentaiMamaViewModel = viewModel(),
+    viewModel: HentaiMamaViewModel = hiltViewModel(),
 ) {
     LaunchedEffect(Unit) {
         HentaiMamaCardSettings.load()

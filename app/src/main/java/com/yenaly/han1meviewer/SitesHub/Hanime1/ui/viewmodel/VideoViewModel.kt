@@ -50,8 +50,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class VideoViewModel(application: Application) : BaseViewModel(application) {
+@HiltViewModel
+class VideoViewModel @Inject constructor(application: Application) : BaseViewModel(application) {
 
     data class IntroScrollState(
         val firstVisibleItemIndex: Int = 0,

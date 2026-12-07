@@ -22,7 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.ui.component.SitePullToRefresh
 import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.R
@@ -51,7 +51,7 @@ fun RouVideoHomeScreen(
     onNavigateToSearch: (String?) -> Unit,
     onNavigateToCategories: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: RouVideoListViewModel = viewModel(),
+    viewModel: RouVideoListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 

@@ -47,9 +47,22 @@ import com.yenaly.han1meviewer.SitesHub.MissAV.data.remote.MissAvNetwork
 import com.yenaly.han1meviewer.SitesHub.MissAV.ui.video.MissAvSubtitleHelper
 import com.yenaly.han1meviewer.SitesHub.SupJav.common.SupJavImageLoader
 import java.util.concurrent.TimeUnit
+import androidx.hilt.work.HiltWorkerFactory
+import androidx.work.Configuration
+import javax.inject.Inject
 
 @HiltAndroidApp
-class HanimeApplication : BaseApplication(), SingletonImageLoader.Factory {
+class HanimeApplication : BaseApplication(), SingletonImageLoader.Factory, Configuration.Provider {
+
+    @Inject
+    lateinit var workerFactory: HiltWorkerFactory
+
+    // The default WorkManagerInitializer is removed in the manifest; WorkManager is created lazily
+    // with the Hilt worker factory the first time it is requested (always after Hilt injection).
+    override val workManagerConfiguration: Configuration
+        get() = Configuration.Builder()
+            .setWorkerFactory(workerFactory)
+            .build()
 
     companion object {
         const val TAG = "HanimeApplication"

@@ -18,7 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.common.CosplayboobsConstants
 import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.model.CosplayboobsTerm
 import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.ui.list.CosplayboobsCardGrid
@@ -39,7 +39,7 @@ fun CosplayboobsHomeScreen(
     onNavigateToHistory: () -> Unit,
     onNavigateToTerm: (CosplayboobsTerm) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: CosplayboobsListViewModel = viewModel(),
+    viewModel: CosplayboobsListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var selectedKey by rememberSaveable { mutableStateOf(CosplayboobsConstants.HOME_SECTIONS.first().key) }

@@ -18,7 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.common.LeakGalleryConstants
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.common.LeakGallerySettings
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.data.model.LeakGalleryTerm
@@ -40,7 +40,7 @@ fun LeakGalleryHomeScreen(
     onNavigateToHistory: () -> Unit,
     onNavigateToTerm: (LeakGalleryTerm) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: LeakGalleryListViewModel = viewModel(),
+    viewModel: LeakGalleryListViewModel = hiltViewModel(),
     onNavigateToShort: (mode: String, startId: String?) -> Unit = { _, _ -> },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()

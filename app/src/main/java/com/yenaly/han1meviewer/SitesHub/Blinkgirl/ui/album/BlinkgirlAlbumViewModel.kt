@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 data class BlinkgirlAlbumUiState(
     val isLoading: Boolean = true,
@@ -26,7 +28,8 @@ data class BlinkgirlAlbumUiState(
     val related: List<HanimeInfo> = emptyList(),
 )
 
-class BlinkgirlAlbumViewModel : ViewModel() {
+@HiltViewModel
+class BlinkgirlAlbumViewModel @Inject constructor() : ViewModel() {
 
     private val _state = MutableStateFlow(BlinkgirlAlbumUiState())
     val state: StateFlow<BlinkgirlAlbumUiState> = _state.asStateFlow()

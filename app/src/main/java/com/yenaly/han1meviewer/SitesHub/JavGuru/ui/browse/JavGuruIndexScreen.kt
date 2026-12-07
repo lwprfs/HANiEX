@@ -50,7 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.JavGuru.common.JavGuruConstants
 import com.yenaly.han1meviewer.SitesHub.JavGuru.data.model.JavGuruEntity
 import com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote.JavGuruRepo
@@ -66,6 +66,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 data class JavGuruIndexUiState(
     val items: List<JavGuruEntity> = emptyList(),
@@ -75,7 +77,8 @@ data class JavGuruIndexUiState(
     val error: String? = null,
 )
 
-class JavGuruIndexViewModel : ViewModel() {
+@HiltViewModel
+class JavGuruIndexViewModel @Inject constructor() : ViewModel() {
 
     private val _state = MutableStateFlow(JavGuruIndexUiState())
     val state: StateFlow<JavGuruIndexUiState> = _state.asStateFlow()
@@ -134,7 +137,7 @@ fun JavGuruIndexScreen(
     type: String,
     onBack: () -> Unit,
     onOpenEntity: (title: String, type: String, group: String) -> Unit,
-    viewModel: JavGuruIndexViewModel = viewModel(),
+    viewModel: JavGuruIndexViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }

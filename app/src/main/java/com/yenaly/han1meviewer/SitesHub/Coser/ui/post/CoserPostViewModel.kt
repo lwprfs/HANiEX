@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 typealias CoserPlayerState = SitePlayerState
 
@@ -34,7 +36,8 @@ sealed interface CoserStreamState {
     data object Success : CoserStreamState
 }
 
-class CoserPostViewModel : ViewModel() {
+@HiltViewModel
+class CoserPostViewModel @Inject constructor() : ViewModel() {
 
     private companion object {
         const val TAG = "CoserPostVM"

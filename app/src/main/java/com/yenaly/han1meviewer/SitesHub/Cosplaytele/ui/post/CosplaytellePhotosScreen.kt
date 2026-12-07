@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.common.CosplayteleImageLoader
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.common.CosplayteleSettings
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.remote.CosplayteleRepo
@@ -61,8 +61,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class CosplaytellePhotosViewModel : ViewModel() {
+@HiltViewModel
+class CosplaytellePhotosViewModel @Inject constructor() : ViewModel() {
     private val _state = MutableStateFlow<CosplayteleDetailState>(CosplayteleDetailState.Loading)
     val state: StateFlow<CosplayteleDetailState> = _state.asStateFlow()
 
@@ -87,7 +90,7 @@ class CosplaytellePhotosViewModel : ViewModel() {
 fun CosplaytellePhotosScreen(
     slug: String,
     onBack: () -> Unit,
-    viewModel: CosplaytellePhotosViewModel = viewModel(),
+    viewModel: CosplaytellePhotosViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()

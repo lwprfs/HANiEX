@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 sealed interface LeakGallerySource {
 
@@ -33,7 +35,8 @@ data class LeakGalleryListUiState(
     val error: String? = null,
 )
 
-class LeakGalleryListViewModel : ViewModel() {
+@HiltViewModel
+class LeakGalleryListViewModel @Inject constructor() : ViewModel() {
 
     private val _state = MutableStateFlow(LeakGalleryListUiState())
     val state: StateFlow<LeakGalleryListUiState> = _state.asStateFlow()

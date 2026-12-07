@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 sealed interface HornySimpListSource {
 
@@ -28,7 +30,8 @@ data class HornySimpListUiState(
     val model: com.yenaly.han1meviewer.SitesHub.HornySimp.data.model.HornySimpModelHeader? = null,
 )
 
-class HornySimpListViewModel : ViewModel() {
+@HiltViewModel
+class HornySimpListViewModel @Inject constructor() : ViewModel() {
 
     private val _state = MutableStateFlow(HornySimpListUiState())
     val state: StateFlow<HornySimpListUiState> = _state.asStateFlow()

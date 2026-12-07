@@ -60,7 +60,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.local.StrawberryHistoryEntity
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
@@ -82,7 +82,7 @@ import kotlinx.coroutines.launch
 fun StrawberryHistoryScreen(
     onBack: () -> Unit,
     onOpenVideo: (String, String) -> Unit,
-    viewModel: StrawberryHistoryViewModel = viewModel(),
+    viewModel: StrawberryHistoryViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val listState = rememberLazyGridState()

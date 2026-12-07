@@ -20,6 +20,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 data class FapFolderHashtagUiState(
     val normalisedTag: String = "",
@@ -33,7 +35,8 @@ data class FapFolderHashtagUiState(
     val totalPagesLoaded: Int = 0,
 )
 
-class FapFolderHashtagViewModel(application: Application) : AndroidViewModel(application) {
+@HiltViewModel
+class FapFolderHashtagViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
 
     companion object {
         private const val TAG = "FapFolderHashtagVM"

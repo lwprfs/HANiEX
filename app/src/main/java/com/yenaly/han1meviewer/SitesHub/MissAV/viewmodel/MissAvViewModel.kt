@@ -20,7 +20,10 @@ import com.yenaly.han1meviewer.SitesHub.MissAV.data.model.MissAvHomePage
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.remote.MissAvNetworkRepo
 import com.yenaly.han1meviewer.SitesHub.MissAV.common.MissAvOptions
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.model.MissAvVideoInfo
-class MissAvViewModel(application: Application) : AndroidViewModel(application) {
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+@HiltViewModel
+class MissAvViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
 
     companion object {
         private const val TAG = "MissAvViewModel"

@@ -31,7 +31,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.FullVideos.common.FullVideosConstants
 import com.yenaly.han1meviewer.SitesHub.FullVideos.ui.home.FullVideosListViewModel
 import com.yenaly.han1meviewer.SitesHub.FullVideos.ui.home.FullVideosSource
@@ -46,7 +46,7 @@ fun FullVideosSearchScreen(
     initialQuery: String?,
     onBack: () -> Unit,
     onNavigateToVideo: (String) -> Unit,
-    viewModel: FullVideosListViewModel = viewModel(),
+    viewModel: FullVideosListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }

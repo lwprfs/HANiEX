@@ -12,7 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.ui.home.WumaobiListViewModel
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.ui.home.WumaobiSource
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.ui.home.WumaobiVideoGrid
@@ -26,7 +26,7 @@ fun WumaobiFavFolderScreen(
     name: String,
     onBack: () -> Unit,
     onNavigateToVideo: (String) -> Unit,
-    viewModel: WumaobiListViewModel = viewModel(),
+    viewModel: WumaobiListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(name) { viewModel.setSource(WumaobiSource.Favorites(name)) }

@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 data class XXXTubeEntitySource(
     val kind: XXXTubeConstants.EntityKind,
@@ -26,7 +28,8 @@ data class XXXTubeEntityUiState(
     val error: String? = null,
 )
 
-class XXXTubeEntityViewModel : ViewModel() {
+@HiltViewModel
+class XXXTubeEntityViewModel @Inject constructor() : ViewModel() {
 
     private val _state = MutableStateFlow(XXXTubeEntityUiState())
     val state: StateFlow<XXXTubeEntityUiState> = _state.asStateFlow()

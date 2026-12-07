@@ -21,7 +21,9 @@ import com.yenaly.han1meviewer.ui.screen.web.CloudflareScreen
 import com.yenaly.han1meviewer.ui.theme.HanimeTheme
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import com.yenaly.han1meviewer.SitesHub.MissAV.cloudflare.MissAvCloudflareCookieManager
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MissAvCloudflareActivity : AppCompatActivity() {
 
     companion object {

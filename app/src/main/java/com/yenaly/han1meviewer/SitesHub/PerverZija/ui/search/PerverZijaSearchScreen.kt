@@ -31,7 +31,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.PerverZija.common.PerverZijaConstants
 import com.yenaly.han1meviewer.SitesHub.PerverZija.ui.home.PerverZijaListViewModel
 import com.yenaly.han1meviewer.SitesHub.PerverZija.ui.home.PerverZijaSource
@@ -46,7 +46,7 @@ fun PerverZijaSearchScreen(
     initialQuery: String?,
     onBack: () -> Unit,
     onNavigateToVideo: (String) -> Unit,
-    viewModel: PerverZijaListViewModel = viewModel(),
+    viewModel: PerverZijaListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }

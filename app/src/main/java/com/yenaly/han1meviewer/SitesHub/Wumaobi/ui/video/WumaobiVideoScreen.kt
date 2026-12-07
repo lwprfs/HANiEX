@@ -103,7 +103,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.datasource.DefaultDataSource
@@ -171,7 +171,7 @@ fun WumaobiVideoScreen(
     onNavigateToList: (String, String) -> Unit,
     onNavigateToAccount: () -> Unit,
     resumePosition: Long = 0L,
-    viewModel: WumaobiVideoViewModel = viewModel(),
+    viewModel: WumaobiVideoViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()

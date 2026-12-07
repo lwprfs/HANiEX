@@ -30,7 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SitesHub.Blinkgirl.common.BlinkgirlConstants
 import com.yenaly.han1meviewer.ui.component.SiteBackButton
@@ -43,7 +43,7 @@ import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
 fun BlinkgirlBrowseScreen(
     onBack: () -> Unit,
     onNavigateToCategory: (url: String, title: String) -> Unit,
-    viewModel: BlinkgirlBrowseViewModel = viewModel(),
+    viewModel: BlinkgirlBrowseViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var groupKey by rememberSaveable { mutableStateOf(BlinkgirlConstants.CategoryGroup.CHINESE.key) }

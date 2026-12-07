@@ -76,7 +76,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.local.StrawberryProfileCache
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.model.StrawberryUserProfile
@@ -390,7 +390,7 @@ fun StrawberryCookieSettingsScreen(
                 onClick = { runTorAndReload() },
             )
 
-            val mirrorStatusVm: StrawberryMirrorStatusViewModel = viewModel()
+            val mirrorStatusVm: StrawberryMirrorStatusViewModel = hiltViewModel()
             StrawberryMirrorStatusCard(
                 viewModel = mirrorStatusVm,
                 onSwitchSite = onSwitchSite,

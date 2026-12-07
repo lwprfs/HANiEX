@@ -12,8 +12,11 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class FavSubViewModel(application: Application) : MyListSubViewModel(application) {
+@HiltViewModel
+class FavSubViewModel @Inject constructor(application: Application) : MyListSubViewModel(application) {
 
     var favVideoPage = 1
     private var csrfToken: String? = null

@@ -45,7 +45,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.ui.screen.rememberSearchGridColumns
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SitesHub.RouVideo.common.RouVideoTagLabels
@@ -73,7 +73,7 @@ fun RouVideoSearchScreen(
     onBack: () -> Unit,
     onNavigateToVideo: (String) -> Unit,
     initialTag: String? = null,
-    viewModel: RouVideoListViewModel = viewModel(),
+    viewModel: RouVideoListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }

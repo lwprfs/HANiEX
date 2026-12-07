@@ -24,6 +24,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 data class FapFolderPostDetailUiState(
     val slugOrId: String = "",
@@ -48,7 +50,8 @@ data class FapFolderPostDetailUiState(
     val refreshToken: Long = 0L,
 )
 
-class FapFolderPostDetailViewModel(application: Application) : AndroidViewModel(application) {
+@HiltViewModel
+class FapFolderPostDetailViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
 
     companion object {
         private const val TAG = "FapFolderPostDetailVM"

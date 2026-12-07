@@ -60,7 +60,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.common.HentaiMamaImageLoader
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.RecentEpisode
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.settings.HentaiMamaCardSettings
@@ -76,7 +76,7 @@ fun HentaiMamaRecentEpisodesScreen(
     onBack: () -> Unit,
     onOpenEpisode: (slug: String, url: String) -> Unit,
     onNavigateToCardSettings: () -> Unit = {},
-    viewModel: HentaiMamaRecentEpisodesViewModel = viewModel(),
+    viewModel: HentaiMamaRecentEpisodesViewModel = hiltViewModel(),
 ) {
     var settingsReady by remember { mutableStateOf(false) }
 

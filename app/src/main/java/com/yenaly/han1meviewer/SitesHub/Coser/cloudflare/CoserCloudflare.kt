@@ -6,7 +6,9 @@ import com.yenaly.han1meviewer.util.cloudflare.BaseCloudflareActivity
 import com.yenaly.han1meviewer.util.cloudflare.CloudflareChallengeInterceptor
 import com.yenaly.han1meviewer.util.cloudflare.CloudflareCookieStore
 import com.yenaly.han1meviewer.util.cloudflare.CloudflareVerificationManager
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class CoserCloudflareActivity : BaseCloudflareActivity() {
     override val tag = "CoserCFActivity"
     override val cookieStore: CloudflareCookieStore get() = CoserCloudflareCookieManager

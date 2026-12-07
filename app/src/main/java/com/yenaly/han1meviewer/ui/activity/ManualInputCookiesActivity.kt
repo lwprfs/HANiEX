@@ -7,7 +7,9 @@ import com.yenaly.han1meviewer.base.BaseActivity
 import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.login.ManualInputCookiesScreen
 import com.yenaly.han1meviewer.ui.theme.HanimeTheme
 import com.yenaly.han1meviewer.util.HAnalytics
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class ManualInputCookiesActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

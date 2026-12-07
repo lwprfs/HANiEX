@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.common.LeakGalleryImageLoader
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.common.LeakGallerySettings
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.data.remote.LeakGalleryRepo
@@ -61,8 +61,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class LeakGalleryPhotosViewModel : ViewModel() {
+@HiltViewModel
+class LeakGalleryPhotosViewModel @Inject constructor() : ViewModel() {
     private val _state = MutableStateFlow<LeakGalleryDetailState>(LeakGalleryDetailState.Loading)
     val state: StateFlow<LeakGalleryDetailState> = _state.asStateFlow()
 
@@ -87,7 +90,7 @@ class LeakGalleryPhotosViewModel : ViewModel() {
 fun LeakGalleryPhotosScreen(
     slug: String,
     onBack: () -> Unit,
-    viewModel: LeakGalleryPhotosViewModel = viewModel(),
+    viewModel: LeakGalleryPhotosViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()

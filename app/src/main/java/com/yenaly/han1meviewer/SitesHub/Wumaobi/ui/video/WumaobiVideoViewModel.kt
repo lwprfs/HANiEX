@@ -17,6 +17,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 typealias WumaobiPlayerState = SitePlayerState
 
@@ -32,7 +34,8 @@ sealed interface WumaobiStreamState {
     data object Success : WumaobiStreamState
 }
 
-class WumaobiVideoViewModel : ViewModel() {
+@HiltViewModel
+class WumaobiVideoViewModel @Inject constructor() : ViewModel() {
 
     private companion object {
         const val TAG = "WumaobiVideoVM"

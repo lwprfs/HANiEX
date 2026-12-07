@@ -28,7 +28,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.StrawberryFields.common.StrawberryFieldsConstants
 import com.yenaly.han1meviewer.SitesHub.StrawberryFields.ui.list.StrawberryFieldsCardGrid
 import com.yenaly.han1meviewer.SitesHub.StrawberryFields.ui.list.StrawberryFieldsListViewModel
@@ -43,7 +43,7 @@ fun StrawberryFieldsSearchScreen(
     initialQuery: String?,
     onBack: () -> Unit,
     onNavigateToPost: (String) -> Unit,
-    viewModel: StrawberryFieldsListViewModel = viewModel(),
+    viewModel: StrawberryFieldsListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }

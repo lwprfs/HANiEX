@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 data class OnAirChatUiState(
     val messages: List<OnAirChatMessage> = emptyList(),
@@ -25,7 +27,8 @@ data class OnAirChatUiState(
     val lastUpdatedAt: Long = 0L,
 )
 
-class OnAirChatViewModel(application: Application) : AndroidViewModel(application) {
+@HiltViewModel
+class OnAirChatViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
 
     companion object {
         private const val TAG = "OnAirChatViewModel"

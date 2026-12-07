@@ -27,6 +27,8 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 data class FapFolderSearchUiState(
     val rawQuery: String = "",
@@ -88,7 +90,8 @@ sealed interface FapFolderSearchEvent {
     data object Retry : FapFolderSearchEvent
 }
 
-class FapFolderSearchViewModel(application: Application) : AndroidViewModel(application) {
+@HiltViewModel
+class FapFolderSearchViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
 
     companion object {
         private const val TAG = "FapFolderSearchVM"

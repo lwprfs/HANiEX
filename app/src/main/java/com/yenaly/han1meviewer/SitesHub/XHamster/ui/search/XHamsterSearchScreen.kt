@@ -31,7 +31,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterConstants
 import com.yenaly.han1meviewer.SitesHub.XHamster.ui.home.XHamsterListViewModel
 import com.yenaly.han1meviewer.SitesHub.XHamster.ui.home.XHamsterSource
@@ -54,7 +54,7 @@ fun XHamsterSearchScreen(
     onOpenGallery: (String) -> Unit,
     onOpenAuthor: (path: String, title: String) -> Unit,
     discover: XHamsterDiscoverActions,
-    viewModel: XHamsterListViewModel = viewModel(),
+    viewModel: XHamsterListViewModel = hiltViewModel(),
 ) {
     var scope by rememberSaveable { mutableStateOf("videos") }
     val ctx = androidx.compose.ui.platform.LocalContext.current

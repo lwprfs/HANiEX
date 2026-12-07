@@ -17,6 +17,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 typealias RouVideoPlayerState = SitePlayerState
 
@@ -36,7 +38,8 @@ data class RouVideoViewerUi(
     val sessionExpired: Boolean = false,
 )
 
-class RouVideoVideoViewModel : ViewModel() {
+@HiltViewModel
+class RouVideoVideoViewModel @Inject constructor() : ViewModel() {
 
     private companion object {
         const val TAG = "RouVideoVideoVM"

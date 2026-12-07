@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 data class OnAirHistoryUiState(
     val items: List<OnAirHistoryEntity> = emptyList(),
@@ -22,7 +24,8 @@ data class OnAirHistoryUiState(
     val error: Throwable? = null,
 )
 
-class OnAirHistoryViewModel(application: Application) : AndroidViewModel(application) {
+@HiltViewModel
+class OnAirHistoryViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
 
     companion object {
         private const val TAG = "OnAirHistoryViewModel"

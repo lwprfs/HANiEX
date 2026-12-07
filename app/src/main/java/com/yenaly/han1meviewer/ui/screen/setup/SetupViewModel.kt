@@ -42,6 +42,8 @@ import com.yenaly.han1meviewer.util.ThemeUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 sealed interface BackupUiState {
     data object Idle : BackupUiState
@@ -59,7 +61,8 @@ data class SetupFinishResult(
     val launcherSwitchFailed: Boolean,
 )
 
-class SetupViewModel(
+@HiltViewModel
+class SetupViewModel @Inject constructor(
     application: Application,
     private val savedState: SavedStateHandle,
 ) : AndroidViewModel(application) {

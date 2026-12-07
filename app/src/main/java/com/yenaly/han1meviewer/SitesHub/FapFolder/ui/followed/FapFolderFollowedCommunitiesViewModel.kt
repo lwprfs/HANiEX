@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 data class FapFolderFollowedCommunitiesUiState(
     val username: String = "",
@@ -29,7 +31,8 @@ data class FapFolderFollowedCommunitiesUiState(
     val currentOffset: Int = 1,
 )
 
-class FapFolderFollowedCommunitiesViewModel(
+@HiltViewModel
+class FapFolderFollowedCommunitiesViewModel @Inject constructor(
     application: Application,
 ) : AndroidViewModel(application) {
 

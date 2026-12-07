@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.Coomer.common.CoomerImageLoader
 import com.yenaly.han1meviewer.SitesHub.Coomer.common.CoomerSettings
 import com.yenaly.han1meviewer.SitesHub.Coomer.data.remote.CoomerRepo
@@ -61,8 +61,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class CoomerPhotosViewModel : ViewModel() {
+@HiltViewModel
+class CoomerPhotosViewModel @Inject constructor() : ViewModel() {
     private val _state = MutableStateFlow<CoomerDetailState>(CoomerDetailState.Loading)
     val state: StateFlow<CoomerDetailState> = _state.asStateFlow()
 
@@ -87,7 +90,7 @@ class CoomerPhotosViewModel : ViewModel() {
 fun CoomerPhotosScreen(
     slug: String,
     onBack: () -> Unit,
-    viewModel: CoomerPhotosViewModel = viewModel(),
+    viewModel: CoomerPhotosViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()

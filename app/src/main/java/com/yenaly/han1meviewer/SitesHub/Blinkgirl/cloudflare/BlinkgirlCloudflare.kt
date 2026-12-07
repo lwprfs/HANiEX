@@ -6,7 +6,9 @@ import com.yenaly.han1meviewer.util.cloudflare.BaseCloudflareActivity
 import com.yenaly.han1meviewer.util.cloudflare.CloudflareChallengeInterceptor
 import com.yenaly.han1meviewer.util.cloudflare.CloudflareCookieStore
 import com.yenaly.han1meviewer.util.cloudflare.CloudflareVerificationManager
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class BlinkgirlCloudflareActivity : BaseCloudflareActivity() {
     override val tag = "BLCloudflareActivity"
     override val cookieStore: CloudflareCookieStore get() = BlinkgirlCloudflareCookieManager

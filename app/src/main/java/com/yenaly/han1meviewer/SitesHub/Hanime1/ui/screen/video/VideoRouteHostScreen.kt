@@ -79,7 +79,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.window.core.layout.WindowSizeClass
 import com.google.firebase.Firebase
 import com.google.firebase.analytics.FirebaseAnalytics
@@ -146,8 +146,8 @@ fun VideoRouteHostScreen(
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
-    val viewModel: VideoViewModel = viewModel()
-    val commentViewModel: CommentViewModel = viewModel()
+    val viewModel: VideoViewModel = hiltViewModel()
+    val commentViewModel: CommentViewModel = hiltViewModel()
     val hostUiState by viewModel.videoHostUiStateFlow.collectAsStateWithLifecycle()
     val relatedItems =
         viewModel.hanimeVideoFlow.collectAsStateWithLifecycle().value?.relatedHanimes.orEmpty()

@@ -83,7 +83,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.model.FapFolderFeedItem
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.model.FapFolderMedia
@@ -113,7 +113,7 @@ fun FapFolderGroupScreen(
     onOpenAlbum: (String) -> Unit,
     onOpenHashtag: (String) -> Unit = {},
     onOpenVideoPost: (String) -> Unit = onOpenPost,
-    viewModel: FapFolderGroupViewModel = viewModel(),
+    viewModel: FapFolderGroupViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 

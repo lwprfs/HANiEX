@@ -1,7 +1,6 @@
 package com.yenaly.han1meviewer.logic.dao
 
 import androidx.room.Database
-import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
@@ -12,6 +11,7 @@ import com.yenaly.han1meviewer.logic.entity.download.DownloadGroupEntity
 import com.yenaly.han1meviewer.logic.entity.download.HanimeCategoryCrossRef
 import com.yenaly.han1meviewer.logic.entity.download.HanimeDownloadEntity
 import com.yenaly.han1meviewer.logic.state.DownloadState
+import com.yenaly.han1meviewer.di.DatabaseEntryPoint
 import com.yenaly.han1meviewer.util.applicationContext
 
 @Database(
@@ -25,13 +25,8 @@ abstract class DownloadDatabase : RoomDatabase() {
     abstract val downloadGroupDao: DownloadGroupDao
 
     companion object {
-        val instance by lazy {
-            Room.databaseBuilder(
-                applicationContext,
-                DownloadDatabase::class.java,
-                "download.db"
-            ).addMigrations(Migration1To2, Migration2To3, Migration3To4, Migration4To5).build()
-        }
+        val instance: DownloadDatabase
+            get() = DatabaseEntryPoint.get(applicationContext).downloadDatabase()
     }
 
     object Migration1To2 : Migration(1, 2) {

@@ -54,7 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SitesHub.RouVideo.common.RouVideoTagLabels
@@ -71,6 +71,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 sealed interface RouVideoCategoriesState {
     data object Loading : RouVideoCategoriesState
@@ -78,7 +80,8 @@ sealed interface RouVideoCategoriesState {
     data class Error(val message: String) : RouVideoCategoriesState
 }
 
-class RouVideoCategoriesViewModel : ViewModel() {
+@HiltViewModel
+class RouVideoCategoriesViewModel @Inject constructor() : ViewModel() {
 
     private val _state = MutableStateFlow<RouVideoCategoriesState>(RouVideoCategoriesState.Loading)
     val state: StateFlow<RouVideoCategoriesState> = _state.asStateFlow()
@@ -108,7 +111,7 @@ fun RouVideoCategoriesScreen(
     onBack: () -> Unit,
     onOpenTag: (String) -> Unit,
     onSearch: (String) -> Unit,
-    viewModel: RouVideoCategoriesViewModel = viewModel(),
+    viewModel: RouVideoCategoriesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var filter by rememberSaveable { mutableStateOf("") }

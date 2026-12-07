@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 data class FapFolderAlbumUiState(
     val albumId: String = "",
@@ -39,7 +41,8 @@ data class FapFolderAlbumUiState(
     val totalCount: Int? = null,
 )
 
-class FapFolderAlbumViewModel(application: Application) : AndroidViewModel(application) {
+@HiltViewModel
+class FapFolderAlbumViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
 
     companion object {
         private const val TAG = "FapFolderAlbumVM"

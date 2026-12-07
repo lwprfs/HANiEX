@@ -22,6 +22,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 typealias XHamsterPlayerState = SitePlayerState
 
@@ -71,7 +73,8 @@ enum class XHamsterMessage {
 
 data class XHamsterActionMessage(val type: XHamsterMessage, val detail: String? = null)
 
-class XHamsterVideoViewModel : ViewModel() {
+@HiltViewModel
+class XHamsterVideoViewModel @Inject constructor() : ViewModel() {
 
     private companion object {
         const val TAG = "XHamsterVideoVM"

@@ -17,7 +17,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SitesHub.XXXTube.common.XXXTubeConstants
 import com.yenaly.han1meviewer.SitesHub.XXXTube.data.model.XXXTubeEntity
@@ -37,8 +37,8 @@ fun XXXTubeSearchScreen(
     onBack: () -> Unit,
     onNavigateToVideo: (String) -> Unit,
     onOpenEntity: (XXXTubeEntity) -> Unit,
-    videoViewModel: XXXTubeListViewModel = viewModel(),
-    entityViewModel: XXXTubeEntityViewModel = viewModel(),
+    videoViewModel: XXXTubeListViewModel = hiltViewModel(),
+    entityViewModel: XXXTubeEntityViewModel = hiltViewModel(),
 ) {
     val videoState by videoViewModel.state.collectAsStateWithLifecycle()
     val entityState by entityViewModel.state.collectAsStateWithLifecycle()

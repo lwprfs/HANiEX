@@ -20,7 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.common.WumaobiConstants
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.common.WumaobiSettings
 import com.yenaly.han1meviewer.R
@@ -37,7 +37,7 @@ fun WumaobiHomeScreen(
     onNavigateToHistory: () -> Unit,
     onNavigateToAccount: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: WumaobiListViewModel = viewModel(),
+    viewModel: WumaobiListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val sections = remember { WumaobiSettings.visibleSections() }

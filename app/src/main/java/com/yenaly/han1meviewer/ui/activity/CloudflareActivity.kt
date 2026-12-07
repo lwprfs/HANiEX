@@ -19,7 +19,9 @@ import com.yenaly.han1meviewer.ui.screen.web.CloudflareScreen
 import com.yenaly.han1meviewer.ui.theme.HanimeTheme
 import com.yenaly.han1meviewer.util.CookieString
 import com.yenaly.han1meviewer.util.HAnalytics
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class CloudflareActivity : BaseActivity() {
 
     companion object {

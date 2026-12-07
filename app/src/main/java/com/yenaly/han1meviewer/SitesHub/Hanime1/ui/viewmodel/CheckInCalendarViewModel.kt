@@ -22,8 +22,11 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class CheckInCalendarViewModel : ViewModel() {
+@HiltViewModel
+class CheckInCalendarViewModel @Inject constructor() : ViewModel() {
 
     private val _currentMonth = MutableStateFlow(YearMonth.now())
     private val _records = MutableStateFlow<Map<LocalDate, Int>>(emptyMap())

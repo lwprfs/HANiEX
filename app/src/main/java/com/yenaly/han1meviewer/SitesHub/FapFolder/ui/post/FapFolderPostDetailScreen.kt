@@ -46,7 +46,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.model.FapFolderMedia
 import com.yenaly.han1meviewer.SitesHub.FapFolder.ui.components.FapFolderImageLightboxDialog
 import com.yenaly.han1meviewer.ui.component.CollapsingPlayerLayout
@@ -71,7 +71,7 @@ fun FapFolderPostDetailScreen(
     onReplaceVideo: (String) -> Unit = onOpenVideo,
     onOpenGroupPhotos: (String) -> Unit = onOpenGroup,
     onOpenProfilePhotos: (String) -> Unit = onOpenProfile,
-    viewModel: FapFolderPostDetailViewModel = viewModel(),
+    viewModel: FapFolderPostDetailViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()

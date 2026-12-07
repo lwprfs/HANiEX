@@ -26,6 +26,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 typealias HentaiMamaPlayerState = SitePlayerState
 
@@ -36,7 +38,8 @@ sealed interface HentaiMamaExtractionState {
     data object Success : HentaiMamaExtractionState
 }
 
-class HentaiMamaVideoViewModel(application: Application) : AndroidViewModel(application) {
+@HiltViewModel
+class HentaiMamaVideoViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
 
     companion object {
         private const val TAG = "HentaiMamaVideoVM"

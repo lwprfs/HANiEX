@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 data class StrawberryHistoryUiState(
     val items: List<StrawberryHistoryEntity> = emptyList(),
@@ -22,7 +24,8 @@ data class StrawberryHistoryUiState(
     val error: Throwable? = null,
 )
 
-class StrawberryHistoryViewModel(application: Application) : AndroidViewModel(application) {
+@HiltViewModel
+class StrawberryHistoryViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
 
     companion object {
         private const val TAG = "StrawberryHistoryViewModel"

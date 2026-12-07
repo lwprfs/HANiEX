@@ -45,7 +45,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.common.HentaiMamaImageLoader
@@ -62,7 +62,7 @@ import kotlinx.coroutines.launch
 fun HentaiMamaAccountScreen(
     onBack: () -> Unit,
     onOpenLibrary: (HentaiMamaLibraryTab) -> Unit,
-    viewModel: HentaiMamaLibraryViewModel = viewModel(),
+    viewModel: HentaiMamaLibraryViewModel = hiltViewModel(),
 ) {
     val auth by HentaiMamaAuth.state.collectAsStateWithLifecycle()
     val ui by viewModel.state.collectAsStateWithLifecycle()

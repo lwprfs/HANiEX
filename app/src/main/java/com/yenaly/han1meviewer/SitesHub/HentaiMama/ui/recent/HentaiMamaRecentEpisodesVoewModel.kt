@@ -19,6 +19,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.random.Random
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 data class HentaiMamaRecentUiState(
     val items: List<RecentEpisode> = emptyList(),
@@ -28,7 +30,8 @@ data class HentaiMamaRecentUiState(
     val error: Throwable? = null,
 )
 
-class HentaiMamaRecentEpisodesViewModel(application: Application)
+@HiltViewModel
+class HentaiMamaRecentEpisodesViewModel @Inject constructor(application: Application)
     : AndroidViewModel(application) {
 
     companion object {

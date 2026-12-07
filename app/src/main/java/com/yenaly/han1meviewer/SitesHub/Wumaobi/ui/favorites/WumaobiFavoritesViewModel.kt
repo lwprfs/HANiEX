@@ -10,6 +10,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 data class WumaobiFavoritesUiState(
     val folders: List<WumaobiFavFolder> = emptyList(),
@@ -18,7 +20,8 @@ data class WumaobiFavoritesUiState(
     val message: String? = null,
 )
 
-class WumaobiFavoritesViewModel : ViewModel() {
+@HiltViewModel
+class WumaobiFavoritesViewModel @Inject constructor() : ViewModel() {
 
     private val _state = MutableStateFlow(WumaobiFavoritesUiState())
     val state: StateFlow<WumaobiFavoritesUiState> = _state.asStateFlow()

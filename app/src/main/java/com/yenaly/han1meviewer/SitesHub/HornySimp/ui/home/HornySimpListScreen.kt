@@ -37,7 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.yenaly.han1meviewer.SitesHub.HornySimp.common.HornySimpImageLoader
 import com.yenaly.han1meviewer.ui.component.SiteBackButton
@@ -51,7 +51,7 @@ fun HornySimpListScreen(
     path: String,
     onBack: () -> Unit,
     onNavigateToVideo: (String) -> Unit,
-    viewModel: HornySimpListViewModel = viewModel(),
+    viewModel: HornySimpListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 

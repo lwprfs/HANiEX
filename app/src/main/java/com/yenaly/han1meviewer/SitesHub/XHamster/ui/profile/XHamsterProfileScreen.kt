@@ -91,7 +91,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
@@ -344,7 +344,7 @@ private fun ProfileVideos(
             start + (if (start.contains('?')) "&" else "?") + "sort=$sort"
         } else start
     }
-    val vm: XHamsterListViewModel = viewModel(key = "xh-profile-videos-$path")
+    val vm: XHamsterListViewModel = hiltViewModel(key = "xh-profile-videos-$path")
     val state by vm.state.collectAsStateWithLifecycle()
     LaunchedEffect(path) { vm.setSource(XHamsterSource.Path(path)) }
 

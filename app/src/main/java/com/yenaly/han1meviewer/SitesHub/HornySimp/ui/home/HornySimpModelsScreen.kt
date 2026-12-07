@@ -56,7 +56,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SitesHub.HornySimp.common.HornySimpConstants
@@ -78,7 +78,7 @@ import kotlinx.coroutines.flow.filter
 fun HornySimpModelsScreen(
     onBack: () -> Unit,
     onNavigateToModel: (name: String, slug: String) -> Unit,
-    viewModel: HornySimpModelsViewModel = viewModel(),
+    viewModel: HornySimpModelsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var letter by rememberSaveable { mutableStateOf("") }

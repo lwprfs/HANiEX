@@ -16,6 +16,8 @@ import java.util.Locale
 
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.local.MissAvDatabase
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.repository.MissAvHistoryRepo
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 data class MissAvHistoryItem(
     val videoInfo: HanimeInfo,
     val watchDate: Long,
@@ -49,7 +51,8 @@ data class MissAvHistoryItem(
         get() = if (totalDuration > 0) lastPosition.toFloat() / totalDuration else 0f
 }
 
-class MissAvHistoryViewModel(application: Application) : AndroidViewModel(application) {
+@HiltViewModel
+class MissAvHistoryViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
 
     private val _historyState =
         MutableStateFlow<PageLoadingState<List<MissAvHistoryItem>>>(PageLoadingState.NoMoreData)

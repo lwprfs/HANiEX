@@ -2,8 +2,8 @@ package com.yenaly.han1meviewer.SitesHub.HentaiMama.data.local
 
 import android.content.Context
 import androidx.room.Database
-import androidx.room.Room
 import androidx.room.RoomDatabase
+import com.yenaly.han1meviewer.di.DatabaseEntryPoint
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
@@ -20,10 +20,8 @@ abstract class HentaiMamaDatabase : RoomDatabase() {
     abstract fun seriesDao(): HentaiMamaSeriesDao
 
     companion object {
-        @Volatile
-        private var INSTANCE: HentaiMamaDatabase? = null
 
-        private val MIGRATION_1_2 = object : Migration(1, 2) {
+        internal val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
                     """
@@ -63,18 +61,7 @@ abstract class HentaiMamaDatabase : RoomDatabase() {
             }
         }
 
-        fun getInstance(context: Context): HentaiMamaDatabase {
-            return INSTANCE ?: synchronized(this) {
-                INSTANCE ?: Room.databaseBuilder(
-                    context.applicationContext,
-                    HentaiMamaDatabase::class.java,
-                    "hentaimama_history.db",
-                )
-                    .addMigrations(MIGRATION_1_2)
-                    .fallbackToDestructiveMigration(dropAllTables = true)
-                    .build()
-                    .also { INSTANCE = it }
-            }
-        }
+        fun getInstance(context: Context): HentaiMamaDatabase =
+            DatabaseEntryPoint.get(context).hentaiMamaDatabase()
     }
 }

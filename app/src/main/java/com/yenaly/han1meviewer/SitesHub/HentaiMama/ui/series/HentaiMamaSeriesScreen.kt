@@ -66,7 +66,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.HentaiMamaEpisode
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.SeriesDetailPage
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.SeriesHero
@@ -86,7 +86,7 @@ fun HentaiMamaSeriesScreen(
     onOpenEpisode: (videoCode: String, url: String) -> Unit,
     onOpenRelatedSeries: (slug: String) -> Unit,
     onGenreClick: (String) -> Unit,
-    viewModel: HentaiMamaViewModel = viewModel(),
+    viewModel: HentaiMamaViewModel = hiltViewModel(),
 ) {
     val seriesState by viewModel.seriesState.collectAsStateWithLifecycle()
 

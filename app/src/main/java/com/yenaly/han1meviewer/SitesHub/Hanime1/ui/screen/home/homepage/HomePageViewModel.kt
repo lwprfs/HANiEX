@@ -35,8 +35,11 @@ import kotlinx.coroutines.withTimeoutOrNull
 import com.yenaly.han1meviewer.util.offline.LocalWatchStore
 import kotlin.coroutines.resume
 import kotlin.time.Duration.Companion.milliseconds
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class HomePageViewModel: ViewModel() {
+@HiltViewModel
+class HomePageViewModel @Inject constructor(): ViewModel() {
     data class SessionExpiredMessage(
         val message: String?,
         @param:StringRes val fallbackResId: Int,

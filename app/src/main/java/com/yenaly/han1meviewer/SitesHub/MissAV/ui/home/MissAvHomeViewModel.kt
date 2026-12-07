@@ -18,6 +18,8 @@ import kotlinx.coroutines.launch
 
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.model.MissAvHomePage
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.remote.MissAvNetworkRepo
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 data class HomeCategoryRowState(
     val category: MissAvHomeCategory,
     val videos: List<HanimeInfo> = emptyList(),
@@ -25,7 +27,8 @@ data class HomeCategoryRowState(
     val error: String? = null,
 )
 
-class MissAvHomeViewModel(application: Application) : AndroidViewModel(application) {
+@HiltViewModel
+class MissAvHomeViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
 
     companion object {
         private const val TAG = "MissAvHomeViewModel"

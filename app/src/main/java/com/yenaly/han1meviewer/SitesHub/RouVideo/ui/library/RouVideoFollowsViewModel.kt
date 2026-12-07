@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 data class RouVideoFollowsUiState(
     val rows: List<RouVideoFollowRow> = emptyList(),
@@ -29,7 +31,8 @@ data class RouVideoFollowsUiState(
     val message: String? = null,
 )
 
-class RouVideoFollowsViewModel : ViewModel() {
+@HiltViewModel
+class RouVideoFollowsViewModel @Inject constructor() : ViewModel() {
 
     private val _state = MutableStateFlow(RouVideoFollowsUiState())
     val state: StateFlow<RouVideoFollowsUiState> = _state.asStateFlow()

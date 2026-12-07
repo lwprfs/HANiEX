@@ -28,7 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SitesHub.StrawberryFields.common.StrawberryFieldsImageLoader
 import com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.model.StrawberryFieldsModelInfo
@@ -46,7 +46,7 @@ fun StrawberryFieldsListScreen(
     title: String,
     onBack: () -> Unit,
     onNavigateToPost: (String) -> Unit,
-    viewModel: StrawberryFieldsListViewModel = viewModel(),
+    viewModel: StrawberryFieldsListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val isModel = path.startsWith("model.php")

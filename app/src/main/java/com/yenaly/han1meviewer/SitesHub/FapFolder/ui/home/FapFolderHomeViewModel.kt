@@ -21,6 +21,8 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 enum class FapFolderHomeTab(
     val param: String,
@@ -105,7 +107,8 @@ sealed interface FapFolderHomeEvent {
     data object Retry : FapFolderHomeEvent
 }
 
-class FapFolderHomeViewModel(application: Application) : AndroidViewModel(application) {
+@HiltViewModel
+class FapFolderHomeViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
 
     companion object {
         private const val TAG = "FapFolderHomeVM"

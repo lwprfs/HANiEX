@@ -39,7 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.OnAir.common.OnAirConstants
 import com.yenaly.han1meviewer.SitesHub.OnAir.data.model.OnAirMirrorStatus
 import com.yenaly.han1meviewer.R
@@ -49,7 +49,7 @@ import com.yenaly.han1meviewer.util.formatRelativeTime
 fun OnAirMirrorStatusCard(
     modifier: Modifier = Modifier,
     onSwitchSite: () -> Unit = {},
-    viewModel: OnAirMirrorStatusViewModel = viewModel(),
+    viewModel: OnAirMirrorStatusViewModel = hiltViewModel(),
 ) {
     val hosts = OnAirConstants.ONAIR_HOSTNAME.toList()
 

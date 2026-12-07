@@ -31,7 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.Blinkgirl.common.BlinkgirlConstants
 import com.yenaly.han1meviewer.SitesHub.Blinkgirl.ui.home.BlinkgirlAlbumGrid
 import com.yenaly.han1meviewer.SitesHub.Blinkgirl.ui.home.BlinkgirlListViewModel
@@ -47,7 +47,7 @@ fun BlinkgirlSearchScreen(
     initialQuery: String?,
     onBack: () -> Unit,
     onNavigateToAlbum: (String) -> Unit,
-    viewModel: BlinkgirlListViewModel = viewModel(),
+    viewModel: BlinkgirlListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }

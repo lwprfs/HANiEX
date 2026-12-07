@@ -28,8 +28,11 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class CommentViewModel(application: Application) : BaseViewModel(application) {
+@HiltViewModel
+class CommentViewModel @Inject constructor(application: Application) : BaseViewModel(application) {
 
     data class CommentUiState(
         val firstVisibleItemIndex: Int = 0,

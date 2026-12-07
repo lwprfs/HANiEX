@@ -61,7 +61,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.common.HentaiMamaImageLoader
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.UpcomingCard
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.model.UpcomingMonthOption
@@ -85,7 +85,7 @@ fun HentaiMamaUpcomingScreen(
     onOpenSeries: (slug: String) -> Unit,
     onOpenStudio: (slug: String) -> Unit,
     onNavigateToCardSettings: () -> Unit = {},
-    viewModel: HentaiMamaUpcomingViewModel = viewModel(),
+    viewModel: HentaiMamaUpcomingViewModel = hiltViewModel(),
 ) {
     var settingsReady by remember { mutableStateOf(false) }
 

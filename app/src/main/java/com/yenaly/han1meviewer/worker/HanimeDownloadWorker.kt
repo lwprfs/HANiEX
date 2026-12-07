@@ -84,10 +84,14 @@ import java.nio.channels.FileChannel
 import java.util.concurrent.CancellationException
 import java.util.concurrent.TimeUnit
 import kotlin.random.Random
+import androidx.hilt.work.HiltWorker
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedInject
 
-class HanimeDownloadWorker(
-    private val context: Context,
-    workerParams: WorkerParameters,
+@HiltWorker
+class HanimeDownloadWorker @AssistedInject constructor(
+    @Assisted private val context: Context,
+    @Assisted workerParams: WorkerParameters,
 ) : CoroutineWorker(context, workerParams), WorkerMixin {
 
     data class Args(

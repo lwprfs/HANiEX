@@ -41,7 +41,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.yenaly.han1meviewer.SitesHub.FullVideos.common.FullVideosConstants
 import com.yenaly.han1meviewer.SitesHub.FullVideos.common.FullVideosImageLoader
@@ -64,7 +64,7 @@ fun FullVideosBrowseScreen(
     kindKey: String,
     onBack: () -> Unit,
     onOpenEntity: (title: String, path: String) -> Unit,
-    viewModel: FullVideosEntityViewModel = viewModel(),
+    viewModel: FullVideosEntityViewModel = hiltViewModel(),
 ) {
     val kind = remember(kindKey) { FullVideosConstants.EntityKind.fromKey(kindKey) }
     val sorts = remember(kind) { FullVideosConstants.entitySorts(kind) }

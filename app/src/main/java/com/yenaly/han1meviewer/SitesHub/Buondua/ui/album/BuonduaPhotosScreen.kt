@@ -43,7 +43,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.yenaly.han1meviewer.SitesHub.Buondua.common.BuonduaDownloads
 import com.yenaly.han1meviewer.SitesHub.Buondua.common.BuonduaImageLoader
@@ -58,7 +58,7 @@ import kotlinx.coroutines.launch
 fun BuonduaPhotosScreen(
     code: String,
     onBack: () -> Unit,
-    viewModel: BuonduaAlbumViewModel = viewModel(),
+    viewModel: BuonduaAlbumViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current

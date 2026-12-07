@@ -33,6 +33,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.jsoup.Jsoup
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 enum class FapFolderProfileTab(val label: String, val param: String) {
     TIMELINE("Timeline", "posts"),
@@ -111,7 +113,8 @@ data class FapFolderProfileUiState(
         get() = FapFolderProfileParser.toMediaImages(photoTiles)
 }
 
-class FapFolderProfileViewModel(application: Application) : AndroidViewModel(application) {
+@HiltViewModel
+class FapFolderProfileViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
 
     companion object {
         private const val TAG = "FapFolderProfileVM"

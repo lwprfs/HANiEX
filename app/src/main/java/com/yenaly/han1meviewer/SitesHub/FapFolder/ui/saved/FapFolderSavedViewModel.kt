@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 data class FapFolderSavedUiState(
     val items: List<FapFolderFeedItem> = emptyList(),
@@ -31,7 +33,8 @@ data class FapFolderSavedUiState(
     val totalPagesLoaded: Int = 0,
 )
 
-class FapFolderSavedViewModel(application: Application) : AndroidViewModel(application) {
+@HiltViewModel
+class FapFolderSavedViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
 
     companion object {
         private const val TAG = "FapFolderSavedVM"

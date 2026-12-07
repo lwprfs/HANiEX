@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 typealias PerverZijaPlayerState = SitePlayerState
 
@@ -32,7 +34,8 @@ sealed interface PerverZijaStreamState {
     data object Success : PerverZijaStreamState
 }
 
-class PerverZijaVideoViewModel : ViewModel() {
+@HiltViewModel
+class PerverZijaVideoViewModel @Inject constructor() : ViewModel() {
 
     private companion object {
         const val TAG = "PerverZijaVideoVM"

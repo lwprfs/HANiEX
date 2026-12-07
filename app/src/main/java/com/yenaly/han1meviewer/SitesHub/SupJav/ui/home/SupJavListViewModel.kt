@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 sealed interface SupJavSource {
     data class Category(val path: String) : SupJavSource
@@ -26,7 +28,8 @@ data class SupJavListUiState(
     val error: String? = null,
 )
 
-class SupJavListViewModel : ViewModel() {
+@HiltViewModel
+class SupJavListViewModel @Inject constructor() : ViewModel() {
 
     private val _state = MutableStateFlow(SupJavListUiState())
     val state: StateFlow<SupJavListUiState> = _state.asStateFlow()

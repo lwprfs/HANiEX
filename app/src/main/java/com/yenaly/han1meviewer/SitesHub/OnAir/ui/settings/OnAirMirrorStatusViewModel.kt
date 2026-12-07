@@ -13,8 +13,11 @@ import com.yenaly.han1meviewer.SitesHub.OnAir.data.remote.OnAirMirrorStatusRepo
 import com.yenaly.han1meviewer.SitesHub.OnAir.data.remote.OnAirNetwork
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class OnAirMirrorStatusViewModel : ViewModel() {
+@HiltViewModel
+class OnAirMirrorStatusViewModel @Inject constructor() : ViewModel() {
 
     val statuses = mutableStateMapOf<String, OnAirMirrorStatus>()
 

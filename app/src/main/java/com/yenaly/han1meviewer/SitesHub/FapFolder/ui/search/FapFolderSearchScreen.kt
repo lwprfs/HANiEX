@@ -59,7 +59,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.text.BasicTextField
@@ -86,7 +86,7 @@ fun FapFolderSearchScreen(
     onOpenHashtag: (String) -> Unit,
     onOpenGroup: (String) -> Unit,
     onOpenProfile: (String) -> Unit,
-    viewModel: FapFolderSearchViewModel = viewModel(),
+    viewModel: FapFolderSearchViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()

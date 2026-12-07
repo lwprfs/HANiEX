@@ -17,7 +17,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.SitesHub.JavDock.common.JavDockConstants
@@ -39,7 +39,7 @@ fun JavDockSearchScreen(
     onBack: () -> Unit,
     onNavigateToVideo: (String) -> Unit,
     onOpenOtherSite: (PendingVideoOpen) -> Unit = {},
-    videoViewModel: JavDockListViewModel = viewModel(),
+    videoViewModel: JavDockListViewModel = hiltViewModel(),
 ) {
     val videoState by videoViewModel.state.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }

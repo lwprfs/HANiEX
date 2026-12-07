@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 sealed interface ThotvidListSource {
 
@@ -27,7 +29,8 @@ data class ThotvidListUiState(
     val error: String? = null,
 )
 
-class ThotvidListViewModel : ViewModel() {
+@HiltViewModel
+class ThotvidListViewModel @Inject constructor() : ViewModel() {
 
     private val _state = MutableStateFlow(ThotvidListUiState())
     val state: StateFlow<ThotvidListUiState> = _state.asStateFlow()

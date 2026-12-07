@@ -20,6 +20,8 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 data class HentaiMamaUpcomingUiState(
     val selectedMonth: UpcomingMonthOption? = null,
@@ -31,7 +33,8 @@ data class HentaiMamaUpcomingUiState(
     val error: Throwable? = null,
 )
 
-class HentaiMamaUpcomingViewModel(application: Application) : AndroidViewModel(application) {
+@HiltViewModel
+class HentaiMamaUpcomingViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
 
     companion object {
         private const val TAG = "HentaiMamaUpcomingVM"

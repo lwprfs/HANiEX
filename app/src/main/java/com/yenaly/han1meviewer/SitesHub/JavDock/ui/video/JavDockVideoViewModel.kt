@@ -17,6 +17,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 typealias JavDockPlayerState = SitePlayerState
 
@@ -33,7 +35,8 @@ sealed interface JavDockStreamState {
     data object Success : JavDockStreamState
 }
 
-class JavDockVideoViewModel : ViewModel() {
+@HiltViewModel
+class JavDockVideoViewModel @Inject constructor() : ViewModel() {
 
     private companion object {
         const val TAG = "JavDockVideoVM"

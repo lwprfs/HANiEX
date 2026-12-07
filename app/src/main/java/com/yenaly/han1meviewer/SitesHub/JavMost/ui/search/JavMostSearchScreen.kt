@@ -39,7 +39,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.JavMost.common.JavMostConstants
 import com.yenaly.han1meviewer.SitesHub.JavMost.ui.home.JavMostListViewModel
 import com.yenaly.han1meviewer.SitesHub.JavMost.ui.home.JavMostSource
@@ -55,7 +55,7 @@ fun JavMostSearchScreen(
     onBack: () -> Unit,
     onNavigateToVideo: (String) -> Unit,
     onOpenOtherSite: (PendingVideoOpen) -> Unit = {},
-    viewModel: JavMostListViewModel = viewModel(),
+    viewModel: JavMostListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }

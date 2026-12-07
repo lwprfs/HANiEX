@@ -16,8 +16,11 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class DownloadViewModel(application: Application) : BaseViewModel(application) {
+@HiltViewModel
+class DownloadViewModel @Inject constructor(application: Application) : BaseViewModel(application) {
 
     private val _downloaded = MutableStateFlow(mutableListOf<VideoWithCategories>())
     val downloaded = _downloaded.asStateFlow()

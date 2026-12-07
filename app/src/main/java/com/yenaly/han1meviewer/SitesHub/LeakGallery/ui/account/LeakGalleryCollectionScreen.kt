@@ -10,7 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.common.LeakGallerySession
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.data.model.LeakGalleryTerm
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.data.remote.LeakGalleryAuth
@@ -29,7 +29,7 @@ fun LeakGalleryCollectionScreen(
     onLogin: () -> Unit,
     onNavigateToPost: (String) -> Unit,
     onNavigateToTerm: (LeakGalleryTerm) -> Unit,
-    viewModel: LeakGalleryListViewModel = viewModel(),
+    viewModel: LeakGalleryListViewModel = hiltViewModel(),
 ) {
     val epoch by LeakGallerySession.epoch.collectAsStateWithLifecycle()
     val loggedIn = remember(epoch) { LeakGalleryAuth.isLoggedIn }

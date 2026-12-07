@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 sealed interface BlinkgirlSource {
     data class Category(val path: String) : BlinkgirlSource
@@ -37,7 +39,8 @@ data class BlinkgirlListUiState(
     val hasNext: Boolean get() = nextUrl != null
 }
 
-class BlinkgirlListViewModel : ViewModel() {
+@HiltViewModel
+class BlinkgirlListViewModel @Inject constructor() : ViewModel() {
 
     private val _state = MutableStateFlow(BlinkgirlListUiState())
     val state: StateFlow<BlinkgirlListUiState> = _state.asStateFlow()

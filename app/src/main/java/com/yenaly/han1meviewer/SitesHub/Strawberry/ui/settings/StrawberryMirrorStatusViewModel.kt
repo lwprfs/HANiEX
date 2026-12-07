@@ -13,8 +13,11 @@ import com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryMirrorS
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryNetwork
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class StrawberryMirrorStatusViewModel : ViewModel() {
+@HiltViewModel
+class StrawberryMirrorStatusViewModel @Inject constructor() : ViewModel() {
 
     val statuses = mutableStateMapOf<String, StrawberryMirrorStatus>()
 

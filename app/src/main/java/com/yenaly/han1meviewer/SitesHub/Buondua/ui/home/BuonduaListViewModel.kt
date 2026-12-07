@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 sealed interface BuonduaSource {
     data class Category(val path: String) : BuonduaSource
@@ -37,7 +39,8 @@ data class BuonduaListUiState(
     val hasNext: Boolean get() = nextUrl != null
 }
 
-class BuonduaListViewModel : ViewModel() {
+@HiltViewModel
+class BuonduaListViewModel @Inject constructor() : ViewModel() {
 
     private val _state = MutableStateFlow(BuonduaListUiState())
     val state: StateFlow<BuonduaListUiState> = _state.asStateFlow()

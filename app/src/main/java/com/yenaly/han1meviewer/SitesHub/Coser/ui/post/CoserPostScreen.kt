@@ -88,7 +88,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.media3.common.MediaItem
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
@@ -165,7 +165,7 @@ fun CoserPostScreen(
     onNavigateToTerm: (CoserTerm) -> Unit,
     onOpenPhotos: () -> Unit = {},
     resumePosition: Long = 0L,
-    viewModel: CoserPostViewModel = viewModel(),
+    viewModel: CoserPostViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val activity = remember(context) { context.findHostActivity() }

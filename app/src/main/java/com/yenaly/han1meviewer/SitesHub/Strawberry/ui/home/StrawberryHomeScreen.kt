@@ -60,7 +60,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.model.StrawberryUserProfile
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.model.StrawberryVideoCard
@@ -94,7 +94,7 @@ fun StrawberryHomeScreen(
     onOpenCategory: (String, String) -> Unit = { _, _ -> },
     onOpenListing: (String) -> Unit = {},
     onLoadFailure: (String) -> Unit = {},
-    viewModel: StrawberryHomeViewModel = viewModel(),
+    viewModel: StrawberryHomeViewModel = hiltViewModel(),
 ) {
     val homeState by viewModel.homeState.collectAsStateWithLifecycle()
     val cards by viewModel.cards.collectAsStateWithLifecycle()

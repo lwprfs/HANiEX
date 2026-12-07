@@ -40,7 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.model.FapFolderMedia
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.model.FapFolderPost
 import com.yenaly.han1meviewer.SitesHub.FapFolder.ui.components.FapFolderImageLightboxDialog
@@ -59,7 +59,7 @@ fun FapFolderHashtagScreen(
     onOpenHashtag: (String) -> Unit = {},
     onOpenGroup: (String) -> Unit = {},
     onOpenProfile: (String) -> Unit = {},
-    viewModel: FapFolderHashtagViewModel = viewModel(),
+    viewModel: FapFolderHashtagViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()

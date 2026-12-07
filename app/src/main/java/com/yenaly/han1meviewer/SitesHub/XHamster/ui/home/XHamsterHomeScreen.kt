@@ -20,7 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.ui.component.SitePullToRefresh
 import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.R
@@ -40,7 +40,7 @@ fun XHamsterHomeScreen(
     onNavigateToCategories: () -> Unit,
     discover: XHamsterDiscoverActions,
     modifier: Modifier = Modifier,
-    viewModel: XHamsterListViewModel = viewModel(),
+    viewModel: XHamsterListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var selectedKey by rememberSaveable { mutableStateOf(XHamsterConstants.TABS.first().key) }

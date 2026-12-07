@@ -17,6 +17,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 sealed interface CoserSource {
 
@@ -41,7 +43,8 @@ data class CoserListUiState(
     val error: String? = null,
 )
 
-class CoserListViewModel : ViewModel() {
+@HiltViewModel
+class CoserListViewModel @Inject constructor() : ViewModel() {
 
     private val _state = MutableStateFlow(CoserListUiState())
     val state: StateFlow<CoserListUiState> = _state.asStateFlow()

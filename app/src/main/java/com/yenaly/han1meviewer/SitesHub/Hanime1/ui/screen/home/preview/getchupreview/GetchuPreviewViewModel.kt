@@ -15,8 +15,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class GetchuPreviewViewModel : ViewModel() {
+@HiltViewModel
+class GetchuPreviewViewModel @Inject constructor() : ViewModel() {
 
     private val previewCache = linkedMapOf<String, PageState<GetchuPreview>>()
     private val detailCache = linkedMapOf<String, PageState<GetchuPreviewDetail>>()

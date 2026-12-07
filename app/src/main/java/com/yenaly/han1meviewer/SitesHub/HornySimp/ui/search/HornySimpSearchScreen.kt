@@ -50,7 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SitesHub.HornySimp.common.HornySimpConstants
@@ -68,8 +68,8 @@ fun HornySimpSearchScreen(
     onBack: () -> Unit,
     onNavigateToVideo: (String) -> Unit,
     onNavigateToList: (title: String, path: String) -> Unit,
-    viewModel: HornySimpListViewModel = viewModel(),
-    searchViewModel: HornySimpSearchViewModel = viewModel(),
+    viewModel: HornySimpListViewModel = hiltViewModel(),
+    searchViewModel: HornySimpSearchViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val typing by searchViewModel.typing.collectAsStateWithLifecycle()

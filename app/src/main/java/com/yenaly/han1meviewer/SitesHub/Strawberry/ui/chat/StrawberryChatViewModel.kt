@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 data class StrawberryChatUiState(
     val messages: List<StrawberryChatMessage> = emptyList(),
@@ -25,7 +27,8 @@ data class StrawberryChatUiState(
     val lastUpdatedAt: Long = 0L,
 )
 
-class StrawberryChatViewModel(application: Application) : AndroidViewModel(application) {
+@HiltViewModel
+class StrawberryChatViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
 
     companion object {
         private const val TAG = "StrawberryChatViewModel"

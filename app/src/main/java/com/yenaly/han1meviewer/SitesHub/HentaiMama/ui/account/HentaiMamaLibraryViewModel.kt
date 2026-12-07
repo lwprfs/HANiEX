@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 data class HentaiMamaListState<T>(
     val items: List<T> = emptyList(),
@@ -40,7 +42,8 @@ const val SORT_RECENT = "recent"
 const val SORT_AZ = "az"
 const val SORT_VIEWS = "views"
 
-class HentaiMamaLibraryViewModel : ViewModel() {
+@HiltViewModel
+class HentaiMamaLibraryViewModel @Inject constructor() : ViewModel() {
 
     private val _state = MutableStateFlow(HentaiMamaLibraryUiState())
     val state: StateFlow<HentaiMamaLibraryUiState> = _state.asStateFlow()

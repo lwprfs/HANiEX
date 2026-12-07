@@ -21,7 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.edit
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.logic.entity.HKeyframeEntity
@@ -58,7 +58,7 @@ fun HKeyframesRouteScreen(
     showImportDialog: Boolean,
     onImportDialogDismiss: () -> Unit,
 ) {
-    val viewModel: SettingsViewModel = viewModel()
+    val viewModel: SettingsViewModel = hiltViewModel()
     val items by viewModel.loadAllHKeyframes()
         .collectAsStateWithLifecycle(initialValue = emptyList())
     var sharedHKeyframeEntity by remember { mutableStateOf<HKeyframeEntity?>(null) }
@@ -171,7 +171,7 @@ private fun ImportSharedHKeyframeDialog(
 fun SharedHKeyframesRouteScreen(
     onOpenVideo: (String) -> Unit,
 ) {
-    val viewModel: SettingsViewModel = viewModel()
+    val viewModel: SettingsViewModel = hiltViewModel()
     val items by viewModel.loadAllSharedHKeyframes()
         .collectAsStateWithLifecycle(initialValue = emptyList())
 

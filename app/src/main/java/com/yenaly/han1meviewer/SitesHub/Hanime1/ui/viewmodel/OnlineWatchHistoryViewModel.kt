@@ -17,8 +17,11 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class OnlineWatchHistoryViewModel(application: Application) : BaseViewModel(application) {
+@HiltViewModel
+class OnlineWatchHistoryViewModel @Inject constructor(application: Application) : BaseViewModel(application) {
 
     private val _state = MutableStateFlow<PageLoadingState<MyListItems<HanimeInfo>>>(PageLoadingState.Loading)
     val state = _state.asStateFlow()

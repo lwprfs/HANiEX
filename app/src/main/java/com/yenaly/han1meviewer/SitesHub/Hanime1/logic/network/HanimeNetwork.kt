@@ -11,9 +11,16 @@ import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.network.service.HanimeMyLi
 import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.network.service.HanimeSubscriptionService
 import android.util.Log
 import com.yenaly.han1meviewer.util.HAnalytics
+import com.yenaly.han1meviewer.di.NetworkEntryPoint
 import com.yenaly.han1meviewer.logic.network.ServiceCreator
+import com.yenaly.han1meviewer.util.applicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
-object HanimeNetwork {
+@Singleton
+class HanimeNetwork @Inject constructor(
+    private val serviceCreator: ServiceCreator,
+) {
     var hanimeService = _hanimeService
         private set
     var githubService = _githubService
@@ -28,26 +35,26 @@ object HanimeNetwork {
         private set
 
     private val _hanimeService
-        get() = ServiceCreator.create<HanimeBaseService>(Preferences.baseUrl)
+        get() = serviceCreator.create<HanimeBaseService>(Preferences.baseUrl)
 
     private val _githubService
-        get() = ServiceCreator.createGitHubApi<HGitHubService>()
+        get() = serviceCreator.createGitHubApi<HGitHubService>()
 
     private val _getchuService
-        get() = ServiceCreator.createGetchu<GetchuService>(GETCHU_BASE_URL)
+        get() = serviceCreator.createGetchu<GetchuService>(GETCHU_BASE_URL)
 
     private val _commentService
-        get() = ServiceCreator.create<HanimeCommentService>(Preferences.baseUrl)
+        get() = serviceCreator.create<HanimeCommentService>(Preferences.baseUrl)
 
     private val _myListService
-        get() = ServiceCreator.create<HanimeMyListService>(Preferences.baseUrl)
+        get() = serviceCreator.create<HanimeMyListService>(Preferences.baseUrl)
 
     private val _subscriptionService
-        get() = ServiceCreator.create<HanimeSubscriptionService>(Preferences.baseUrl)
+        get() = serviceCreator.create<HanimeSubscriptionService>(Preferences.baseUrl)
 
     fun rebuildNetwork() {
         Log.d("HanimeNetwork", "Rebuilding network with baseUrl: ${Preferences.baseUrl}")
-        ServiceCreator.rebuildOkHttpClient()
+        serviceCreator.rebuildOkHttpClient()
 
         hanimeService = _hanimeService
         getchuService = _getchuService
@@ -57,5 +64,27 @@ object HanimeNetwork {
         Log.d("HanimeNetwork", "Network rebuilt successfully")
 
         HAnalytics.updateNetworkContextKeys()
+    }
+
+    /**
+     * Legacy static access for code that cannot be constructor-injected yet. All state lives in the
+     * Hilt singleton; remove once callers inject [HanimeNetwork] directly.
+     */
+    companion object {
+        fun get(): HanimeNetwork = NetworkEntryPoint.get(applicationContext).hanimeNetwork()
+
+        val hanimeService get() = get().hanimeService
+
+        val githubService get() = get().githubService
+
+        val getchuService get() = get().getchuService
+
+        val commentService get() = get().commentService
+
+        val myListService get() = get().myListService
+
+        val subscriptionService get() = get().subscriptionService
+
+        fun rebuildNetwork() = get().rebuildNetwork()
     }
 }

@@ -3,13 +3,13 @@ package com.yenaly.han1meviewer.logic.dao
 import android.database.sqlite.SQLiteDatabase
 import androidx.core.content.contentValuesOf
 import androidx.room.Database
-import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.yenaly.han1meviewer.logic.entity.HanimeAdvancedSearchHistoryEntity
 import com.yenaly.han1meviewer.logic.entity.SearchHistoryEntity
 import com.yenaly.han1meviewer.logic.entity.WatchHistoryEntity
+import com.yenaly.han1meviewer.di.DatabaseEntryPoint
 import com.yenaly.han1meviewer.util.applicationContext
 
 @Database(
@@ -27,18 +27,8 @@ abstract class HistoryDatabase : RoomDatabase() {
     abstract val hanimeAdvancedSearchHistory: HanimeAdvancedSearchHistoryDao
 
     companion object {
-        val instance by lazy {
-            Room.databaseBuilder(
-                applicationContext,
-                HistoryDatabase::class.java,
-                "history.db"
-            ).addMigrations(
-                Migration1To2,
-                Migration2To3,
-                Migration3To4,
-                Migration4To5
-            ).build()
-        }
+        val instance: HistoryDatabase
+            get() = DatabaseEntryPoint.get(applicationContext).historyDatabase()
     }
 
     object Migration1To2 : Migration(1, 2) {

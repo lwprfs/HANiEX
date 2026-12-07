@@ -22,7 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SitesHub.XXXTube.common.XXXTubeConstants
 import com.yenaly.han1meviewer.SitesHub.XXXTube.common.XXXTubeSettings
@@ -39,7 +39,7 @@ fun XXXTubeHomeScreen(
     onNavigateToHistory: () -> Unit,
     onNavigateToEntities: (XXXTubeConstants.EntityKind) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: XXXTubeListViewModel = viewModel(),
+    viewModel: XXXTubeListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val sections = remember { XXXTubeSettings.visibleSections() }

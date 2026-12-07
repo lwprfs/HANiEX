@@ -58,14 +58,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaNetworkRepo
 import com.yenaly.han1meviewer.ui.component.PawSwitch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HentaiMamaHomeSettingsScreen(
-    viewModel: HentaiMamaViewModel = viewModel(),
+    viewModel: HentaiMamaViewModel = hiltViewModel(),
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current

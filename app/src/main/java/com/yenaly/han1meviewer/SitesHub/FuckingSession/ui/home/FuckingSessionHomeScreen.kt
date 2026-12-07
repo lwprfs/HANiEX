@@ -19,7 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.common.FuckingSessionConstants
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.common.FuckingSessionSettings
 import com.yenaly.han1meviewer.R
@@ -35,7 +35,7 @@ fun FuckingSessionHomeScreen(
     onNavigateToSearch: (String?) -> Unit,
     onNavigateToHistory: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: FuckingSessionListViewModel = viewModel(),
+    viewModel: FuckingSessionListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val sections = remember { FuckingSessionSettings.visibleSections() }

@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 sealed interface WumaobiSource {
 
@@ -27,7 +29,8 @@ data class WumaobiListUiState(
     val error: String? = null,
 )
 
-class WumaobiListViewModel : ViewModel() {
+@HiltViewModel
+class WumaobiListViewModel @Inject constructor() : ViewModel() {
 
     private val _state = MutableStateFlow(WumaobiListUiState())
     val state: StateFlow<WumaobiListUiState> = _state.asStateFlow()

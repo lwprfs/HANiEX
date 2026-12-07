@@ -65,7 +65,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.ui.component.content.LoginGate
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.local.FapFolderHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.remote.FapFolderCredentialStore
@@ -192,7 +192,7 @@ fun FapFolderNavHost(
         is FapFolderGateState.Passed -> Unit
     }
 
-    val homeViewModel: FapFolderHomeViewModel = viewModel()
+    val homeViewModel: FapFolderHomeViewModel = hiltViewModel()
 
     val entryProvider = entryProvider<NavKey> {
         screen<FapFolderHomeRoute> {

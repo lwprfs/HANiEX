@@ -13,7 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SitesHub.XXXTube.common.XXXTubeConstants
 import com.yenaly.han1meviewer.SitesHub.XXXTube.data.model.XXXTubeEntity
@@ -27,7 +27,7 @@ fun XXXTubeEntityScreen(
     kind: XXXTubeConstants.EntityKind,
     onBack: () -> Unit,
     onOpen: (XXXTubeEntity) -> Unit,
-    viewModel: XXXTubeEntityViewModel = viewModel(),
+    viewModel: XXXTubeEntityViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(kind) { viewModel.setSource(XXXTubeEntitySource(kind)) }

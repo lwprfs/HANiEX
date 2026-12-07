@@ -2,8 +2,8 @@ package com.yenaly.han1meviewer.SitesHub.XHamster.data.local
 
 import android.content.Context
 import androidx.room.Database
-import androidx.room.Room
 import androidx.room.RoomDatabase
+import com.yenaly.han1meviewer.di.DatabaseEntryPoint
 
 @Database(
     entities = [XHamsterHistoryEntity::class],
@@ -14,20 +14,8 @@ abstract class XHamsterDatabase : RoomDatabase() {
     abstract fun xHamsterHistoryDao(): XHamsterHistoryDao
 
     companion object {
-        @Volatile
-        private var INSTANCE: XHamsterDatabase? = null
 
-        fun getInstance(context: Context): XHamsterDatabase {
-            return INSTANCE ?: synchronized(this) {
-                INSTANCE ?: Room.databaseBuilder(
-                    context.applicationContext,
-                    XHamsterDatabase::class.java,
-                    "xhamster_history.db",
-                )
-                    .fallbackToDestructiveMigration(dropAllTables = true)
-                    .build()
-                    .also { INSTANCE = it }
-            }
-        }
+        fun getInstance(context: Context): XHamsterDatabase =
+            DatabaseEntryPoint.get(context).xHamsterDatabase()
     }
 }

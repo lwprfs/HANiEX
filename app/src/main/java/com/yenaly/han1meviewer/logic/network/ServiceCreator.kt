@@ -11,7 +11,12 @@ import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.network.interceptor.Getchu
 import com.yenaly.han1meviewer.logic.network.interceptor.SpeedLimitInterceptor
 import com.yenaly.han1meviewer.logic.network.interceptor.UrlLoggingInterceptor
 import com.yenaly.han1meviewer.logic.network.interceptor.UserAgentInterceptor
+import android.content.Context
+import com.yenaly.han1meviewer.di.NetworkEntryPoint
 import com.yenaly.han1meviewer.util.applicationContext
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import com.yenaly.han1meviewer.util.unsafeLazy
 import okhttp3.Cache
 import okhttp3.CookieJar
@@ -24,10 +29,13 @@ import java.io.File
 import java.util.concurrent.TimeUnit
 import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.network.HCookieJar
 
-object ServiceCreator {
+@Singleton
+class ServiceCreator @Inject constructor(
+    @ApplicationContext private val context: Context,
+) {
 
     private val cache = Cache(
-        directory = File(applicationContext.cacheDir, "http_cache"),
+        directory = File(context.cacheDir, "http_cache"),
         maxSize = 10 * 1024 * 1024
     )
 
@@ -103,7 +111,7 @@ object ServiceCreator {
             .connectTimeout(15, TimeUnit.SECONDS)
             .addInterceptor(UserAgentInterceptor)
             .addInterceptor(UrlLoggingInterceptor())
-            .addInterceptor(CloudflareInterceptor(applicationContext))
+            .addInterceptor(CloudflareInterceptor(context))
             .cache(cache)
             .cookieJar(HCookieJar())
             .proxySelector(HProxySelector())
@@ -130,5 +138,30 @@ object ServiceCreator {
                 return@addInterceptor chain.proceed(builder.build())
             }
             .build()
+    }
+
+    /**
+     * Legacy static access for code that cannot be constructor-injected yet (`object` repositories,
+     * composables). All state lives in the Hilt singleton; remove once callers inject
+     * [ServiceCreator] directly.
+     */
+    companion object {
+        fun get(): ServiceCreator = NetworkEntryPoint.get(applicationContext).serviceCreator()
+
+        inline fun <reified T> create(baseUrl: String): T = get().create<T>(baseUrl)
+
+        inline fun <reified T> createGitHubApi(): T = get().createGitHubApi<T>()
+
+        inline fun <reified T> createGetchu(baseUrl: String): T = get().createGetchu<T>(baseUrl)
+
+        val hClient: OkHttpClient get() = get().hClient
+
+        val githubClient: OkHttpClient get() = get().githubClient
+
+        val downloadClient: OkHttpClient get() = get().downloadClient
+
+        val getchuClient: OkHttpClient get() = get().getchuClient
+
+        fun rebuildOkHttpClient() = get().rebuildOkHttpClient()
     }
 }

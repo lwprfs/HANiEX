@@ -19,6 +19,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 sealed interface RouVideoSource {
 
@@ -59,7 +61,8 @@ data class RouVideoListUiState(
     val tagOptions: List<RouVideoTagCount> = emptyList(),
 )
 
-class RouVideoListViewModel : ViewModel() {
+@HiltViewModel
+class RouVideoListViewModel @Inject constructor() : ViewModel() {
 
     private val _state = MutableStateFlow(RouVideoListUiState())
     val state: StateFlow<RouVideoListUiState> = _state.asStateFlow()

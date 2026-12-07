@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.yenaly.han1meviewer.SitesHub.Coser.common.CoserImageLoader
 import com.yenaly.han1meviewer.SitesHub.Coser.common.CoserSettings
 import com.yenaly.han1meviewer.SitesHub.Coser.data.remote.CoserRepo
@@ -61,8 +61,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class CoserPhotosViewModel : ViewModel() {
+@HiltViewModel
+class CoserPhotosViewModel @Inject constructor() : ViewModel() {
     private val _state = MutableStateFlow<CoserDetailState>(CoserDetailState.Loading)
     val state: StateFlow<CoserDetailState> = _state.asStateFlow()
 
@@ -87,7 +90,7 @@ class CoserPhotosViewModel : ViewModel() {
 fun CoserPhotosScreen(
     slug: String,
     onBack: () -> Unit,
-    viewModel: CoserPhotosViewModel = viewModel(),
+    viewModel: CoserPhotosViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()

@@ -20,8 +20,11 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class CreatorCenterViewModel(application: Application) : BaseViewModel(application) {
+@HiltViewModel
+class CreatorCenterViewModel @Inject constructor(application: Application) : BaseViewModel(application) {
 
     private val _selectedTab = MutableStateFlow(CreatorTab.Uploaded)
 
