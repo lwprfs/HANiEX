@@ -161,11 +161,6 @@ class SiteCheckIn @Inject constructor(
 
         private fun prefixOf(site: SiteType): String? = when (site) {
             SiteType.HANIME, SiteType.JAVCHU -> null
-            SiteType.MISSAV -> "missav"
-            SiteType.HENTAIMAMA -> "hentaimama"
-            SiteType.ONAIR -> "onair"
-            SiteType.STRAWBERRY -> "strawberry"
-            SiteType.FAPFOLDER -> "fapfolder"
             else -> com.yenaly.han1meviewer.sites.SiteRegistry.checkInKey(site)
         }
 
@@ -178,11 +173,6 @@ class SiteCheckIn @Inject constructor(
             val prefix = dishCode.substringBefore(":", "")
             if (prefix.isEmpty() || prefix == dishCode) return null
             return when (prefix) {
-                "missav" -> SiteType.MISSAV
-                "hentaimama" -> SiteType.HENTAIMAMA
-                "onair" -> SiteType.ONAIR
-                "strawberry" -> SiteType.STRAWBERRY
-                "fapfolder" -> SiteType.FAPFOLDER
                 else -> com.yenaly.han1meviewer.sites.SiteRegistry.siteForCheckInKey(prefix)
             }
         }

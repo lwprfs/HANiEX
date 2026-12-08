@@ -31,19 +31,19 @@ enum class SiteCategory(
 ) {
     ANIME_HENTAI(
         R.string.site_category_anime, R.drawable.badge_site_category_anime,
-        listOf(SiteType.HANIME, SiteType.HENTAIMAMA),
+        listOf(SiteType.HANIME),
     ),
     JAV(
         R.string.site_category_jav, R.drawable.badge_site_category_jav,
-        listOf(SiteType.JAVCHU, SiteType.MISSAV),
+        listOf(SiteType.JAVCHU),
     ),
     ONION(
         R.string.site_category_onion, R.drawable.badge_site_category_onion,
-        listOf(SiteType.ONAIR, SiteType.STRAWBERRY),
+        emptyList(),
     ),
     CREATOR(
         R.string.site_category_creator, R.drawable.badge_site_category_creator,
-        listOf(SiteType.FAPFOLDER),
+        emptyList(),
     ),
     GALLERY_COSPLAY(
         R.string.site_category_gallery, R.drawable.badge_site_category_gallery,

@@ -41,16 +41,11 @@ import com.yenaly.han1meviewer.ui.navigation.site.SiteProfileRoute
 import com.yenaly.han1meviewer.ui.navigation.site.SiteSubscriptionRoute
 import com.yenaly.han1meviewer.ui.screen.main.siteLoginStatus
 
-fun SiteType.supportsSubscriptions(): Boolean = when (this) {
-    SiteType.MISSAV, SiteType.FAPFOLDER, 
-    SiteType.HENTAIMAMA -> true
-    else -> com.yenaly.han1meviewer.sites.SiteRegistry.getOrNull(this)?.supportsSubscriptions == true
-}
+fun SiteType.supportsSubscriptions(): Boolean =
+    com.yenaly.han1meviewer.sites.SiteRegistry.getOrNull(this)?.supportsSubscriptions == true
 
-fun SiteType.usesPagesTab(): Boolean = when (this) {
-    SiteType.HENTAIMAMA -> true
-    else -> com.yenaly.han1meviewer.sites.SiteRegistry.getOrNull(this)?.usesPagesTab == true
-}
+fun SiteType.usesPagesTab(): Boolean =
+    com.yenaly.han1meviewer.sites.SiteRegistry.getOrNull(this)?.usesPagesTab == true
 
 @Composable
 fun SiteType.subscriptionTabTitle(): String =

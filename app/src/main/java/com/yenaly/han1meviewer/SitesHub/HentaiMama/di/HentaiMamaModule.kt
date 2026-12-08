@@ -11,6 +11,10 @@ import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.local.HentaiMamaDatabase
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.local.HentaiMamaHistoryDao
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.local.HentaiMamaSeriesDao
 import javax.inject.Singleton
+import com.yenaly.han1meviewer.SitesHub.HentaiMama.common.HentaiMamaDescriptor
+import com.yenaly.han1meviewer.sites.SiteDescriptor
+import dagger.multibindings.IntoSet
+import com.yenaly.han1meviewer.SitesHub.HentaiMama.common.HentaiMamaImageLoader
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -33,4 +37,9 @@ object HentaiMamaModule {
 
     @Provides
     fun provideHentaiMamaSeriesDao(db: HentaiMamaDatabase): HentaiMamaSeriesDao = db.seriesDao()
+
+    @Provides
+    @IntoSet
+    @Singleton
+    fun provideHentaiMamaDescriptor(imageLoader: dagger.Lazy<HentaiMamaImageLoader>): SiteDescriptor = HentaiMamaDescriptor.create(imageLoader)
 }

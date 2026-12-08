@@ -50,7 +50,15 @@ object SiteRegistry {
 
     fun checkInKey(site: SiteType): String? = (getOrNull(site)?.checkInKey ?: site.name.lowercase())
 
-    fun siteForCheckInKey(key: String): SiteType? = all().firstOrNull { it.checkInKey == key }?.siteType
+    /**
+     * Falls back to `SiteType.name.lowercase()` (the default check-in key) when the registry is not
+     * available yet, so codes like `onair:abc` still resolve in unit tests and during start-up.
+     */
+    fun siteForCheckInKey(key: String): SiteType? =
+        all().firstOrNull { it.checkInKey == key }?.siteType
+            ?: SiteType.entries.firstOrNull {
+                it != SiteType.HANIME && it != SiteType.JAVCHU && it.name.lowercase() == key
+            }
 
     fun logoRes(site: SiteType): Int? = getOrNull(site)?.logoRes
 
@@ -104,6 +112,18 @@ object SiteRegistry {
 
     fun videoRoute(site: SiteType, videoCode: String, resumePosition: Long): NavKey? =
         behaviorOf(site)?.videoRoute?.invoke(videoCode, resumePosition)
+
+    /** Like the overload above, for sites whose route needs a [path] or [autoPlay]. */
+    fun videoRoute(
+        site: SiteType,
+        videoCode: String,
+        path: String?,
+        resumePosition: Long,
+        autoPlay: Boolean,
+    ): NavKey? = behaviorOf(site)?.let { b ->
+        b.videoRouteFull?.invoke(videoCode, path, resumePosition, autoPlay)
+            ?: b.videoRoute?.invoke(videoCode, resumePosition)
+    }
 
     fun searchRoute(site: SiteType, query: String?): NavKey? =
         behaviorOf(site)?.searchRoute?.invoke(query)

@@ -21,12 +21,7 @@ object SiteLayoutSettings {
         get() = builtInGridColumnSites +
             com.yenaly.han1meviewer.sites.SiteRegistry.sitesWhere { it.gridColumnsSetting }
 
-    private val builtInGridColumnSites: Set<SiteType> = setOf(
-        SiteType.MISSAV,
-        SiteType.ONAIR,
-        SiteType.STRAWBERRY,
-        SiteType.FAPFOLDER,
-    )
+    private val builtInGridColumnSites: Set<SiteType> = emptySet()
 
     fun gridColumnsKey(site: SiteType): String = "site_${site.name.lowercase()}_grid_columns"
 
@@ -84,11 +79,7 @@ object SiteCardSettings {
         get() = builtInSites +
             com.yenaly.han1meviewer.sites.SiteRegistry.sitesWhere { it.cardDetailSetting }
 
-    private val builtInSites: Set<SiteType> = setOf(
-        SiteType.HENTAIMAMA,
-        SiteType.ONAIR,
-        SiteType.STRAWBERRY,
-    )
+    private val builtInSites: Set<SiteType> = emptySet()
 
     private var version by mutableIntStateOf(0)
     private var listening = false
@@ -268,9 +259,7 @@ object SiteImageSettings {
         get() = builtInSites +
             com.yenaly.han1meviewer.sites.SiteRegistry.sitesWhere { it.imageSetting }
 
-    private val builtInSites: Set<SiteType> = setOf(
-        SiteType.MISSAV, SiteType.HENTAIMAMA, SiteType.ONAIR, SiteType.STRAWBERRY, SiteType.FAPFOLDER, 
-    )
+    private val builtInSites: Set<SiteType> = emptySet()
 
     private var version by mutableIntStateOf(0)
     private var listening = false
@@ -346,7 +335,7 @@ object SiteImageCardSettings {
 
     val sites: Set<SiteType>
         get() =
-            com.yenaly.han1meviewer.sites.SiteRegistry.sitesWhere { it.imageCardSetting }
+            com.yenaly.han1meviewer.sites.SiteRegistry.sitesWhere { it.imageCardSetting }.toSet()
 
     private var version by mutableIntStateOf(0)
     private var listening = false
@@ -411,7 +400,7 @@ object SiteShortsCardSettings {
 
     val sites: Set<SiteType>
         get() =
-            com.yenaly.han1meviewer.sites.SiteRegistry.sitesWhere { it.shortsCardSetting }
+            com.yenaly.han1meviewer.sites.SiteRegistry.sitesWhere { it.shortsCardSetting }.toSet()
     val COLUMN_CHOICES = listOf(2, 3, 4)
     const val DEFAULT_COLUMNS = 3
 

@@ -10,6 +10,9 @@ import dagger.hilt.components.SingletonComponent
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.local.StrawberryDatabase
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.local.StrawberryHistoryDao
 import javax.inject.Singleton
+import com.yenaly.han1meviewer.SitesHub.Strawberry.common.StrawberryDescriptor
+import com.yenaly.han1meviewer.sites.SiteDescriptor
+import dagger.multibindings.IntoSet
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -28,4 +31,9 @@ object StrawberryModule {
 
     @Provides
     fun provideStrawberryHistoryDao(db: StrawberryDatabase): StrawberryHistoryDao = db.strawberryHistoryDao()
+
+    @Provides
+    @IntoSet
+    @Singleton
+    fun provideStrawberryDescriptor(): SiteDescriptor = StrawberryDescriptor.create()
 }

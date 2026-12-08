@@ -28,6 +28,11 @@ data class SiteBehavior(
     // ---- Navigation -------------------------------------------------------------------------
     val homeRoute: NavKey? = null,
     val videoRoute: ((videoCode: String, resumePosition: Long) -> NavKey)? = null,
+    /**
+     * Video route for sites whose page needs a path or an auto-play flag (MissAV, HentaiMama,
+     * FapFolder). When set it wins over [videoRoute]; [path] is `null` when the caller has none.
+     */
+    val videoRouteFull: ((videoCode: String, path: String?, resumePosition: Long, autoPlay: Boolean) -> NavKey)? = null,
     val searchRoute: ((query: String?) -> NavKey)? = null,
     val navHost: (@Composable (SiteNavHostParams) -> Unit)? = null,
     val drawerSections: ((SiteDrawerScope) -> List<SiteDrawerSection>)? = null,
@@ -66,6 +71,17 @@ class SiteDrawerScope(
 
     fun entry(title: String, icon: Int, route: NavKey): SiteDrawerEntry =
         SiteDrawerEntry(title, icon) { nav -> nav.navigateSafely(route) }
+
+    /** Entry that shows a lock and opens [loginRoute] instead of [route] while [signedIn] is false. */
+    fun gatedEntry(
+        title: String,
+        icon: Int,
+        route: NavKey,
+        signedIn: Boolean,
+        loginRoute: NavKey,
+    ): SiteDrawerEntry = SiteDrawerEntry(title, icon, locked = !signedIn) { nav ->
+        nav.navigateSafely(if (signedIn) route else loginRoute)
+    }
 }
 
 /** A link on the site's own host, already split the way `SiteDeepLink` splits it. */

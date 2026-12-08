@@ -433,26 +433,6 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
                 HanimeNetwork.rebuildNetwork()
             }
 
-            SiteType.MISSAV -> {
-                MissAvNetwork.get().rebuildNetwork()
-            }
-
-            SiteType.HENTAIMAMA -> {
-                HentaiMamaNetwork.get().rebuildNetwork()
-            }
-
-            SiteType.ONAIR -> {
-                OnAirNetwork.get().rebuildNetwork()
-            }
-            SiteType.STRAWBERRY -> {
-                StrawberryNetwork.get().rebuildNetwork()
-            }
-
-            SiteType.FAPFOLDER -> {
-                FapFolderNetwork.get().initialize()
-                FapFolderNetwork.get().rebuildNetwork()
-            }
-
             else -> com.yenaly.han1meviewer.sites.SiteRegistry.rebuildNetwork(siteType)
         }
     }

@@ -96,46 +96,11 @@ private val BuiltInSiteSwitchOptions: List<SiteSwitchOption> = listOf(
         accentColor = Color(0xFFE53935),
     ),
     SiteSwitchOption(
-        name = "MissAV",
-        description = applicationContext.getString(R.string.site_jav_streaming_platform),
-        siteType = SiteType.MISSAV,
-        logoRes = R.drawable.s_switch_missav,
-        accentColor = Color(0xFF1E88E5),
-    ),
-    SiteSwitchOption(
-        name = "HentaiMama",
-        description = applicationContext.getString(R.string.site_hentai_streaming_site),
-        siteType = SiteType.HENTAIMAMA,
-        logoRes = R.drawable.s_switch_hentaimama,
-        accentColor = Color(0xFF8E24AA),
-    ),
-    SiteSwitchOption(
         name = "Javchu",
         description = applicationContext.getString(R.string.site_jav_library_fixed_url),
         siteType = SiteType.JAVCHU,
         logoRes = R.drawable.s_switch_javchu,
         accentColor = Color(0xFFFB8C00),
-    ),
-    SiteSwitchOption(
-        name = "OnAir",
-        description = applicationContext.getString(R.string.site_self_hosted_onion_video_site),
-        siteType = SiteType.ONAIR,
-        logoRes = R.drawable.s_switch_onair,
-        accentColor = Color(0xFF00897B),
-    ),
-    SiteSwitchOption(
-        name = "Strawberry",
-        description = applicationContext.getString(R.string.site_strawberry_description),
-        siteType = SiteType.STRAWBERRY,
-        logoRes = R.drawable.s_switch_strawberry,
-        accentColor = Color(0xFFE91E63),
-    ),
-    SiteSwitchOption(
-        name = "FapFolder",
-        description = applicationContext.getString(R.string.site_community_feed_albums_and_videos),
-        siteType = SiteType.FAPFOLDER,
-        logoRes = R.drawable.s_switch_fapfolder,
-        accentColor = Color(0xFFD81B60),
     ),
 )
 

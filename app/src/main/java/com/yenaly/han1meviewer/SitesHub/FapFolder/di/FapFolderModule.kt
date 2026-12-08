@@ -10,6 +10,9 @@ import dagger.hilt.components.SingletonComponent
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.local.FapFolderDatabase
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.local.FapFolderHistoryDao
 import javax.inject.Singleton
+import com.yenaly.han1meviewer.SitesHub.FapFolder.common.FapFolderDescriptor
+import com.yenaly.han1meviewer.sites.SiteDescriptor
+import dagger.multibindings.IntoSet
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -28,4 +31,9 @@ object FapFolderModule {
 
     @Provides
     fun provideFapFolderHistoryDao(db: FapFolderDatabase): FapFolderHistoryDao = db.fapFolderHistoryDao()
+
+    @Provides
+    @IntoSet
+    @Singleton
+    fun provideFapFolderDescriptor(): SiteDescriptor = FapFolderDescriptor.create()
 }

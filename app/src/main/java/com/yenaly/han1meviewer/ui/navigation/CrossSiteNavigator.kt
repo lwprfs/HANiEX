@@ -70,11 +70,6 @@ class CrossSiteNavigator @Inject constructor(
     fun siteLabel(site: SiteType): String = when (site) {
         SiteType.HANIME -> "Hanime"
         SiteType.JAVCHU -> "Javchu"
-        SiteType.MISSAV -> "MissAV"
-        SiteType.HENTAIMAMA -> "HentaiMama"
-        SiteType.ONAIR -> "OnAir"
-        SiteType.STRAWBERRY -> "Strawberry"
-        SiteType.FAPFOLDER -> "FapFolder"
         else -> com.yenaly.han1meviewer.sites.SiteRegistry.displayName(site)
     }
 

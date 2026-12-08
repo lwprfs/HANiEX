@@ -95,54 +95,6 @@ object SiteNetworks {
             trailingSlash = true,
             cloudflareFronted = true,
         ),
-        SiteNetworkProfile(
-            siteType = SiteType.MISSAV,
-            displayName = "MissAV",
-            catalogKey = "missav",
-            defaultUrls = {
-                listOf("https://missav.ws/", "https://missav.live/", "https://missav.ai/")
-            },
-            trailingSlash = true,
-            cloudflareFronted = true,
-        ),
-        SiteNetworkProfile(
-            siteType = SiteType.HENTAIMAMA,
-            displayName = "HentaiMama",
-            catalogKey = null,
-            defaultUrls = {
-                listOf(
-                    "https://hentaimama.io",
-                    "https://hentaimama.com",
-                    "https://hentaimama.net",
-                )
-            },
-            trailingSlash = false,
-            cloudflareFronted = true,
-        ),
-        SiteNetworkProfile(
-            siteType = SiteType.ONAIR,
-            displayName = "OnAir",
-            catalogKey = null,
-            defaultUrls = { OnAirConstants.ONAIR_URL.toList() },
-            trailingSlash = true,
-            cloudflareFronted = false,
-        ),
-        SiteNetworkProfile(
-            siteType = SiteType.STRAWBERRY,
-            displayName = "Strawberry",
-            catalogKey = null,
-            defaultUrls = { StrawberryConstants.STRAWBERRY_URL.toList() },
-            trailingSlash = true,
-            cloudflareFronted = false,
-        ),
-        SiteNetworkProfile(
-            siteType = SiteType.FAPFOLDER,
-            displayName = "FapFolder",
-            catalogKey = null,
-            defaultUrls = { listOf("https://fapfolder.club/") },
-            trailingSlash = true,
-            cloudflareFronted = true,
-        ),
     )
 
     val hubSites: List<HubSite>

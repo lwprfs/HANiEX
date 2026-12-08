@@ -28,11 +28,6 @@ import com.yenaly.han1meviewer.ui.screen.site.supportsSubscriptions
 
 fun siteHomeKey(site: SiteType): NavKey = when (site) {
     SiteType.HANIME, SiteType.JAVCHU -> HomeRoute
-    SiteType.MISSAV -> MissAvHomeRoute
-    SiteType.HENTAIMAMA -> HentaiMamaHomeRoute
-    SiteType.ONAIR -> OnAirHomeRoute
-    SiteType.STRAWBERRY -> StrawberryHomeRoute
-    SiteType.FAPFOLDER -> FapFolderHomeRoute
     else -> com.yenaly.han1meviewer.sites.SiteRegistry.homeRoute(site) ?: HomeRoute
 }
 
@@ -71,24 +66,11 @@ fun siteVideoKey(
     autoPlay: Boolean = false,
 ): NavKey = when (site) {
     SiteType.HANIME, SiteType.JAVCHU -> VideoRoute(videoCode)
-    SiteType.MISSAV -> MissAvVideoRoute(videoCode, path ?: "/en/$videoCode")
-    SiteType.HENTAIMAMA -> HentaiMamaVideoRoute(
-        videoCode = videoCode,
-        path = path?.takeIf { it.isNotBlank() } ?: "/episodes/$videoCode/",
-        resumePosition = resumePosition,
-    )
-    SiteType.ONAIR -> OnAirVideoRoute(videoId = videoCode)
-    SiteType.STRAWBERRY -> StrawberryVideoRoute(videoId = videoCode)
-    SiteType.FAPFOLDER -> FapFolderPostRoute(slugOrId = path ?: videoCode, autoPlay = autoPlay)
-    else -> com.yenaly.han1meviewer.sites.SiteRegistry.videoRoute(site, videoCode, resumePosition) ?: VideoRoute(videoCode)
+    else -> com.yenaly.han1meviewer.sites.SiteRegistry
+        .videoRoute(site, videoCode, path, resumePosition, autoPlay) ?: VideoRoute(videoCode)
 }
 
 fun siteSearchKey(site: SiteType, query: String?): NavKey = when (site) {
     SiteType.HANIME, SiteType.JAVCHU -> SearchRoute(query)
-    SiteType.MISSAV -> MissAvSearchRoute(query)
-    SiteType.HENTAIMAMA -> HentaiMamaSearchRoute(query)
-    SiteType.ONAIR -> OnAirSearchRoute(query = query)
-    SiteType.STRAWBERRY -> StrawberrySearchRoute(query = query)
-    SiteType.FAPFOLDER -> FapFolderSearchRoute(query = query)
     else -> com.yenaly.han1meviewer.sites.SiteRegistry.searchRoute(site, query) ?: SearchRoute(query)
 }

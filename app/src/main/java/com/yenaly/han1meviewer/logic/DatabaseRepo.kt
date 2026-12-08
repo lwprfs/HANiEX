@@ -359,11 +359,6 @@ class DatabaseRepo @Inject constructor(
 
         fun siteGroupName(site: SiteType): String = when (site) {
             SiteType.HANIME, SiteType.JAVCHU -> "Hanime1"
-            SiteType.MISSAV -> "MissAV"
-            SiteType.HENTAIMAMA -> "HentaiMama"
-            SiteType.ONAIR -> "OnAir"
-            SiteType.STRAWBERRY -> "Strawberry"
-            SiteType.FAPFOLDER -> "FapFolder"
             else -> com.yenaly.han1meviewer.sites.SiteRegistry.downloadGroupName(site)
         }
 

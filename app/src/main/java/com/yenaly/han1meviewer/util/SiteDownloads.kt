@@ -54,11 +54,6 @@ object DownloadLayout {
 
     fun siteFolderName(site: SiteType): String? = when (site) {
         SiteType.HANIME, SiteType.JAVCHU -> null
-        SiteType.MISSAV -> "MissAV"
-        SiteType.HENTAIMAMA -> "HentaiMama"
-        SiteType.ONAIR -> "OnAir"
-        SiteType.STRAWBERRY -> "Strawberry"
-        SiteType.FAPFOLDER -> "FapFolder"
         else -> com.yenaly.han1meviewer.sites.SiteRegistry.downloadFolder(site)
     }
 

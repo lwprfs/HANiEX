@@ -932,11 +932,6 @@ fun <T> SiteChipRow(
 @Composable
 fun SiteLogo(site: com.yenaly.han1meviewer.SiteType, modifier: Modifier = Modifier) {
     val res = when (site) {
-        com.yenaly.han1meviewer.SiteType.MISSAV -> R.drawable.s_switch_missav
-        com.yenaly.han1meviewer.SiteType.HENTAIMAMA -> R.drawable.s_switch_hentaimama
-        com.yenaly.han1meviewer.SiteType.ONAIR -> R.drawable.s_switch_onair
-        com.yenaly.han1meviewer.SiteType.STRAWBERRY -> R.drawable.s_switch_strawberry
-        com.yenaly.han1meviewer.SiteType.FAPFOLDER -> R.drawable.s_switch_fapfolder
         else -> com.yenaly.han1meviewer.sites.SiteRegistry.logoRes(site)
             ?: R.drawable.ic_baseline_h_chan_single_color
     }

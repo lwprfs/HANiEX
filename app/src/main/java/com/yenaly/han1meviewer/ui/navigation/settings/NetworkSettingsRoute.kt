@@ -77,11 +77,6 @@ private fun SiteType.sharesHanimeLogin(): Boolean =
 
 private fun rebuildAllNetworks() {
     ignoreErrors { HanimeNetwork.rebuildNetwork() }
-    ignoreErrors { MissAvNetwork.get().rebuildNetwork() }
-    ignoreErrors { HentaiMamaNetwork.get().rebuildNetwork() }
-    ignoreErrors { OnAirNetwork.get().rebuildNetwork() }
-    ignoreErrors { StrawberryNetwork.get().rebuildNetwork() }
-    ignoreErrors { FapFolderNetwork.get().rebuildNetwork() }
     ignoreErrors { com.yenaly.han1meviewer.sites.SiteRegistry.rebuildAllNetworks() }
 }
 

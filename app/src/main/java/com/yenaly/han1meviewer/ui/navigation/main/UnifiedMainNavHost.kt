@@ -51,47 +51,6 @@ fun UnifiedMainNavHost(
                     onDestinationChanged = onDestinationChanged,
                 )
             }
-            SiteType.MISSAV -> {
-                MissAvNavHost(
-                    activity = activity,
-                    navigator = navigator,
-                    navigationState = navigationState,
-                    onDestinationChanged = onDestinationChanged,
-                )
-            }
-            SiteType.HENTAIMAMA -> {
-                HentaiMamaNavHost(
-                    activity = activity,
-                    navigator = navigator,
-                    navigationState = navigationState,
-                    onDestinationChanged = onDestinationChanged,
-                )
-            }
-            SiteType.ONAIR -> {
-                OnAirNavHost(
-                    activity = activity,
-                    navigator = navigator,
-                    navigationState = navigationState,
-                    onDestinationChanged = onDestinationChanged,
-                )
-            }
-            SiteType.STRAWBERRY -> {
-                StrawberryNavHost(
-                    activity = activity,
-                    navigator = navigator,
-                    navigationState = navigationState,
-                    onDestinationChanged = onDestinationChanged,
-                )
-            }
-
-            SiteType.FAPFOLDER -> {
-                FapFolderNavHost(
-                    activity = activity,
-                    navigator = navigator,
-                    navigationState = navigationState,
-                    onDestinationChanged = onDestinationChanged,
-                )
-            }
             else -> {
                 val registryNavHost = com.yenaly.han1meviewer.sites.SiteRegistry.behaviorOf(siteType)?.navHost
                 if (registryNavHost != null) {

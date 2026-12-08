@@ -16,22 +16,11 @@ object SitePlayerSettings {
         get() = builtInConfigurableSites +
             com.yenaly.han1meviewer.sites.SiteRegistry.sitesWhere { it.playerSettings }
 
-    private val builtInConfigurableSites: List<SiteType> = listOf(
-        SiteType.MISSAV,
-        SiteType.HENTAIMAMA,
-        SiteType.ONAIR,
-        SiteType.STRAWBERRY,
-        SiteType.FAPFOLDER,
-    )
+    private val builtInConfigurableSites: List<SiteType> = emptyList()
 
     fun label(site: SiteType): String = when (site) {
         SiteType.HANIME -> "Hanime1"
         SiteType.JAVCHU -> "Javchu"
-        SiteType.MISSAV -> "MissAV"
-        SiteType.HENTAIMAMA -> "HentaiMama"
-        SiteType.ONAIR -> "OnAir"
-        SiteType.STRAWBERRY -> "Strawberry"
-        SiteType.FAPFOLDER -> "FapFolder"
         else -> com.yenaly.han1meviewer.sites.SiteRegistry.displayName(site)
     }
 

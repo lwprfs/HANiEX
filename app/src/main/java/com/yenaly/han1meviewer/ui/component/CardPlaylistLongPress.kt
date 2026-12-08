@@ -32,10 +32,7 @@ object CardPlaylistPrefs {
         get() = builtInSites +
             com.yenaly.han1meviewer.sites.SiteRegistry.sitesWhere { it.playlistLongPress }
 
-    private val builtInSites: Set<SiteType> = setOf(
-        SiteType.MISSAV,
-        SiteType.HENTAIMAMA,
-    )
+    private val builtInSites: Set<SiteType> = emptySet()
 
     private fun siteKey(site: SiteType) = "${SettingsPreferenceKeys.CARD_LONG_PRESS_PLAYLIST}_${site.name}"
 
