@@ -78,7 +78,7 @@ private fun MainActivityScaffoldInner(
             icon = d.icon,
             title = stringResource(d.titleRes),
             selected = selectedDestination == d,
-            onClick = { onDestinationSelected(d) },
+            onClick = { val _ = onDestinationSelected(d) },
         )
     }
     val adaptiveInfo = currentWindowAdaptiveInfoV2()

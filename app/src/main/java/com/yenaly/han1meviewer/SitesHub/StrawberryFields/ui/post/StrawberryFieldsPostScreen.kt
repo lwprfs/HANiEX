@@ -130,6 +130,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 private const val PLAYER_TAG = "StrawberryFieldsPlayer"
 private const val RESUME_THRESHOLD_MS = 5_000L
@@ -624,7 +625,7 @@ private fun StrawberryFieldsPostContent(
                                     TextButton(onClick = {
                                         val target = info.videos.getOrNull(selectedVideo)?.url?.ifBlank { null }
                                             ?: info.pageUrl
-                                        runCatching {
+                                        ignoreErrors {
                                             context.startActivity(
                                                 Intent(Intent.ACTION_VIEW, target.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                             )

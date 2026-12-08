@@ -39,6 +39,7 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.logic.setup.AppLockTimeout
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 private const val ALIAS_PREFIX = "com.yenaly.han1meviewer."
 
@@ -127,7 +128,7 @@ fun SecurityStep(vm: SetupViewModel, activity: FragmentActivity, showMessage: (S
         )
         if (support == LockSupport.NO_SCREEN_LOCK) {
             TextButton(onClick = {
-                runCatching { context.startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS)) }
+                ignoreErrors { context.startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS)) }
             }) { Text(stringResource(R.string.go_to_settings)) }
         }
         if (s.appLock) {

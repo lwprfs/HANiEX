@@ -38,6 +38,7 @@ import java.util.concurrent.ConcurrentHashMap
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 data class HentaiMamaCategoryRowState(
     val category: HentaiMamaHomeCategory,
@@ -861,7 +862,7 @@ class HentaiMamaViewModel @Inject constructor(
                     _genreHeader.value = state.info.header
                     _genrePaginator.value = state.info.paginator
                     withContext(Dispatchers.IO) {
-                        runCatching {
+                        ignoreErrors {
                             hentaiMamaSeriesRepo.get().upsertAll(
                                 state.info.series.toSeriesCards(),
                                 "genre:$slug",

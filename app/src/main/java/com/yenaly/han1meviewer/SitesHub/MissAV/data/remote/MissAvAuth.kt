@@ -18,6 +18,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.json.JSONObject
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 class MissAvAuthException(message: String) : Exception(message)
 
@@ -36,7 +37,7 @@ class MissAvAuth @Inject constructor(
     private fun ensureRestored() {
         if (restored) return
         restored = true
-        runCatching {
+        ignoreErrors {
             val raw = Preferences.preferenceSp.getString(PREF_USER, null) ?: return
             val o = JSONObject(raw)
             val host = Preferences.missAvBaseUrl.toHttpUrl().host

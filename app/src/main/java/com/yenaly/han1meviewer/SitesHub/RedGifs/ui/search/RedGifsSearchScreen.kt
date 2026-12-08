@@ -46,6 +46,7 @@ import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.feed.rememberHasImages
 import com.yenaly.han1meviewer.ui.component.SiteBackButton
 import com.yenaly.han1meviewer.ui.component.SiteChipRow
 import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 private enum class SearchTab(val titleRes: Int) {
     GIFS(R.string.redgifs_search_gifs),
@@ -74,7 +75,7 @@ fun RedGifsSearchScreen(
     val keyboard = LocalSoftwareKeyboardController.current
 
     LaunchedEffect(Unit) {
-        if (submitted.isEmpty()) runCatching { focus.requestFocus() }
+        if (submitted.isEmpty()) ignoreErrors { focus.requestFocus() }
     }
 
     Scaffold(

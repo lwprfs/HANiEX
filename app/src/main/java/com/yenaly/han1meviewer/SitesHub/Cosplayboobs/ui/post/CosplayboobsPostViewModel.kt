@@ -21,6 +21,7 @@ import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 typealias CosplayboobsPlayerState = SitePlayerState
 
@@ -85,7 +86,7 @@ class CosplayboobsPostViewModel @Inject constructor(
             cosplayboobsRepo.get().detail(slug)
                 .onSuccess { detail ->
                     _detailState.value = CosplayboobsDetailState.Success(detail)
-                    runCatching {
+                    ignoreErrors {
                         cosplayboobsHistoryRepo.touch(slug, detail.title, detail.coverUrl)
                     }
                     if (detail.hasVideo) resolve(detail, 0)

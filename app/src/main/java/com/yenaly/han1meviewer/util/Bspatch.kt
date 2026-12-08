@@ -110,9 +110,9 @@ object Bspatch {
                 }
             }
         } finally {
-            runCatching { ctrlIn.close() }
-            runCatching { diffIn.close() }
-            runCatching { extraIn.close() }
+            ignoreErrors { ctrlIn.close() }
+            ignoreErrors { diffIn.close() }
+            ignoreErrors { extraIn.close() }
         }
 
         if (newFile.length() != newSize) {
@@ -126,7 +126,7 @@ object Bspatch {
             fis.channel.position(offset)
             return BZip2CompressorInputStream(BufferedInputStream(fis, CHUNK_SIZE))
         } catch (t: Throwable) {
-            runCatching { fis.close() }
+            ignoreErrors { fis.close() }
             throw t
         }
     }

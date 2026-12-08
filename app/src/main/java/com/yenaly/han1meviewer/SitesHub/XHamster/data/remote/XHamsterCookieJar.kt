@@ -8,6 +8,7 @@ import okhttp3.Cookie
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 class XHamsterCookieJar : CookieJar {
 
@@ -43,7 +44,7 @@ class XHamsterCookieJar : CookieJar {
             cookieStore.forEach { (host, bucket) ->
                 bucket.values.forEach { lines += host + "\n" + it.toString() }
             }
-            runCatching {
+            ignoreErrors {
                 Preferences.preferenceSp.edit().putStringSet(PREF_KEY, lines).apply()
             }
         }

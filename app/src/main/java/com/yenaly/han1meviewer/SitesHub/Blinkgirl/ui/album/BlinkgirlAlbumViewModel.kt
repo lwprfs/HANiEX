@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 data class BlinkgirlAlbumUiState(
     val isLoading: Boolean = true,
@@ -59,7 +60,7 @@ class BlinkgirlAlbumViewModel @Inject constructor(
                         related = page.related,
                     )
                     if (recordHistory) {
-                        runCatching {
+                        ignoreErrors {
                             blinkgirlHistoryRepo.recordVisit(albumCode, page.title, page.coverUrl, 1)
                         }
                     }

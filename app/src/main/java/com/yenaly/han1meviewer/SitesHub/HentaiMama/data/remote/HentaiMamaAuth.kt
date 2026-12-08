@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @Singleton
 class HentaiMamaAuth @Inject constructor(
@@ -101,7 +102,7 @@ class HentaiMamaAuth @Inject constructor(
     }
 
     private fun clearWebCookies() {
-        runCatching {
+        ignoreErrors {
             val manager = CookieManager.getInstance()
             val base = hentaiMamaNetwork.get().baseUrl
             manager.getCookie(base)?.split(';')?.forEach { part ->

@@ -16,6 +16,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @Singleton
 class FapFolderCredentialStore @Inject constructor(
@@ -55,7 +56,7 @@ class FapFolderCredentialStore @Inject constructor(
     }
 
     fun clear() {
-        runCatching {
+        ignoreErrors {
             fapFolderSecurePrefs.get().instance.edit(commit = true) {
                 remove(KEY_USER)
                 remove(KEY_PASS)

@@ -178,7 +178,7 @@ class SafFileManager @Inject constructor(
         val ext = fileName.substringAfterLast('.', "")
         val target = videoDir.createFile(mimeForExt(ext), fileName) ?: return null
 
-        if (target.name != fileName) runCatching { target.renameTo(fileName) }
+        if (target.name != fileName) ignoreErrors { target.renameTo(fileName) }
         return (DocumentFile.fromSingleUri(context, target.uri) ?: target).uri
     }
 

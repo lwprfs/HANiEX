@@ -27,6 +27,7 @@ import coil3.compose.AsyncImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @Singleton
 class LocalVideoThumbnail @Inject constructor() {
@@ -75,7 +76,7 @@ class LocalVideoThumbnail @Inject constructor() {
         } catch (_: Throwable) {
             null
         } finally {
-            runCatching { retriever.release() }
+            ignoreErrors { retriever.release() }
         }
     }
 

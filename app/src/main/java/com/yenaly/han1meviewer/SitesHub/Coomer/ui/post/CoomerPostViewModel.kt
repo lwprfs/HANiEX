@@ -17,6 +17,7 @@ import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 typealias CoomerPlayerState = SitePlayerState
 
@@ -64,7 +65,7 @@ class CoomerPostViewModel @Inject constructor(
             coomerRepo.get().detail(slug)
                 .onSuccess { detail ->
                     _detailState.value = CoomerDetailState.Success(detail)
-                    runCatching {
+                    ignoreErrors {
                         coomerHistoryRepo.touch(slug, detail.title, detail.coverUrl)
                     }
                     if (detail.hasVideo) play(detail, 0)

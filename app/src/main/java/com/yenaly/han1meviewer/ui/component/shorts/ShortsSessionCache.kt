@@ -38,6 +38,7 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.math.abs
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 class ShortsWindowEntry(val offset: Int, val key: String?, val url: String?)
 
@@ -87,7 +88,7 @@ class ShortsSessionCache @Inject constructor() {
 
     fun onAppStart(app: Application) {
         appContext = app.applicationContext
-        runCatching { File(app.cacheDir, ROOT_DIR).deleteRecursively() }
+        ignoreErrors { File(app.cacheDir, ROOT_DIR).deleteRecursively() }
         app.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
             override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
                 aliveActivities++
@@ -119,8 +120,8 @@ class ShortsSessionCache @Inject constructor() {
 
         mainHandler.post {
             cleanupScope.launch {
-                runCatching { s.cache.release() }
-                runCatching { s.dir.deleteRecursively() }
+                ignoreErrors { s.cache.release() }
+                ignoreErrors { s.dir.deleteRecursively() }
                 Log.d(TAG, "session cache cleared")
             }
         }

@@ -28,6 +28,7 @@ import okhttp3.Request
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @Singleton
 class RedGifsAuth @Inject constructor(
@@ -285,7 +286,7 @@ class RedGifsAuth @Inject constructor(
     }
 
     fun clearWebSession() {
-        runCatching {
+        ignoreErrors {
             val cm = CookieManager.getInstance()
             val urls = listOf(
                 RedGifsConstants.AUTH_BASE,

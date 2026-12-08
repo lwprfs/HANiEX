@@ -73,6 +73,7 @@ import com.yenaly.han1meviewer.ui.component.GlobalToasts
 import com.yenaly.han1meviewer.ui.viewmodel.AppViewModel
 import com.yenaly.han1meviewer.util.requestPostNotificationPermission
 import kotlinx.coroutines.launch
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @Composable
 fun UpdateStatusScreen(activity: MainActivity) {
@@ -105,7 +106,7 @@ fun UpdateStatusScreen(activity: MainActivity) {
 
     LaunchedEffect(latest?.nodeId) {
         UpdateManager.instance().syncWithDisk(context, latest)
-        if (latest != null) runCatching { UpdateManager.instance().preview(latest) }
+        if (latest != null) ignoreErrors { UpdateManager.instance().preview(latest) }
     }
 
     val startDownload: () -> Unit = {

@@ -29,6 +29,7 @@ import com.yenaly.han1meviewer.worker.PlaybackPriority
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @OptIn(UnstableApi::class)
 class ExoPlayerKernel(
@@ -232,7 +233,7 @@ class ExoPlayerKernel(
             val player = buildPlayer(request)
             if (released) {
 
-                runCatching { player.release() }
+                ignoreErrors { player.release() }
                 thread.quitSafely()
                 return@post
             }

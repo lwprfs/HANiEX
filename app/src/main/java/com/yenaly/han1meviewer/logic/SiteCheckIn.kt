@@ -42,6 +42,7 @@ import com.yenaly.han1meviewer.SitesHub.Wumaobi.data.local.WumaobiDatabase
 import com.yenaly.han1meviewer.SitesHub.XHamster.data.local.XHamsterDatabase
 import com.yenaly.han1meviewer.SitesHub.XXXTube.data.local.XXXTubeDatabase
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @Singleton
 class SiteCheckIn @Inject constructor(
@@ -108,10 +109,10 @@ class SiteCheckIn @Inject constructor(
 
     suspend fun recentWatchedAllSites(context: Context, limit: Int): List<WatchHistoryEntity> {
         val result = mutableListOf<WatchHistoryEntity>()
-        runCatching {
+        ignoreErrors {
             result += historyDatabase.get().watchHistory.getRecentWatches(limit)
         }
-        runCatching {
+        ignoreErrors {
             missAvDatabase.get().missAvHistoryDao().getPage(limit, 0).forEach {
                 result += WatchHistoryEntity(
                     coverUrl = it.coverUrl,
@@ -122,7 +123,7 @@ class SiteCheckIn @Inject constructor(
                 )
             }
         }
-        runCatching {
+        ignoreErrors {
             hentaiMamaDatabase.get().historyDao().getPage(limit, 0).forEach {
                 result += WatchHistoryEntity(
                     coverUrl = it.coverUrl,
@@ -134,7 +135,7 @@ class SiteCheckIn @Inject constructor(
                 )
             }
         }
-        runCatching {
+        ignoreErrors {
             onAirDatabase.get().onAirHistoryDao().getPage(limit, 0).forEach {
                 result += WatchHistoryEntity(
                     coverUrl = it.coverUrl,
@@ -145,7 +146,7 @@ class SiteCheckIn @Inject constructor(
                 )
             }
         }
-        runCatching {
+        ignoreErrors {
             strawberryDatabase.get().strawberryHistoryDao().getPage(limit, 0).forEach {
                 result += WatchHistoryEntity(
                     coverUrl = it.coverUrl,
@@ -156,7 +157,7 @@ class SiteCheckIn @Inject constructor(
                 )
             }
         }
-        runCatching {
+        ignoreErrors {
             fapFolderDatabase.get().fapFolderHistoryDao().getPage(limit, 0)
                 .forEach {
                     result += WatchHistoryEntity(
@@ -168,7 +169,7 @@ class SiteCheckIn @Inject constructor(
                     )
                 }
         }
-        runCatching {
+        ignoreErrors {
             supJavDatabase.get()
                 .supJavHistoryDao().getPage(limit, 0).forEach {
                     result += WatchHistoryEntity(
@@ -180,7 +181,7 @@ class SiteCheckIn @Inject constructor(
                     )
                 }
         }
-        runCatching {
+        ignoreErrors {
             rouVideoDatabase.get()
                 .rouVideoHistoryDao().getPage(limit, 0).forEach {
                     result += WatchHistoryEntity(
@@ -192,7 +193,7 @@ class SiteCheckIn @Inject constructor(
                     )
                 }
         }
-        runCatching {
+        ignoreErrors {
             xHamsterDatabase.get()
                 .xHamsterHistoryDao().getPage(limit, 0).forEach {
                     result += WatchHistoryEntity(
@@ -204,7 +205,7 @@ class SiteCheckIn @Inject constructor(
                     )
                 }
         }
-        runCatching {
+        ignoreErrors {
             buonduaDatabase.get()
                 .buonduaHistoryDao().getPage(limit, 0).forEach {
                     result += WatchHistoryEntity(
@@ -216,7 +217,7 @@ class SiteCheckIn @Inject constructor(
                     )
                 }
         }
-        runCatching {
+        ignoreErrors {
             blinkgirlDatabase.get()
                 .blinkgirlHistoryDao().getPage(limit, 0).forEach {
                     result += WatchHistoryEntity(
@@ -228,7 +229,7 @@ class SiteCheckIn @Inject constructor(
                     )
                 }
         }
-        runCatching {
+        ignoreErrors {
             cosplayteleDatabase.get()
                 .cosplayteleHistoryDao().getPage(limit, 0).forEach {
                     result += WatchHistoryEntity(
@@ -240,7 +241,7 @@ class SiteCheckIn @Inject constructor(
                     )
                 }
         }
-        runCatching {
+        ignoreErrors {
             cosplayboobsDatabase.get()
                 .cosplayboobsHistoryDao().getPage(limit, 0).forEach {
                     result += WatchHistoryEntity(
@@ -252,7 +253,7 @@ class SiteCheckIn @Inject constructor(
                     )
                 }
         }
-        runCatching {
+        ignoreErrors {
             strawberryFieldsDatabase.get()
                 .strawberryFieldsHistoryDao().getPage(limit, 0).forEach {
                     result += WatchHistoryEntity(
@@ -264,7 +265,7 @@ class SiteCheckIn @Inject constructor(
                     )
                 }
         }
-        runCatching {
+        ignoreErrors {
             coomerDatabase.get()
                 .coomerHistoryDao().getPage(limit, 0).forEach {
                     result += WatchHistoryEntity(
@@ -276,7 +277,7 @@ class SiteCheckIn @Inject constructor(
                     )
                 }
         }
-        runCatching {
+        ignoreErrors {
             leakGalleryDatabase.get()
                 .leakgalleryHistoryDao().getPage(limit, 0).forEach {
                     result += WatchHistoryEntity(
@@ -288,7 +289,7 @@ class SiteCheckIn @Inject constructor(
                     )
                 }
         }
-        runCatching {
+        ignoreErrors {
             coserDatabase.get()
                 .coserHistoryDao().getPage(limit, 0).forEach {
                     result += WatchHistoryEntity(
@@ -300,7 +301,7 @@ class SiteCheckIn @Inject constructor(
                     )
                 }
         }
-        runCatching {
+        ignoreErrors {
             fullVideosDatabase.get()
                 .fullVideosHistoryDao().getPage(limit, 0).forEach {
                     result += WatchHistoryEntity(
@@ -312,7 +313,7 @@ class SiteCheckIn @Inject constructor(
                     )
                 }
         }
-        runCatching {
+        ignoreErrors {
             fuckingSessionDatabase.get()
                 .fuckingSessionHistoryDao().getPage(limit, 0).forEach {
                     result += WatchHistoryEntity(
@@ -324,7 +325,7 @@ class SiteCheckIn @Inject constructor(
                     )
                 }
         }
-        runCatching {
+        ignoreErrors {
             hornySimpDatabase.get()
                 .hornySimpHistoryDao().getPage(limit, 0).forEach {
                     result += WatchHistoryEntity(
@@ -336,7 +337,7 @@ class SiteCheckIn @Inject constructor(
                     )
                 }
         }
-        runCatching {
+        ignoreErrors {
             wumaobiDatabase.get()
                 .wumaobiHistoryDao().getPage(limit, 0).forEach {
                     result += WatchHistoryEntity(
@@ -348,7 +349,7 @@ class SiteCheckIn @Inject constructor(
                     )
                 }
         }
-        runCatching {
+        ignoreErrors {
             xXXTubeDatabase.get()
                 .xxxTubeHistoryDao().getPage(limit, 0).forEach {
                     result += WatchHistoryEntity(
@@ -360,7 +361,7 @@ class SiteCheckIn @Inject constructor(
                     )
                 }
         }
-        runCatching {
+        ignoreErrors {
             thotvidDatabase.get()
                 .thotvidHistoryDao().getPage(limit, 0).forEach {
                     result += WatchHistoryEntity(
@@ -372,7 +373,7 @@ class SiteCheckIn @Inject constructor(
                     )
                 }
         }
-        runCatching {
+        ignoreErrors {
             javMostDatabase.get()
                 .javMostHistoryDao().getPage(limit, 0).forEach {
                     result += WatchHistoryEntity(
@@ -384,7 +385,7 @@ class SiteCheckIn @Inject constructor(
                     )
                 }
         }
-        runCatching {
+        ignoreErrors {
             perverZijaDatabase.get()
                 .perverZijaHistoryDao().getPage(limit, 0).forEach {
                     result += WatchHistoryEntity(
@@ -396,7 +397,7 @@ class SiteCheckIn @Inject constructor(
                     )
                 }
         }
-        runCatching {
+        ignoreErrors {
             javDockDatabase.get()
                 .javDockHistoryDao().getPage(limit, 0).forEach {
                     result += WatchHistoryEntity(
@@ -408,7 +409,7 @@ class SiteCheckIn @Inject constructor(
                     )
                 }
         }
-        runCatching {
+        ignoreErrors {
             javGuruDatabase.get()
                 .javGuruHistoryDao().getPage(limit, 0).forEach {
                     result += WatchHistoryEntity(

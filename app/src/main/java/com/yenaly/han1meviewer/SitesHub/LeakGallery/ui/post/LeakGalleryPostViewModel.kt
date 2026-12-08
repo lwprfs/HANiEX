@@ -17,6 +17,7 @@ import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 typealias LeakGalleryPlayerState = SitePlayerState
 
@@ -60,7 +61,7 @@ class LeakGalleryPostViewModel @Inject constructor(
             leakGalleryRepo.get().detail(slug)
                 .onSuccess { detail ->
                     _detailState.value = LeakGalleryDetailState.Success(detail)
-                    runCatching {
+                    ignoreErrors {
                         leakGalleryHistoryRepo.touch(slug, detail.title, detail.coverUrl)
                     }
                     if (detail.hasVideo) {

@@ -255,7 +255,7 @@ fun OnAirSettingsScreen(
                                             else stringResource(R.string.onair_no_cookies_device)
                                         )
                                     } else {
-                                        trimEnd(' ', '·')
+                                        setLength(trimEnd(' ', '·').length)
                                     }
                                 }
                                 Text(

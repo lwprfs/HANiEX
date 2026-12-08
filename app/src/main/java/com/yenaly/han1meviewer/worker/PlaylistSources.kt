@@ -34,7 +34,7 @@ class PlaylistSources @Inject constructor(
             if (state is PageLoadingState.Error) throw state.throwable
             val result = (state as? PageLoadingState.Success)?.info ?: break
             val before = all.size
-            result.hanimeInfo.forEach { all.getOrPut(it.videoCode) { it } }
+            result.hanimeInfo.forEach { val _ = all.getOrPut(it.videoCode) { it } }
             if (all.size == before || page >= result.maxPage) break
         }
         return itemsOf(SiteType.HANIME, all.values.toList())
@@ -50,7 +50,7 @@ class PlaylistSources @Inject constructor(
             val before = all.size
             data.episodes.forEach { episode ->
                 val slug = episode.url.trimEnd('/').substringAfterLast('/')
-                all.getOrPut(slug) {
+                val _ = all.getOrPut(slug) {
                     PlaylistDownloader.Item(
                         SiteType.HENTAIMAMA, slug, episode.title,
                         episode.thumbFull ?: episode.thumbSmall, episode.url,
@@ -70,7 +70,7 @@ class PlaylistSources @Inject constructor(
         for (page in 1..MAX_PAGES) {
             val result = missAvAccountRepo.get().playlistVideos(key, page)
             val before = all.size
-            result.items.forEach { all.getOrPut(it.videoCode) { it } }
+            result.items.forEach { val _ = all.getOrPut(it.videoCode) { it } }
             if (all.size == before || !result.hasNext) break
         }
         return itemsOf(SiteType.MISSAV, all.values.toList())
@@ -83,7 +83,7 @@ class PlaylistSources @Inject constructor(
         while (next != null && pages++ < MAX_PAGES) {
             val result = xHamsterUserRepo.get().myVideos(next, kind).getOrThrow()
             val before = all.size
-            result.items.forEach { all.getOrPut(it.videoCode) { it } }
+            result.items.forEach { val _ = all.getOrPut(it.videoCode) { it } }
             next = result.nextUrl?.takeIf { all.size > before }
         }
         return itemsOf(SiteType.XHAMSTER, all.values.toList())

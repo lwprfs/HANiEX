@@ -49,6 +49,7 @@ import com.yenaly.han1meviewer.ui.navigation.main.MainDestinationSpec
 import com.yenaly.han1meviewer.ui.navigation.settings.PlayerSettingsRoute
 import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @Serializable
 object XHamsterHomeRoute : NavKey
@@ -432,7 +433,7 @@ fun XHamsterNavHost(
 }
 
 private fun openInBrowser(activity: MainActivity, url: String) {
-    runCatching {
+    ignoreErrors {
         activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     }
 }

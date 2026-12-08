@@ -97,7 +97,7 @@ class LogRecorder @Inject constructor() {
 
     private fun append(context: Context, text: String) {
         synchronized(lock) {
-            runCatching {
+            ignoreErrors {
                 val dir = directory(context)
                 val current = File(dir, CURRENT)
                 if (current.length() > MAX_FILE_BYTES) {
@@ -129,7 +129,7 @@ class LogRecorder @Inject constructor() {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { crashed, error ->
             if (_enabled.value) {
-                runCatching {
+                ignoreErrors {
                     val prefix = "${timestamp()}  ${Process.myPid()}  ${Process.myTid()} E CRASH: "
                     val text = "FATAL EXCEPTION: ${crashed.name}\n" + Log.getStackTraceString(error)
                     append(

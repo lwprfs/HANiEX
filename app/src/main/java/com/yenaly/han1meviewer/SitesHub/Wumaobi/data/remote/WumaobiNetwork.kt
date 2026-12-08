@@ -17,6 +17,7 @@ import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import java.util.concurrent.TimeUnit
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @Singleton
 class WumaobiNetwork @Inject constructor(
@@ -121,7 +122,7 @@ class WumaobiNetwork @Inject constructor(
     fun rebuildNetwork() {
         _service = null
         _client = null
-        runCatching { wumaobiAuth.get().reload() }
+        ignoreErrors { wumaobiAuth.get().reload() }
     }
 
     companion object {

@@ -8,6 +8,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.yenaly.han1meviewer.DOWNLOAD_PAUSED_NOTIFICATION_CHANNEL
 import com.yenaly.han1meviewer.R
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 object DownloadNotificationActions {
 
@@ -101,11 +102,11 @@ object DownloadNotificationActions {
                 pending(context, ACTION_START_ALL, null, null),
             )
             .build()
-        runCatching { nm.notify(pausedNotificationId(videoCode), notification) }
+        ignoreErrors { nm.notify(pausedNotificationId(videoCode), notification) }
     }
 
     fun cancelPaused(context: Context, videoCode: String) {
-        runCatching {
+        ignoreErrors {
             NotificationManagerCompat.from(context).cancel(pausedNotificationId(videoCode))
         }
     }

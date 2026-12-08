@@ -85,6 +85,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.OutputStream
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 data class BackupInfo(
     val version: Int,
@@ -579,7 +580,7 @@ class BackupManager @Inject constructor(
                 fapFolderSecurePrefs.get().instance.edit(commit = true) {
                     putString(FapFolderConstants.PREF_FAPFOLDER_COOKIES_RAW, raw)
                 }
-                runCatching { FapFolderCookieJar().restoreFromPreferences() }
+                ignoreErrors { FapFolderCookieJar().restoreFromPreferences() }
             }
         }
     }

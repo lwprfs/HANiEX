@@ -142,6 +142,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import com.yenaly.han1meviewer.ui.component.player.createSitePlayer
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 private const val PLAYER_TAG = "XHamsterPlayer"
 private const val RESUME_THRESHOLD_MS = 5_000L
@@ -663,7 +664,7 @@ private fun XHamsterVideoDetailsPage(
                         color = MaterialTheme.colorScheme.error,
                     )
                     OutlinedButton(onClick = {
-                        runCatching {
+                        ignoreErrors {
                             context.startActivity(
                                 android.content.Intent(
                                     android.content.Intent.ACTION_VIEW,

@@ -12,6 +12,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.json.JSONObject
 import java.io.IOException
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 class WumaobiNotSignedInException : IOException("Not signed in")
 
@@ -142,7 +143,7 @@ object WumaobiRepo {
     }
 
     suspend fun logoutRemote() {
-        runCatching { fetchHtml("${WumaobiConstants.BASE_URL}/user/logout") }
+        ignoreErrors { fetchHtml("${WumaobiConstants.BASE_URL}/user/logout") }
     }
 
     suspend fun favFolders(): Result<List<WumaobiFavFolder>> = runCatching {

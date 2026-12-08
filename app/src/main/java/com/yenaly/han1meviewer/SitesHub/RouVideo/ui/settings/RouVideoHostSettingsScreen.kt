@@ -53,6 +53,7 @@ import com.yenaly.han1meviewer.ui.screen.settings.MirrorLatencyDialog
 import com.yenaly.han1meviewer.ui.screen.settings.MirrorRowUi
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 private const val ADDRESS_PAGE = "https://rdz4.xyz/dizhi"
 
@@ -141,7 +142,7 @@ fun RouVideoHostSettingsScreen(onBack: () -> Unit) {
                 title = stringResource(R.string.rouvideo_host_open_address_page),
                 icon = Icons.AutoMirrored.Filled.OpenInNew,
                 onClick = {
-                    runCatching {
+                    ignoreErrors {
                         context.startActivity(
                             Intent(Intent.ACTION_VIEW, Uri.parse(ADDRESS_PAGE))
                                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

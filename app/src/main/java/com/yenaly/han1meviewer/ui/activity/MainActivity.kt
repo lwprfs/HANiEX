@@ -150,6 +150,7 @@ import com.yenaly.han1meviewer.SitesHub.MissAV.common.MissAvConstants
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.remote.MissAvNetwork
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.common.HentaiMamaConstants
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaNetwork
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @AndroidEntryPoint
 class MainActivity : BaseFragmentActivity(), PermissionRequester {
@@ -834,7 +835,7 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
         super.onStop()
         if (!relockInProgress) lastStopElapsed = SystemClock.elapsedRealtime()
         PipSupport.instance().updateInPip(isInPictureInPictureMode)
-        runCatching { unregisterReceiver(pipActionReceiver) }
+        ignoreErrors { unregisterReceiver(pipActionReceiver) }
     }
 
     override fun onSupportNavigateUp(): Boolean {

@@ -111,6 +111,7 @@ import com.yenaly.han1meviewer.ui.component.SiteErrorContent
 import com.yenaly.han1meviewer.ui.component.SiteLoadingContent
 import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
 import com.yenaly.han1meviewer.ui.component.VideoCardItem
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @Composable
 private fun LoginRequired(onLogin: () -> Unit) {
@@ -265,7 +266,7 @@ fun MissAvLoginScreen(
             }
             TextButton(
                 onClick = {
-                    runCatching {
+                    ignoreErrors {
                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Preferences.missAvBaseUrl.trimEnd('/') + "/en")))
                     }
                 },

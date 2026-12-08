@@ -114,7 +114,7 @@ fun RedGifsNavHost(
 ) {
 
     val goLogin = { navigator.navigateSafely(RedGifsLoginRoute) }
-    val back = { navigator.goBack() }
+    val back = { val _ = navigator.goBack() }
 
     val sessionEpoch by RedGifsSession.instance().epoch.collectAsState()
     val loggedIn = remember(sessionEpoch) { RedGifsAuth.instance().isLoggedIn }

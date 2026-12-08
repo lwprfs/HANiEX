@@ -255,7 +255,7 @@ fun StrawberrySettingsScreen(
                                             else stringResource(R.string.strawberry_no_cookies_device)
                                         )
                                     } else {
-                                        trimEnd(' ', '·')
+                                        setLength(trimEnd(' ', '·').length)
                                     }
                                 }
                                 Text(

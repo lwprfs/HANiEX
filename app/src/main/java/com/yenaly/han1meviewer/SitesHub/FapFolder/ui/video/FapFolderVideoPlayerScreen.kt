@@ -143,6 +143,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import kotlin.math.abs
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 private data class DoubleTapSeek(val deltaMs: Long, val direction: Int)
 
@@ -470,7 +471,7 @@ fun FapFolderVideoPlayerScreen(
             if (currentPosition > 0L) {
                 FapFolderProgressStore.instance().put(playerKey, currentPosition, currentDuration)
             }
-            runCatching { player.release() }
+            ignoreErrors { player.release() }
             exoPlayer = null
             isPlaying = false
         }
@@ -497,7 +498,7 @@ fun FapFolderVideoPlayerScreen(
                 ) {
                     lastSavedAt = now
                     lastReportedPosition = currentPos
-                    runCatching {
+                    ignoreErrors {
                         historyRepo.savePlaybackProgress(
                             postId = postId,
                             positionMs = currentPos,
@@ -1001,8 +1002,8 @@ fun FapFolderVideoPlayerScreen(
             onDismissRequest = {
                 resumeDialogForPostId = null
                 pendingResumeMs = 0L
-                runCatching { exoPlayer?.seekTo(0L) }
-                runCatching { exoPlayer?.play() }
+                ignoreErrors { exoPlayer?.seekTo(0L) }
+                ignoreErrors { exoPlayer?.play() }
             },
             title = {
                 Text(
@@ -1020,7 +1021,7 @@ fun FapFolderVideoPlayerScreen(
                     val target = pendingResumeMs
                     resumeDialogForPostId = null
                     pendingResumeMs = 0L
-                    runCatching {
+                    ignoreErrors {
                         exoPlayer?.seekTo(target)
                         exoPlayer?.play()
                     }
@@ -1030,7 +1031,7 @@ fun FapFolderVideoPlayerScreen(
                 TextButton(onClick = {
                     resumeDialogForPostId = null
                     pendingResumeMs = 0L
-                    runCatching {
+                    ignoreErrors {
                         exoPlayer?.seekTo(0L)
                         exoPlayer?.play()
                     }
@@ -1111,7 +1112,7 @@ private fun reportCompletion(historyRepo: FapFolderHistoryRepo, postId: Long?, p
     val pos = safePosition(player)
     val dur = safeDuration(player)
     ioScope.launch {
-        runCatching {
+        ignoreErrors {
             historyRepo.savePlaybackProgress(
                 postId = postId,
                 positionMs = pos,

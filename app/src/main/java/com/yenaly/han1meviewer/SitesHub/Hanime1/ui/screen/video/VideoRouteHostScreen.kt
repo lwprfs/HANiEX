@@ -135,6 +135,7 @@ import kotlin.math.roundToInt
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 import com.yenaly.han1meviewer.util.dp as dpToPx
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @OptIn(ExperimentalTime::class)
 @Composable
@@ -357,14 +358,14 @@ fun VideoRouteHostScreen(
         isInPipMode,
     ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !isInPipMode) {
-            runCatching { activity.setPictureInPictureParams(buildPipParams(true, pipEligible)) }
+            ignoreErrors { activity.setPictureInPictureParams(buildPipParams(true, pipEligible)) }
         }
     }
 
     DisposableEffect(activity) {
         onDispose {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                runCatching {
+                ignoreErrors {
                     activity.setPictureInPictureParams(
                         PictureInPictureParams.Builder()
                             .setAutoEnterEnabled(false)
@@ -378,7 +379,7 @@ fun VideoRouteHostScreen(
     fun updatePipAction() {
         if (!activity.isInPictureInPictureMode) return
 
-        runCatching { activity.setPictureInPictureParams(buildPipParams(true, pipEligible)) }
+        ignoreErrors { activity.setPictureInPictureParams(buildPipParams(true, pipEligible)) }
     }
 
     LaunchedEffect(isInPipMode, playerUiState.state) {

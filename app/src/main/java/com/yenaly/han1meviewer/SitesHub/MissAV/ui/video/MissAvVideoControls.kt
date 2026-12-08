@@ -94,6 +94,7 @@ import java.nio.charset.StandardCharsets
 
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.remote.MISSAV_QUALITY_AUTO
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.remote.MissAvVideoUtils
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 data class SubtitleCue(
     val startTime: Long,
@@ -176,7 +177,7 @@ object SubtitleParser {
         if (bytes.size >= 2 && bytes[0].toInt() == 0xFE && bytes[1].toInt() == 0xFF)
             return StandardCharsets.UTF_16BE
         return runCatching {
-            String(bytes, StandardCharsets.UTF_8)
+            val _ = String(bytes, StandardCharsets.UTF_8)
             StandardCharsets.UTF_8
         }.getOrDefault(StandardCharsets.UTF_8)
     }
@@ -558,7 +559,7 @@ fun MissAvVideoPlayer(
                                 view?.evaluateJavascript(
                                     "(function(){var m=document.documentElement.outerHTML.match(/https?:\\/\\/[^\"'<>\\s]*video\\.m3u8[^\"'<>\\s]*/g);return m?JSON.stringify(m):'[]';})()"
                                 ) { result ->
-                                    runCatching {
+                                    ignoreErrors {
                                         val urls = result?.trim('"')?.let {
                                             kotlinx.serialization.json.Json.decodeFromString<List<String>>(
                                                 it

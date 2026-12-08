@@ -19,6 +19,7 @@ import com.yenaly.han1meviewer.ui.activity.MainActivity
 import com.yenaly.han1meviewer.ui.navigation.main.VideoRoute
 import com.yenaly.han1meviewer.ui.player.kernel.PlayerTuning
 import java.util.concurrent.ConcurrentHashMap
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @OptIn(UnstableApi::class)
 fun createSitePlayer(context: Context): ExoPlayer {
@@ -74,7 +75,7 @@ fun openInExternalPlayer(context: Context, url: String) {
     val view = Intent(Intent.ACTION_VIEW).setDataAndType(url.toUri(), "video/*")
     val chooser = Intent.createChooser(view, null)
     if (context.findHostActivity() == null) chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    runCatching { context.startActivity(chooser) }
+    ignoreErrors { context.startActivity(chooser) }
 }
 
 private tailrec fun Context.findHostActivity(): Activity? = when (this) {

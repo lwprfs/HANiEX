@@ -104,7 +104,7 @@ class JavGuruRepo @Inject constructor(
                     .build()
                 client.newCall(request).execute().use { response ->
                     if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
-                    return response.body?.string().orEmpty()
+                    return response.body.string()
                 }
             }
 

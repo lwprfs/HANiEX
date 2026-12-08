@@ -17,6 +17,7 @@ import android.view.KeyEvent
 import androidx.core.content.ContextCompat
 import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.util.applicationContext
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 object PlayerMediaControl {
 
@@ -265,7 +266,7 @@ object PlayerMediaControl {
 
     private fun unregisterNoisy() {
         if (!noisyRegistered) return
-        runCatching { applicationContext.unregisterReceiver(noisyReceiver) }
+        ignoreErrors { applicationContext.unregisterReceiver(noisyReceiver) }
         noisyRegistered = false
     }
 }

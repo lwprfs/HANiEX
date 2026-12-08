@@ -72,6 +72,7 @@ import coil3.ImageLoader
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.ui.component.SiteVerifiedBadge
 import com.yenaly.han1meviewer.ui.screen.RetryableImage
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 object SocialDefaults {
     val CardRadius = 20.dp
@@ -239,7 +240,7 @@ fun SocialLinkFlow(
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)),
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
-                    .clickable { runCatching { uri.openUri(url) } },
+                    .clickable { ignoreErrors { uri.openUri(url) } },
             ) {
                 Text(
                     text = label,

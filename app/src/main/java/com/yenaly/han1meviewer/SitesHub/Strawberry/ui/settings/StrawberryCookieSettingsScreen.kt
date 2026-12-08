@@ -94,6 +94,7 @@ import com.yenaly.han1meviewer.util.applicationContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.LocalClipboard
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 private enum class TorBubbleState {
     Checking,
@@ -193,7 +194,7 @@ fun StrawberryCookieSettingsScreen(
                 delay(1_000L)
                 showProgressBar = true
                 reloadProgress = 0f
-                runCatching {
+                ignoreErrors {
                     StrawberryNetwork.get().rebuildNetwork()
                     val url = StrawberryNetwork.get().baseUrl.trimEnd('/') + "/"
                     val req = okhttp3.Request.Builder()
@@ -206,7 +207,7 @@ fun StrawberryCookieSettingsScreen(
                         reloadProgress = i.toFloat() / total
                         delay(80L)
                         if (i == total) {
-                            runCatching {
+                            ignoreErrors {
                                 call.execute().use { resp ->
                                     resp.body.string()
                                 }

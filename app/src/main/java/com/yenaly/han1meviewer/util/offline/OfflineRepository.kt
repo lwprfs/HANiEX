@@ -13,6 +13,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @Singleton
 class OfflineRepository @Inject constructor(
@@ -35,7 +36,7 @@ class OfflineRepository @Inject constructor(
             if (!site.isDirectory || site.name.startsWith(".")) continue
             for (folder in site.children()) {
                 if (!folder.isDirectory || folder.name.startsWith(".")) continue
-                runCatching {
+                ignoreErrors {
                     val kids = folder.children()
                     when (kind) {
                         OfflineKind.PHOTOS -> photoItem(site.name, folder, kids)?.let(out::add)

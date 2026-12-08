@@ -46,6 +46,7 @@ import com.yenaly.han1meviewer.USER_AGENT
 import com.yenaly.han1meviewer.util.AnimeShaders.getCert
 import `is`.xyz.mpv.MPVLib
 import kotlinx.coroutines.delay
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 private const val TAG = "MpvInlinePlayer"
 
@@ -210,7 +211,7 @@ fun MpvInlinePlayer(
                         }
 
                         override fun onSurfaceTextureDestroyed(st: SurfaceTexture): Boolean {
-                            runCatching { MPVLib.detachSurface() }
+                            ignoreErrors { MPVLib.detachSurface() }
                             surface?.release()
                             surface = null
                             return true

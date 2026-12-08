@@ -25,6 +25,7 @@ import org.json.JSONObject
 import retrofit2.Response
 import okhttp3.ResponseBody
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @Singleton
 class MissAvAccountRepo @Inject constructor(
@@ -120,9 +121,9 @@ class MissAvAccountRepo @Inject constructor(
             service.postJson(u, emptyJson, xsrf = xsrf()).checked(true)
             return@withContext viewState(kind, id).saved
         }
-        runCatching { service.deleteJson(u, emptyJson, xsrf = xsrf()).checked(true) }
+        ignoreErrors { service.deleteJson(u, emptyJson, xsrf = xsrf()).checked(true) }
         if (!viewState(kind, id).saved) return@withContext false
-        runCatching { service.postJson(u, emptyJson, xsrf = xsrf()).checked(true) }
+        ignoreErrors { service.postJson(u, emptyJson, xsrf = xsrf()).checked(true) }
         viewState(kind, id).saved
     }
 
@@ -146,9 +147,9 @@ class MissAvAccountRepo @Inject constructor(
 
     suspend fun removeFromPlaylist(dvdId: String, key: String): Boolean = withContext(Dispatchers.IO) {
         suspend fun added() = playlistOptions(dvdId).firstOrNull { it.key == key }?.isAdded == true
-        runCatching { service.postJson("${base()}/api/playlists/remove", playlistBody(dvdId, key), xsrf = xsrf()).checked(true) }
+        ignoreErrors { service.postJson("${base()}/api/playlists/remove", playlistBody(dvdId, key), xsrf = xsrf()).checked(true) }
         if (!added()) return@withContext false
-        runCatching { service.deleteJson("${base()}/api/playlists/add", playlistBody(dvdId, key), xsrf = xsrf()).checked(true) }
+        ignoreErrors { service.deleteJson("${base()}/api/playlists/add", playlistBody(dvdId, key), xsrf = xsrf()).checked(true) }
         added()
     }
 

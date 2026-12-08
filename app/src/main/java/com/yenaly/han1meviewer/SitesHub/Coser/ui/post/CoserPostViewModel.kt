@@ -21,6 +21,7 @@ import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 typealias CoserPlayerState = SitePlayerState
 
@@ -89,7 +90,7 @@ class CoserPostViewModel @Inject constructor(
             coserRepo.get().detail(slug)
                 .onSuccess { detail ->
                     _detailState.value = CoserDetailState.Success(detail)
-                    runCatching {
+                    ignoreErrors {
                         coserHistoryRepo.touch(slug, detail.title, detail.coverUrl)
                     }
                     if (detail.hasVideo) resolve(detail, 0)

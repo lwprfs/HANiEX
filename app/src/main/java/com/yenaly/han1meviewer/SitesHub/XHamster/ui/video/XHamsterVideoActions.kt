@@ -55,6 +55,7 @@ import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterFormat
 import com.yenaly.han1meviewer.SitesHub.XHamster.data.model.XHamsterComment
 import com.yenaly.han1meviewer.SitesHub.XHamster.data.model.XHamsterEngagement
 import com.yenaly.han1meviewer.SitesHub.XHamster.data.remote.XHamsterUserRepo
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @Composable
 internal fun XHamsterEngagementBar(
@@ -258,7 +259,7 @@ internal fun XHamsterReportDialog(
                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                 clipboard?.setPrimaryClip(ClipData.newPlainText("report", report))
                 android.widget.Toast.makeText(context, copied, android.widget.Toast.LENGTH_LONG).show()
-                runCatching {
+                ignoreErrors {
                     context.startActivity(
                         Intent(Intent.ACTION_VIEW, Uri.parse(XHamsterUserRepo.instance().reportUrl()))
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),

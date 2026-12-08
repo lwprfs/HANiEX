@@ -26,6 +26,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 enum class PlaybackIntent { NotStarted, Playing, Paused }
 
@@ -644,7 +645,7 @@ class OnAirVideoViewModel @Inject constructor(
         val state = _playerState.value
         if (state.duration <= 0 || state.position < state.duration - COMPLETE_GRACE_MS) return
         viewModelScope.launch {
-            runCatching {
+            ignoreErrors {
                 onAirHistoryRepo.saveProgress(
                     videoId = detail.videoId,
                     title = detail.title,

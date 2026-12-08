@@ -15,6 +15,7 @@ import okhttp3.Request
 import org.json.JSONObject
 import org.jsoup.Jsoup
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @Singleton
 class FapFolderAccountRepo @Inject constructor(
@@ -232,7 +233,7 @@ class FapFolderAccountRepo @Inject constructor(
     ): RegisterResult = withContext(Dispatchers.IO) {
         try {
 
-            runCatching { getPage(PATH_SIGNUP) }
+            ignoreErrors { getPage(PATH_SIGNUP) }
 
             val form = FormBody.Builder()
                 .add("username", username.trim())

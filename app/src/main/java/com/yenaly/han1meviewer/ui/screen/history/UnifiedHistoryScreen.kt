@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.ui.screen.history
 
+import com.yenaly.han1meviewer.ui.component.SiteImageLoadersViewModel
+
 import androidx.lifecycle.ViewModel
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -112,6 +114,7 @@ import java.util.Date
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 data class UnifiedHistoryItem(
     val site: SiteType,
@@ -633,7 +636,7 @@ class UnifiedHistoryViewModel @Inject constructor(
     fun delete(item: UnifiedHistoryItem) {
         localWatchStore.get().forget(SiteCheckIn.dishCode(item.site, item.code))
         viewModelScope.launch {
-            runCatching {
+            ignoreErrors {
                 when (item.site) {
                     SiteType.HANIME, SiteType.JAVCHU -> {
                         val entity = DatabaseRepo.WatchHistory.findBy(item.code)
@@ -677,7 +680,7 @@ class UnifiedHistoryViewModel @Inject constructor(
     fun clear(site: SiteType?) {
         localWatchStore.get().clear(site)
         viewModelScope.launch {
-            runCatching {
+            ignoreErrors {
                 if (site == null || site == SiteType.HANIME) DatabaseRepo.WatchHistory.deleteAll()
                 if (site == null || site == SiteType.MISSAV) missAvHistoryRepo.deleteAll()
                 if (site == null || site == SiteType.HENTAIMAMA) hentaiMamaHistoryRepo.deleteAll()
@@ -979,7 +982,8 @@ private fun UnifiedHistoryCard(
             .format(Date(item.watchDate))
     }
 
-    val loader = remember(item.site) { SiteImageLoaders.forSite(item.site, context) }
+    val imageLoaders = hiltViewModel<SiteImageLoadersViewModel>().loaders
+    val loader = remember(item.site) { imageLoaders.forSite(item.site, context) }
     HistoryGridCard(
         title = item.title.ifBlank { item.code },
         coverUrl = item.coverUrl.ifBlank { "" },

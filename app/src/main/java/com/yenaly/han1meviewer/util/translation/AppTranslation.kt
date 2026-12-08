@@ -24,6 +24,7 @@ import org.json.JSONObject
 import java.io.File
 import java.net.URLEncoder
 import java.util.concurrent.TimeUnit
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @Singleton
 class AppTranslation @Inject constructor() {
@@ -556,7 +557,7 @@ class AppTranslation @Inject constructor() {
     }
 
     private fun save() {
-        runCatching {
+        ignoreErrors {
             val toSave = synchronized(lock) {
                 val sites = dirty.toList()
                 dirty.clear()
@@ -585,7 +586,7 @@ class AppTranslation @Inject constructor() {
     private fun ensureLoaded() {
         if (loaded) return
         loaded = true
-        runCatching {
+        ignoreErrors {
 
             val legacy = File(applicationContext.filesDir, LEGACY_FILE)
             SUPPORTED_SITES.forEach { site ->

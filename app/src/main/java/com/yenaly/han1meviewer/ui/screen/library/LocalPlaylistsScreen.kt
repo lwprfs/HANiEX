@@ -2,6 +2,10 @@
 
 package com.yenaly.han1meviewer.ui.screen.library
 
+import com.yenaly.han1meviewer.ui.component.SiteImageLoadersViewModel
+
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import com.yenaly.han1meviewer.ui.component.PlaylistDownloadButton
@@ -97,6 +101,7 @@ fun LocalPlaylistsScreen(
     activity: MainActivity,
     onBack: () -> Unit,
 ) {
+    val imageLoaders = hiltViewModel<SiteImageLoadersViewModel>().loaders
     val playlists by LocalPlaylistStore.instance().playlists.collectAsStateWithLifecycle()
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
     var creating by rememberSaveable { mutableStateOf(false) }
@@ -159,7 +164,7 @@ fun LocalPlaylistsScreen(
                             placeholder = painterResource(R.drawable.h_chan_loading),
                             error = painterResource(R.drawable.h_chan_load_failed),
                             contentScale = ContentScale.Crop,
-                            imageLoader = SiteImageLoaders.forSiteName(first.site, LocalContext.current),
+                            imageLoader = imageLoaders.forSiteName(first.site, LocalContext.current),
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
@@ -355,6 +360,7 @@ private fun LocalPlaylistCard(
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val imageLoaders = hiltViewModel<SiteImageLoadersViewModel>().loaders
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -371,7 +377,7 @@ private fun LocalPlaylistCard(
                     placeholder = painterResource(R.drawable.h_chan_loading),
                     error = painterResource(R.drawable.h_chan_load_failed),
                     contentScale = ContentScale.Crop,
-                    imageLoader = coverItem?.let { SiteImageLoaders.forSiteName(it.site, LocalContext.current) },
+                    imageLoader = coverItem?.let { imageLoaders.forSiteName(it.site, LocalContext.current) },
                     modifier = Modifier.fillMaxSize(),
                 )
                 Box(
@@ -408,6 +414,7 @@ private fun LocalPlaylistVideoCard(
     onClick: () -> Unit,
     onRemove: () -> Unit,
 ) {
+    val imageLoaders = hiltViewModel<SiteImageLoadersViewModel>().loaders
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         shape = RoundedCornerShape(12.dp),
@@ -421,7 +428,7 @@ private fun LocalPlaylistVideoCard(
                     placeholder = painterResource(R.drawable.h_chan_loading),
                     error = painterResource(R.drawable.h_chan_load_failed),
                     contentScale = ContentScale.Crop,
-                    imageLoader = SiteImageLoaders.forSiteName(item.site, LocalContext.current),
+                    imageLoader = imageLoaders.forSiteName(item.site, LocalContext.current),
                     modifier = Modifier.fillMaxSize(),
                 )
                 Text(

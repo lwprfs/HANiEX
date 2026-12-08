@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.serialization.Serializable
 import com.yenaly.han1meviewer.logic.dao.download.HanimeDownloadDao
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @Serializable
 data class LocalWatchEntry(
@@ -62,7 +63,7 @@ class LocalWatchStore @Inject constructor() {
 
     private fun persist(map: Map<String, LocalWatchEntry>) {
         val list = map.values.sortedByDescending { it.watchedAt }.take(MAX_ENTRIES)
-        runCatching {
+        ignoreErrors {
             Preferences.preferenceSp.edit { putString(PREF_KEY, HJson.encodeToString(list)) }
         }
     }

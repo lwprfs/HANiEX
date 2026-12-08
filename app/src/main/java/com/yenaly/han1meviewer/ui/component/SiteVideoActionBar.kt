@@ -49,6 +49,7 @@ import com.yenaly.han1meviewer.util.applicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -285,7 +286,7 @@ fun shareSiteText(context: Context, text: String, title: String? = null) {
         putExtra(Intent.EXTRA_TEXT, text)
         if (!title.isNullOrBlank()) putExtra(Intent.EXTRA_SUBJECT, title)
     }
-    runCatching {
+    ignoreErrors {
         context.startActivity(
             Intent.createChooser(send, title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         )
@@ -293,7 +294,7 @@ fun shareSiteText(context: Context, text: String, title: String? = null) {
 }
 
 fun openSiteWebPage(context: Context, url: String) {
-    runCatching {
+    ignoreErrors {
         context.startActivity(
             Intent(Intent.ACTION_VIEW, url.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         )

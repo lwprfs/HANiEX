@@ -64,6 +64,7 @@ import com.yenaly.han1meviewer.ui.component.SiteBackButton
 import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
 import com.yenaly.han1meviewer.util.applicationContext
 import kotlinx.coroutines.launch
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -95,7 +96,7 @@ fun FapFolderRegisterScreen(
     }
 
     fun openUrl(url: String) {
-        runCatching {
+        ignoreErrors {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
         }
     }

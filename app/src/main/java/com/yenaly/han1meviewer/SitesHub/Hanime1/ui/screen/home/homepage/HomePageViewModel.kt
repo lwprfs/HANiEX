@@ -38,6 +38,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @HiltViewModel
 class HomePageViewModel @Inject constructor(
@@ -63,7 +64,7 @@ class HomePageViewModel @Inject constructor(
         viewModelScope.launch {
 
             DatabaseRepo.HanimeDownload.insertDefaultGroup()
-            runCatching { DatabaseRepo.HanimeDownload.migrateToSiteGroupsOnce() }
+            ignoreErrors { DatabaseRepo.HanimeDownload.migrateToSiteGroupsOnce() }
         }
     }
 

@@ -25,6 +25,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @Singleton
 class XHamsterAuth @Inject constructor(
@@ -62,7 +63,7 @@ class XHamsterAuth @Inject constructor(
                 val base = XHamsterConstants.BASE_URL
                 val loginPage = "$base/login?source=menuSignup"
 
-                runCatching {
+                ignoreErrors {
                     client.newCall(Request.Builder().url(loginPage).build()).execute().close()
                 }
 
@@ -138,7 +139,7 @@ class XHamsterAuth @Inject constructor(
     }
 
     suspend fun logout() = withContext(Dispatchers.IO) {
-        runCatching {
+        ignoreErrors {
             val request = Request.Builder()
                 .url("${XHamsterConstants.BASE_URL}/logout?yes")
                 .build()

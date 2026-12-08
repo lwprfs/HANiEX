@@ -19,6 +19,7 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 data class OfflineGroup(val id: Int, val name: String)
 
@@ -46,7 +47,7 @@ class OfflineGroups @Inject constructor() {
         val raw = Preferences.preferenceSp.getString(prefKey(kind), null)
         val groups = ArrayList<OfflineGroup>()
         val assign = HashMap<String, Int>()
-        runCatching {
+        ignoreErrors {
             if (raw != null) {
                 val o = Json.parseToJsonElement(raw).jsonObject
                 o["groups"]?.jsonArray?.forEach { e ->

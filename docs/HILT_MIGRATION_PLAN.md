@@ -43,6 +43,8 @@ Nothing in this repo has been compiled by the assistant. Build after each stage.
 
 | 7h | CI build fix: 7f had removed the `instance()` companion and entry-point accessor of `LocalVideoThumbnail`, `MissAvSubtitleHelper`, `OnAirDownloadTags` and `StrawberryDownloadTags` although top-level composables in their own files still call them. Restored all four (companion `instance()` plus `SiteObjectsEntryPoint` accessors). A scan of every `X.instance()` call in the tree found no other class without one. |
 
+| 8 | `SiteImageLoaders` (the site to image-loader dispatcher) is a `@Singleton class` taking the 23 loaders as `Lazy`. `StorageManager` injects it; `UnifiedHistoryScreen` and `LocalPlaylistsScreen` read it through the new `SiteImageLoadersViewModel`. The 23 loader companions are still used by about 200 composable call sites. |
+
 ### Stage 6a: the per-site pattern (repeat for the other 28 history repos)
 1. `object XHistoryRepo` becomes `@Singleton class XHistoryRepo @Inject constructor(private val dao: XHistoryDao)`. The `init(context)`, `isInitialized`, `appContext` and lazy-DAO code is deleted.
 2. History ViewModels inject the repo (and the DAO if they query it directly). `UnifiedHistoryViewModel` gets one more constructor parameter per site.
@@ -61,7 +63,38 @@ Nothing in this repo has been compiled by the assistant. Build after each stage.
 - **`HanimeDownloadManagerV2`:** uses `@IoDispatcher`; `MAX_CONCURRENT_DOWNLOAD_DEF` stays on the companion because `Preferences` reads it.
 - **`MyListViewModel`:** `WatchLaterSubViewModel` and `FavSubViewModel` are now injected via `Provider` and registered with `adopt()`. They lost `@HiltViewModel` because Dagger forbids injecting `@HiltViewModel` classes into other classes. They stay lazy, as before.
 
-## Remaining
+## Acceptance pass (measured on the stage 9 tree, read-only; nothing compiled by the assistant)
+
+| Check | Result |
+|---|---|
+| `viewModel()` call sites left | 0 |
+| `AndroidViewModel` references | 0 |
+| `@HiltViewModel` files | 138 |
+| Workers | 3 of 3 `@HiltWorker`; default WorkManager initializer removed; `HiltWorkerFactory` supplied |
+| `@AndroidEntryPoint` files | 29 (all activities, receivers, widget provider) |
+| Room databases provided by Hilt | 30 (`di/DatabaseModule`, `SitesHub/<Site>/di/`); no schema, name or version touched |
+| `@Singleton` classes | 260 |
+| `applicationId`, `enableAggregatingTask = false`, KSP-only Hilt | unchanged |
+| Remaining top-level `object`s | 464, mostly parsers, constants, routes and stateless facades (allowed, 3.8) |
+| Bridge uses still present | 1,020 companion `instance()` calls, 228 `EntryPoint.get(` calls, about 695 static `Preferences.` reads |
+| Entry points still present | `SiteObjectsEntryPoint` (130 accessors), `SiteNetworkEntryPoint` (65), `SiteImageLoaderEntryPoint` (23), `ServicesEntryPoint` (10), `NetworkEntryPoint` (2), `CoreEntryPoint` (2) |
+
+**Not complete against the spec:** the bridge removal (spec 3.5 note, 3.6, 3.7) is open. Every remaining bridge caller is a composable, Activity, `object` or lambda that Hilt does not construct, so each one needs a ViewModel field or a root `CompositionLocal`, chosen per call site because of `remember {}` and non-composable lambdas.
+
+**Remaining work, by group (one build per group):**
+1. Image loaders: about 200 call sites (`XImageLoader.get(...)`, `downloadClient()`, `downloadHeaders()`).
+2. Site networks: 65 accessors.
+3. Per-site and app-level objects: 130 accessors.
+4. Core services (`ServicesEntryPoint`).
+5. `Preferences` / `SettingsStore` / `ServiceCreator` / `HanimeNetwork` (`CoreEntryPoint`, `NetworkEntryPoint`), last.
+6. `PlayerMediaControl` redesign; decision on the stateless `*Settings` facades.
+7. After 1 to 6: delete the bridges, run `cleanup_obsolete_files.sh --apply`, re-run this table.
+
+**Allowed exceptions that stay `object`:** `ActivityManager` (crash handler and Application lifecycle callbacks run outside Hilt), `AppLocale` (`attachBaseContext`), `HlsResumeStore`, `DownloadRetry`, `HFileManager`, `SiteNetworks`, `PlayerTuning`, `HentaiMamaParser`, `*SearchHistoryRepo` wrappers, parsers, constants, routes.
+
+**Unverified without a build:** every stage after the last clean build, runtime ordering of `AppViewModel` start-up, Compose previews that touch `GlobalToasts`.
+
+## Remaining (older table, superseded by the section above)
 
 | Stage | Work | Risk |
 |---|---|---|

@@ -27,6 +27,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 class RouVideoNotSignedInException : IOException("Not signed in")
 
@@ -101,7 +102,7 @@ class RouVideoAccountRepo @Inject constructor(
     }
 
     suspend fun signOutRemote() {
-        runCatching { send(RouVideoConstants.signOutUrl(), "GET") }
+        ignoreErrors { send(RouVideoConstants.signOutUrl(), "GET") }
     }
 
     suspend fun updateProfile(user: RouVideoUser, newName: String): Result<Unit> = runCatching {

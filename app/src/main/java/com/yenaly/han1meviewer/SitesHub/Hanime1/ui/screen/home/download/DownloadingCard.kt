@@ -74,6 +74,7 @@ import com.yenaly.han1meviewer.logic.state.DownloadState
 import com.yenaly.han1meviewer.ui.preview.ComponentPreview
 import com.yenaly.han1meviewer.ui.preview.fakeHomePageVideos
 import com.yenaly.han1meviewer.util.formatFileSizeV2
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -395,7 +396,7 @@ private fun DownloadFailurePanel(item: HanimeDownloadEntity) {
                         },
                     ) { Text(if (checking) stringResource(R.string.site_checking) else stringResource(R.string.check_tor)) }
                     TextButton(onClick = {
-                        runCatching {
+                        ignoreErrors {
                             if (torSite == SiteType.STRAWBERRY) {
                                 NavigationManager.navigateOnSite(SiteType.STRAWBERRY, StrawberryCookieRoute)
                             } else {

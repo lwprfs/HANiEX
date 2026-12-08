@@ -30,6 +30,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.yenaly.han1meviewer.logic.network.HDeltaUpdater
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 enum class UpdatePhase { IDLE, DOWNLOADING, DOWNLOADED, INSTALLING, FAILED, CANCELLED }
 
@@ -228,14 +229,14 @@ class UpdateManager @Inject constructor(
     fun cancel(context: Context) {
         WorkManager.getInstance(context.applicationContext).cancelUniqueWork(HUpdateWorker.TAG)
         clearNotifications(context)
-        runCatching { context.updateFile.delete() }
+        ignoreErrors { context.updateFile.delete() }
         _state.update { it.copy(phase = UpdatePhase.CANCELLED, error = null, errorDetail = null) }
     }
 
     fun discard(context: Context) {
         installWatchdog?.cancel()
         WorkManager.getInstance(context.applicationContext).cancelUniqueWork(HUpdateWorker.TAG)
-        runCatching { context.updateFile.delete() }
+        ignoreErrors { context.updateFile.delete() }
         Preferences.updateNodeId = ""
         clearNotifications(context)
         _state.update { it.copy(phase = UpdatePhase.CANCELLED, error = null, errorDetail = null) }

@@ -27,6 +27,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import com.yenaly.han1meviewer.logic.dao.download.HanimeDownloadDao
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @Singleton
 class OfflineMigration @Inject constructor(
@@ -128,7 +129,7 @@ class OfflineMigration @Inject constructor(
         val imageTree = fapFolderImageLocation.get().uri
         val downloadTree = Preferences.safDownloadPath
         if (imageTree != null && imageTree != downloadTree && fapFolderImageLocation.get().isReady(context)) {
-            runCatching {
+            ignoreErrors {
                 leaves += collect(SafTreeNode.root(context, imageTree.toUri()), inRoot = false, allowVideoLeaves = false)
             }
         }
@@ -171,7 +172,7 @@ class OfflineMigration @Inject constructor(
             onProgress(done, leaves.size)
         }
         if (leaves.any { it.kind == LeafKind.VIDEO }) {
-            runCatching {
+            ignoreErrors {
                 safFileManager.get().scanAndImportHanimeDownloads(context, hanimeDownloadDao.get())
             }
         }

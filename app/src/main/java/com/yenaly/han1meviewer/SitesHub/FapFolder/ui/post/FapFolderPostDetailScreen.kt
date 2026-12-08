@@ -103,9 +103,9 @@ fun FapFolderPostDetailScreen(
     LaunchedEffect(uiState.refreshToken, uiState.post) {
         val pendingId = viewModel.pendingAutoPlayVideoId() ?: return@LaunchedEffect
         val post = uiState.post ?: return@LaunchedEffect
-        post.media.filterIsInstance<FapFolderMedia.Video>()
-            .firstOrNull { it.videoId == pendingId || it.onPlayId == pendingId }
-            ?: return@LaunchedEffect
+        val hasPendingVideo = post.media.filterIsInstance<FapFolderMedia.Video>()
+            .any { it.videoId == pendingId || it.onPlayId == pendingId }
+        if (!hasPendingVideo) return@LaunchedEffect
         viewModel.clearPendingAutoPlay()
         playing = true
     }

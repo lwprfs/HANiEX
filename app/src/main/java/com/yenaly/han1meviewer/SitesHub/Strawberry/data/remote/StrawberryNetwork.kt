@@ -15,6 +15,7 @@ import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import java.util.concurrent.TimeUnit
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @Singleton
 class StrawberryNetwork @Inject constructor(
@@ -151,7 +152,7 @@ class StrawberryNetwork @Inject constructor(
                 }.getOrNull()
                 val contentType = response.header("Content-Type").orEmpty()
                 if (!contentType.startsWith("image/", ignoreCase = true)) {
-                    runCatching { persistJarIfChanged(url, code, body) }
+                    ignoreErrors { persistJarIfChanged(url, code, body) }
                 }
                 response
             }

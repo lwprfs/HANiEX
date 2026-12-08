@@ -18,6 +18,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URI
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @Singleton
 class JavDockStreamResolver @Inject constructor(
@@ -38,7 +39,7 @@ class JavDockStreamResolver @Inject constructor(
             .onFailure { Log.e(TAG, "sources decode failed", it) }
             .getOrNull() ?: return@withContext emptyList()
 
-        runCatching { warmUp() }
+        ignoreErrors { warmUp() }
 
         val body = FormBody.Builder()
             .add("sources", sources)

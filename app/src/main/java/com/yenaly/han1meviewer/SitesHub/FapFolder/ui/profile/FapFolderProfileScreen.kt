@@ -95,6 +95,7 @@ import com.yenaly.han1meviewer.util.applicationContext
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -124,8 +125,8 @@ fun FapFolderProfileScreen(
     }
 
     LaunchedEffect(uiState.activeTab) {
-        runCatching { listState.scrollToItem(0) }
-        runCatching { gridState.scrollToItem(0) }
+        ignoreErrors { listState.scrollToItem(0) }
+        ignoreErrors { gridState.scrollToItem(0) }
     }
 
     LaunchedEffect(

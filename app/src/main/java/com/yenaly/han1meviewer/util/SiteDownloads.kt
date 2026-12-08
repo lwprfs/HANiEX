@@ -220,7 +220,7 @@ class FapFolderImageLocation @Inject constructor() {
     }
 
     fun persist(context: Context, tree: android.net.Uri) {
-        runCatching {
+        ignoreErrors {
             context.contentResolver.takePersistableUriPermission(
                 tree,
                 android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or

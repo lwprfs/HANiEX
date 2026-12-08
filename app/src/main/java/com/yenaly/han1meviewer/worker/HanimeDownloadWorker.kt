@@ -88,6 +88,7 @@ import androidx.hilt.work.HiltWorker
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @HiltWorker
 class HanimeDownloadWorker @AssistedInject constructor(
@@ -471,8 +472,8 @@ class HanimeDownloadWorker @AssistedInject constructor(
         val startBytes: Long,
     ) {
         fun close() {
-            runCatching { stream.close() }
-            closeables.forEach { runCatching { it.close() } }
+            ignoreErrors { stream.close() }
+            closeables.forEach { ignoreErrors { it.close() } }
         }
     }
 
@@ -879,7 +880,7 @@ class HanimeDownloadWorker @AssistedInject constructor(
                                     currentCoroutineContext().ensureActive()
                                     val syncNow = System.currentTimeMillis()
                                     if (syncNow - lastSyncTime > SYNC_INTERVAL) {
-                                        runCatching { raf?.fd?.sync() }
+                                        ignoreErrors { raf?.fd?.sync() }
                                         lastSyncTime = syncNow
                                     }
                                     val progress = (downloadedLength * 100 / entity.length).coerceAtMost(100)
@@ -913,7 +914,7 @@ class HanimeDownloadWorker @AssistedInject constructor(
                     }
                 }
 
-                runCatching { raf?.fd?.sync() }
+                ignoreErrors { raf?.fd?.sync() }
                 if (downloadedLength < entity.length) {
                     throw IOException("Download incomplete: $downloadedLength/${entity.length}")
                 }

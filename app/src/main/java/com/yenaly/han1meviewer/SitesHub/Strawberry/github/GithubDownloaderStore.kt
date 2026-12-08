@@ -15,6 +15,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @Singleton
 class GithubDownloaderStore @Inject constructor(
@@ -139,7 +140,7 @@ class GithubDownloaderStore @Inject constructor(
     }
 
     fun cookiesAsJson(): String? {
-        runCatching { strawberryCookieManager.get().syncFromJar() }
+        ignoreErrors { strawberryCookieManager.get().syncFromJar() }
         val raw = strawberryCookieManager.get().cookiesFlow.value.ifBlank { strawberryCookieManager.get().cookiesRaw }.trim()
         if (raw.isBlank()) return null
         val cookies = runCatching { strawberryCookieManager.get().parseToCookies(raw, strawberryNetwork.get().baseUrl) }

@@ -20,6 +20,7 @@ import kotlinx.coroutines.launch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 data class BuonduaAlbumUiState(
     val isLoading: Boolean = true,
@@ -89,7 +90,7 @@ class BuonduaAlbumViewModel @Inject constructor(
 
                         loadAllPages()
                     } else {
-                        runCatching {
+                        ignoreErrors {
                             buonduaHistoryRepo.recordVisit(albumCode, page.title, page.coverUrl, 1)
                         }
                         fetchMissingVideos(page)

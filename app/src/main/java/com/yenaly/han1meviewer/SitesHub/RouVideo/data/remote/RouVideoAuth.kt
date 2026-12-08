@@ -20,6 +20,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @Singleton
 class RouVideoAuth @Inject constructor(
@@ -117,7 +118,7 @@ class RouVideoAuth @Inject constructor(
     }
 
     private fun clearWebCookies() {
-        runCatching {
+        ignoreErrors {
             val manager = CookieManager.getInstance()
             listOf(
                 RouVideoConstants.BASE_URL,

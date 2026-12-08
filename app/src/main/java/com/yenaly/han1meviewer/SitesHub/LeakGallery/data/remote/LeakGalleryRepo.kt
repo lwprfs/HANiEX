@@ -23,6 +23,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.io.IOException
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 class LeakGalleryApiException(val code: Int, val body: String) : IOException("HTTP $code")
 
@@ -182,7 +183,7 @@ class LeakGalleryRepo @Inject constructor(
     }
 
     suspend fun markShortViewed(id: String) {
-        runCatching { api(endpoint("tiktok/vue/$id"), "{}", "POST") }
+        ignoreErrors { api(endpoint("tiktok/vue/$id"), "{}", "POST") }
     }
 
     suspend fun setLiked(id: String, liked: Boolean): Result<Long?> = runCatching {
@@ -382,7 +383,7 @@ class LeakGalleryRepo @Inject constructor(
     }
 
     suspend fun logout() {
-        runCatching { api(endpoint("auth/logout")) }
+        ignoreErrors { api(endpoint("auth/logout")) }
         leakGalleryNetwork.get().clearCookies()
     }
 

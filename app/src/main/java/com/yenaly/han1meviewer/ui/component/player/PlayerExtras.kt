@@ -52,6 +52,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.yenaly.han1meviewer.ui.component.GlobalDialogs
 import com.yenaly.han1meviewer.ui.component.GlobalToasts
 import kotlin.math.roundToInt
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 val LocalPlayerCompact = compositionLocalOf { false }
 
@@ -197,7 +198,7 @@ fun SitePipEffect(
         onDispose {
             if (activity != null && activity.unregisterCurrentVideoHost(host)) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    runCatching {
+                    ignoreErrors {
                         activity.setPictureInPictureParams(
                             PictureInPictureParams.Builder().setAutoEnterEnabled(false).build()
                         )
@@ -213,7 +214,7 @@ fun SitePipEffect(
             activity != null &&
             !activity.isInPictureInPictureMode
         ) {
-            runCatching {
+            ignoreErrors {
                 activity.setPictureInPictureParams(
                     PipSupport.instance().buildParams(
                         aspectRatio,

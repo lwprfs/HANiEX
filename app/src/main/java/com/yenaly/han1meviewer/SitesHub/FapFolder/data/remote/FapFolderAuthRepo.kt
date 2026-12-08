@@ -23,6 +23,7 @@ import okhttp3.Request
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 enum class FapFolderProbeFailure {
     NoCookies,
@@ -263,7 +264,7 @@ class FapFolderAuthRepo @Inject constructor(
                     .url(FapFolderConstants.BASE_URL.trimEnd('/') + "/signin")
                     .get()
                     .build()
-                runCatching {
+                ignoreErrors {
                     fapFolderNetwork.get().sharedOkHttpClient.newCall(priming).execute().use { resp ->
                         Log.d(TAG, "login priming /signin: ${resp.code}")
                     }
@@ -348,7 +349,7 @@ class FapFolderAuthRepo @Inject constructor(
                 .url(FapFolderConstants.BASE_URL.trimEnd('/') + "/signout")
                 .get()
                 .build()
-            runCatching {
+            ignoreErrors {
                 fapFolderNetwork.get().sharedOkHttpClient.newCall(request).execute().use {
                     Log.d(TAG, "logout response: ${it.code}")
                 }

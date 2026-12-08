@@ -20,6 +20,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import com.yenaly.han1meviewer.util.offline.LocalWatchStore
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 data class MissAvHistoryItem(
     val videoInfo: HanimeInfo,
     val watchDate: Long,
@@ -167,7 +168,7 @@ class MissAvHistoryViewModel @Inject constructor(
 
     fun deleteAllHistory() {
         viewModelScope.launch {
-            runCatching {
+            ignoreErrors {
                 withContext(Dispatchers.IO) { repo.deleteAll() }
                 localWatchStore.get().clear(com.yenaly.han1meviewer.SiteType.MISSAV)
                 _historyItems.value = emptyList()
@@ -180,7 +181,7 @@ class MissAvHistoryViewModel @Inject constructor(
 
     fun deleteHistoryItem(videoCode: String) {
         viewModelScope.launch {
-            runCatching {
+            ignoreErrors {
                 withContext(Dispatchers.IO) { repo.deleteByVideoCode(videoCode) }
                 localWatchStore.get().forget(com.yenaly.han1meviewer.logic.SiteCheckIn.dishCode(com.yenaly.han1meviewer.SiteType.MISSAV, videoCode))
                 _historyItems.update { list -> list.filter { it.videoInfo.videoCode != videoCode } }
@@ -202,7 +203,7 @@ class MissAvHistoryViewModel @Inject constructor(
         wasPlayed: Boolean,
     ) {
         viewModelScope.launch {
-            runCatching {
+            ignoreErrors {
                 repo.upsertWatchProgress(
                     videoCode = videoCode,
                     title = title,

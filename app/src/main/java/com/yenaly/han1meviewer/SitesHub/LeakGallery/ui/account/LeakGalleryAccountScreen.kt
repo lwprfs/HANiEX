@@ -42,6 +42,7 @@ import com.yenaly.han1meviewer.ui.component.SiteBackButton
 import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
 import com.yenaly.han1meviewer.ui.component.content.LoginLockedContent
 import kotlinx.coroutines.launch
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @Composable
 fun LeakGalleryAccountScreen(
@@ -172,7 +173,7 @@ fun LeakGalleryAccountScreen(
                 title = stringResource(R.string.leakgallery_manage_on_web),
                 summary = stringResource(R.string.leakgallery_manage_on_web_summary),
                 onClick = {
-                    runCatching {
+                    ignoreErrors {
                         context.startActivity(
                             Intent(Intent.ACTION_VIEW, "${LeakGalleryConstants.BASE_URL}/edit-profile".toUri()),
                         )

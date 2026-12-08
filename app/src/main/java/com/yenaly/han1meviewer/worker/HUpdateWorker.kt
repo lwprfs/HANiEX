@@ -110,9 +110,9 @@ class HUpdateWorker @AssistedInject constructor(
 
     private val downloadLink by inputData(DOWNLOAD_LINK, EMPTY_STRING)
     private val nodeId by inputData(NODE_ID, EMPTY_STRING)
-    private val deltaLinks: Array<String> by lazy { inputData.getStringArray(DELTA_LINKS) ?: emptyArray() }
-    private val deltaBases: Array<String> by lazy { inputData.getStringArray(DELTA_BASES) ?: emptyArray() }
-    private val deltaNames: Array<String> by lazy { inputData.getStringArray(DELTA_NAMES) ?: emptyArray() }
+    private val deltaLinks: Array<String> by lazy { inputData.getNullableStringArray(DELTA_LINKS)?.filterNotNull()?.toTypedArray() ?: emptyArray() }
+    private val deltaBases: Array<String> by lazy { inputData.getNullableStringArray(DELTA_BASES)?.filterNotNull()?.toTypedArray() ?: emptyArray() }
+    private val deltaNames: Array<String> by lazy { inputData.getNullableStringArray(DELTA_NAMES)?.filterNotNull()?.toTypedArray() ?: emptyArray() }
     private val deltaSizes: LongArray by lazy { inputData.getLongArray(DELTA_SIZES) ?: LongArray(0) }
     private val downloadId = NOTIFICATION_ID
     private val runId by lazy { inputData.getLong(RUN_ID, 0L) }

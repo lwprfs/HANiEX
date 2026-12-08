@@ -15,6 +15,7 @@ import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import java.util.concurrent.TimeUnit
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @Singleton
 class OnAirNetwork @Inject constructor(
@@ -98,7 +99,7 @@ class OnAirNetwork @Inject constructor(
                 val body = runCatching {
                     if (code in 200..299) response.peekBody(128 * 1024).string() else null
                 }.getOrNull()
-                runCatching { persistJarIfChanged(url, code, body) }
+                ignoreErrors { persistJarIfChanged(url, code, body) }
                 response
             }
             .cookieJar(getOrCreateCookieJar())

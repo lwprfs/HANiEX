@@ -40,6 +40,7 @@ import com.yenaly.han1meviewer.ui.component.SiteAvatar
 import com.yenaly.han1meviewer.ui.component.SiteBackButton
 import com.yenaly.han1meviewer.ui.component.content.LoginLockedContent
 import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @Composable
 fun RedGifsAccountScreen(
@@ -122,7 +123,7 @@ fun RedGifsAccountScreen(
                     title = stringResource(R.string.redgifs_manage_on_web),
                     summary = stringResource(R.string.redgifs_manage_on_web_summary),
                     onClick = {
-                        runCatching {
+                        ignoreErrors {
                             context.startActivity(
                                 Intent(Intent.ACTION_VIEW, Uri.parse(RedGifsConstants.BASE_URL)),
                             )

@@ -62,6 +62,7 @@ import com.yenaly.han1meviewer.ui.component.SettingNavigationItem
 import com.yenaly.han1meviewer.ui.component.SettingSectionHeader
 import com.yenaly.han1meviewer.util.applicationContext
 import kotlinx.coroutines.launch
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 private data class FapFolderHubEntry(
     val key: String,
@@ -236,7 +237,7 @@ fun FapFolderSettingsHubScreen(
                 TextButton(onClick = {
                     showClearHistoryDialog = false
                     scope.launch {
-                        runCatching { historyRepo.deleteAll() }
+                        ignoreErrors { historyRepo.deleteAll() }
                         GlobalToasts.show(
                             applicationContext.getString(R.string.fap_watch_history_cleared),
                             level = GlobalToasts.ToastLevel.SUCCESS,

@@ -23,6 +23,7 @@ import java.util.concurrent.atomic.AtomicLong
 import javax.crypto.Cipher
 import javax.crypto.spec.IvParameterSpec
 import javax.crypto.spec.SecretKeySpec
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 class HlsHttpException(val code: Int, message: String) : IOException(message)
 
@@ -239,7 +240,7 @@ class HlsDownloader(
     private val errorSignals = AtomicInteger(0)
 
     private fun cancelActiveRequests() {
-        activeCancels.values.forEach { runCatching { it() } }
+        activeCancels.values.forEach { ignoreErrors { it() } }
         activeCancels.clear()
     }
 

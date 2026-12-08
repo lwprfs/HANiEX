@@ -18,6 +18,7 @@ import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import java.net.URLDecoder
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @Singleton
 class StrawberryAuthRepo @Inject constructor(
@@ -119,7 +120,7 @@ class StrawberryAuthRepo @Inject constructor(
             if (!sawAuthenticated || clearedStaleSession) break
 
             clearedStaleSession = true
-            runCatching { fetchPage("$root/exit.php") }
+            ignoreErrors { fetchPage("$root/exit.php") }
             strawberryCookieManager.get().clearCookies()
         }
         throw lastError
@@ -130,7 +131,7 @@ class StrawberryAuthRepo @Inject constructor(
         val root = strawberryNetwork.get().baseUrl.trimEnd('/')
 
         if (strawberryCookieManager.get().hasCookies) {
-            runCatching { fetchPage("$root/exit.php") }
+            ignoreErrors { fetchPage("$root/exit.php") }
             strawberryCookieManager.get().clearCookies()
         }
 
@@ -487,7 +488,7 @@ class StrawberryAuthRepo @Inject constructor(
 
     suspend fun performLogout(): AuthResult {
 
-        runCatching {
+        ignoreErrors {
             val request = Request.Builder().url(strawberryNetwork.get().baseUrl.trimEnd('/') + "/exit.php").build()
             strawberryNetwork.get().sharedOkHttpClient.newCall(request).execute().close()
         }

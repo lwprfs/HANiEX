@@ -14,13 +14,14 @@ import com.yenaly.han1meviewer.SitesHub.LeakGallery.data.model.LeakGalleryTerm
 import org.json.JSONArray
 import org.json.JSONObject
 import org.jsoup.Jsoup
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 object LeakGalleryParser {
 
     private val VIDEO_EXT = setOf("mp4", "webm", "mov", "m4v", "mkv")
 
     fun appToken(html: String): String? {
-        runCatching {
+        ignoreErrors {
             val data = Jsoup.parse(html).selectFirst("script#ng-state")?.data().orEmpty()
             if (data.isNotBlank()) {
                 val token = JSONObject(data).optString("APP_TOKEN")

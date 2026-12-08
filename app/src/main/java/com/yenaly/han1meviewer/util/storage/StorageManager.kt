@@ -36,6 +36,7 @@ import java.io.File
 import kotlin.coroutines.coroutineContext
 import com.yenaly.han1meviewer.logic.dao.download.HanimeDownloadDao
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 data class SiteStorage(
     val site: SiteType,
@@ -72,6 +73,7 @@ class StorageManager @Inject constructor(
     private val offlineFs: Lazy<OfflineFs>,
     private val offlineRepository: Lazy<OfflineRepository>,
     private val safFileManager: Lazy<SafFileManager>,
+    private val siteImageLoaders: Lazy<SiteImageLoaders>,
 ) {
 
     private val SITE_CACHE_DIRS: Map<SiteType, List<String>> = SiteType.entries.associateWith { site ->
@@ -183,14 +185,14 @@ class StorageManager @Inject constructor(
 
     suspend fun clearSiteCache(context: Context, site: SiteType) = withContext(Dispatchers.IO) {
         runCatching {
-            SiteImageLoaders.forSite(site, context)?.let { loader ->
+            siteImageLoaders.get().forSite(site, context)?.let { loader ->
                 loader.memoryCache?.clear()
                 loader.diskCache?.clear()
             }
         }.onFailure { Log.w(TAG, "clear image cache failed: $site", it) }
         SITE_CACHE_DIRS[site].orEmpty().forEach { name ->
             val dir = File(context.cacheDir, name)
-            if (name == SUBTITLE_CACHE || SiteImageLoaders.forSite(site, context) == null) {
+            if (name == SUBTITLE_CACHE || siteImageLoaders.get().forSite(site, context) == null) {
                 dir.deleteRecursively()
             }
         }
@@ -199,7 +201,7 @@ class StorageManager @Inject constructor(
     suspend fun clearAppCache(context: Context) = withContext(Dispatchers.IO) {
         val global = runCatching { SingletonImageLoader.get(context) }.getOrNull()
         global?.memoryCache?.clear()
-        runCatching { global?.diskCache?.clear() }
+        ignoreErrors { global?.diskCache?.clear() }
         val keep = SITE_CACHE_DIRS.values.flatten().toSet() +
                 listOfNotNull(global?.diskCache?.directory?.name)
         context.cacheDir.listFiles()?.filter { it.name !in keep }?.forEach { it.deleteRecursively() }

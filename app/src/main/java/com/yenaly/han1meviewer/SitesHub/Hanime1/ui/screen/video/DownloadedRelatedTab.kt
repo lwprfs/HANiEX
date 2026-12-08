@@ -45,6 +45,7 @@ import com.yenaly.han1meviewer.util.offline.DownloadedQueue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 @Stable
 class DownloadedRelatedState {
@@ -197,7 +198,7 @@ fun DownloadedRelatedDeleteDialog(
             scope.launch {
                 withContext(Dispatchers.IO) {
                     victims.forEach { video ->
-                        runCatching {
+                        ignoreErrors {
                             SafFileManager.instance().deleteVideoFolderAndForget(context, video.videoCode)
                             DatabaseRepo.HanimeDownload.delete(video.videoCode)
                         }

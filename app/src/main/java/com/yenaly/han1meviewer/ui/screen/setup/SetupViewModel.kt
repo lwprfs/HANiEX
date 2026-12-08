@@ -45,6 +45,7 @@ import kotlinx.coroutines.withContext
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import dagger.Lazy
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 sealed interface BackupUiState {
     data object Idle : BackupUiState
@@ -226,7 +227,7 @@ class SetupViewModel @Inject constructor(
         }.getOrDefault(false)
         if (!writable) {
             if (granted && uri.toString() != initialStorage.treeUri) {
-                runCatching { resolver.releasePersistableUriPermission(uri, flags) }
+                ignoreErrors { resolver.releasePersistableUriPermission(uri, flags) }
             }
             return false
         }
@@ -251,7 +252,7 @@ class SetupViewModel @Inject constructor(
         takenTreeUri = null
         if (uri == initialStorage.treeUri) return
         val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-        runCatching { app.contentResolver.releasePersistableUriPermission(uri.toUri(), flags) }
+        ignoreErrors { app.contentResolver.releasePersistableUriPermission(uri.toUri(), flags) }
     }
 
     fun updateAppearance(transform: (AppearanceDraft) -> AppearanceDraft) {
@@ -459,7 +460,7 @@ class SetupViewModel @Inject constructor(
             applied
         }.getOrElse {
             Log.e(TAG, "Launcher switch failed", it)
-            runCatching { application.switchLauncher(previous) }
+            ignoreErrors { application.switchLauncher(previous) }
             false
         }
     }

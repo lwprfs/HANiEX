@@ -130,6 +130,7 @@ import com.yenaly.han1meviewer.ui.screen.rememberCardResponsiveWidth
 import com.yenaly.han1meviewer.logic.model.HanimeInfo
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.ui.component.player.createSitePlayer
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 private const val PLAYER_TAG = "FuckingSessionPlayer"
 private const val RESUME_THRESHOLD_MS = 5_000L
@@ -615,7 +616,7 @@ private fun FuckingSessionVideoContent(
                         info.mirrors.forEach { mirror ->
                             AssistChip(
                                 onClick = {
-                                    runCatching {
+                                    ignoreErrors {
                                         context.startActivity(
                                             Intent(Intent.ACTION_VIEW, Uri.parse(mirror.url))
                                                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
