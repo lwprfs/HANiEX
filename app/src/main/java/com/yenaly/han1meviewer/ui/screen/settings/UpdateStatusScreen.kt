@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.ui.screen.settings
 
+import com.yenaly.han1meviewer.ui.viewmodel.AppStateViewModel
+
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -74,8 +78,9 @@ import kotlinx.coroutines.launch
 fun UpdateStatusScreen(activity: MainActivity) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val appViewModel = hiltViewModel<AppStateViewModel>().app
     val ui by UpdateManager.instance().state.collectAsStateWithLifecycle()
-    val versionState by AppViewModel.versionFlow.collectAsStateWithLifecycle()
+    val versionState by appViewModel.versionFlow.collectAsStateWithLifecycle()
     val previewPair by UpdateManager.instance().preview.collectAsStateWithLifecycle()
 
     val availableFromCheck = (versionState as? WebsiteState.Success)?.info
@@ -149,7 +154,7 @@ fun UpdateStatusScreen(activity: MainActivity) {
                 ui = ui,
                 latest = latest,
                 versionState = versionState,
-                onCheck = { AppViewModel.getLatestVersion(forceCheck = true, silent = true) },
+                onCheck = { appViewModel.getLatestVersion(forceCheck = true, silent = true) },
                 onDownload = startDownload,
                 onCancelDownload = { UpdateManager.instance().cancel(activity) },
                 onInstall = { scope.launch { UpdateManager.instance().install(activity) } },

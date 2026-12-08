@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.viewmodel
 
+import com.yenaly.han1meviewer.ui.viewmodel.AppViewModel
+
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import android.util.Log
@@ -17,7 +19,6 @@ import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.model.VideoComments
 import com.yenaly.han1meviewer.logic.state.WebsiteState
 import com.yenaly.han1meviewer.ui.component.GlobalToasts
 import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video.CommentSortType
-import com.yenaly.han1meviewer.ui.viewmodel.AppViewModel.csrfToken
 import com.yenaly.han1meviewer.util.HAnalytics
 import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.util.loadAssetAs
@@ -33,7 +34,16 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
 @HiltViewModel
-class CommentViewModel @Inject constructor(@ApplicationContext application: Context) : BaseViewModel(application) {
+class CommentViewModel @Inject constructor(
+    @ApplicationContext application: Context,
+    private val appViewModel: dagger.Lazy<AppViewModel>,
+) : BaseViewModel(application) {
+
+    private var csrfToken: String?
+        get() = appViewModel.get().csrfToken
+        set(value) {
+            appViewModel.get().csrfToken = value
+        }
 
     data class CommentUiState(
         val firstVisibleItemIndex: Int = 0,

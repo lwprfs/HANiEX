@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.ui.screen.main
 
+import com.yenaly.han1meviewer.ui.viewmodel.AppStateViewModel
+
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+
 import com.yenaly.han1meviewer.ui.navigation.settings.SettingsPreferenceKeys
 import androidx.compose.runtime.DisposableEffect
 import android.content.SharedPreferences
@@ -186,8 +190,9 @@ fun MainActivityContent(
             }
         }
 
+        val appViewModel = hiltViewModel<AppStateViewModel>().app
         LaunchedEffect(Unit) {
-            AppViewModel.pendingUpdateDialog.collect { latest ->
+            appViewModel.pendingUpdateDialog.collect { latest ->
                 Preferences.lastUpdatePopupTime = kotlin.time.Clock.System.now().epochSeconds
                 pendingUpdate = latest
             }

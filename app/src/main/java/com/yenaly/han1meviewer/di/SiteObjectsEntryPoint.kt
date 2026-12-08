@@ -137,6 +137,11 @@ interface SiteObjectsEntryPoint {
     fun hentaiMamaHomeCategoryRepo(): com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.home.HentaiMamaHomeCategoryRepo
     fun crossSiteNavigator(): com.yenaly.han1meviewer.ui.navigation.CrossSiteNavigator
 
+    fun onAirDownloadTags(): com.yenaly.han1meviewer.SitesHub.OnAir.ui.components.OnAirDownloadTags
+    fun strawberryDownloadTags(): com.yenaly.han1meviewer.SitesHub.Strawberry.ui.components.StrawberryDownloadTags
+    fun missAvSubtitleHelper(): com.yenaly.han1meviewer.SitesHub.MissAV.ui.video.MissAvSubtitleHelper
+    fun localVideoThumbnail(): com.yenaly.han1meviewer.ui.component.LocalVideoThumbnail
+
     companion object {
         fun get(context: Context): SiteObjectsEntryPoint =
             EntryPointAccessors.fromApplication(

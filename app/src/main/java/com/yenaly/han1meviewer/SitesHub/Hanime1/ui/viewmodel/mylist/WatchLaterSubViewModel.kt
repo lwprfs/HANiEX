@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.viewmodel.mylist
 
+import com.yenaly.han1meviewer.ui.viewmodel.AppViewModel
+
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.yenaly.han1meviewer.Preferences
@@ -9,14 +11,22 @@ import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.model.MyListItems
 import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.model.MyListType
 import com.yenaly.han1meviewer.logic.state.PageLoadingState
 import com.yenaly.han1meviewer.logic.state.WebsiteState
-import com.yenaly.han1meviewer.ui.viewmodel.AppViewModel.csrfToken
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 
-class WatchLaterSubViewModel @Inject constructor(@ApplicationContext application: Context) : MyListSubViewModel(application) {
+class WatchLaterSubViewModel @Inject constructor(
+    @ApplicationContext application: Context,
+    private val appViewModel: dagger.Lazy<AppViewModel>,
+) : MyListSubViewModel(application) {
+
+    private var csrfToken: String?
+        get() = appViewModel.get().csrfToken
+        set(value) {
+            appViewModel.get().csrfToken = value
+        }
 
     var watchLaterPage = 1
 

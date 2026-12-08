@@ -53,6 +53,9 @@ class HanimeApplication : BaseApplication(), SingletonImageLoader.Factory, Confi
     @Inject
     lateinit var workerFactory: HiltWorkerFactory
 
+    @Inject
+    lateinit var appViewModel: dagger.Lazy<AppViewModel>
+
     // The default WorkManagerInitializer is removed in the manifest; WorkManager is created lazily
     // with the Hilt worker factory the first time it is requested (always after Hilt injection).
     override val workManagerConfiguration: Configuration
@@ -211,7 +214,7 @@ class HanimeApplication : BaseApplication(), SingletonImageLoader.Factory, Confi
             })
             setDefaultsAsync(FirebaseConstants.remoteConfigDefaults)
             fetchAndActivate().addOnCompleteListener {
-                AppViewModel.getLatestVersion(delayMillis = 200)
+                appViewModel.get().getLatestVersion(delayMillis = 200)
             }
         }
         Firebase.database.setPersistenceEnabled(true)

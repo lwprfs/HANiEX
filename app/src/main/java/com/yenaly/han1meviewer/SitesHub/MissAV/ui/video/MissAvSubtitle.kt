@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.MissAV.ui.video
 
+import com.yenaly.han1meviewer.util.applicationContext
+
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import com.yenaly.han1meviewer.ui.component.text.rememberSyncedTextFieldState
 import com.yenaly.han1meviewer.util.logHost
@@ -528,6 +532,8 @@ class MissAvSubtitleHelper @Inject constructor(
         private const val SUBTITLE_CAT_BASE = "https://www.subtitlecat.com"
         private const val TAG = "SubtitleHelper"
         private const val SUBDOG_BASE = "https://api.sub-dog.top"
+
+        fun instance(): MissAvSubtitleHelper = SiteObjectsEntryPoint.get(applicationContext).missAvSubtitleHelper()
 
     }
 }

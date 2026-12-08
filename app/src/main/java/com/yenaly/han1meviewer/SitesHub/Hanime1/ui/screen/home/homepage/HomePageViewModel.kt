@@ -41,6 +41,7 @@ import dagger.Lazy
 
 @HiltViewModel
 class HomePageViewModel @Inject constructor(
+    private val appViewModel: dagger.Lazy<AppViewModel>,
     private val localWatchStore: Lazy<LocalWatchStore>,
 ): ViewModel() {
     data class SessionExpiredMessage(
@@ -90,7 +91,7 @@ class HomePageViewModel @Inject constructor(
                         announcementsDeferred.cancel()
                         if (networkState.throwable is LoginStateExpiredException) {
                             // 先清令牌，保证之后的请求不再带旧会话的 CSRF token
-                            AppViewModel.csrfToken = null
+                            appViewModel.get().csrfToken = null
                             logout()
                             _sessionExpiredMessage.emit(
                                 SessionExpiredMessage(
@@ -104,7 +105,7 @@ class HomePageViewModel @Inject constructor(
                     }
                     is WebsiteState.Success -> {
                         val currentAnnouncements = announcementsDeferred.await()
-                        AppViewModel.csrfToken = networkState.info.csrfToken
+                        appViewModel.get().csrfToken = networkState.info.csrfToken
                         networkState.info.userId.takeIf { it.isNotEmpty() }?.let { userId ->
                             Preferences.preferenceSp.edit { putString(SAVED_USER_ID, userId) }
                         }

@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.viewmodel
 
+import com.yenaly.han1meviewer.ui.viewmodel.AppViewModel
+
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import android.util.Log
@@ -27,7 +29,6 @@ import com.yenaly.han1meviewer.logic.model.HanimeInfo
 import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.model.HanimeVideo
 import com.yenaly.han1meviewer.logic.state.VideoLoadingState
 import com.yenaly.han1meviewer.logic.state.WebsiteState
-import com.yenaly.han1meviewer.ui.viewmodel.AppViewModel.csrfToken
 import com.yenaly.han1meviewer.util.HAnalytics
 import com.yenaly.han1meviewer.util.TagLocalizer
 import com.yenaly.han1meviewer.util.dp
@@ -64,7 +65,14 @@ class VideoViewModel @Inject constructor(
     val checkInRecordDao: CheckInRecordDao,
     private val hCacheManager: Lazy<HCacheManager>,
     private val tagLocalizer: Lazy<TagLocalizer>,
+    private val appViewModel: dagger.Lazy<AppViewModel>,
 ) : BaseViewModel(application) {
+
+    private var csrfToken: String?
+        get() = appViewModel.get().csrfToken
+        set(value) {
+            appViewModel.get().csrfToken = value
+        }
 
     data class IntroScrollState(
         val firstVisibleItemIndex: Int = 0,

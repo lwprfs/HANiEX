@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.SitesHub.OnAir.ui.components
 
+import com.yenaly.han1meviewer.util.applicationContext
+
+import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
+
 import javax.inject.Inject
 import javax.inject.Singleton
 import androidx.compose.runtime.Composable
@@ -52,6 +56,10 @@ class OnAirDownloadTags @Inject constructor() {
         }
     }
 
+
+    companion object {
+        fun instance(): OnAirDownloadTags = SiteObjectsEntryPoint.get(applicationContext).onAirDownloadTags()
+    }
 }
 
 @Composable

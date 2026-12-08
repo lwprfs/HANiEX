@@ -8,8 +8,11 @@ import okhttp3.Response
 import org.jsoup.Jsoup
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
+import javax.inject.Inject
+import javax.inject.Singleton
 
-object StrawberryFieldsImageHostInterceptor : Interceptor {
+@Singleton
+class StrawberryFieldsImageHostInterceptor @Inject constructor() : Interceptor {
 
     private val thumbs = ConcurrentHashMap<String, String>()
     private val resolved = ConcurrentHashMap<String, String>()

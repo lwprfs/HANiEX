@@ -1,5 +1,7 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.viewmodel
 
+import com.yenaly.han1meviewer.ui.viewmodel.AppViewModel
+
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -13,7 +15,6 @@ import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.model.Playlists
 import com.yenaly.han1meviewer.logic.state.PageLoadingState
 import com.yenaly.han1meviewer.logic.state.WebsiteState
 import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home.myplaylist.PlaylistUiState
-import com.yenaly.han1meviewer.ui.viewmodel.AppViewModel.csrfToken
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -34,7 +35,15 @@ data class PlaylistSheetScrollState(
 )
 
 @HiltViewModel
-class MyPlayListViewModelV2 @Inject constructor() : ViewModel() {
+class MyPlayListViewModelV2 @Inject constructor(
+    private val appViewModel: dagger.Lazy<AppViewModel>,
+) : ViewModel() {
+
+    private var csrfToken: String?
+        get() = appViewModel.get().csrfToken
+        set(value) {
+            appViewModel.get().csrfToken = value
+        }
 
     private val _myPlaylistsFlow = MutableStateFlow<WebsiteState<Playlists>>(WebsiteState.Loading)
     val myPlaylistsFlow: StateFlow<WebsiteState<Playlists>> = _myPlaylistsFlow.asStateFlow()

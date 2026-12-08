@@ -20,6 +20,7 @@ import dagger.Lazy
 @Singleton
 class StrawberryFieldsRepo @Inject constructor(
     private val strawberryFieldsNetwork: Lazy<StrawberryFieldsNetwork>,
+    private val imageHostInterceptor: StrawberryFieldsImageHostInterceptor,
 ) {
 
     private val detailCache = object : LinkedHashMap<String, StrawberryFieldsDetail>(8, 0.75f, true) {
@@ -65,7 +66,7 @@ class StrawberryFieldsRepo @Inject constructor(
         if (mirrorId != null && mirrorId != detail.mirrorId) {
             detail = parse(postMirror(url, detail.formFields, mirrorId), slug, url)
         }
-        StrawberryFieldsImageHostInterceptor.register(detail.photos, detail.thumbs)
+        imageHostInterceptor.register(detail.photos, detail.thumbs)
         detail.related.forEach { covers.putIfAbsent(it.slug, it.coverUrl) }
         val cover = detail.coverUrl.ifBlank { covers[slug].orEmpty() }
             .ifBlank { detail.models.firstOrNull()?.let { modelAvatar(it.path) }.orEmpty() }

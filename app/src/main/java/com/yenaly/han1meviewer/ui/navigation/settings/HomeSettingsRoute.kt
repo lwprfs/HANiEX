@@ -1,5 +1,9 @@
 package com.yenaly.han1meviewer.ui.navigation.settings
 
+import com.yenaly.han1meviewer.ui.viewmodel.AppStateViewModel
+
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+
 import android.annotation.SuppressLint
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -87,7 +91,8 @@ fun SettingsCategoryRouteScreen(
 
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
-    val versionState by AppViewModel.versionFlow.collectAsStateWithLifecycle()
+    val appViewModel = hiltViewModel<AppStateViewModel>().app
+    val versionState by appViewModel.versionFlow.collectAsStateWithLifecycle()
     var refreshKey by remember { mutableIntStateOf(0) }
     var showLicenseScreen by remember { mutableStateOf(false) }
     var showRestartConfirmDialog by remember { mutableStateOf(false) }
@@ -313,7 +318,7 @@ fun SettingsCategoryRouteScreen(
         onUseCIUpdateChannelChange = { value ->
             saveBoolean(SettingsPreferenceKeys.USE_CI_UPDATE_CHANNEL, value)
             refreshKey++
-            AppViewModel.getLatestVersion()
+            appViewModel.getLatestVersion()
         },
         onUpdateInstallerChange = { value ->
             if (value == UpdateInstaller.SHIZUKU) {
@@ -395,9 +400,9 @@ fun SettingsCategoryRouteScreen(
         onCheckUpdate = {
             val currentVersion = versionState
             if (currentVersion is WebsiteState.Success && currentVersion.info != null) {
-                AppViewModel.showUpdateDialogIfAvailable()
+                appViewModel.showUpdateDialogIfAvailable()
             } else {
-                AppViewModel.getLatestVersion(forceShow = true)
+                appViewModel.getLatestVersion(forceShow = true)
             }
         },
         onUpdatePopupIntervalDaysChange = {

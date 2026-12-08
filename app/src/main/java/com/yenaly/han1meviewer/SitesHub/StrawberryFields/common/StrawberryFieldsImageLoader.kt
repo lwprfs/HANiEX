@@ -21,7 +21,9 @@ import okio.Path.Companion.toOkioPath
 import java.util.concurrent.TimeUnit
 
 @Singleton
-class StrawberryFieldsImageLoader @Inject constructor() {
+class StrawberryFieldsImageLoader @Inject constructor(
+    private val imageHostInterceptor: StrawberryFieldsImageHostInterceptor,
+) {
 
     private fun isSiteHost(host: String): Boolean =
         StrawberryFieldsConstants.HOSTNAME.any { host == it || host.endsWith(".$it") }
@@ -46,7 +48,7 @@ class StrawberryFieldsImageLoader @Inject constructor() {
             .dns(HDns())
             .proxySelector(HProxySelector())
             .addInterceptor(headerInterceptor)
-            .addInterceptor(StrawberryFieldsImageHostInterceptor)
+            .addInterceptor(imageHostInterceptor)
             .build()
     }
 
