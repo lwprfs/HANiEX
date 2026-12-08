@@ -298,8 +298,6 @@ class PlaylistDownloader @Inject constructor(
                 )
             }
 
-            SiteType.BLINKGIRL -> noVideo()
-
             SiteType.ONAIR -> {
                 val fetcher = com.yenaly.han1meviewer.SitesHub.OnAir.data.remote.OnAirStreamFetcher.instance()
                 val quality = com.yenaly.han1meviewer.SitesHub.OnAir.common.OnAirSitePreferences

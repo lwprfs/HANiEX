@@ -47,13 +47,11 @@ enum class SiteCategory(
     ),
     GALLERY_COSPLAY(
         R.string.site_category_gallery, R.drawable.badge_site_category_gallery,
-        listOf(
-            SiteType.BUONDUA, SiteType.BLINKGIRL, 
-        ),
+        emptyList(),
     ),
     GIF_SHORTS(
         R.string.site_category_gif, R.drawable.badge_site_category_gif,
-        listOf(SiteType.REDGIFS),
+        emptyList(),
     ),
     VIDEO_PLATFORM(
         R.string.site_category_video, R.drawable.badge_site_category_video,

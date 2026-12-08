@@ -151,15 +151,15 @@ resolveStream = resolve@{ code ->
                         val embed = ref.url.ifBlank { repo.embedFor(detail, ref.mirrorId) }
                         com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.remote.StrawberryFieldsStreamResolver.instance()
                             .resolve(embed, detail.pageUrl)
-                    } catch (e: CancellationException) {
+                    } catch (e: kotlinx.coroutines.CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        Log.w(TAG, "mirror failed", e)
+                        android.util.Log.w("StrawberryFieldsDescriptor", "mirror failed", e)
                         continue
                     }
                     com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.remote.StrawberryFieldsNetwork.get()
                         .rememberStreamReferer(code, stream.referer)
-                    return SiteStream(stream.url, stream.label, detail.title, detail.coverUrl)
+                    return@resolve SiteStream(stream.url, stream.label, detail.title, detail.coverUrl)
                 }
                 return@resolve null
             

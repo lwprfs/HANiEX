@@ -26,8 +26,6 @@ object SiteLayoutSettings {
         SiteType.ONAIR,
         SiteType.STRAWBERRY,
         SiteType.FAPFOLDER,
-        SiteType.BUONDUA,
-        SiteType.BLINKGIRL,
     )
 
     fun gridColumnsKey(site: SiteType): String = "site_${site.name.lowercase()}_grid_columns"
@@ -272,7 +270,6 @@ object SiteImageSettings {
 
     private val builtInSites: Set<SiteType> = setOf(
         SiteType.MISSAV, SiteType.HENTAIMAMA, SiteType.ONAIR, SiteType.STRAWBERRY, SiteType.FAPFOLDER, 
-        SiteType.BUONDUA, SiteType.BLINKGIRL, 
     )
 
     private var version by mutableIntStateOf(0)
@@ -348,7 +345,7 @@ object SiteImageCardSettings {
     }
 
     val sites: Set<SiteType>
-        get() = setOf(SiteType.BUONDUA, SiteType.BLINKGIRL) +
+        get() =
             com.yenaly.han1meviewer.sites.SiteRegistry.sitesWhere { it.imageCardSetting }
 
     private var version by mutableIntStateOf(0)
@@ -413,7 +410,7 @@ object SiteShortsCardSettings {
     }
 
     val sites: Set<SiteType>
-        get() = setOf(SiteType.REDGIFS) +
+        get() =
             com.yenaly.han1meviewer.sites.SiteRegistry.sitesWhere { it.shortsCardSetting }
     val COLUMN_CHOICES = listOf(2, 3, 4)
     const val DEFAULT_COLUMNS = 3

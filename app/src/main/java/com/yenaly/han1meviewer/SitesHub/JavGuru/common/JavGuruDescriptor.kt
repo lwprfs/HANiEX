@@ -124,15 +124,15 @@ resolveStream = resolve@{ code ->
                     val stream = try {
                         com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote.JavGuruStreamResolver.instance()
                             .resolve(detail, server).firstOrNull()
-                    } catch (e: CancellationException) {
+                    } catch (e: kotlinx.coroutines.CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        Log.w(TAG, "server ${server.name} failed", e)
+                        android.util.Log.w("JavGuruDescriptor", "server ${server.name} failed", e)
                         null
                     } ?: continue
                     com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote.JavGuruNetwork.get()
                         .rememberStreamReferer(code, stream.referer)
-                    return SiteStream(stream.url, stream.label, detail.title, detail.coverUrl)
+                    return@resolve SiteStream(stream.url, stream.label, detail.title, detail.coverUrl)
                 }
                 return@resolve null
             

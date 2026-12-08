@@ -2,12 +2,6 @@ package com.yenaly.han1meviewer.ui.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.NavKey
-import com.yenaly.han1meviewer.SitesHub.Blinkgirl.ui.navigation.BlinkgirlAlbumRoute
-import com.yenaly.han1meviewer.SitesHub.Blinkgirl.ui.navigation.BlinkgirlHomeRoute
-import com.yenaly.han1meviewer.SitesHub.Blinkgirl.ui.navigation.BlinkgirlSearchRoute
-import com.yenaly.han1meviewer.SitesHub.Buondua.ui.navigation.BuonduaAlbumRoute
-import com.yenaly.han1meviewer.SitesHub.Buondua.ui.navigation.BuonduaHomeRoute
-import com.yenaly.han1meviewer.SitesHub.Buondua.ui.navigation.BuonduaSearchRoute
 import com.yenaly.han1meviewer.SitesHub.FapFolder.ui.navigation.FapFolderHomeRoute
 import com.yenaly.han1meviewer.SitesHub.FapFolder.ui.navigation.FapFolderPostRoute
 import com.yenaly.han1meviewer.SitesHub.FapFolder.ui.navigation.FapFolderSearchRoute
@@ -23,9 +17,6 @@ import com.yenaly.han1meviewer.SitesHub.OnAir.ui.navigation.OnAirSearchRoute
 import com.yenaly.han1meviewer.SitesHub.Strawberry.ui.navigation.StrawberrySearchRoute
 import com.yenaly.han1meviewer.SitesHub.OnAir.ui.navigation.OnAirVideoRoute
 import com.yenaly.han1meviewer.SitesHub.Strawberry.ui.navigation.StrawberryVideoRoute
-import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.navigation.RedGifsGifRoute
-import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.navigation.RedGifsHomeRoute
-import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.navigation.RedGifsSearchRoute
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.ui.navigation.main.HomeRoute
 import com.yenaly.han1meviewer.ui.navigation.main.SearchRoute
@@ -42,9 +33,6 @@ fun siteHomeKey(site: SiteType): NavKey = when (site) {
     SiteType.ONAIR -> OnAirHomeRoute
     SiteType.STRAWBERRY -> StrawberryHomeRoute
     SiteType.FAPFOLDER -> FapFolderHomeRoute
-    SiteType.BUONDUA -> BuonduaHomeRoute
-    SiteType.BLINKGIRL -> BlinkgirlHomeRoute
-    SiteType.REDGIFS -> RedGifsHomeRoute
     else -> com.yenaly.han1meviewer.sites.SiteRegistry.homeRoute(site) ?: HomeRoute
 }
 
@@ -92,9 +80,6 @@ fun siteVideoKey(
     SiteType.ONAIR -> OnAirVideoRoute(videoId = videoCode)
     SiteType.STRAWBERRY -> StrawberryVideoRoute(videoId = videoCode)
     SiteType.FAPFOLDER -> FapFolderPostRoute(slugOrId = path ?: videoCode, autoPlay = autoPlay)
-    SiteType.BUONDUA -> BuonduaAlbumRoute(videoCode = videoCode)
-    SiteType.BLINKGIRL -> BlinkgirlAlbumRoute(videoCode = videoCode)
-    SiteType.REDGIFS -> RedGifsGifRoute(id = videoCode)
     else -> com.yenaly.han1meviewer.sites.SiteRegistry.videoRoute(site, videoCode, resumePosition) ?: VideoRoute(videoCode)
 }
 
@@ -105,8 +90,5 @@ fun siteSearchKey(site: SiteType, query: String?): NavKey = when (site) {
     SiteType.ONAIR -> OnAirSearchRoute(query = query)
     SiteType.STRAWBERRY -> StrawberrySearchRoute(query = query)
     SiteType.FAPFOLDER -> FapFolderSearchRoute(query = query)
-    SiteType.BUONDUA -> BuonduaSearchRoute(query = query)
-    SiteType.BLINKGIRL -> BlinkgirlSearchRoute(query = query)
-    SiteType.REDGIFS -> RedGifsSearchRoute(query = query)
     else -> com.yenaly.han1meviewer.sites.SiteRegistry.searchRoute(site, query) ?: SearchRoute(query)
 }

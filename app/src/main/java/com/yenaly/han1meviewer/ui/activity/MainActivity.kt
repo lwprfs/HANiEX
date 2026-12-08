@@ -82,9 +82,6 @@ import androidx.core.content.edit
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
 import com.google.android.material.snackbar.Snackbar
-import com.yenaly.han1meviewer.SitesHub.Blinkgirl.data.remote.BlinkgirlNetwork
-import com.yenaly.han1meviewer.SitesHub.Buondua.data.remote.BuonduaNetwork
-import com.yenaly.han1meviewer.SitesHub.RedGifs.data.remote.RedGifsNetwork
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.remote.FapFolderNetwork
 import com.yenaly.han1meviewer.HanimeConstants
 import com.yenaly.han1meviewer.SitesHub.OnAir.common.OnAirSitePreferences
@@ -456,17 +453,6 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
                 FapFolderNetwork.get().rebuildNetwork()
             }
 
-            SiteType.BUONDUA -> {
-                BuonduaNetwork.get().rebuildNetwork()
-            }
-
-            SiteType.BLINKGIRL -> {
-                BlinkgirlNetwork.get().rebuildNetwork()
-            }
-
-            SiteType.REDGIFS -> {
-                RedGifsNetwork.get().rebuildNetwork()
-            }
             else -> com.yenaly.han1meviewer.sites.SiteRegistry.rebuildNetwork(siteType)
         }
     }

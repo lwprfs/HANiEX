@@ -172,15 +172,6 @@ fun siteLoginStatus(context: Context, site: SiteType): SiteLoginStatus = when (s
         }
     }
 
-    SiteType.BUONDUA, SiteType.BLINKGIRL ->
-        SiteLoginStatus(
-            title = context.getString(R.string.login_status_no_account),
-            subtitle = context.getString(R.string.login_status_unavailable, CrossSiteNavigator.instance().siteLabel(site)),
-            avatarUrl = null,
-            loggedIn = false,
-            onClick = null,
-        )
-
     SiteType.HENTAIMAMA -> {
         com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaAuth.instance().reload()
         val auth = com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaAuth.instance().state.value

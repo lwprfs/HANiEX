@@ -115,7 +115,7 @@ class LocalWatchRecorder @Inject constructor(
                 missAvHistory.get().upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
             }
 
-            SiteType.BUONDUA, SiteType.BLINKGIRL, SiteType.REDGIFS -> Unit
+            SiteType.REDGIFS -> Unit
 
             else -> com.yenaly.han1meviewer.sites.SiteRegistry.history(e.site)
                 ?.saveProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)

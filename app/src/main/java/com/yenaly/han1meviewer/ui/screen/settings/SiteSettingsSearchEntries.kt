@@ -97,10 +97,6 @@ internal fun siteSearchEntries(site: SiteType, contentAvailable: Boolean): List<
     }
 
 private fun siteScreenContents(site: SiteType, rowKey: String): IntArray = when (site) {
-    SiteType.REDGIFS -> intArrayOf(
-        R.string.redgifs_pref_blocked_tags, R.string.redgifs_pref_content,
-        R.string.redgifs_pref_quality, R.string.redgifs_pref_verified_only,
-    )
     SiteType.ROUVIDEO -> if (rowKey == "host") {
         intArrayOf(R.string.mirror_latency_entry)
     } else {

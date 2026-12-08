@@ -137,15 +137,15 @@ resolveStream = resolve@{ code ->
                     val stream = try {
                         com.yenaly.han1meviewer.SitesHub.SupJav.data.remote.SupJavStreamResolver.instance()
                             .resolve(server).firstOrNull()
-                    } catch (e: CancellationException) {
+                    } catch (e: kotlinx.coroutines.CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        Log.w(TAG, "server ${server.name} failed", e)
+                        android.util.Log.w("SupJavDescriptor", "server ${server.name} failed", e)
                         null
                     } ?: continue
                     com.yenaly.han1meviewer.SitesHub.SupJav.data.remote.SupJavNetwork.get()
                         .rememberStreamReferer(code, stream.referer)
-                    return SiteStream(stream.url, stream.label, detail.title, detail.coverUrl)
+                    return@resolve SiteStream(stream.url, stream.label, detail.title, detail.coverUrl)
                 }
                 return@resolve null
             

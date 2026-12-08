@@ -35,8 +35,6 @@ object CardPlaylistPrefs {
     private val builtInSites: Set<SiteType> = setOf(
         SiteType.MISSAV,
         SiteType.HENTAIMAMA,
-        SiteType.BUONDUA,
-        SiteType.BLINKGIRL,
     )
 
     private fun siteKey(site: SiteType) = "${SettingsPreferenceKeys.CARD_LONG_PRESS_PLAYLIST}_${site.name}"

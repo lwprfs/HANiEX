@@ -142,7 +142,7 @@ headers = { code ->
 resolveStream = resolve@{ code ->
                 val detail = com.yenaly.han1meviewer.SitesHub.Coomer.data.remote.CoomerRepo.instance()
                     .detail(code).getOrThrow()
-                SiteStream(detail.videos.firstOrNull(), "", detail.title, detail.coverUrl)
+                SiteStream(detail.videos.firstOrNull() ?: return@resolve null, "", detail.title, detail.coverUrl)
             
 },
             ),

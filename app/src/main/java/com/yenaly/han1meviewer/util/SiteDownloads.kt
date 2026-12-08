@@ -59,9 +59,6 @@ object DownloadLayout {
         SiteType.ONAIR -> "OnAir"
         SiteType.STRAWBERRY -> "Strawberry"
         SiteType.FAPFOLDER -> "FapFolder"
-        SiteType.BUONDUA -> "Buondua"
-        SiteType.BLINKGIRL -> "Blinkgirl"
-        SiteType.REDGIFS -> "RedGifs"
         else -> com.yenaly.han1meviewer.sites.SiteRegistry.downloadFolder(site)
     }
 
@@ -287,10 +284,6 @@ class SiteDownloadClients @Inject constructor(
 
 
 
-            SiteType.BUONDUA -> runCatching { com.yenaly.han1meviewer.SitesHub.Buondua.data.remote.BuonduaNetwork.get().streamClient }
-                .getOrDefault(ServiceCreator.downloadClient)
-            SiteType.BLINKGIRL -> runCatching { com.yenaly.han1meviewer.SitesHub.Blinkgirl.data.remote.BlinkgirlNetwork.get().streamClient }
-                .getOrDefault(ServiceCreator.downloadClient)
             else -> SiteCheckIn.siteOfDishCode(videoCode)
                 ?.let { com.yenaly.han1meviewer.sites.SiteRegistry.downloadClient(it) }
                 ?: ServiceCreator.downloadClient
@@ -333,12 +326,6 @@ class SiteDownloadClients @Inject constructor(
                 val base = runCatching { com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryNetwork.get().baseUrl.trimEnd('/') }.getOrDefault("")
                 if (base.isBlank()) emptyMap() else mapOf("Referer" to "$base/", "Origin" to base)
             }
-            SiteType.BUONDUA -> runCatching {
-                com.yenaly.han1meviewer.SitesHub.Buondua.data.remote.BuonduaNetwork.get().mediaHeaders()
-            }.getOrDefault(emptyMap())
-            SiteType.BLINKGIRL -> runCatching {
-                com.yenaly.han1meviewer.SitesHub.Blinkgirl.data.remote.BlinkgirlNetwork.get().mediaHeaders()
-            }.getOrDefault(emptyMap())
             SiteType.FAPFOLDER -> mapOf(
                 "Referer" to FapFolderConstants.HEADER_REFERER,
                 "Origin" to FapFolderConstants.HEADER_ORIGIN,

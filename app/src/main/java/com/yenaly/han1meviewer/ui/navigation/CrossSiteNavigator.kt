@@ -75,9 +75,6 @@ class CrossSiteNavigator @Inject constructor(
         SiteType.ONAIR -> "OnAir"
         SiteType.STRAWBERRY -> "Strawberry"
         SiteType.FAPFOLDER -> "FapFolder"
-        SiteType.BUONDUA -> "Buondua"
-        SiteType.BLINKGIRL -> "Blinkgirl"
-        SiteType.REDGIFS -> "RedGifs"
         else -> com.yenaly.han1meviewer.sites.SiteRegistry.displayName(site)
     }
 

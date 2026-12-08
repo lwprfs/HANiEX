@@ -42,8 +42,6 @@ import com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryNetwork
 import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
-import com.yenaly.han1meviewer.SitesHub.Blinkgirl.data.remote.BlinkgirlNetwork
-import com.yenaly.han1meviewer.SitesHub.Buondua.data.remote.BuonduaNetwork
 import com.yenaly.han1meviewer.logic.network.HDns
 import com.yenaly.han1meviewer.logic.network.HProxySelector
 import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.network.HanimeNetwork
@@ -84,8 +82,6 @@ private fun rebuildAllNetworks() {
     ignoreErrors { OnAirNetwork.get().rebuildNetwork() }
     ignoreErrors { StrawberryNetwork.get().rebuildNetwork() }
     ignoreErrors { FapFolderNetwork.get().rebuildNetwork() }
-    ignoreErrors { BuonduaNetwork.get().rebuildNetwork() }
-    ignoreErrors { BlinkgirlNetwork.get().rebuildNetwork() }
     ignoreErrors { com.yenaly.han1meviewer.sites.SiteRegistry.rebuildAllNetworks() }
 }
 

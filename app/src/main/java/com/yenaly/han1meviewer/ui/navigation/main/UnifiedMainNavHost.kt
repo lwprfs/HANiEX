@@ -4,9 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import android.util.Log
 import com.yenaly.han1meviewer.SitesHub.FapFolder.ui.navigation.FapFolderNavHost
-import com.yenaly.han1meviewer.SitesHub.Blinkgirl.ui.navigation.BlinkgirlNavHost
-import com.yenaly.han1meviewer.SitesHub.Buondua.ui.navigation.BuonduaNavHost
-import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.navigation.RedGifsNavHost
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.navigation.HentaiMamaNavHost
 import com.yenaly.han1meviewer.SitesHub.MissAV.ui.navigation.MissAvNavHost
 import com.yenaly.han1meviewer.SitesHub.OnAir.ui.navigation.OnAirNavHost
@@ -89,30 +86,6 @@ fun UnifiedMainNavHost(
 
             SiteType.FAPFOLDER -> {
                 FapFolderNavHost(
-                    activity = activity,
-                    navigator = navigator,
-                    navigationState = navigationState,
-                    onDestinationChanged = onDestinationChanged,
-                )
-            }
-            SiteType.BUONDUA -> {
-                BuonduaNavHost(
-                    activity = activity,
-                    navigator = navigator,
-                    navigationState = navigationState,
-                    onDestinationChanged = onDestinationChanged,
-                )
-            }
-            SiteType.BLINKGIRL -> {
-                BlinkgirlNavHost(
-                    activity = activity,
-                    navigator = navigator,
-                    navigationState = navigationState,
-                    onDestinationChanged = onDestinationChanged,
-                )
-            }
-            SiteType.REDGIFS -> {
-                RedGifsNavHost(
                     activity = activity,
                     navigator = navigator,
                     navigationState = navigationState,

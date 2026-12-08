@@ -41,7 +41,6 @@ import com.yenaly.han1meviewer.SitesHub.MissAV.ui.navigation.MissAvSubtitleSetti
 import com.yenaly.han1meviewer.SitesHub.OnAir.ui.navigation.OnAirAccountSettingsRoute
 import com.yenaly.han1meviewer.SitesHub.OnAir.ui.navigation.OnAirCookieRoute
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.navigation.RedGifsAccountRoute
-import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.navigation.RedGifsSettingsRoute
 import com.yenaly.han1meviewer.SitesHub.RouVideo.ui.navigation.RouVideoAccountRoute
 import com.yenaly.han1meviewer.SitesHub.RouVideo.ui.navigation.RouVideoHostSettingsRoute
 import com.yenaly.han1meviewer.SitesHub.RouVideo.ui.navigation.RouVideoSettingsRoute
@@ -105,9 +104,8 @@ fun siteMainRows(site: SiteType): List<SiteSettingsRow> {
             SiteSettingsRow("site_settings", R.string.rouvideo_settings_title, R.string.rouvideo_settings_summary, Icons.Default.Tune, RouVideoSettingsRoute),
         )
         SiteType.XHAMSTER -> playback(R.string.xhamster_settings_title, R.string.xhamster_settings_summary, XHamsterSettingsRoute)
-        SiteType.REDGIFS -> playback(R.string.redgifs_settings_title, R.string.redgifs_settings_summary, RedGifsSettingsRoute)
 
-        SiteType.HANIME, SiteType.JAVCHU, SiteType.ONAIR, SiteType.STRAWBERRY, SiteType.FAPFOLDER, SiteType.BUONDUA, SiteType.BLINKGIRL -> emptyList()
+        SiteType.HANIME, SiteType.JAVCHU, SiteType.ONAIR, SiteType.STRAWBERRY, SiteType.FAPFOLDER -> emptyList()
 
         else -> com.yenaly.han1meviewer.sites.SiteRegistry.settings(site)
             ?.let { playback(it.titleRes, it.summaryRes, it.route) }
@@ -192,9 +190,6 @@ private fun siteResetAction(site: SiteType): (suspend () -> Unit)? = when (site)
     }
     SiteType.XHAMSTER -> {
         { com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterSettings.resetToDefaults() }
-    }
-    SiteType.REDGIFS -> {
-        { com.yenaly.han1meviewer.SitesHub.RedGifs.common.RedGifsSettings.resetToDefaults() }
     }
     else -> com.yenaly.han1meviewer.sites.SiteRegistry.settings(site)?.resetDefaults?.let { reset -> suspend { reset() } }
 }

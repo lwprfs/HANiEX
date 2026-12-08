@@ -22,7 +22,6 @@ object SitePlayerSettings {
         SiteType.ONAIR,
         SiteType.STRAWBERRY,
         SiteType.FAPFOLDER,
-        SiteType.REDGIFS,
     )
 
     fun label(site: SiteType): String = when (site) {
@@ -33,9 +32,6 @@ object SitePlayerSettings {
         SiteType.ONAIR -> "OnAir"
         SiteType.STRAWBERRY -> "Strawberry"
         SiteType.FAPFOLDER -> "FapFolder"
-        SiteType.BUONDUA -> "Buondua"
-        SiteType.BLINKGIRL -> "Blinkgirl"
-        SiteType.REDGIFS -> "RedGifs"
         else -> com.yenaly.han1meviewer.sites.SiteRegistry.displayName(site)
     }
 

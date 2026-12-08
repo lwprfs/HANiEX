@@ -150,7 +150,7 @@ resolveStream = resolve@{ code ->
                 val detail = com.yenaly.han1meviewer.SitesHub.LeakGallery.data.remote.LeakGalleryRepo.instance()
                     .detail(code).getOrThrow()
                 SiteStream(
-                    detail.mediaUrl.takeIf { detail.hasVideo }, "",
+                    detail.mediaUrl.takeIf { detail.hasVideo } ?: return@resolve null, "",
                     detail.title, detail.coverUrl,
                 )
             

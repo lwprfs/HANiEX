@@ -57,8 +57,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.local.FapFolderHistoryRepo
-import com.yenaly.han1meviewer.SitesHub.Blinkgirl.data.repository.BlinkgirlHistoryRepo
-import com.yenaly.han1meviewer.SitesHub.Buondua.data.repository.BuonduaHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.local.HentaiMamaHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.repository.MissAvHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.OnAir.data.local.OnAirHistoryRepo
@@ -130,8 +128,6 @@ data class UnifiedHistoryItem(
 class UnifiedHistoryViewModel @Inject constructor(
     @ApplicationContext private val application: Context,
     private val missAvHistoryRepo: MissAvHistoryRepo,
-    private val blinkgirlHistoryRepo: BlinkgirlHistoryRepo,
-    private val buonduaHistoryRepo: BuonduaHistoryRepo,
     private val fapFolderHistoryRepo: FapFolderHistoryRepo,
     private val hentaiMamaHistoryRepo: HentaiMamaHistoryRepo,
     private val onAirHistoryRepo: OnAirHistoryRepo,
@@ -147,7 +143,6 @@ class UnifiedHistoryViewModel @Inject constructor(
         flow.catch { emit(emptyList()) }
 
     val items: StateFlow<List<UnifiedHistoryItem>?> = combine(
-        combine(
         combine(
         safe(DatabaseRepo.WatchHistory.loadAll().map { it.toList() }),
         safe(missAvHistoryRepo.loadAll()),
@@ -242,38 +237,6 @@ class UnifiedHistoryViewModel @Inject constructor(
                 completed = it.completed,
             )
         }).sortedByDescending { it.watchDate }
-    },
-        safe(buonduaHistoryRepo.loadAll()),
-    ) { base, buondua ->
-        (base + buondua.map {
-            UnifiedHistoryItem(
-                site = SiteType.BUONDUA,
-                code = it.videoCode,
-                title = it.title,
-                coverUrl = it.coverUrl,
-                watchDate = it.watchDate,
-                positionMs = 0L,
-                durationMs = 0L,
-                path = null,
-                subtitle = null,
-                completed = false,
-            )
-        }).sortedByDescending { it.watchDate }
-    }.combine(safe(blinkgirlHistoryRepo.loadAll())) { base, blinkgirl ->
-        (base + blinkgirl.map {
-            UnifiedHistoryItem(
-                site = SiteType.BLINKGIRL,
-                code = it.videoCode,
-                title = it.title,
-                coverUrl = it.coverUrl,
-                watchDate = it.watchDate,
-                positionMs = 0L,
-                durationMs = 0L,
-                path = null,
-                subtitle = null,
-                completed = false,
-            )
-        }).sortedByDescending { it.watchDate }
     }.combine(com.yenaly.han1meviewer.sites.SiteRegistry.observeHistories()) { base, registrySites ->
         (base + registrySites.map { (registrySite, row) ->
             UnifiedHistoryItem(
@@ -324,8 +287,6 @@ class UnifiedHistoryViewModel @Inject constructor(
                     SiteType.FAPFOLDER -> item.code.toLongOrNull()?.let {
                         fapFolderHistoryRepo.deleteByPostId(it)
                     }
-                    SiteType.BUONDUA -> buonduaHistoryRepo.deleteByVideoCode(item.code)
-                    SiteType.BLINKGIRL -> blinkgirlHistoryRepo.deleteByVideoCode(item.code)
                     SiteType.REDGIFS -> Unit
                     else -> com.yenaly.han1meviewer.sites.SiteRegistry.history(item.site)?.delete(item.code)
                 }
@@ -343,8 +304,6 @@ class UnifiedHistoryViewModel @Inject constructor(
                 if (site == null || site == SiteType.ONAIR) onAirHistoryRepo.deleteAll()
                 if (site == null || site == SiteType.STRAWBERRY) strawberryHistoryRepo.deleteAll()
                 if (site == null || site == SiteType.FAPFOLDER) fapFolderHistoryRepo.deleteAll()
-                if (site == null || site == SiteType.BUONDUA) buonduaHistoryRepo.deleteAll()
-                if (site == null || site == SiteType.BLINKGIRL) blinkgirlHistoryRepo.deleteAll()
                 com.yenaly.han1meviewer.sites.SiteRegistry.historySites().forEach { registrySite ->
                     if (site == null || site == registrySite) com.yenaly.han1meviewer.sites.SiteRegistry.history(registrySite)?.deleteAll()
                 }
@@ -399,8 +358,6 @@ private val filterSites = listOf(
     SiteType.ONAIR,
     SiteType.STRAWBERRY,
     SiteType.FAPFOLDER,
-    SiteType.BUONDUA,
-    SiteType.BLINKGIRL,
 )
 
 private fun siteBadge(site: SiteType): String = when (site) {

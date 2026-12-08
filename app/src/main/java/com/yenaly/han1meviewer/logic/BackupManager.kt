@@ -28,9 +28,7 @@ import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.SitesHub.SupJav.data.local.SupJavHistoryEntity
 import com.yenaly.han1meviewer.SitesHub.RouVideo.data.local.RouVideoHistoryEntity
 import com.yenaly.han1meviewer.SitesHub.XHamster.data.local.XHamsterHistoryEntity
-import com.yenaly.han1meviewer.SitesHub.Blinkgirl.data.local.BlinkgirlDatabase
 import com.yenaly.han1meviewer.SitesHub.Blinkgirl.data.local.BlinkgirlHistoryEntity
-import com.yenaly.han1meviewer.SitesHub.Buondua.data.local.BuonduaDatabase
 import com.yenaly.han1meviewer.SitesHub.Buondua.data.local.BuonduaHistoryEntity
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.local.CosplayteleHistoryEntity
 import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.local.CosplayboobsHistoryEntity
@@ -87,8 +85,6 @@ class BackupInvalidException(
 
 @Singleton
 class BackupManager @Inject constructor(
-    private val blinkgirlDatabase: Lazy<BlinkgirlDatabase>,
-    private val buonduaDatabase: Lazy<BuonduaDatabase>,
     private val fapFolderDatabase: Lazy<FapFolderDatabase>,
     private val hentaiMamaDatabase: Lazy<HentaiMamaDatabase>,
     private val missAvDatabase: Lazy<MissAvDatabase>,
@@ -119,8 +115,6 @@ class BackupManager @Inject constructor(
         ONAIR_HISTORY(R.string.backup_section_onair_history, Group.DATA),
         STRAWBERRY_HISTORY(R.string.backup_section_strawberry_history, Group.DATA),
         FAPFOLDER_HISTORY(R.string.backup_section_fapfolder_history, Group.DATA),
-        BUONDUA_HISTORY(R.string.backup_section_buondua_history, Group.DATA),
-        BLINKGIRL_HISTORY(R.string.backup_section_blinkgirl_history, Group.DATA),
         /** Histories of every site that registers a `SiteHistoryStore` (currently CosplayPornTube). */
         SITE_HISTORIES(R.string.backup_section_site_histories, Group.DATA),
         LOCAL_PLAYLISTS(R.string.backup_section_local_playlists, Group.DATA),
@@ -176,7 +170,9 @@ class BackupManager @Inject constructor(
         val supJavHistories: List<SupJavHistoryEntity>? = null,
         val rouVideoHistories: List<RouVideoHistoryEntity>? = null,
         val xHamsterHistories: List<XHamsterHistoryEntity>? = null,
+        /** Read-only: older backups stored Buondua here. */
         val buonduaHistories: List<BuonduaHistoryEntity>? = null,
+        /** Read-only: older backups stored Blinkgirl here. */
         val blinkgirlHistories: List<BlinkgirlHistoryEntity>? = null,
         val cosplayteleHistories: List<CosplayteleHistoryEntity>? = null,
         val cosplayboobsHistories: List<CosplayboobsHistoryEntity>? = null,
@@ -278,8 +274,6 @@ class BackupManager @Inject constructor(
         if (backup.onAirHistories != null) add(Section.ONAIR_HISTORY)
         if (backup.strawberryHistories != null) add(Section.STRAWBERRY_HISTORY)
         if (backup.fapFolderHistories != null) add(Section.FAPFOLDER_HISTORY)
-        if (backup.buonduaHistories != null) add(Section.BUONDUA_HISTORY)
-        if (backup.blinkgirlHistories != null) add(Section.BLINKGIRL_HISTORY)
         if (backup.siteHistories != null || backup.cosplayPornTubeHistories != null ||
             backup.leakgalleryHistories != null ||
             backup.xHamsterHistories != null ||
@@ -299,6 +293,8 @@ class BackupManager @Inject constructor(
             backup.hornySimpHistories != null ||
             backup.fuckingSessionHistories != null ||
             backup.fullVideosHistories != null ||
+            backup.blinkgirlHistories != null ||
+            backup.buonduaHistories != null ||
             backup.xxxTubeHistories != null) add(Section.SITE_HISTORIES)
         if (backup.localPlaylists != null) add(Section.LOCAL_PLAYLISTS)
         backup.cookies?.keys?.forEach { name ->
@@ -408,16 +404,6 @@ class BackupManager @Inject constructor(
             }
         }
 
-        backup.buonduaHistories?.takeIf { Section.BUONDUA_HISTORY in sections }?.let {
-            buonduaDatabase.get().buonduaHistoryDao().apply {
-                deleteAll(); insertAll(it)
-            }
-        }
-        backup.blinkgirlHistories?.takeIf { Section.BLINKGIRL_HISTORY in sections }?.let {
-            blinkgirlDatabase.get().blinkgirlHistoryDao().apply {
-                deleteAll(); insertAll(it)
-            }
-        }
         if (Section.SITE_HISTORIES in sections) {
             backup.fullVideosHistories?.let {
                 runCatching {
@@ -610,6 +596,26 @@ class BackupManager @Inject constructor(
                     )
                 }
             }
+            backup.blinkgirlHistories?.let {
+                runCatching {
+                    com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
+                        "blinkgirl",
+                        kotlinx.serialization.json.Json.encodeToString(
+                            kotlinx.serialization.builtins.ListSerializer(BlinkgirlHistoryEntity.serializer()), it
+                        ),
+                    )
+                }
+            }
+            backup.buonduaHistories?.let {
+                runCatching {
+                    com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
+                        "buondua",
+                        kotlinx.serialization.json.Json.encodeToString(
+                            kotlinx.serialization.builtins.ListSerializer(BuonduaHistoryEntity.serializer()), it
+                        ),
+                    )
+                }
+            }
             backup.siteHistories?.forEach { (key, payload) ->
                 runCatching { com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(key, payload) }
             }
@@ -724,10 +730,6 @@ class BackupManager @Inject constructor(
                 strawberryCookieManager.get().cookiesRaw else null,
             fapFolderHistories = if (Section.FAPFOLDER_HISTORY in sections)
                 fapFolderDatabase.get().fapFolderHistoryDao().getAll() else null,
-            buonduaHistories = if (Section.BUONDUA_HISTORY in sections)
-                buonduaDatabase.get().buonduaHistoryDao().getAllHistorySync() else null,
-            blinkgirlHistories = if (Section.BLINKGIRL_HISTORY in sections)
-                blinkgirlDatabase.get().blinkgirlHistoryDao().getAllHistorySync() else null,
             siteHistories = if (Section.SITE_HISTORIES in sections)
                 com.yenaly.han1meviewer.sites.SiteRegistry.exportSiteHistories().takeIf { it.isNotEmpty() } else null,
             localPlaylists = if (Section.LOCAL_PLAYLISTS in sections)

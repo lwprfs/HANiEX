@@ -20,15 +20,11 @@ import com.yenaly.han1meviewer.SitesHub.Strawberry.data.local.StrawberryDatabase
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
-import com.yenaly.han1meviewer.SitesHub.Blinkgirl.data.local.BlinkgirlDatabase
-import com.yenaly.han1meviewer.SitesHub.Buondua.data.local.BuonduaDatabase
 import dagger.Lazy
 import com.yenaly.han1meviewer.util.ignoreErrors
 
 @Singleton
 class SiteCheckIn @Inject constructor(
-    private val blinkgirlDatabase: Lazy<BlinkgirlDatabase>,
-    private val buonduaDatabase: Lazy<BuonduaDatabase>,
     private val fapFolderDatabase: Lazy<FapFolderDatabase>,
     private val hentaiMamaDatabase: Lazy<HentaiMamaDatabase>,
     private val missAvDatabase: Lazy<MissAvDatabase>,
@@ -131,30 +127,6 @@ class SiteCheckIn @Inject constructor(
                     )
                 }
         }
-        ignoreErrors {
-            buonduaDatabase.get()
-                .buonduaHistoryDao().getPage(limit, 0).forEach {
-                    result += WatchHistoryEntity(
-                        coverUrl = it.coverUrl,
-                        title = it.title,
-                        releaseDate = 0L,
-                        watchDate = it.watchDate,
-                        videoCode = dishCode(SiteType.BUONDUA, it.videoCode),
-                    )
-                }
-        }
-        ignoreErrors {
-            blinkgirlDatabase.get()
-                .blinkgirlHistoryDao().getPage(limit, 0).forEach {
-                    result += WatchHistoryEntity(
-                        coverUrl = it.coverUrl,
-                        title = it.title,
-                        releaseDate = 0L,
-                        watchDate = it.watchDate,
-                        videoCode = dishCode(SiteType.BLINKGIRL, it.videoCode),
-                    )
-                }
-        }
         com.yenaly.han1meviewer.sites.SiteRegistry.historySites().forEach { registrySite ->
             ignoreErrors {
                 com.yenaly.han1meviewer.sites.SiteRegistry.history(registrySite)?.recent(limit)?.forEach {
@@ -194,9 +166,6 @@ class SiteCheckIn @Inject constructor(
             SiteType.ONAIR -> "onair"
             SiteType.STRAWBERRY -> "strawberry"
             SiteType.FAPFOLDER -> "fapfolder"
-            SiteType.BUONDUA -> "buondua"
-            SiteType.BLINKGIRL -> "blinkgirl"
-            SiteType.REDGIFS -> "redgifs"
             else -> com.yenaly.han1meviewer.sites.SiteRegistry.checkInKey(site)
         }
 
@@ -214,9 +183,6 @@ class SiteCheckIn @Inject constructor(
                 "onair" -> SiteType.ONAIR
                 "strawberry" -> SiteType.STRAWBERRY
                 "fapfolder" -> SiteType.FAPFOLDER
-                "buondua" -> SiteType.BUONDUA
-                "blinkgirl" -> SiteType.BLINKGIRL
-                "redgifs" -> SiteType.REDGIFS
                 else -> com.yenaly.han1meviewer.sites.SiteRegistry.siteForCheckInKey(prefix)
             }
         }

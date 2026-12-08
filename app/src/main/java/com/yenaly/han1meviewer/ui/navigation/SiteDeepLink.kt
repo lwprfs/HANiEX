@@ -1,8 +1,6 @@
 package com.yenaly.han1meviewer.ui.navigation
 
 import com.yenaly.han1meviewer.SiteType
-import com.yenaly.han1meviewer.SitesHub.Blinkgirl.common.BlinkgirlConstants
-import com.yenaly.han1meviewer.SitesHub.Buondua.common.BuonduaConstants
 import com.yenaly.han1meviewer.SitesHub.FapFolder.common.FapFolderUrlUtils
 import com.yenaly.han1meviewer.SitesHub.JavMost.common.JavMostConstants
 import com.yenaly.han1meviewer.SitesHub.PerverZija.common.PerverZijaConstants
@@ -101,28 +99,6 @@ object SiteDeepLink {
                 segs.size == 2 && segs[0] == "v" && ROU_ID.matches(segs[1]) -> Target.Video(segs[1])
                 segs.size == 1 && segs[0] == "search" -> url.keyword("q")?.let { Target.Search(it) }
                 else -> null
-            }
-
-            SiteType.BUONDUA -> when {
-                segs.isEmpty() -> url.keyword("search")?.let { Target.Search(it) }
-                segs.size == 1 ->
-                    BuonduaConstants.albumCodeFromUrl(url.toString())?.let { Target.Video(it) }
-
-                else -> null
-            }
-
-            SiteType.BLINKGIRL -> when {
-                segs.isEmpty() -> url.keyword("s")?.let { Target.Search(it) }
-                segs.size == 1 ->
-                    BlinkgirlConstants.albumCodeFromUrl(url.toString())?.let { Target.Video(it) }
-
-                else -> null
-            }
-
-            SiteType.REDGIFS -> {
-                if (segs.size == 2 && segs[0] == "watch" && segs[1].isNotBlank()) {
-                    Target.Video(segs[1])
-                } else null
             }
 
             SiteType.JAVMOST -> when {

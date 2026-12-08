@@ -27,14 +27,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import coil3.compose.AsyncImage
-import com.yenaly.han1meviewer.SitesHub.RedGifs.data.remote.RedGifsAuth
-import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.browse.RedGifsUsersMode
-import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.navigation.RedGifsFeedRoute
-import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.navigation.RedGifsLoginRoute
-import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.navigation.RedGifsImagesRoute
-import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.navigation.RedGifsNichesRoute
-import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.navigation.RedGifsSearchRoute
-import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.navigation.RedGifsUsersRoute
 import com.yenaly.han1meviewer.SitesHub.FapFolder.ui.navigation.FapFolderCookiesRoute
 import com.yenaly.han1meviewer.SitesHub.FapFolder.ui.navigation.FapFolderLoginRoute
 import com.yenaly.han1meviewer.SitesHub.FapFolder.ui.navigation.FapFolderSearchHistoryRoute
@@ -44,11 +36,6 @@ import com.yenaly.han1meviewer.SitesHub.Strawberry.ui.navigation.StrawberryAccou
 import com.yenaly.han1meviewer.SitesHub.OnAir.ui.navigation.OnAirCookieRoute
 import com.yenaly.han1meviewer.SitesHub.Strawberry.ui.navigation.StrawberryCookieRoute
 import com.yenaly.han1meviewer.Preferences
-import com.yenaly.han1meviewer.SitesHub.Blinkgirl.ui.navigation.BlinkgirlBrowseRoute
-import com.yenaly.han1meviewer.SitesHub.Blinkgirl.ui.navigation.BlinkgirlHistoryRoute
-import com.yenaly.han1meviewer.SitesHub.Blinkgirl.ui.navigation.BlinkgirlSearchRoute
-import com.yenaly.han1meviewer.SitesHub.Buondua.ui.navigation.BuonduaHistoryRoute
-import com.yenaly.han1meviewer.SitesHub.Buondua.ui.navigation.BuonduaSearchRoute
 import com.yenaly.han1meviewer.ui.navigation.settings.HomeSettingsRoute
 import com.yenaly.han1meviewer.ui.navigation.settings.GifDownloadsRoute
 import com.yenaly.han1meviewer.ui.navigation.settings.ImageDownloadsRoute
@@ -256,74 +243,6 @@ fun siteDrawerSections(context: Context, site: SiteType, loggedIn: Boolean): Lis
                     add(gatedEntry(str(R.string.site_my_account), R.drawable.ic_baseline_person_24, FapFolderAccountRoute, loggedIn, FapFolderLoginRoute))
                     add(entry(str(R.string.cookies_label), R.drawable.ic_baseline_cookie_24, FapFolderCookiesRoute))
                 },
-            ),
-        )
-
-        SiteType.REDGIFS -> {
-            val rgLoggedIn = RedGifsAuth.instance().isLoggedIn
-            listOf(
-                SiteDrawerSection(
-                    browse,
-                    listOf(
-                        home,
-                        checkIn,
-                        entry(str(R.string.search), R.drawable.ic_baseline_search_24, RedGifsSearchRoute()),
-                        entry(str(R.string.redgifs_niches), R.drawable.baseline_grid_24, RedGifsNichesRoute()),
-                        entry(str(R.string.redgifs_tab_images), R.drawable.baseline_grid_24, RedGifsImagesRoute),
-                        entry(
-                            str(R.string.redgifs_creators), R.drawable.ic_video_person_24,
-                            RedGifsUsersRoute(RedGifsUsersMode.CREATORS.name),
-                        ),
-                    ),
-                ),
-                SiteDrawerSection(
-                    library,
-                    listOf(
-                        gatedEntry(
-                            str(R.string.redgifs_liked), R.drawable.ic_baseline_favorite_24,
-                            RedGifsFeedRoute("liked", "", str(R.string.redgifs_liked)), rgLoggedIn, RedGifsLoginRoute,
-                        ),
-                        gatedEntry(
-                            str(R.string.redgifs_following), R.drawable.ic_video_person_24,
-                            RedGifsUsersRoute(RedGifsUsersMode.FOLLOWING.name), rgLoggedIn, RedGifsLoginRoute,
-                        ),
-                    ),
-                ),
-            )
-        }
-
-        SiteType.BUONDUA -> listOf(
-            SiteDrawerSection(
-                browse,
-                listOf(
-                    home,
-                    checkIn,
-                    entry(str(R.string.search), R.drawable.ic_baseline_search_24, BuonduaSearchRoute()),
-                ),
-            ),
-            SiteDrawerSection(
-                library,
-                listOf(
-                    entry(str(R.string.watch_history), history, BuonduaHistoryRoute),
-                ),
-            ),
-        )
-
-        SiteType.BLINKGIRL -> listOf(
-            SiteDrawerSection(
-                browse,
-                listOf(
-                    home,
-                    checkIn,
-                    entry(str(R.string.search), R.drawable.ic_baseline_search_24, BlinkgirlSearchRoute()),
-                    entry(str(R.string.blinkgirl_drawer_categories), R.drawable.ic_drawer_category, BlinkgirlBrowseRoute),
-                ),
-            ),
-            SiteDrawerSection(
-                library,
-                listOf(
-                    entry(str(R.string.watch_history), history, BlinkgirlHistoryRoute),
-                ),
             ),
         )
 

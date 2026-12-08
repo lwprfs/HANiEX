@@ -137,27 +137,6 @@ private val BuiltInSiteSwitchOptions: List<SiteSwitchOption> = listOf(
         logoRes = R.drawable.s_switch_fapfolder,
         accentColor = Color(0xFFD81B60),
     ),
-    SiteSwitchOption(
-        name = "Buondua",
-        description = applicationContext.getString(R.string.site_buondua_description),
-        siteType = SiteType.BUONDUA,
-        logoRes = R.drawable.s_switch_buondua,
-        accentColor = Color(0xFFFFB300),
-    ),
-    SiteSwitchOption(
-        name = "Blinkgirl",
-        description = applicationContext.getString(R.string.site_blinkgirl_description),
-        siteType = SiteType.BLINKGIRL,
-        logoRes = R.drawable.s_switch_blinkgirl,
-        accentColor = Color(0xFFEC407A),
-    ),
-    SiteSwitchOption(
-        name = "RedGifs",
-        description = applicationContext.getString(R.string.site_redgifs_description),
-        siteType = SiteType.REDGIFS,
-        logoRes = R.drawable.s_switch_redgifs,
-        accentColor = Color(0xFFE5334B),
-    ),
 )
 
 private const val SitesPerPage = 6

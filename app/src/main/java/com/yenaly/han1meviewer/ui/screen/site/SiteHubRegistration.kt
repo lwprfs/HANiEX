@@ -43,8 +43,7 @@ import com.yenaly.han1meviewer.ui.screen.main.siteLoginStatus
 
 fun SiteType.supportsSubscriptions(): Boolean = when (this) {
     SiteType.MISSAV, SiteType.FAPFOLDER, 
-    SiteType.HENTAIMAMA, 
-    SiteType.REDGIFS -> true
+    SiteType.HENTAIMAMA -> true
     else -> com.yenaly.han1meviewer.sites.SiteRegistry.getOrNull(this)?.supportsSubscriptions == true
 }
 

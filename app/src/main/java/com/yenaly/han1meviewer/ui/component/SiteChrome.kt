@@ -937,9 +937,6 @@ fun SiteLogo(site: com.yenaly.han1meviewer.SiteType, modifier: Modifier = Modifi
         com.yenaly.han1meviewer.SiteType.ONAIR -> R.drawable.s_switch_onair
         com.yenaly.han1meviewer.SiteType.STRAWBERRY -> R.drawable.s_switch_strawberry
         com.yenaly.han1meviewer.SiteType.FAPFOLDER -> R.drawable.s_switch_fapfolder
-        com.yenaly.han1meviewer.SiteType.BUONDUA -> R.drawable.s_switch_buondua
-        com.yenaly.han1meviewer.SiteType.BLINKGIRL -> R.drawable.s_switch_blinkgirl
-        com.yenaly.han1meviewer.SiteType.REDGIFS -> R.drawable.s_switch_redgifs
         else -> com.yenaly.han1meviewer.sites.SiteRegistry.logoRes(site)
             ?: R.drawable.ic_baseline_h_chan_single_color
     }
