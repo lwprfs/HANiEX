@@ -76,6 +76,14 @@ class ServiceCreator @Inject constructor(
     var getchuClient: OkHttpClient = buildGetchuClient()
         private set
 
+    /**
+     * Client for the (pre-signed, token-free) CDN URLs of app updates. HTTP/1.1 on purpose: HTTP/2
+     * would multiplex every parallel range request over a single TCP connection and defeat the
+     * point of splitting the download. Deliberately has no speed-limit interceptor (that setting
+     * is for video downloads) and no GitHub token (signed URLs reject a second auth mechanism).
+     */
+    val updateDownloadClient: OkHttpClient by unsafeLazy { buildUpdateDownloadClient() }
+
     fun rebuildOkHttpClient() {
         hClient = buildHClient()
         getchuClient = buildGetchuClient()
@@ -103,6 +111,17 @@ class ServiceCreator @Inject constructor(
             .addInterceptor(UserAgentInterceptor)
             .addInterceptor(downloadSpeedLimitInterceptor)
             .dns(dns)
+            .build()
+    }
+
+    private fun buildUpdateDownloadClient(): OkHttpClient {
+        return OkHttpClient.Builder()
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .connectionPool(ConnectionPool(8, 2, TimeUnit.MINUTES))
+            .protocols(listOf(Protocol.HTTP_1_1))
+            .addInterceptor(UserAgentInterceptor)
+            .dns(GitHubDns)
             .build()
     }
 
@@ -161,6 +180,8 @@ class ServiceCreator @Inject constructor(
         val downloadClient: OkHttpClient get() = get().downloadClient
 
         val getchuClient: OkHttpClient get() = get().getchuClient
+
+        val updateDownloadClient: OkHttpClient get() = get().updateDownloadClient
 
         fun rebuildOkHttpClient() = get().rebuildOkHttpClient()
     }

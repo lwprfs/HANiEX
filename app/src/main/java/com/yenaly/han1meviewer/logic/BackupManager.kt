@@ -406,7 +406,7 @@ class BackupManager @Inject constructor(
 
         if (Section.SITE_HISTORIES in sections) {
             backup.fullVideosHistories?.let {
-                runCatching {
+                ignoreErrors {
                     com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
                         "fullvideos",
                         kotlinx.serialization.json.Json.encodeToString(
@@ -416,7 +416,7 @@ class BackupManager @Inject constructor(
                 }
             }
             backup.fuckingSessionHistories?.let {
-                runCatching {
+                ignoreErrors {
                     com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
                         "fuckingsession",
                         kotlinx.serialization.json.Json.encodeToString(
@@ -426,7 +426,7 @@ class BackupManager @Inject constructor(
                 }
             }
             backup.hornySimpHistories?.let {
-                runCatching {
+                ignoreErrors {
                     com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
                         "hornysimp",
                         kotlinx.serialization.json.Json.encodeToString(
@@ -436,7 +436,7 @@ class BackupManager @Inject constructor(
                 }
             }
             backup.thotvidHistories?.let {
-                runCatching {
+                ignoreErrors {
                     com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
                         "thotvid",
                         kotlinx.serialization.json.Json.encodeToString(
@@ -446,7 +446,7 @@ class BackupManager @Inject constructor(
                 }
             }
             backup.javMostHistories?.let {
-                runCatching {
+                ignoreErrors {
                     com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
                         "javmost",
                         kotlinx.serialization.json.Json.encodeToString(
@@ -456,7 +456,7 @@ class BackupManager @Inject constructor(
                 }
             }
             backup.perverZijaHistories?.let {
-                runCatching {
+                ignoreErrors {
                     com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
                         "perverzija",
                         kotlinx.serialization.json.Json.encodeToString(
@@ -466,7 +466,7 @@ class BackupManager @Inject constructor(
                 }
             }
             backup.javDockHistories?.let {
-                runCatching {
+                ignoreErrors {
                     com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
                         "javdock",
                         kotlinx.serialization.json.Json.encodeToString(
@@ -476,7 +476,7 @@ class BackupManager @Inject constructor(
                 }
             }
             backup.javGuruHistories?.let {
-                runCatching {
+                ignoreErrors {
                     com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
                         "javguru",
                         kotlinx.serialization.json.Json.encodeToString(
@@ -486,7 +486,7 @@ class BackupManager @Inject constructor(
                 }
             }
             backup.strawberryFieldsHistories?.let {
-                runCatching {
+                ignoreErrors {
                     com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
                         "strawberryfields",
                         kotlinx.serialization.json.Json.encodeToString(
@@ -496,7 +496,7 @@ class BackupManager @Inject constructor(
                 }
             }
             backup.coserHistories?.let {
-                runCatching {
+                ignoreErrors {
                     com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
                         "coser",
                         kotlinx.serialization.json.Json.encodeToString(
@@ -506,7 +506,7 @@ class BackupManager @Inject constructor(
                 }
             }
             backup.cosplayboobsHistories?.let {
-                runCatching {
+                ignoreErrors {
                     com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
                         "cosplayboobs",
                         kotlinx.serialization.json.Json.encodeToString(
@@ -516,7 +516,7 @@ class BackupManager @Inject constructor(
                 }
             }
             backup.cosplayteleHistories?.let {
-                runCatching {
+                ignoreErrors {
                     com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
                         "cosplaytele",
                         kotlinx.serialization.json.Json.encodeToString(
@@ -526,7 +526,7 @@ class BackupManager @Inject constructor(
                 }
             }
             backup.coomerHistories?.let {
-                runCatching {
+                ignoreErrors {
                     com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
                         "coomer",
                         kotlinx.serialization.json.Json.encodeToString(
@@ -536,7 +536,7 @@ class BackupManager @Inject constructor(
                 }
             }
             backup.supJavHistories?.let {
-                runCatching {
+                ignoreErrors {
                     com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
                         "supjav",
                         kotlinx.serialization.json.Json.encodeToString(
@@ -546,7 +546,7 @@ class BackupManager @Inject constructor(
                 }
             }
             backup.rouVideoHistories?.let {
-                runCatching {
+                ignoreErrors {
                     com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
                         "rouvideo",
                         kotlinx.serialization.json.Json.encodeToString(
@@ -556,7 +556,7 @@ class BackupManager @Inject constructor(
                 }
             }
             backup.wumaobiHistories?.let {
-                runCatching {
+                ignoreErrors {
                     com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
                         "wumaobi",
                         kotlinx.serialization.json.Json.encodeToString(
@@ -566,7 +566,7 @@ class BackupManager @Inject constructor(
                 }
             }
             backup.xHamsterHistories?.let {
-                runCatching {
+                ignoreErrors {
                     com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
                         "xhamster",
                         kotlinx.serialization.json.Json.encodeToString(
@@ -576,7 +576,7 @@ class BackupManager @Inject constructor(
                 }
             }
             backup.leakgalleryHistories?.let {
-                runCatching {
+                ignoreErrors {
                     com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
                         "leakgallery",
                         kotlinx.serialization.json.Json.encodeToString(
@@ -587,7 +587,7 @@ class BackupManager @Inject constructor(
             }
             // Legacy typed field; a newer `siteHistories` entry below overrides it.
             backup.xxxTubeHistories?.let {
-                runCatching {
+                ignoreErrors {
                     com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
                         "xxxtube",
                         kotlinx.serialization.json.Json.encodeToString(
@@ -597,7 +597,7 @@ class BackupManager @Inject constructor(
                 }
             }
             backup.blinkgirlHistories?.let {
-                runCatching {
+                ignoreErrors {
                     com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
                         "blinkgirl",
                         kotlinx.serialization.json.Json.encodeToString(
@@ -607,7 +607,7 @@ class BackupManager @Inject constructor(
                 }
             }
             backup.buonduaHistories?.let {
-                runCatching {
+                ignoreErrors {
                     com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
                         "buondua",
                         kotlinx.serialization.json.Json.encodeToString(
@@ -617,11 +617,11 @@ class BackupManager @Inject constructor(
                 }
             }
             backup.siteHistories?.forEach { (key, payload) ->
-                runCatching { com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(key, payload) }
+                ignoreErrors { com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(key, payload) }
             }
             val legacy = backup.cosplayPornTubeHistories
             if (legacy != null && backup.siteHistories?.containsKey("cosplayporntube") != true) {
-                runCatching {
+                ignoreErrors {
                     com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
                         "cosplayporntube",
                         json.encodeToString(

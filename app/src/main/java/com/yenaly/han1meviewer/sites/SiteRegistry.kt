@@ -15,6 +15,7 @@ import okhttp3.OkHttpClient
 import com.yenaly.han1meviewer.logic.network.SiteNetworkProfile
 import com.yenaly.han1meviewer.ui.component.SiteSwitchOption
 import com.yenaly.han1meviewer.util.applicationContext
+import com.yenaly.han1meviewer.util.ignoreErrors
 
 /**
  * Read access to every [SiteDescriptor] contributed through Hilt multibinding.
@@ -135,12 +136,12 @@ object SiteRegistry {
         behaviorOf(site)?.deepLink?.let { runCatching { it(request) }.getOrNull() }
 
     fun rebuildNetwork(site: SiteType) {
-        behaviorOf(site)?.rebuildNetwork?.let { runCatching { it() } }
+        behaviorOf(site)?.rebuildNetwork?.let { ignoreErrors { it() } }
     }
 
     /** Used by "apply network settings": rebuilds every registered site, ignoring failures. */
     fun rebuildAllNetworks() {
-        all().forEach { d -> d.behavior.rebuildNetwork?.let { runCatching { it() } } }
+        all().forEach { d -> d.behavior.rebuildNetwork?.let { ignoreErrors { it() } } }
     }
 
     fun imageLoader(site: SiteType, context: Context): ImageLoader? =

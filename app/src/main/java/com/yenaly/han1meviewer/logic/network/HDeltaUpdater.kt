@@ -307,13 +307,7 @@ class HDeltaUpdater @Inject constructor(
         url: String,
         progress: (suspend (Int, Long, Long) -> Unit)?,
     ) {
-        file.delete()
-        val body = HanimeNetwork.githubService.request(url).orThrowDownload(url)
-        file.outputStream().use { out ->
-            body.use {
-                it.byteStream().copyTo(out, it.contentLength(), progress = progress)
-            }
-        }
+        UpdateDownloader.download(url, file, progress)
     }
 
     private fun extractDelta(zipFile: File, patchOut: File): DeltaInfo {

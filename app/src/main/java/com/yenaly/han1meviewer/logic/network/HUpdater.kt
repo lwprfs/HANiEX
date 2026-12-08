@@ -15,13 +15,11 @@ import com.yenaly.han1meviewer.logic.update.DeltaUnavailableReason
 import com.yenaly.han1meviewer.logic.update.UpdateManager
 import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.util.checkNeedUpdate
-import com.yenaly.han1meviewer.util.copyTo
 import com.yenaly.han1meviewer.util.runSuspendCatching
-import okio.use
 import javax.inject.Inject
 import javax.inject.Singleton
 import java.io.File
-import java.util.zip.ZipInputStream
+import java.util.zip.ZipFile
 import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.network.HanimeNetwork
 import dagger.Lazy
 
@@ -102,10 +100,13 @@ class HUpdater @Inject constructor(
 
         val artifacts = requestArtifacts(workflowRun.artifactsUrl)
 
-        val artifact = artifacts.artifacts.firstOrNull { it.name.startsWith(APK_ARTIFACT_PREFIX) }
-            ?: artifacts.artifacts.firstOrNull { !it.name.startsWith(DELTA_ARTIFACT_PREFIX) }
+        // Only the real APK artifact may be offered as the full package: falling back to "any other
+        // artifact" used to be able to pick the R8 mapping upload and try to install it.
+        val artifact = artifacts.artifacts.firstOrNull {
+            it.name.startsWith(APK_ARTIFACT_PREFIX) && !it.expired
+        }
         val deltaArtifacts = artifacts.artifacts.filter {
-            it.name.startsWith(DELTA_ARTIFACT_PREFIX)
+            it.name.startsWith(DELTA_ARTIFACT_PREFIX) && !it.expired
         }
         val archiveUrl = artifact?.downloadLink
         val nodeId = artifact?.nodeId.orEmpty()
@@ -139,8 +140,11 @@ class HUpdater @Inject constructor(
         val ver = requestLatestRelease()
         if (!checkNeedUpdate(ver.tagName)) return null
 
-        val asset = ver.assets.firstOrNull { it.name.endsWith(".apk", ignoreCase = true) }
-            ?: ver.assets.firstOrNull { !it.name.contains(DELTA_ASSET_MARKER) }
+        // The full package must be an APK; the old fallback to "any non-delta asset" could select a
+        // checksum / source archive and hand it to the installer.
+        val asset = ver.assets.firstOrNull {
+            it.state == "uploaded" && it.name.endsWith(".apk", ignoreCase = true)
+        }
         val deltaAssets = ver.assets.filter {
             it.name.contains(DELTA_ASSET_MARKER) && it.name.endsWith(".zip", ignoreCase = true)
         }
@@ -233,41 +237,41 @@ class HUpdater @Inject constructor(
         isZip: Boolean,
         progress: (suspend (Int, Long, Long) -> Unit)?,
     ) {
-        val res = try {
-            HanimeNetwork.githubService.request(url)
-        } catch (e: Exception) {
-            throw HUpdaterException.Download(
-                message = "请求下载地址失败：${e.message ?: e::class.java.simpleName}",
-                cause = e,
-                reason = HUpdaterException.Download.Reason.NETWORK,
-            )
-        }
-
-        val body = res.orThrowDownload(url)
-        if (isZip) {
-            Log.d(TAG, "Injecting update from zip (${url.logHost()})")
-            body.use {
-                it.byteStream().use { stream ->
-                    ZipInputStream(stream).use { zip ->
-                        val entry = zip.nextEntry ?: throw HUpdaterException.Download(
-                            message = "下载到的 CI 压缩包内容为空（$url）",
-                            cause = null,
-                            reason = HUpdaterException.Download.Reason.INVALID_PAYLOAD,
-                        )
-                        outputStream().use { out ->
-                            Log.i(TAG, "content length: ${it.contentLength()}")
-
-                            zip.copyTo(out, (it.contentLength() * 1.79).toLong(), progress = progress)
-                        }
-                    }
-                }
-            }
-        } else {
+        if (!isZip) {
             Log.d(TAG, "Injecting update from release (${url.logHost()})")
-            outputStream().use { out ->
-                body.use {
-                    Log.i(TAG, "content length: ${it.contentLength()}")
-                    it.byteStream().copyTo(out, it.contentLength(), progress = progress)
+            UpdateDownloader.download(url, this, progress)
+            return
+        }
+        // CI artifacts arrive as a zip that wraps the APK. Fetch the zip (in parallel, with an exact
+        // byte count for progress) and unpack it afterwards, instead of guessing the unpacked size.
+        Log.d(TAG, "Injecting update from zip (${url.logHost()})")
+        val zipFile = File(parentFile, "update.full.zip")
+        try {
+            UpdateDownloader.download(url, zipFile, progress)
+            extractApkFrom(zipFile, url)
+        } finally {
+            zipFile.delete()
+        }
+    }
+
+    private fun File.extractApkFrom(zipFile: File, url: String) {
+        ZipFile(zipFile).use { zip ->
+            val entries = zip.entries().asSequence().filterNot { it.isDirectory }.toList()
+            val entry = entries.firstOrNull { it.name.endsWith(".apk", ignoreCase = true) }
+                ?: entries.firstOrNull()
+                ?: throw HUpdaterException.Download(
+                    message = "下载到的 CI 压缩包内容为空（$url）",
+                    cause = null,
+                    reason = HUpdaterException.Download.Reason.INVALID_PAYLOAD,
+                )
+            zip.getInputStream(entry).use { input ->
+                outputStream().use { out ->
+                    val buffer = ByteArray(256 * 1024)
+                    while (true) {
+                        val n = input.read(buffer)
+                        if (n < 0) break
+                        out.write(buffer, 0, n)
+                    }
                 }
             }
         }
