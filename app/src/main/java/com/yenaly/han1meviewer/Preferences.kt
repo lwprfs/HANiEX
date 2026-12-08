@@ -25,7 +25,7 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.ExperimentalTime
 
 enum class SiteType {
-    HANIME, MISSAV, HENTAIMAMA, JAVCHU, ONAIR, FAPFOLDER, SUPJAV, ROUVIDEO, XHAMSTER, BUONDUA, COSPLAYTELE, COSER, FULLVIDEOS, FUCKINGSESSION, REDGIFS, WUMAOBI, XXXTUBE, COOMER, LEAKGALLERY, STRAWBERRY, STRAWBERRYFIELDS, COSPLAYBOOBS, BLINKGIRL, HORNYSIMP, THOTVID, JAVMOST, PERVERZIJA, JAVDOCK, JAVGURU
+    HANIME, MISSAV, HENTAIMAMA, JAVCHU, ONAIR, FAPFOLDER, SUPJAV, ROUVIDEO, XHAMSTER, BUONDUA, COSPLAYTELE, COSER, FULLVIDEOS, FUCKINGSESSION, REDGIFS, WUMAOBI, XXXTUBE, COOMER, LEAKGALLERY, STRAWBERRY, STRAWBERRYFIELDS, COSPLAYBOOBS, BLINKGIRL, HORNYSIMP, THOTVID, JAVMOST, PERVERZIJA, JAVDOCK, JAVGURU, COSPLAYPORNTUBE
 }
 
 object MissAvConstants {
@@ -247,6 +247,9 @@ class Preferences @Inject constructor(
 
     val xxxTubeBaseUrl: String
         get() = SiteNetworkPrefs.baseUrl(SiteType.XXXTUBE)
+
+    val cosplayPornTubeBaseUrl: String
+        get() = SiteNetworkPrefs.baseUrl(SiteType.COSPLAYPORNTUBE)
 
     val thotvidBaseUrl: String
         get() = SiteNetworkPrefs.baseUrl(SiteType.THOTVID)
@@ -790,6 +793,9 @@ class Preferences @Inject constructor(
 
         val xxxTubeBaseUrl: String
             get() = get().xxxTubeBaseUrl
+
+        val cosplayPornTubeBaseUrl: String
+            get() = get().cosplayPornTubeBaseUrl
 
         val thotvidBaseUrl: String
             get() = get().thotvidBaseUrl

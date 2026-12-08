@@ -61,6 +61,7 @@ import com.yenaly.han1meviewer.SitesHub.XHamster.ui.navigation.XHamsterAccountSe
 import com.yenaly.han1meviewer.SitesHub.XHamster.ui.navigation.XHamsterPrivacyRoute
 import com.yenaly.han1meviewer.SitesHub.XHamster.ui.navigation.XHamsterSettingsRoute
 import com.yenaly.han1meviewer.SitesHub.XXXTube.ui.navigation.XXXTubeSettingsRoute
+import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.ui.navigation.CosplayPornTubeSettingsRoute
 import com.yenaly.han1meviewer.SitesHub.Thotvid.ui.navigation.ThotvidSettingsRoute
 import com.yenaly.han1meviewer.SitesHub.JavMost.ui.navigation.JavMostSettingsRoute
 import com.yenaly.han1meviewer.SitesHub.JavGuru.ui.navigation.JavGuruSettingsRoute
@@ -131,6 +132,7 @@ fun siteMainRows(site: SiteType): List<SiteSettingsRow> {
         SiteType.REDGIFS -> playback(R.string.redgifs_settings_title, R.string.redgifs_settings_summary, RedGifsSettingsRoute)
         SiteType.WUMAOBI -> playback(R.string.wumaobi_settings_playback_title, R.string.wumaobi_settings_playback_summary, WumaobiSettingsRoute)
         SiteType.XXXTUBE -> playback(R.string.xxxtube_settings_playback_title, R.string.xxxtube_settings_playback_summary, XXXTubeSettingsRoute)
+        SiteType.COSPLAYPORNTUBE -> playback(R.string.cosplayporntube_settings_playback_title, R.string.cosplayporntube_settings_playback_summary, CosplayPornTubeSettingsRoute)
         SiteType.THOTVID -> playback(R.string.thotvid_settings_playback_title, R.string.thotvid_settings_playback_summary, ThotvidSettingsRoute)
         SiteType.JAVMOST -> playback(R.string.javmost_settings_playback_title, R.string.javmost_settings_playback_summary, JavMostSettingsRoute)
         SiteType.PERVERZIJA -> playback(R.string.perverzija_settings_playback_title, R.string.perverzija_settings_playback_summary, com.yenaly.han1meviewer.SitesHub.PerverZija.ui.navigation.PerverZijaSettingsRoute)
@@ -259,6 +261,9 @@ private fun siteResetAction(site: SiteType): (suspend () -> Unit)? = when (site)
     }
     SiteType.XXXTUBE -> {
         { com.yenaly.han1meviewer.SitesHub.XXXTube.common.XXXTubeSettings.resetToDefaults() }
+    }
+    SiteType.COSPLAYPORNTUBE -> {
+        { com.yenaly.han1meviewer.SitesHub.CosplayPornTube.common.CosplayPornTubeSettings.resetToDefaults() }
     }
     SiteType.THOTVID -> {
         { com.yenaly.han1meviewer.SitesHub.Thotvid.common.ThotvidSettings.resetToDefaults() }

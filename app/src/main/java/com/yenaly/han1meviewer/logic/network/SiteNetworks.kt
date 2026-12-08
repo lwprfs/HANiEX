@@ -268,6 +268,14 @@ object SiteNetworks {
             cloudflareFronted = true,
         ),
         SiteNetworkProfile(
+            siteType = SiteType.COSPLAYPORNTUBE,
+            displayName = "CosplayPornTube",
+            catalogKey = null,
+            defaultUrls = { listOf("https://cosplayporntube.com") },
+            trailingSlash = false,
+            cloudflareFronted = true,
+        ),
+        SiteNetworkProfile(
             siteType = SiteType.THOTVID,
             displayName = "Thotvid",
             catalogKey = null,

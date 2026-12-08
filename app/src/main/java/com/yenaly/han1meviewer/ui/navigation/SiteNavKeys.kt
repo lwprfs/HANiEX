@@ -67,8 +67,11 @@ import com.yenaly.han1meviewer.SitesHub.XHamster.ui.navigation.XHamsterHomeRoute
 import com.yenaly.han1meviewer.SitesHub.XHamster.ui.navigation.XHamsterSearchRoute
 import com.yenaly.han1meviewer.SitesHub.XHamster.ui.navigation.XHamsterVideoRoute
 import com.yenaly.han1meviewer.SitesHub.XXXTube.ui.navigation.XXXTubeHomeRoute
+import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.ui.navigation.CosplayPornTubeHomeRoute
 import com.yenaly.han1meviewer.SitesHub.XXXTube.ui.navigation.XXXTubeSearchRoute
+import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.ui.navigation.CosplayPornTubeSearchRoute
 import com.yenaly.han1meviewer.SitesHub.XXXTube.ui.navigation.XXXTubeVideoRoute
+import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.ui.navigation.CosplayPornTubeVideoRoute
 import com.yenaly.han1meviewer.SitesHub.Thotvid.ui.navigation.ThotvidHomeRoute
 import com.yenaly.han1meviewer.SitesHub.JavMost.ui.navigation.JavMostHomeRoute
 import com.yenaly.han1meviewer.SitesHub.JavMost.ui.navigation.JavMostSearchRoute
@@ -113,6 +116,7 @@ fun siteHomeKey(site: SiteType): NavKey = when (site) {
     SiteType.HORNYSIMP -> HornySimpHomeRoute
     SiteType.REDGIFS -> RedGifsHomeRoute
     SiteType.XXXTUBE -> XXXTubeHomeRoute
+    SiteType.COSPLAYPORNTUBE -> CosplayPornTubeHomeRoute
     SiteType.THOTVID -> ThotvidHomeRoute
     SiteType.JAVMOST -> JavMostHomeRoute
     SiteType.PERVERZIJA -> PerverZijaHomeRoute
@@ -181,6 +185,7 @@ fun siteVideoKey(
     SiteType.HORNYSIMP -> HornySimpVideoRoute(videoCode = videoCode, resumePosition = resumePosition)
     SiteType.REDGIFS -> RedGifsGifRoute(id = videoCode)
     SiteType.XXXTUBE -> XXXTubeVideoRoute(videoCode = videoCode, resumePosition = resumePosition)
+    SiteType.COSPLAYPORNTUBE -> CosplayPornTubeVideoRoute(videoCode = videoCode, resumePosition = resumePosition)
     SiteType.THOTVID -> ThotvidVideoRoute(videoCode = videoCode, resumePosition = resumePosition)
     SiteType.JAVMOST -> JavMostVideoRoute(videoCode = videoCode, resumePosition = resumePosition)
     SiteType.PERVERZIJA -> PerverZijaVideoRoute(videoCode = videoCode, resumePosition = resumePosition)
@@ -212,6 +217,7 @@ fun siteSearchKey(site: SiteType, query: String?): NavKey = when (site) {
     SiteType.HORNYSIMP -> HornySimpSearchRoute(query = query)
     SiteType.REDGIFS -> RedGifsSearchRoute(query = query)
     SiteType.XXXTUBE -> XXXTubeSearchRoute(query = query)
+    SiteType.COSPLAYPORNTUBE -> CosplayPornTubeSearchRoute(query = query)
     SiteType.THOTVID -> ThotvidSearchRoute(query = query)
     SiteType.JAVMOST -> JavMostSearchRoute(query = query)
     SiteType.PERVERZIJA -> PerverZijaSearchRoute(query = query)

@@ -137,6 +137,10 @@ private fun siteScreenContents(site: SiteType, rowKey: String): IntArray = when 
         R.string.xxxtube_home_sections, R.string.xxxtube_troubleshooting,
         R.string.xxxtube_reset_defaults,
     )
+    SiteType.COSPLAYPORNTUBE -> intArrayOf(
+        R.string.cosplayporntube_home_sections, R.string.cosplayporntube_troubleshooting,
+        R.string.cosplayporntube_reset_defaults,
+    )
     SiteType.THOTVID -> intArrayOf(
         R.string.thotvid_home_sections, R.string.thotvid_troubleshooting,
         R.string.thotvid_reset_defaults,

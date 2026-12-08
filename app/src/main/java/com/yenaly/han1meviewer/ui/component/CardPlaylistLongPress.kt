@@ -42,6 +42,7 @@ object CardPlaylistPrefs {
         SiteType.HORNYSIMP,
         SiteType.WUMAOBI,
         SiteType.XXXTUBE,
+        SiteType.COSPLAYPORNTUBE,
         SiteType.THOTVID,
         SiteType.JAVMOST,
         SiteType.PERVERZIJA,

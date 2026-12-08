@@ -41,6 +41,7 @@ import com.yenaly.han1meviewer.SitesHub.Thotvid.data.local.ThotvidDatabase
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.data.local.WumaobiDatabase
 import com.yenaly.han1meviewer.SitesHub.XHamster.data.local.XHamsterDatabase
 import com.yenaly.han1meviewer.SitesHub.XXXTube.data.local.XXXTubeDatabase
+import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.data.local.CosplayPornTubeDatabase
 import dagger.Lazy
 import com.yenaly.han1meviewer.util.ignoreErrors
 
@@ -72,6 +73,7 @@ class SiteCheckIn @Inject constructor(
     private val wumaobiDatabase: Lazy<WumaobiDatabase>,
     private val xHamsterDatabase: Lazy<XHamsterDatabase>,
     private val xXXTubeDatabase: Lazy<XXXTubeDatabase>,
+    private val cosplayPornTubeDatabase: Lazy<CosplayPornTubeDatabase>,
     private val checkInRecordDatabase: Lazy<CheckInRecordDatabase>,
     private val historyDatabase: Lazy<HistoryDatabase>,
 ) {
@@ -362,6 +364,18 @@ class SiteCheckIn @Inject constructor(
                 }
         }
         ignoreErrors {
+            cosplayPornTubeDatabase.get()
+                .cosplayPornTubeHistoryDao().getPage(limit, 0).forEach {
+                    result += WatchHistoryEntity(
+                        coverUrl = it.coverUrl,
+                        title = it.title,
+                        releaseDate = 0L,
+                        watchDate = it.watchDate,
+                        videoCode = dishCode(SiteType.COSPLAYPORNTUBE, it.videoCode),
+                    )
+                }
+        }
+        ignoreErrors {
             thotvidDatabase.get()
                 .thotvidHistoryDao().getPage(limit, 0).forEach {
                     result += WatchHistoryEntity(
@@ -461,6 +475,7 @@ class SiteCheckIn @Inject constructor(
             SiteType.HORNYSIMP -> "hornysimp"
             SiteType.REDGIFS -> "redgifs"
             SiteType.XXXTUBE -> "xxxtube"
+            SiteType.COSPLAYPORNTUBE -> "cosplayporntube"
             SiteType.THOTVID -> "thotvid"
             SiteType.JAVMOST -> "javmost"
             SiteType.PERVERZIJA -> "perverzija"
@@ -499,6 +514,7 @@ class SiteCheckIn @Inject constructor(
                 "hornysimp" -> SiteType.HORNYSIMP
                 "redgifs" -> SiteType.REDGIFS
                 "xxxtube" -> SiteType.XXXTUBE
+                "cosplayporntube" -> SiteType.COSPLAYPORNTUBE
                 "thotvid" -> SiteType.THOTVID
                 "javmost" -> SiteType.JAVMOST
                 "perverzija" -> SiteType.PERVERZIJA

@@ -35,10 +35,13 @@ import com.yenaly.han1meviewer.SitesHub.Thotvid.data.remote.ThotvidNetwork
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.cloudflare.WumaobiCloudflareCookieManager
 import com.yenaly.han1meviewer.SitesHub.XHamster.cloudflare.XHamsterCloudflareCookieManager
 import com.yenaly.han1meviewer.SitesHub.XXXTube.cloudflare.XXXTubeCloudflareCookieManager
+import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.cloudflare.CosplayPornTubeCloudflareCookieManager
 import com.yenaly.han1meviewer.SitesHub.XXXTube.data.remote.XXXTubeNetwork
+import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.data.remote.CosplayPornTubeNetwork
 import com.yenaly.han1meviewer.SitesHub.Buondua.cloudflare.BuonduaCloudflareManager
 import com.yenaly.han1meviewer.SitesHub.XHamster.cloudflare.XHamsterCloudflareManager
 import com.yenaly.han1meviewer.SitesHub.XXXTube.cloudflare.XXXTubeCloudflareManager
+import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.cloudflare.CosplayPornTubeCloudflareManager
 import com.yenaly.han1meviewer.SitesHub.FullVideos.cloudflare.FullVideosCloudflareManager
 import com.yenaly.han1meviewer.SitesHub.Thotvid.cloudflare.ThotvidCloudflareManager
 import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.cloudflare.CosplayboobsCloudflareManager
@@ -113,7 +116,9 @@ interface SiteNetworkEntryPoint {
     fun wumaobiCloudflareCookieManager(): WumaobiCloudflareCookieManager
     fun xHamsterCloudflareCookieManager(): XHamsterCloudflareCookieManager
     fun xXXTubeCloudflareCookieManager(): XXXTubeCloudflareCookieManager
+    fun cosplayPornTubeCloudflareCookieManager(): CosplayPornTubeCloudflareCookieManager
     fun xXXTubeNetwork(): XXXTubeNetwork
+    fun cosplayPornTubeNetwork(): CosplayPornTubeNetwork
     fun blinkgirlCloudflareManager(): BlinkgirlCloudflareManager
     fun buonduaCloudflareManager(): BuonduaCloudflareManager
     fun coserCloudflareManager(): CoserCloudflareManager
@@ -133,6 +138,7 @@ interface SiteNetworkEntryPoint {
     fun wumaobiCloudflareManager(): WumaobiCloudflareManager
     fun xHamsterCloudflareManager(): XHamsterCloudflareManager
     fun xXXTubeCloudflareManager(): XXXTubeCloudflareManager
+    fun cosplayPornTubeCloudflareManager(): CosplayPornTubeCloudflareManager
     fun onAirNetwork(): OnAirNetwork
     fun strawberryNetwork(): StrawberryNetwork
     fun fapFolderNetwork(): FapFolderNetwork

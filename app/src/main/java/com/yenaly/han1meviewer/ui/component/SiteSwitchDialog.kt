@@ -246,6 +246,13 @@ val DefaultSiteSwitchOptions: List<SiteSwitchOption> = listOf(
         accentColor = Color(0xFFE53935),
     ),
     SiteSwitchOption(
+        name = "CosplayPornTube",
+        description = applicationContext.getString(R.string.site_cosplayporntube_description),
+        siteType = SiteType.COSPLAYPORNTUBE,
+        logoRes = R.drawable.s_switch_cosplayporntube,
+        accentColor = Color(0xFFEC407A),
+    ),
+    SiteSwitchOption(
         name = "Thotvid",
         description = applicationContext.getString(R.string.site_thotvid_description),
         siteType = SiteType.THOTVID,

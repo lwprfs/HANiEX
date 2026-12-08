@@ -60,6 +60,7 @@ object SettingsKeys {
         "thotvid_section_order", "thotvid_sections_hidden",
         "wumaobi_pref_quality", "wumaobi_section_order", "wumaobi_sections_hidden",
         "xxxtube_section_order", "xxxtube_sections_hidden",
+        "cosplayporntube_section_order", "cosplayporntube_sections_hidden",
         SettingsPreferenceKeys.SHOW_PLAYED_INDICATOR,
     )
 

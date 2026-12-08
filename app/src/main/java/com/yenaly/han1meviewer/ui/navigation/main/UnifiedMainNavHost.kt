@@ -19,6 +19,7 @@ import com.yenaly.han1meviewer.SitesHub.FuckingSession.ui.navigation.FuckingSess
 import com.yenaly.han1meviewer.SitesHub.HornySimp.ui.navigation.HornySimpNavHost
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.navigation.RedGifsNavHost
 import com.yenaly.han1meviewer.SitesHub.XXXTube.ui.navigation.XXXTubeNavHost
+import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.ui.navigation.CosplayPornTubeNavHost
 import com.yenaly.han1meviewer.SitesHub.Thotvid.ui.navigation.ThotvidNavHost
 import com.yenaly.han1meviewer.SitesHub.JavMost.ui.navigation.JavMostNavHost
 import com.yenaly.han1meviewer.SitesHub.PerverZija.ui.navigation.PerverZijaNavHost
@@ -235,6 +236,14 @@ fun UnifiedMainNavHost(
             }
             SiteType.XXXTUBE -> {
                 XXXTubeNavHost(
+                    activity = activity,
+                    navigator = navigator,
+                    navigationState = navigationState,
+                    onDestinationChanged = onDestinationChanged,
+                )
+            }
+            SiteType.COSPLAYPORNTUBE -> {
+                CosplayPornTubeNavHost(
                     activity = activity,
                     navigator = navigator,
                     navigationState = navigationState,

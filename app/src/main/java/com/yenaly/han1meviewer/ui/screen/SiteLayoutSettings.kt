@@ -32,6 +32,7 @@ object SiteLayoutSettings {
         SiteType.HORNYSIMP,
         SiteType.WUMAOBI,
         SiteType.XXXTUBE,
+        SiteType.COSPLAYPORNTUBE,
         SiteType.THOTVID,
         SiteType.JAVMOST,
         SiteType.PERVERZIJA,
@@ -103,6 +104,7 @@ object SiteCardSettings {
         SiteType.HORNYSIMP,
         SiteType.WUMAOBI,
         SiteType.XXXTUBE,
+        SiteType.COSPLAYPORNTUBE,
         SiteType.THOTVID,
         SiteType.JAVMOST,
         SiteType.PERVERZIJA,
@@ -288,7 +290,7 @@ object SiteImageSettings {
         SiteType.MISSAV, SiteType.HENTAIMAMA, SiteType.ONAIR, SiteType.STRAWBERRY, SiteType.FAPFOLDER, SiteType.SUPJAV,
         SiteType.ROUVIDEO, SiteType.XHAMSTER, SiteType.BUONDUA, SiteType.BLINKGIRL, SiteType.COSPLAYTELE, SiteType.COSPLAYBOOBS, SiteType.STRAWBERRYFIELDS, SiteType.COSER,
         SiteType.FULLVIDEOS, SiteType.FUCKINGSESSION, SiteType.HORNYSIMP, SiteType.WUMAOBI, SiteType.XXXTUBE, SiteType.THOTVID, SiteType.JAVMOST, SiteType.PERVERZIJA, SiteType.JAVDOCK, SiteType.JAVGURU, SiteType.COOMER,
-        SiteType.LEAKGALLERY,
+        SiteType.LEAKGALLERY, SiteType.COSPLAYPORNTUBE,
     )
 
     private var version by mutableIntStateOf(0)

@@ -73,6 +73,7 @@ object DownloadLayout {
         SiteType.HORNYSIMP -> "HornySimp"
         SiteType.REDGIFS -> "RedGifs"
         SiteType.XXXTUBE -> "XXXTube"
+        SiteType.COSPLAYPORNTUBE -> "CosplayPornTube"
         SiteType.THOTVID -> "Thotvid"
         SiteType.JAVMOST -> "JavMost"
         SiteType.PERVERZIJA -> "PerverZija"
@@ -337,6 +338,8 @@ class SiteDownloadClients @Inject constructor(
                 .getOrDefault(ServiceCreator.downloadClient)
             SiteType.XXXTUBE -> runCatching { com.yenaly.han1meviewer.SitesHub.XXXTube.data.remote.XXXTubeNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
+            SiteType.COSPLAYPORNTUBE -> runCatching { com.yenaly.han1meviewer.SitesHub.CosplayPornTube.data.remote.CosplayPornTubeNetwork.get().sharedOkHttpClient }
+                .getOrDefault(ServiceCreator.downloadClient)
             SiteType.THOTVID -> runCatching { com.yenaly.han1meviewer.SitesHub.Thotvid.data.remote.ThotvidNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
             SiteType.JAVMOST -> runCatching { com.yenaly.han1meviewer.SitesHub.JavMost.data.remote.JavMostNetwork.get().sharedOkHttpClient }
@@ -409,6 +412,11 @@ class SiteDownloadClients @Inject constructor(
             }
             SiteType.XXXTUBE -> {
                 val referer = com.yenaly.han1meviewer.SitesHub.XXXTube.data.remote.XXXTubeNetwork.get()
+                    .streamRefererFor(SiteCheckIn.rawCodeOfDishCode(videoCode))
+                mapOf("Referer" to referer)
+            }
+            SiteType.COSPLAYPORNTUBE -> {
+                val referer = com.yenaly.han1meviewer.SitesHub.CosplayPornTube.data.remote.CosplayPornTubeNetwork.get()
                     .streamRefererFor(SiteCheckIn.rawCodeOfDishCode(videoCode))
                 mapOf("Referer" to referer)
             }

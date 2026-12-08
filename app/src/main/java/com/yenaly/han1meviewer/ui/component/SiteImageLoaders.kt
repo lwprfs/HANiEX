@@ -18,6 +18,7 @@ import com.yenaly.han1meviewer.SitesHub.FullVideos.common.FullVideosImageLoader
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.common.FuckingSessionImageLoader
 import com.yenaly.han1meviewer.SitesHub.HornySimp.common.HornySimpImageLoader
 import com.yenaly.han1meviewer.SitesHub.XXXTube.common.XXXTubeImageLoader
+import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.common.CosplayPornTubeImageLoader
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.SitesHub.SupJav.common.SupJavImageLoader
 import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterImageLoader
@@ -48,6 +49,7 @@ class SiteImageLoaders @Inject constructor(
     private val hornySimpImageLoader: dagger.Lazy<com.yenaly.han1meviewer.SitesHub.HornySimp.common.HornySimpImageLoader>,
     private val redGifsImageLoader: dagger.Lazy<com.yenaly.han1meviewer.SitesHub.RedGifs.common.RedGifsImageLoader>,
     private val xXXTubeImageLoader: dagger.Lazy<com.yenaly.han1meviewer.SitesHub.XXXTube.common.XXXTubeImageLoader>,
+    private val cosplayPornTubeImageLoader: dagger.Lazy<com.yenaly.han1meviewer.SitesHub.CosplayPornTube.common.CosplayPornTubeImageLoader>,
     private val thotvidImageLoader: dagger.Lazy<com.yenaly.han1meviewer.SitesHub.Thotvid.common.ThotvidImageLoader>,
     private val javMostImageLoader: dagger.Lazy<com.yenaly.han1meviewer.SitesHub.JavMost.common.JavMostImageLoader>,
     private val perverZijaImageLoader: dagger.Lazy<com.yenaly.han1meviewer.SitesHub.PerverZija.common.PerverZijaImageLoader>,
@@ -74,6 +76,7 @@ class SiteImageLoaders @Inject constructor(
         SiteType.HORNYSIMP -> hornySimpImageLoader.get().get(context)
         SiteType.REDGIFS -> redGifsImageLoader.get().get(context)
         SiteType.XXXTUBE -> xXXTubeImageLoader.get().get(context)
+        SiteType.COSPLAYPORNTUBE -> cosplayPornTubeImageLoader.get().get(context)
         SiteType.THOTVID -> thotvidImageLoader.get().get(context)
         SiteType.JAVMOST -> javMostImageLoader.get().get(context)
         SiteType.PERVERZIJA -> perverZijaImageLoader.get().get(context)

@@ -21,6 +21,7 @@ import com.yenaly.han1meviewer.SitesHub.Thotvid.common.ThotvidConstants
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.common.WumaobiConstants
 import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterConstants
 import com.yenaly.han1meviewer.SitesHub.XXXTube.common.XXXTubeConstants
+import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.common.CosplayPornTubeConstants
 import com.yenaly.han1meviewer.logic.network.SiteNetworks
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -185,6 +186,11 @@ object SiteDeepLink {
 
             SiteType.XXXTUBE ->
                 XXXTubeConstants.codeFromPath(path)?.let { Target.Video(it) }
+
+            SiteType.COSPLAYPORNTUBE -> when {
+                segs.isEmpty() -> url.keyword("s")?.let { Target.Search(it) }
+                else -> CosplayPornTubeConstants.codeFromPath(path)?.let { Target.Video(it) }
+            }
 
             SiteType.THOTVID -> when {
                 segs.isEmpty() -> url.keyword("s")?.let { Target.Search(it) }

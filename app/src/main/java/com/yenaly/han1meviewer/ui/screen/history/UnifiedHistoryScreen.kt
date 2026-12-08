@@ -72,6 +72,7 @@ import com.yenaly.han1meviewer.SitesHub.Wumaobi.data.repository.WumaobiHistoryRe
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.data.repository.FuckingSessionHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.repository.HornySimpHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.XXXTube.data.repository.XXXTubeHistoryRepo
+import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.data.repository.CosplayPornTubeHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.Thotvid.data.repository.ThotvidHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.JavMost.data.repository.JavMostHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.PerverZija.data.repository.PerverZijaHistoryRepo
@@ -174,6 +175,7 @@ class UnifiedHistoryViewModel @Inject constructor(
     private val wumaobiHistoryRepo: WumaobiHistoryRepo,
     private val xHamsterHistoryRepo: XHamsterHistoryRepo,
     private val xXXTubeHistoryRepo: XXXTubeHistoryRepo,
+    private val cosplayPornTubeHistoryRepo: CosplayPornTubeHistoryRepo,
     private val localWatchStore: Lazy<LocalWatchStore>,
 ) : ViewModel() {
 
@@ -504,6 +506,22 @@ class UnifiedHistoryViewModel @Inject constructor(
                         it.lastPosition >= it.totalDuration - 3_000L,
             )
         }).sortedByDescending { it.watchDate }
+    }.combine(safe(cosplayPornTubeHistoryRepo.loadAll())) { base, cosplayporntube ->
+        (base + cosplayporntube.map {
+            UnifiedHistoryItem(
+                site = SiteType.COSPLAYPORNTUBE,
+                code = it.videoCode,
+                title = it.title,
+                coverUrl = it.coverUrl,
+                watchDate = it.watchDate,
+                positionMs = it.lastPosition,
+                durationMs = it.totalDuration,
+                path = null,
+                subtitle = null,
+                completed = it.totalDuration > 0 &&
+                        it.lastPosition >= it.totalDuration - 3_000L,
+            )
+        }).sortedByDescending { it.watchDate }
     }.combine(safe(thotvidHistoryRepo.loadAll())) { base, thotvid ->
         (base + thotvid.map {
             UnifiedHistoryItem(
@@ -665,6 +683,7 @@ class UnifiedHistoryViewModel @Inject constructor(
                     SiteType.WUMAOBI -> wumaobiHistoryRepo.deleteByVideoCode(item.code)
                     SiteType.REDGIFS -> Unit
                     SiteType.XXXTUBE -> xXXTubeHistoryRepo.deleteByVideoCode(item.code)
+                    SiteType.COSPLAYPORNTUBE -> cosplayPornTubeHistoryRepo.deleteByVideoCode(item.code)
                     SiteType.THOTVID -> thotvidHistoryRepo.deleteByVideoCode(item.code)
                     SiteType.JAVMOST -> javMostHistoryRepo.deleteByVideoCode(item.code)
                     SiteType.PERVERZIJA -> perverZijaHistoryRepo.deleteByVideoCode(item.code)
@@ -701,6 +720,7 @@ class UnifiedHistoryViewModel @Inject constructor(
                 if (site == null || site == SiteType.HORNYSIMP) hornySimpHistoryRepo.deleteAll()
                 if (site == null || site == SiteType.WUMAOBI) wumaobiHistoryRepo.deleteAll()
                 if (site == null || site == SiteType.XXXTUBE) xXXTubeHistoryRepo.deleteAll()
+                if (site == null || site == SiteType.COSPLAYPORNTUBE) cosplayPornTubeHistoryRepo.deleteAll()
                 if (site == null || site == SiteType.THOTVID) thotvidHistoryRepo.deleteAll()
                 if (site == null || site == SiteType.JAVMOST) javMostHistoryRepo.deleteAll()
                 if (site == null || site == SiteType.PERVERZIJA) perverZijaHistoryRepo.deleteAll()
@@ -773,6 +793,7 @@ private val filterSites = listOf(
     SiteType.HORNYSIMP,
     SiteType.WUMAOBI,
     SiteType.XXXTUBE,
+    SiteType.COSPLAYPORNTUBE,
     SiteType.THOTVID,
     SiteType.JAVMOST,
     SiteType.PERVERZIJA,

@@ -61,6 +61,7 @@ enum class SiteCategory(
         listOf(
             SiteType.ROUVIDEO, SiteType.XHAMSTER, SiteType.XXXTUBE, SiteType.FULLVIDEOS,
             SiteType.FUCKINGSESSION, SiteType.HORNYSIMP, SiteType.THOTVID, SiteType.PERVERZIJA,
+            SiteType.COSPLAYPORNTUBE,
         ),
     );
 

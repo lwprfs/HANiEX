@@ -31,6 +31,7 @@ import com.yenaly.han1meviewer.SitesHub.JavGuru.data.repository.JavGuruHistoryRe
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.data.repository.WumaobiHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.XHamster.data.repository.XHamsterHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.XXXTube.data.repository.XXXTubeHistoryRepo
+import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.data.repository.CosplayPornTubeHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.Thotvid.data.repository.ThotvidHistoryRepo
 import com.yenaly.han1meviewer.logic.DatabaseRepo
 import com.yenaly.han1meviewer.logic.entity.WatchHistoryEntity
@@ -57,6 +58,7 @@ class LocalWatchRecorder @Inject constructor(
     private val hornySimpHistory: Lazy<HornySimpHistoryRepo>,
     private val wumaobiHistory: Lazy<WumaobiHistoryRepo>,
     private val xXXTubeHistory: Lazy<XXXTubeHistoryRepo>,
+    private val cosplayPornTubeHistory: Lazy<CosplayPornTubeHistoryRepo>,
     private val thotvidHistory: Lazy<ThotvidHistoryRepo>,
     private val javMostHistory: Lazy<JavMostHistoryRepo>,
     private val perverZijaHistory: Lazy<PerverZijaHistoryRepo>,
@@ -196,6 +198,10 @@ class LocalWatchRecorder @Inject constructor(
 
             SiteType.XXXTUBE -> {
                 xXXTubeHistory.get().upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
+            }
+
+            SiteType.COSPLAYPORNTUBE -> {
+                cosplayPornTubeHistory.get().upsertWatchProgress(raw, e.title, e.coverUrl, pos, total, isPlaying, done)
             }
 
             SiteType.THOTVID -> {

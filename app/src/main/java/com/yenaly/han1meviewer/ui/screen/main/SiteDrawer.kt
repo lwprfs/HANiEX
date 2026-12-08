@@ -51,8 +51,12 @@ import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.navigation.RedGifsSearchRoute
 import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.navigation.RedGifsUsersRoute
 import com.yenaly.han1meviewer.SitesHub.XXXTube.ui.navigation.XXXTubeEntityRoute
 import com.yenaly.han1meviewer.SitesHub.XXXTube.ui.navigation.XXXTubeHistoryRoute
+import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.common.CosplayPornTubeConstants
+import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.ui.navigation.CosplayPornTubeHistoryRoute
 import com.yenaly.han1meviewer.SitesHub.XXXTube.ui.navigation.XXXTubeListRoute
+import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.ui.navigation.CosplayPornTubeListRoute
 import com.yenaly.han1meviewer.SitesHub.XXXTube.ui.navigation.XXXTubeSearchRoute
+import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.ui.navigation.CosplayPornTubeSearchRoute
 import com.yenaly.han1meviewer.SitesHub.Thotvid.ui.navigation.ThotvidEntityRoute
 import com.yenaly.han1meviewer.SitesHub.Thotvid.ui.navigation.ThotvidHistoryRoute
 import com.yenaly.han1meviewer.SitesHub.Thotvid.ui.navigation.ThotvidListRoute
@@ -493,6 +497,25 @@ fun siteDrawerSections(context: Context, site: SiteType, loggedIn: Boolean): Lis
             SiteDrawerSection(
                 library,
                 listOf(entry(str(R.string.watch_history), history, XXXTubeHistoryRoute)),
+            ),
+        )
+
+        SiteType.COSPLAYPORNTUBE -> listOf(
+            SiteDrawerSection(
+                browse,
+                listOf(
+                    home,
+                    checkIn,
+                    entry(str(R.string.search), R.drawable.ic_baseline_search_24, CosplayPornTubeSearchRoute()),
+                    entry("Newest", R.drawable.baseline_grid_24, CosplayPornTubeListRoute("Newest", "/?orderby=date")),
+                    entry("Most Popular", R.drawable.baseline_grid_24, CosplayPornTubeListRoute("Most Popular", "/?orderby=views")),
+                ) + CosplayPornTubeConstants.CATEGORY_PAGES.map { page ->
+                    entry(page.title, R.drawable.baseline_grid_24, CosplayPornTubeListRoute(page.title, page.path))
+                },
+            ),
+            SiteDrawerSection(
+                library,
+                listOf(entry(str(R.string.watch_history), history, CosplayPornTubeHistoryRoute)),
             ),
         )
 

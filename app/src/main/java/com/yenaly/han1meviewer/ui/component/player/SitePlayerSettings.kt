@@ -30,6 +30,7 @@ object SitePlayerSettings {
         SiteType.HORNYSIMP,
         SiteType.REDGIFS,
         SiteType.XXXTUBE,
+        SiteType.COSPLAYPORNTUBE,
         SiteType.THOTVID,
         SiteType.JAVMOST,
         SiteType.PERVERZIJA,
@@ -62,6 +63,7 @@ object SitePlayerSettings {
         SiteType.HORNYSIMP -> "HornySimp"
         SiteType.REDGIFS -> "RedGifs"
         SiteType.XXXTUBE -> "X-X-X.tube"
+        SiteType.COSPLAYPORNTUBE -> "CosplayPornTube"
         SiteType.THOTVID -> "Thotvid"
         SiteType.JAVMOST -> "JavMost"
         SiteType.PERVERZIJA -> "PerverZija"

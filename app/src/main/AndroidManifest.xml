@@ -157,6 +157,12 @@
             android:launchMode="singleTask"/>
 
         <activity
+            android:name=".SitesHub.CosplayPornTube.cloudflare.CosplayPornTubeCloudflareActivity"
+            android:theme="@style/Theme.Hanime"
+            android:exported="false"
+            android:launchMode="singleTask"/>
+
+        <activity
             android:name=".SitesHub.Thotvid.cloudflare.ThotvidCloudflareActivity"
             android:theme="@style/Theme.Hanime"
             android:exported="false"
@@ -484,6 +490,9 @@
                 <!-- XXXTube -->
                 <data android:host="x-x-x.tube" />
                 <data android:host="*.x-x-x.tube" />
+                <!-- CosplayPornTube -->
+                <data android:host="cosplayporntube.com" />
+                <data android:host="*.cosplayporntube.com" />
                 <!-- Thotvid -->
                 <data android:host="thotvid.com" />
                 <data android:host="*.thotvid.com" />
