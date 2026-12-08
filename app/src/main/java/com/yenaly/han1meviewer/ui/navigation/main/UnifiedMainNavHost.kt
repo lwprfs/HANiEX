@@ -290,7 +290,7 @@ fun UnifiedMainNavHost(
                 )
             }
             else -> {
-                val registryNavHost = com.yenaly.han1meviewer.sites.SiteRegistry.behaviorOf(site)?.navHost
+                val registryNavHost = com.yenaly.han1meviewer.sites.SiteRegistry.behaviorOf(siteType)?.navHost
                 if (registryNavHost != null) {
                     registryNavHost(
                         com.yenaly.han1meviewer.sites.SiteNavHostParams(
