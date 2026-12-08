@@ -223,7 +223,7 @@ fun siteLoginStatus(context: Context, site: SiteType): SiteLoginStatus = when (s
     }
 
     SiteType.SUPJAV, SiteType.BUONDUA, SiteType.BLINKGIRL, SiteType.COSPLAYTELE, SiteType.COSPLAYBOOBS, SiteType.STRAWBERRYFIELDS, SiteType.COSER, SiteType.FULLVIDEOS,
-    SiteType.FUCKINGSESSION, SiteType.HORNYSIMP, SiteType.XXXTUBE, SiteType.COSPLAYPORNTUBE, SiteType.THOTVID, SiteType.JAVMOST, SiteType.PERVERZIJA, SiteType.JAVDOCK, SiteType.JAVGURU, SiteType.COOMER ->
+    SiteType.FUCKINGSESSION, SiteType.HORNYSIMP, SiteType.XXXTUBE, SiteType.THOTVID, SiteType.JAVMOST, SiteType.PERVERZIJA, SiteType.JAVDOCK, SiteType.JAVGURU, SiteType.COOMER ->
         SiteLoginStatus(
             title = context.getString(R.string.login_status_no_account),
             subtitle = context.getString(R.string.login_status_unavailable, CrossSiteNavigator.instance().siteLabel(site)),
@@ -373,6 +373,15 @@ fun siteLoginStatus(context: Context, site: SiteType): SiteLoginStatus = when (s
     SiteType.HANIME, SiteType.JAVCHU -> SiteLoginStatus(
         title = context.getString(R.string.not_logged_in),
         subtitle = "",
+        avatarUrl = null,
+        loggedIn = false,
+        onClick = null,
+    )
+
+    // Sites declared through SiteRegistry have no account unless they add their own branch above.
+    else -> SiteLoginStatus(
+        title = context.getString(R.string.login_status_no_account),
+        subtitle = context.getString(R.string.login_status_unavailable, CrossSiteNavigator.instance().siteLabel(site)),
         avatarUrl = null,
         loggedIn = false,
         onClick = null,

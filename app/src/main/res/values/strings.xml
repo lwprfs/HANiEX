@@ -4446,6 +4446,7 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <!-- CosplayPornTube -->
     <string name="site_cosplayporntube_description">免費 Cosplay 成人影片站，可依分類、作品與角色瀏覽，直接串流播放</string>
     <string name="backup_section_cosplayporntube_history">CosplayPornTube 觀看歷史</string>
+    <string name="backup_section_site_histories">其他站點觀看歷史</string>
     <string name="cosplayporntube_settings_playback_title">網站選項</string>
     <string name="cosplayporntube_settings_playback_summary">首頁分頁與疑難排解</string>
     <string name="cosplayporntube_history_title">觀看紀錄</string>

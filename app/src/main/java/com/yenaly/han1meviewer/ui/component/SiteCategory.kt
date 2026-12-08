@@ -61,13 +61,14 @@ enum class SiteCategory(
         listOf(
             SiteType.ROUVIDEO, SiteType.XHAMSTER, SiteType.XXXTUBE, SiteType.FULLVIDEOS,
             SiteType.FUCKINGSESSION, SiteType.HORNYSIMP, SiteType.THOTVID, SiteType.PERVERZIJA,
-            SiteType.COSPLAYPORNTUBE,
         ),
     );
 
     companion object {
         fun of(site: SiteType): SiteCategory =
-            entries.firstOrNull { site in it.sites } ?: VIDEO_PLATFORM
+            entries.firstOrNull { site in it.sites }
+                ?: com.yenaly.han1meviewer.sites.SiteRegistry.getOrNull(site)?.category
+                ?: VIDEO_PLATFORM
     }
 }
 

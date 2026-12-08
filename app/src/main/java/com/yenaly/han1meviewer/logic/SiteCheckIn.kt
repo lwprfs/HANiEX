@@ -41,7 +41,6 @@ import com.yenaly.han1meviewer.SitesHub.Thotvid.data.local.ThotvidDatabase
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.data.local.WumaobiDatabase
 import com.yenaly.han1meviewer.SitesHub.XHamster.data.local.XHamsterDatabase
 import com.yenaly.han1meviewer.SitesHub.XXXTube.data.local.XXXTubeDatabase
-import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.data.local.CosplayPornTubeDatabase
 import dagger.Lazy
 import com.yenaly.han1meviewer.util.ignoreErrors
 
@@ -73,7 +72,6 @@ class SiteCheckIn @Inject constructor(
     private val wumaobiDatabase: Lazy<WumaobiDatabase>,
     private val xHamsterDatabase: Lazy<XHamsterDatabase>,
     private val xXXTubeDatabase: Lazy<XXXTubeDatabase>,
-    private val cosplayPornTubeDatabase: Lazy<CosplayPornTubeDatabase>,
     private val checkInRecordDatabase: Lazy<CheckInRecordDatabase>,
     private val historyDatabase: Lazy<HistoryDatabase>,
 ) {
@@ -363,17 +361,18 @@ class SiteCheckIn @Inject constructor(
                     )
                 }
         }
-        ignoreErrors {
-            cosplayPornTubeDatabase.get()
-                .cosplayPornTubeHistoryDao().getPage(limit, 0).forEach {
+        com.yenaly.han1meviewer.sites.SiteRegistry.historySites().forEach { registrySite ->
+            ignoreErrors {
+                com.yenaly.han1meviewer.sites.SiteRegistry.history(registrySite)?.recent(limit)?.forEach {
                     result += WatchHistoryEntity(
                         coverUrl = it.coverUrl,
                         title = it.title,
                         releaseDate = 0L,
                         watchDate = it.watchDate,
-                        videoCode = dishCode(SiteType.COSPLAYPORNTUBE, it.videoCode),
+                        videoCode = dishCode(registrySite, it.videoCode),
                     )
                 }
+            }
         }
         ignoreErrors {
             thotvidDatabase.get()
@@ -475,7 +474,6 @@ class SiteCheckIn @Inject constructor(
             SiteType.HORNYSIMP -> "hornysimp"
             SiteType.REDGIFS -> "redgifs"
             SiteType.XXXTUBE -> "xxxtube"
-            SiteType.COSPLAYPORNTUBE -> "cosplayporntube"
             SiteType.THOTVID -> "thotvid"
             SiteType.JAVMOST -> "javmost"
             SiteType.PERVERZIJA -> "perverzija"
@@ -484,6 +482,7 @@ class SiteCheckIn @Inject constructor(
             SiteType.COOMER -> "coomer"
             SiteType.LEAKGALLERY -> "leakgallery"
             SiteType.WUMAOBI -> "wumaobi"
+            else -> com.yenaly.han1meviewer.sites.SiteRegistry.checkInKey(site)
         }
 
         fun dishCode(site: SiteType, code: String): String {
@@ -514,7 +513,6 @@ class SiteCheckIn @Inject constructor(
                 "hornysimp" -> SiteType.HORNYSIMP
                 "redgifs" -> SiteType.REDGIFS
                 "xxxtube" -> SiteType.XXXTUBE
-                "cosplayporntube" -> SiteType.COSPLAYPORNTUBE
                 "thotvid" -> SiteType.THOTVID
                 "javmost" -> SiteType.JAVMOST
                 "perverzija" -> SiteType.PERVERZIJA
@@ -523,7 +521,7 @@ class SiteCheckIn @Inject constructor(
                 "coomer" -> SiteType.COOMER
                 "leakgallery" -> SiteType.LEAKGALLERY
                 "wumaobi" -> SiteType.WUMAOBI
-                else -> null
+                else -> com.yenaly.han1meviewer.sites.SiteRegistry.siteForCheckInKey(prefix)
             }
         }
 

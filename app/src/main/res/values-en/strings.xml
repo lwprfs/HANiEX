@@ -4405,6 +4405,7 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <!-- CosplayPornTube -->
     <string name="site_cosplayporntube_description">Free cosplay video site with category, media and character pages, streamed directly</string>
     <string name="backup_section_cosplayporntube_history">CosplayPornTube watch history</string>
+    <string name="backup_section_site_histories">Other sites\' watch history</string>
     <string name="cosplayporntube_settings_playback_title">Site options</string>
     <string name="cosplayporntube_settings_playback_summary">Home sections and troubleshooting</string>
     <string name="cosplayporntube_history_title">Watch history</string>

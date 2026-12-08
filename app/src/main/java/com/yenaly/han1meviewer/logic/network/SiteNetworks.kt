@@ -5,6 +5,7 @@ import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.SitesHub.OnAir.common.OnAirConstants
 import com.yenaly.han1meviewer.SitesHub.Strawberry.common.StrawberryConstants
 import com.yenaly.han1meviewer.SiteType
+import com.yenaly.han1meviewer.sites.SiteRegistry
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 data class MirrorNode(
@@ -71,7 +72,11 @@ object SiteNetworks {
         "2606:4700:3035::ac43:bb8d", "2606:4700:3030::6815:746", "2606:4700:3030::6815:714"
     )
 
-    val profiles: List<SiteNetworkProfile> = listOf(
+    /** Built-in sites plus every site that contributed a `SiteDescriptor` (see `SiteRegistry`). */
+    val profiles: List<SiteNetworkProfile>
+        get() = builtInProfiles + SiteRegistry.networkProfiles()
+
+    private val builtInProfiles: List<SiteNetworkProfile> = listOf(
         SiteNetworkProfile(
             siteType = SiteType.HANIME,
             displayName = "Hanime1",
@@ -268,14 +273,6 @@ object SiteNetworks {
             cloudflareFronted = true,
         ),
         SiteNetworkProfile(
-            siteType = SiteType.COSPLAYPORNTUBE,
-            displayName = "CosplayPornTube",
-            catalogKey = null,
-            defaultUrls = { listOf("https://cosplayporntube.com") },
-            trailingSlash = false,
-            cloudflareFronted = true,
-        ),
-        SiteNetworkProfile(
             siteType = SiteType.THOTVID,
             displayName = "Thotvid",
             catalogKey = null,
@@ -339,16 +336,23 @@ object SiteNetworks {
     fun forSite(type: SiteType): SiteNetworkProfile =
         profiles.firstOrNull { it.siteType == type } ?: profiles.first()
 
-    private val hostIndex: Map<String, SiteNetworkProfile> by lazy {
-        val map = LinkedHashMap<String, SiteNetworkProfile>()
-        profiles.forEach { profile ->
-            profile.mirrors.forEach { mirror ->
-                val key = normalizeHost(mirror.host)
-                if (key !in map) map[key] = profile
+    @Volatile private var hostIndexCache: Pair<Int, Map<String, SiteNetworkProfile>>? = null
+
+    /** Rebuilt when the profile count changes, so registry sites that load late are still found. */
+    private val hostIndex: Map<String, SiteNetworkProfile>
+        get() {
+            val all = profiles
+            hostIndexCache?.let { (count, index) -> if (count == all.size) return index }
+            val map = LinkedHashMap<String, SiteNetworkProfile>()
+            all.forEach { profile ->
+                profile.mirrors.forEach { mirror ->
+                    val key = normalizeHost(mirror.host)
+                    if (key !in map) map[key] = profile
+                }
             }
+            hostIndexCache = all.size to map
+            return map
         }
-        map
-    }
 
     fun siteForHost(host: String?, allowSubdomains: Boolean = true): SiteNetworkProfile? {
         if (host.isNullOrBlank()) return null

@@ -319,13 +319,6 @@ class PlaylistDownloader @Inject constructor(
                 video(source.url, source.label, detail.title, detail.coverUrl)
             }
 
-            SiteType.COSPLAYPORNTUBE -> {
-                val detail = com.yenaly.han1meviewer.SitesHub.CosplayPornTube.data.remote.CosplayPornTubeRepo.instance()
-                    .detail(code).getOrThrow()
-                val source = detail.sources.maxByOrNull { it.height } ?: noVideo()
-                video(source.url, source.label, detail.title, detail.coverUrl)
-            }
-
             SiteType.THOTVID -> {
                 val detail = com.yenaly.han1meviewer.SitesHub.Thotvid.data.remote.ThotvidRepo.instance()
                     .detail(code).getOrThrow()
@@ -613,6 +606,11 @@ class PlaylistDownloader @Inject constructor(
             }
 
             SiteType.REDGIFS -> throw IOException(context.getString(R.string.pl_dl_unsupported))
+
+            else -> {
+                val stream = com.yenaly.han1meviewer.sites.SiteRegistry.resolveStream(item.site, code) ?: noVideo()
+                video(stream.url, stream.quality, stream.title, stream.coverUrl)
+            }
         }
     }
 

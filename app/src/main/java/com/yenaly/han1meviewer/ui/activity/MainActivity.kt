@@ -95,7 +95,6 @@ import com.yenaly.han1meviewer.SitesHub.FuckingSession.data.remote.FuckingSessio
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.remote.HornySimpNetwork
 import com.yenaly.han1meviewer.SitesHub.RedGifs.data.remote.RedGifsNetwork
 import com.yenaly.han1meviewer.SitesHub.XXXTube.data.remote.XXXTubeNetwork
-import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.data.remote.CosplayPornTubeNetwork
 import com.yenaly.han1meviewer.SitesHub.Thotvid.data.remote.ThotvidNetwork
 import com.yenaly.han1meviewer.SitesHub.JavMost.data.remote.JavMostNetwork
 import com.yenaly.han1meviewer.SitesHub.PerverZija.data.remote.PerverZijaNetwork
@@ -536,9 +535,6 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
             SiteType.XXXTUBE -> {
                 XXXTubeNetwork.get().rebuildNetwork()
             }
-            SiteType.COSPLAYPORNTUBE -> {
-                CosplayPornTubeNetwork.get().rebuildNetwork()
-            }
             SiteType.THOTVID -> {
                 ThotvidNetwork.get().rebuildNetwork()
             }
@@ -558,6 +554,8 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
             SiteType.WUMAOBI -> {
                 com.yenaly.han1meviewer.SitesHub.Wumaobi.data.remote.WumaobiNetwork.get().rebuildNetwork()
             }
+
+            else -> com.yenaly.han1meviewer.sites.SiteRegistry.rebuildNetwork(siteType)
         }
     }
 

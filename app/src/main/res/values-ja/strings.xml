@@ -2269,6 +2269,7 @@ hanime1.me以外のドメインは、特定の時間帯にhanime1.meにリダイ
     <!-- CosplayPornTube -->
     <string name="site_cosplayporntube_description">カテゴリ・作品・キャラクターで探せる無料のコスプレ成人向け動画サイト。直接ストリーミング再生</string>
     <string name="backup_section_cosplayporntube_history">CosplayPornTube 視聴履歴</string>
+    <string name="backup_section_site_histories">その他のサイトの視聴履歴</string>
     <string name="cosplayporntube_settings_playback_title">サイトオプション</string>
     <string name="cosplayporntube_settings_playback_summary">ホームのタブとトラブルシューティング</string>
     <string name="cosplayporntube_history_title">視聴履歴</string>

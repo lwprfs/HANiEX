@@ -28,7 +28,11 @@ object CardPlaylistPrefs {
 
     const val FOLLOW_GLOBAL = "global"
 
-    val sites: Set<SiteType> = setOf(
+    val sites: Set<SiteType>
+        get() = builtInSites +
+            com.yenaly.han1meviewer.sites.SiteRegistry.sitesWhere { it.playlistLongPress }
+
+    private val builtInSites: Set<SiteType> = setOf(
         SiteType.MISSAV,
         SiteType.HENTAIMAMA,
         SiteType.ROUVIDEO,
@@ -42,7 +46,6 @@ object CardPlaylistPrefs {
         SiteType.HORNYSIMP,
         SiteType.WUMAOBI,
         SiteType.XXXTUBE,
-        SiteType.COSPLAYPORNTUBE,
         SiteType.THOTVID,
         SiteType.JAVMOST,
         SiteType.PERVERZIJA,

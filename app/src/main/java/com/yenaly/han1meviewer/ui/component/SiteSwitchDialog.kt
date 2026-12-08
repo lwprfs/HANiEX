@@ -83,7 +83,11 @@ data class SiteSwitchOption(
     val category: SiteCategory get() = siteType.siteCategory()
 }
 
-val DefaultSiteSwitchOptions: List<SiteSwitchOption> = listOf(
+/** Built-in sites first, then every site that contributed a `SiteDescriptor`. */
+val DefaultSiteSwitchOptions: List<SiteSwitchOption>
+    get() = BuiltInSiteSwitchOptions + com.yenaly.han1meviewer.sites.SiteRegistry.switchOptions()
+
+private val BuiltInSiteSwitchOptions: List<SiteSwitchOption> = listOf(
     SiteSwitchOption(
         name = "Hanime",
         description = applicationContext.getString(R.string.site_main_site_with_h_anime),
@@ -244,13 +248,6 @@ val DefaultSiteSwitchOptions: List<SiteSwitchOption> = listOf(
         siteType = SiteType.XXXTUBE,
         logoRes = R.drawable.s_switch_x_x_x,
         accentColor = Color(0xFFE53935),
-    ),
-    SiteSwitchOption(
-        name = "CosplayPornTube",
-        description = applicationContext.getString(R.string.site_cosplayporntube_description),
-        siteType = SiteType.COSPLAYPORNTUBE,
-        logoRes = R.drawable.s_switch_cosplayporntube,
-        accentColor = Color(0xFFEC407A),
     ),
     SiteSwitchOption(
         name = "Thotvid",

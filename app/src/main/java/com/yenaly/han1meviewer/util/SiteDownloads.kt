@@ -73,7 +73,6 @@ object DownloadLayout {
         SiteType.HORNYSIMP -> "HornySimp"
         SiteType.REDGIFS -> "RedGifs"
         SiteType.XXXTUBE -> "XXXTube"
-        SiteType.COSPLAYPORNTUBE -> "CosplayPornTube"
         SiteType.THOTVID -> "Thotvid"
         SiteType.JAVMOST -> "JavMost"
         SiteType.PERVERZIJA -> "PerverZija"
@@ -82,6 +81,7 @@ object DownloadLayout {
         SiteType.COOMER -> "Coomer"
         SiteType.LEAKGALLERY -> "LeakGallery"
         SiteType.WUMAOBI -> "Wumaobi"
+        else -> com.yenaly.han1meviewer.sites.SiteRegistry.downloadFolder(site)
     }
 
     const val VIDEOS_FOLDER = "Videos"
@@ -338,8 +338,6 @@ class SiteDownloadClients @Inject constructor(
                 .getOrDefault(ServiceCreator.downloadClient)
             SiteType.XXXTUBE -> runCatching { com.yenaly.han1meviewer.SitesHub.XXXTube.data.remote.XXXTubeNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
-            SiteType.COSPLAYPORNTUBE -> runCatching { com.yenaly.han1meviewer.SitesHub.CosplayPornTube.data.remote.CosplayPornTubeNetwork.get().sharedOkHttpClient }
-                .getOrDefault(ServiceCreator.downloadClient)
             SiteType.THOTVID -> runCatching { com.yenaly.han1meviewer.SitesHub.Thotvid.data.remote.ThotvidNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
             SiteType.JAVMOST -> runCatching { com.yenaly.han1meviewer.SitesHub.JavMost.data.remote.JavMostNetwork.get().sharedOkHttpClient }
@@ -350,7 +348,9 @@ class SiteDownloadClients @Inject constructor(
                 .getOrDefault(ServiceCreator.downloadClient)
             SiteType.JAVGURU -> runCatching { com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote.JavGuruNetwork.get().sharedOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
-            else -> ServiceCreator.downloadClient
+            else -> SiteCheckIn.siteOfDishCode(videoCode)
+                ?.let { com.yenaly.han1meviewer.sites.SiteRegistry.downloadClient(it) }
+                ?: ServiceCreator.downloadClient
         }
 
     fun useUrlConnectionFallback(videoCode: String): Boolean =
@@ -412,11 +412,6 @@ class SiteDownloadClients @Inject constructor(
             }
             SiteType.XXXTUBE -> {
                 val referer = com.yenaly.han1meviewer.SitesHub.XXXTube.data.remote.XXXTubeNetwork.get()
-                    .streamRefererFor(SiteCheckIn.rawCodeOfDishCode(videoCode))
-                mapOf("Referer" to referer)
-            }
-            SiteType.COSPLAYPORNTUBE -> {
-                val referer = com.yenaly.han1meviewer.SitesHub.CosplayPornTube.data.remote.CosplayPornTubeNetwork.get()
                     .streamRefererFor(SiteCheckIn.rawCodeOfDishCode(videoCode))
                 mapOf("Referer" to referer)
             }
@@ -517,7 +512,9 @@ class SiteDownloadClients @Inject constructor(
                 "Origin" to FapFolderConstants.HEADER_ORIGIN,
                 "User-Agent" to FapFolderConstants.USER_AGENT_FAPFOLDER,
             )
-            else -> emptyMap()
+            else -> SiteCheckIn.siteOfDishCode(videoCode)
+                ?.let { com.yenaly.han1meviewer.sites.SiteRegistry.downloadHeaders(it, SiteCheckIn.rawCodeOfDishCode(videoCode)) }
+                .orEmpty()
         }
     }
 

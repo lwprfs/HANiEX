@@ -12,7 +12,11 @@ import com.yenaly.han1meviewer.util.applicationContext
 
 object SitePlayerSettings {
 
-    val configurableSites: List<SiteType> = listOf(
+    val configurableSites: List<SiteType>
+        get() = builtInConfigurableSites +
+            com.yenaly.han1meviewer.sites.SiteRegistry.sitesWhere { it.playerSettings }
+
+    private val builtInConfigurableSites: List<SiteType> = listOf(
         SiteType.MISSAV,
         SiteType.HENTAIMAMA,
         SiteType.ONAIR,
@@ -30,7 +34,6 @@ object SitePlayerSettings {
         SiteType.HORNYSIMP,
         SiteType.REDGIFS,
         SiteType.XXXTUBE,
-        SiteType.COSPLAYPORNTUBE,
         SiteType.THOTVID,
         SiteType.JAVMOST,
         SiteType.PERVERZIJA,
@@ -63,7 +66,6 @@ object SitePlayerSettings {
         SiteType.HORNYSIMP -> "HornySimp"
         SiteType.REDGIFS -> "RedGifs"
         SiteType.XXXTUBE -> "X-X-X.tube"
-        SiteType.COSPLAYPORNTUBE -> "CosplayPornTube"
         SiteType.THOTVID -> "Thotvid"
         SiteType.JAVMOST -> "JavMost"
         SiteType.PERVERZIJA -> "PerverZija"
@@ -72,6 +74,7 @@ object SitePlayerSettings {
         SiteType.WUMAOBI -> "Wumaobi"
         SiteType.COOMER -> "Coomer"
         SiteType.LEAKGALLERY -> "LeakGallery"
+        else -> com.yenaly.han1meviewer.sites.SiteRegistry.displayName(site)
     }
 
     sealed class Spec(val id: String, val title: String, val summary: String?) {

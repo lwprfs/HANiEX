@@ -2269,6 +2269,7 @@
     <!-- CosplayPornTube -->
     <string name="site_cosplayporntube_description">免费 Cosplay 成人视频站，可按分类、作品和角色浏览，直接流式播放</string>
     <string name="backup_section_cosplayporntube_history">CosplayPornTube 观看历史</string>
+    <string name="backup_section_site_histories">其他站点观看历史</string>
     <string name="cosplayporntube_settings_playback_title">网站选项</string>
     <string name="cosplayporntube_settings_playback_summary">首页分页与疑难排解</string>
     <string name="cosplayporntube_history_title">观看记录</string>

@@ -56,7 +56,6 @@ import com.yenaly.han1meviewer.SitesHub.HornySimp.data.local.HornySimpHistoryEnt
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.data.local.WumaobiDatabase
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.data.local.WumaobiHistoryEntity
 import com.yenaly.han1meviewer.SitesHub.XXXTube.data.local.XXXTubeDatabase
-import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.data.local.CosplayPornTubeDatabase
 import com.yenaly.han1meviewer.SitesHub.XXXTube.data.local.XXXTubeHistoryEntity
 import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.data.local.CosplayPornTubeHistoryEntity
 import com.yenaly.han1meviewer.SitesHub.Thotvid.data.local.ThotvidDatabase
@@ -133,7 +132,6 @@ class BackupManager @Inject constructor(
     private val wumaobiDatabase: Lazy<WumaobiDatabase>,
     private val xHamsterDatabase: Lazy<XHamsterDatabase>,
     private val xXXTubeDatabase: Lazy<XXXTubeDatabase>,
-    private val cosplayPornTubeDatabase: Lazy<CosplayPornTubeDatabase>,
     private val checkInRecordDatabase: Lazy<CheckInRecordDatabase>,
     private val downloadDatabase: Lazy<DownloadDatabase>,
     private val historyDatabase: Lazy<HistoryDatabase>,
@@ -173,7 +171,8 @@ class BackupManager @Inject constructor(
         HORNYSIMP_HISTORY(R.string.backup_section_hornysimp_history, Group.DATA),
         WUMAOBI_HISTORY(R.string.backup_section_wumaobi_history, Group.DATA),
         XXXTUBE_HISTORY(R.string.backup_section_xxxtube_history, Group.DATA),
-        COSPLAYPORNTUBE_HISTORY(R.string.backup_section_cosplayporntube_history, Group.DATA),
+        /** Histories of every site that registers a `SiteHistoryStore` (currently CosplayPornTube). */
+        SITE_HISTORIES(R.string.backup_section_site_histories, Group.DATA),
         THOTVID_HISTORY(R.string.backup_section_thotvid_history, Group.DATA),
         JAVMOST_HISTORY(R.string.backup_section_javmost_history, Group.DATA),
         PERVERZIJA_HISTORY(R.string.backup_section_perverzija_history, Group.DATA),
@@ -245,7 +244,10 @@ class BackupManager @Inject constructor(
         val hornySimpHistories: List<HornySimpHistoryEntity>? = null,
         val wumaobiHistories: List<WumaobiHistoryEntity>? = null,
         val xxxTubeHistories: List<XXXTubeHistoryEntity>? = null,
+        /** Read-only: backups made before the registry stored CosplayPornTube here. */
         val cosplayPornTubeHistories: List<CosplayPornTubeHistoryEntity>? = null,
+        /** Registry sites' histories as `checkInKey -> site-private JSON`. */
+        val siteHistories: Map<String, String>? = null,
         val thotvidHistories: List<ThotvidHistoryEntity>? = null,
         val javMostHistories: List<JavMostHistoryEntity>? = null,
         val perverZijaHistories: List<PerverZijaHistoryEntity>? = null,
@@ -346,7 +348,7 @@ class BackupManager @Inject constructor(
         if (backup.hornySimpHistories != null) add(Section.HORNYSIMP_HISTORY)
         if (backup.wumaobiHistories != null) add(Section.WUMAOBI_HISTORY)
         if (backup.xxxTubeHistories != null) add(Section.XXXTUBE_HISTORY)
-        if (backup.cosplayPornTubeHistories != null) add(Section.COSPLAYPORNTUBE_HISTORY)
+        if (backup.siteHistories != null || backup.cosplayPornTubeHistories != null) add(Section.SITE_HISTORIES)
         if (backup.thotvidHistories != null) add(Section.THOTVID_HISTORY)
         if (backup.javMostHistories != null) add(Section.JAVMOST_HISTORY)
         if (backup.javGuruHistories != null) add(Section.JAVGURU_HISTORY)
@@ -540,9 +542,23 @@ class BackupManager @Inject constructor(
                 deleteAll(); insertAll(it)
             }
         }
-        backup.cosplayPornTubeHistories?.takeIf { Section.COSPLAYPORNTUBE_HISTORY in sections }?.let {
-            cosplayPornTubeDatabase.get().cosplayPornTubeHistoryDao().apply {
-                deleteAll(); insertAll(it)
+        if (Section.SITE_HISTORIES in sections) {
+            backup.siteHistories?.forEach { (key, payload) ->
+                runCatching { com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(key, payload) }
+            }
+            val legacy = backup.cosplayPornTubeHistories
+            if (legacy != null && backup.siteHistories?.containsKey("cosplayporntube") != true) {
+                runCatching {
+                    com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
+                        "cosplayporntube",
+                        json.encodeToString(
+                            kotlinx.serialization.builtins.ListSerializer(
+                                CosplayPornTubeHistoryEntity.serializer()
+                            ),
+                            legacy,
+                        ),
+                    )
+                }
             }
         }
         backup.thotvidHistories?.takeIf { Section.THOTVID_HISTORY in sections }?.let {
@@ -698,8 +714,8 @@ class BackupManager @Inject constructor(
                 leakGalleryDatabase.get().leakgalleryHistoryDao().getAllHistorySync() else null,
             xxxTubeHistories = if (Section.XXXTUBE_HISTORY in sections)
                 xXXTubeDatabase.get().xxxTubeHistoryDao().getAllHistorySync() else null,
-            cosplayPornTubeHistories = if (Section.COSPLAYPORNTUBE_HISTORY in sections)
-                cosplayPornTubeDatabase.get().cosplayPornTubeHistoryDao().getAllHistorySync() else null,
+            siteHistories = if (Section.SITE_HISTORIES in sections)
+                com.yenaly.han1meviewer.sites.SiteRegistry.exportSiteHistories().takeIf { it.isNotEmpty() } else null,
             thotvidHistories = if (Section.THOTVID_HISTORY in sections)
                 thotvidDatabase.get().thotvidHistoryDao().getAllHistorySync() else null,
             javMostHistories = if (Section.JAVMOST_HISTORY in sections)

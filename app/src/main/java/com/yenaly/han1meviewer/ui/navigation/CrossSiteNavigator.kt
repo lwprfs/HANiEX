@@ -92,7 +92,6 @@ class CrossSiteNavigator @Inject constructor(
         SiteType.HORNYSIMP -> "HornySimp"
         SiteType.REDGIFS -> "RedGifs"
         SiteType.XXXTUBE -> "X-X-X.tube"
-        SiteType.COSPLAYPORNTUBE -> "CosplayPornTube"
         SiteType.THOTVID -> "Thotvid"
         SiteType.JAVMOST -> "JavMost"
         SiteType.PERVERZIJA -> "PerverZija"
@@ -101,6 +100,7 @@ class CrossSiteNavigator @Inject constructor(
         SiteType.COOMER -> "Coomer"
         SiteType.LEAKGALLERY -> "LeakGallery"
         SiteType.WUMAOBI -> "Wumaobi"
+        else -> com.yenaly.han1meviewer.sites.SiteRegistry.displayName(site)
     }
 
     suspend fun validate(site: SiteType): Validation = when (site) {

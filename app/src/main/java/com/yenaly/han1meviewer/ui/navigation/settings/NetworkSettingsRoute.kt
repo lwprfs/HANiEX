@@ -103,12 +103,12 @@ private fun rebuildAllNetworks() {
     ignoreErrors { com.yenaly.han1meviewer.SitesHub.HornySimp.data.remote.HornySimpNetwork.get().rebuildNetwork() }
     ignoreErrors { com.yenaly.han1meviewer.SitesHub.Wumaobi.data.remote.WumaobiNetwork.get().rebuildNetwork() }
     ignoreErrors { com.yenaly.han1meviewer.SitesHub.XXXTube.data.remote.XXXTubeNetwork.get().rebuildNetwork() }
-    ignoreErrors { com.yenaly.han1meviewer.SitesHub.CosplayPornTube.data.remote.CosplayPornTubeNetwork.get().rebuildNetwork() }
     ignoreErrors { com.yenaly.han1meviewer.SitesHub.Thotvid.data.remote.ThotvidNetwork.get().rebuildNetwork() }
     ignoreErrors { com.yenaly.han1meviewer.SitesHub.JavMost.data.remote.JavMostNetwork.get().rebuildNetwork() }
     ignoreErrors { com.yenaly.han1meviewer.SitesHub.PerverZija.data.remote.PerverZijaNetwork.get().rebuildNetwork() }
     ignoreErrors { com.yenaly.han1meviewer.SitesHub.JavDock.data.remote.JavDockNetwork.get().rebuildNetwork() }
     ignoreErrors { com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote.JavGuruNetwork.get().rebuildNetwork() }
+    ignoreErrors { com.yenaly.han1meviewer.sites.SiteRegistry.rebuildAllNetworks() }
 }
 
 @SuppressLint("LocalContextGetResourceValueCall")

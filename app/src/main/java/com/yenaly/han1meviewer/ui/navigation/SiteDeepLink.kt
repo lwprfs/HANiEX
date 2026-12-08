@@ -21,7 +21,6 @@ import com.yenaly.han1meviewer.SitesHub.Thotvid.common.ThotvidConstants
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.common.WumaobiConstants
 import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterConstants
 import com.yenaly.han1meviewer.SitesHub.XXXTube.common.XXXTubeConstants
-import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.common.CosplayPornTubeConstants
 import com.yenaly.han1meviewer.logic.network.SiteNetworks
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -187,11 +186,6 @@ object SiteDeepLink {
             SiteType.XXXTUBE ->
                 XXXTubeConstants.codeFromPath(path)?.let { Target.Video(it) }
 
-            SiteType.COSPLAYPORNTUBE -> when {
-                segs.isEmpty() -> url.keyword("s")?.let { Target.Search(it) }
-                else -> CosplayPornTubeConstants.codeFromPath(path)?.let { Target.Video(it) }
-            }
-
             SiteType.THOTVID -> when {
                 segs.isEmpty() -> url.keyword("s")?.let { Target.Search(it) }
                 else -> ThotvidConstants.codeFromPath(path)?.let { Target.Video(it) }
@@ -255,6 +249,16 @@ object SiteDeepLink {
             SiteType.WUMAOBI -> when {
                 segs.size >= 2 && segs[0] == "search" -> Target.Search(segs[1].trim())
                 else -> WumaobiConstants.codeFromUrl(path)?.let { Target.Video(it) }
+            }
+
+            else -> com.yenaly.han1meviewer.sites.SiteRegistry.parseDeepLink(
+                site,
+                com.yenaly.han1meviewer.sites.SiteDeepLinkRequest(url, segs, path),
+            )?.let {
+                when (it) {
+                    is com.yenaly.han1meviewer.sites.SiteDeepLinkTarget.Video -> Target.Video(it.code, it.path)
+                    is com.yenaly.han1meviewer.sites.SiteDeepLinkTarget.Search -> Target.Search(it.query)
+                }
             }
         }?.takeIf { it !is Target.Search || it.query.isNotBlank() }
             ?.takeIf { it !is Target.Video || it.code.isNotBlank() }
