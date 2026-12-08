@@ -35,7 +35,7 @@ enum class SiteCategory(
     ),
     JAV(
         R.string.site_category_jav, R.drawable.badge_site_category_jav,
-        listOf(SiteType.JAVCHU, SiteType.MISSAV, SiteType.SUPJAV, SiteType.JAVMOST, SiteType.JAVGURU, SiteType.WUMAOBI, SiteType.JAVDOCK),
+        listOf(SiteType.JAVCHU, SiteType.MISSAV),
     ),
     ONION(
         R.string.site_category_onion, R.drawable.badge_site_category_onion,
@@ -43,13 +43,12 @@ enum class SiteCategory(
     ),
     CREATOR(
         R.string.site_category_creator, R.drawable.badge_site_category_creator,
-        listOf(SiteType.COOMER, SiteType.LEAKGALLERY, SiteType.FAPFOLDER),
+        listOf(SiteType.FAPFOLDER),
     ),
     GALLERY_COSPLAY(
         R.string.site_category_gallery, R.drawable.badge_site_category_gallery,
         listOf(
-            SiteType.BUONDUA, SiteType.BLINKGIRL, SiteType.COSPLAYTELE, SiteType.COSER,
-            SiteType.COSPLAYBOOBS, SiteType.STRAWBERRYFIELDS,
+            SiteType.BUONDUA, SiteType.BLINKGIRL, 
         ),
     ),
     GIF_SHORTS(
@@ -59,8 +58,6 @@ enum class SiteCategory(
     VIDEO_PLATFORM(
         R.string.site_category_video, R.drawable.badge_site_category_video,
         listOf(
-            SiteType.ROUVIDEO, SiteType.XHAMSTER, SiteType.XXXTUBE, SiteType.FULLVIDEOS,
-            SiteType.FUCKINGSESSION, SiteType.HORNYSIMP, SiteType.THOTVID, SiteType.PERVERZIJA,
         ),
     );
 

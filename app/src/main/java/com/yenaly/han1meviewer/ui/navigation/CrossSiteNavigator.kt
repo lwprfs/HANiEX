@@ -5,10 +5,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
 import androidx.navigation3.runtime.NavKey
-import com.yenaly.han1meviewer.SitesHub.FapFolder.common.FapFolderConstants
 import com.yenaly.han1meviewer.HanimeConstants
-import com.yenaly.han1meviewer.SitesHub.HentaiMama.common.HentaiMamaConstants
-import com.yenaly.han1meviewer.SitesHub.MissAV.common.MissAvConstants
 import com.yenaly.han1meviewer.SitesHub.OnAir.data.remote.OnAirTorChecker
 import com.yenaly.han1meviewer.SitesHub.OnAir.data.remote.TorFailure
 import com.yenaly.han1meviewer.Preferences
@@ -78,28 +75,9 @@ class CrossSiteNavigator @Inject constructor(
         SiteType.ONAIR -> "OnAir"
         SiteType.STRAWBERRY -> "Strawberry"
         SiteType.FAPFOLDER -> "FapFolder"
-        SiteType.SUPJAV -> "SupJav"
-        SiteType.ROUVIDEO -> applicationContext.getString(R.string.site_rouvideo_name)
-        SiteType.XHAMSTER -> applicationContext.getString(R.string.site_xhamster_name)
         SiteType.BUONDUA -> "Buondua"
         SiteType.BLINKGIRL -> "Blinkgirl"
-        SiteType.COSPLAYTELE -> "Cosplaytele"
-        SiteType.COSPLAYBOOBS -> "Cosplayboobs"
-        SiteType.STRAWBERRYFIELDS -> "Strawberry Fields"
-        SiteType.COSER -> "Coser"
-        SiteType.FULLVIDEOS -> "FullVideos"
-        SiteType.FUCKINGSESSION -> "FuckingSession"
-        SiteType.HORNYSIMP -> "HornySimp"
         SiteType.REDGIFS -> "RedGifs"
-        SiteType.XXXTUBE -> "X-X-X.tube"
-        SiteType.THOTVID -> "Thotvid"
-        SiteType.JAVMOST -> "JavMost"
-        SiteType.PERVERZIJA -> "PerverZija"
-        SiteType.JAVDOCK -> "JavDock"
-        SiteType.JAVGURU -> "JavGuru"
-        SiteType.COOMER -> "Coomer"
-        SiteType.LEAKGALLERY -> "LeakGallery"
-        SiteType.WUMAOBI -> "Wumaobi"
         else -> com.yenaly.han1meviewer.sites.SiteRegistry.displayName(site)
     }
 

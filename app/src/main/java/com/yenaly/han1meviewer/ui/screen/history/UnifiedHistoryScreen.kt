@@ -57,27 +57,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.local.FapFolderHistoryRepo
-import com.yenaly.han1meviewer.SitesHub.SupJav.data.repository.SupJavHistoryRepo
-import com.yenaly.han1meviewer.SitesHub.RouVideo.data.repository.RouVideoHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.Blinkgirl.data.repository.BlinkgirlHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.Buondua.data.repository.BuonduaHistoryRepo
-import com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.repository.CosplayteleHistoryRepo
-import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.repository.CosplayboobsHistoryRepo
-import com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.repository.StrawberryFieldsHistoryRepo
-import com.yenaly.han1meviewer.SitesHub.Coomer.data.repository.CoomerHistoryRepo
-import com.yenaly.han1meviewer.SitesHub.LeakGallery.data.repository.LeakGalleryHistoryRepo
-import com.yenaly.han1meviewer.SitesHub.Coser.data.repository.CoserHistoryRepo
-import com.yenaly.han1meviewer.SitesHub.FullVideos.data.repository.FullVideosHistoryRepo
-import com.yenaly.han1meviewer.SitesHub.Wumaobi.data.repository.WumaobiHistoryRepo
-import com.yenaly.han1meviewer.SitesHub.FuckingSession.data.repository.FuckingSessionHistoryRepo
-import com.yenaly.han1meviewer.SitesHub.HornySimp.data.repository.HornySimpHistoryRepo
-import com.yenaly.han1meviewer.SitesHub.XXXTube.data.repository.XXXTubeHistoryRepo
-import com.yenaly.han1meviewer.SitesHub.Thotvid.data.repository.ThotvidHistoryRepo
-import com.yenaly.han1meviewer.SitesHub.JavMost.data.repository.JavMostHistoryRepo
-import com.yenaly.han1meviewer.SitesHub.PerverZija.data.repository.PerverZijaHistoryRepo
-import com.yenaly.han1meviewer.SitesHub.JavDock.data.repository.JavDockHistoryRepo
-import com.yenaly.han1meviewer.SitesHub.JavGuru.data.repository.JavGuruHistoryRepo
-import com.yenaly.han1meviewer.SitesHub.XHamster.data.repository.XHamsterHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.local.HentaiMamaHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.repository.MissAvHistoryRepo
 import com.yenaly.han1meviewer.SitesHub.OnAir.data.local.OnAirHistoryRepo
@@ -151,29 +132,10 @@ class UnifiedHistoryViewModel @Inject constructor(
     private val missAvHistoryRepo: MissAvHistoryRepo,
     private val blinkgirlHistoryRepo: BlinkgirlHistoryRepo,
     private val buonduaHistoryRepo: BuonduaHistoryRepo,
-    private val coomerHistoryRepo: CoomerHistoryRepo,
-    private val coserHistoryRepo: CoserHistoryRepo,
-    private val cosplayboobsHistoryRepo: CosplayboobsHistoryRepo,
-    private val cosplayteleHistoryRepo: CosplayteleHistoryRepo,
     private val fapFolderHistoryRepo: FapFolderHistoryRepo,
-    private val fuckingSessionHistoryRepo: FuckingSessionHistoryRepo,
-    private val fullVideosHistoryRepo: FullVideosHistoryRepo,
     private val hentaiMamaHistoryRepo: HentaiMamaHistoryRepo,
-    private val hornySimpHistoryRepo: HornySimpHistoryRepo,
-    private val javDockHistoryRepo: JavDockHistoryRepo,
-    private val javGuruHistoryRepo: JavGuruHistoryRepo,
-    private val javMostHistoryRepo: JavMostHistoryRepo,
-    private val leakGalleryHistoryRepo: LeakGalleryHistoryRepo,
     private val onAirHistoryRepo: OnAirHistoryRepo,
-    private val perverZijaHistoryRepo: PerverZijaHistoryRepo,
-    private val rouVideoHistoryRepo: RouVideoHistoryRepo,
-    private val strawberryFieldsHistoryRepo: StrawberryFieldsHistoryRepo,
     private val strawberryHistoryRepo: StrawberryHistoryRepo,
-    private val supJavHistoryRepo: SupJavHistoryRepo,
-    private val thotvidHistoryRepo: ThotvidHistoryRepo,
-    private val wumaobiHistoryRepo: WumaobiHistoryRepo,
-    private val xHamsterHistoryRepo: XHamsterHistoryRepo,
-    private val xXXTubeHistoryRepo: XXXTubeHistoryRepo,
     private val localWatchStore: Lazy<LocalWatchStore>,
 ) : ViewModel() {
 
@@ -185,7 +147,6 @@ class UnifiedHistoryViewModel @Inject constructor(
         flow.catch { emit(emptyList()) }
 
     val items: StateFlow<List<UnifiedHistoryItem>?> = combine(
-        combine(
         combine(
         combine(
         safe(DatabaseRepo.WatchHistory.loadAll().map { it.toList() }),
@@ -265,13 +226,8 @@ class UnifiedHistoryViewModel @Inject constructor(
             }
         }
     },
-        safe(supJavHistoryRepo.loadAll()),
         safe(strawberryHistoryRepo.loadAll()),
-    ) { base, supjav, strawberry ->
-        Triple(base, supjav, strawberry)
-    },
-        safe(rouVideoHistoryRepo.loadAll()),
-    ) { (base, supjav, strawberry), rouvideo ->
+    ) { base, strawberry ->
         (base + strawberry.map {
             UnifiedHistoryItem(
                 site = SiteType.STRAWBERRY,
@@ -285,38 +241,10 @@ class UnifiedHistoryViewModel @Inject constructor(
                 subtitle = it.uploaderName,
                 completed = it.completed,
             )
-        } + rouvideo.map {
-            UnifiedHistoryItem(
-                site = SiteType.ROUVIDEO,
-                code = it.videoCode,
-                title = it.title,
-                coverUrl = it.coverUrl,
-                watchDate = it.watchDate,
-                positionMs = it.lastPosition,
-                durationMs = it.totalDuration,
-                path = null,
-                subtitle = null,
-                completed = it.totalDuration > 0 &&
-                        it.lastPosition >= it.totalDuration - 3_000L,
-            )
-        } + supjav.map {
-            UnifiedHistoryItem(
-                site = SiteType.SUPJAV,
-                code = it.videoCode,
-                title = it.title,
-                coverUrl = it.coverUrl,
-                watchDate = it.watchDate,
-                positionMs = it.lastPosition,
-                durationMs = it.totalDuration,
-                path = null,
-                subtitle = null,
-                completed = it.totalDuration > 0 &&
-                        it.lastPosition >= it.totalDuration - 3_000L,
-            )
         }).sortedByDescending { it.watchDate }
     },
-        combine(safe(xHamsterHistoryRepo.loadAll()), safe(buonduaHistoryRepo.loadAll())) { x, b -> x to b },
-    ) { base, (xhamster, buondua) ->
+        safe(buonduaHistoryRepo.loadAll()),
+    ) { base, buondua ->
         (base + buondua.map {
             UnifiedHistoryItem(
                 site = SiteType.BUONDUA,
@@ -329,52 +257,6 @@ class UnifiedHistoryViewModel @Inject constructor(
                 path = null,
                 subtitle = null,
                 completed = false,
-            )
-        } + xhamster.map {
-            UnifiedHistoryItem(
-                site = SiteType.XHAMSTER,
-                code = it.videoCode,
-                title = it.title,
-                coverUrl = it.coverUrl,
-                watchDate = it.watchDate,
-                positionMs = it.lastPosition,
-                durationMs = it.totalDuration,
-                path = null,
-                subtitle = null,
-                completed = it.totalDuration > 0 &&
-                        it.lastPosition >= it.totalDuration - 3_000L,
-            )
-        }).sortedByDescending { it.watchDate }
-    }.combine(safe(cosplayteleHistoryRepo.loadAll())) { base, cosplaytele ->
-        (base + cosplaytele.map {
-            UnifiedHistoryItem(
-                site = SiteType.COSPLAYTELE,
-                code = it.videoCode,
-                title = it.title,
-                coverUrl = it.coverUrl,
-                watchDate = it.watchDate,
-                positionMs = it.lastPosition,
-                durationMs = it.totalDuration,
-                path = null,
-                subtitle = null,
-                completed = it.totalDuration > 0 &&
-                        it.lastPosition >= it.totalDuration - 3_000L,
-            )
-        }).sortedByDescending { it.watchDate }
-    }.combine(safe(cosplayboobsHistoryRepo.loadAll())) { base, cosplayboobs ->
-        (base + cosplayboobs.map {
-            UnifiedHistoryItem(
-                site = SiteType.COSPLAYBOOBS,
-                code = it.videoCode,
-                title = it.title,
-                coverUrl = it.coverUrl,
-                watchDate = it.watchDate,
-                positionMs = it.lastPosition,
-                durationMs = it.totalDuration,
-                path = null,
-                subtitle = null,
-                completed = it.totalDuration > 0 &&
-                        it.lastPosition >= it.totalDuration - 3_000L,
             )
         }).sortedByDescending { it.watchDate }
     }.combine(safe(blinkgirlHistoryRepo.loadAll())) { base, blinkgirl ->
@@ -392,118 +274,6 @@ class UnifiedHistoryViewModel @Inject constructor(
                 completed = false,
             )
         }).sortedByDescending { it.watchDate }
-    }.combine(safe(strawberryFieldsHistoryRepo.loadAll())) { base, strawberryfields ->
-        (base + strawberryfields.map {
-            UnifiedHistoryItem(
-                site = SiteType.STRAWBERRYFIELDS,
-                code = it.videoCode,
-                title = it.title,
-                coverUrl = it.coverUrl,
-                watchDate = it.watchDate,
-                positionMs = it.lastPosition,
-                durationMs = it.totalDuration,
-                path = null,
-                subtitle = null,
-                completed = it.totalDuration > 0 &&
-                        it.lastPosition >= it.totalDuration - 3_000L,
-            )
-        }).sortedByDescending { it.watchDate }
-    }.combine(safe(coserHistoryRepo.loadAll())) { base, coser ->
-        (base + coser.map {
-            UnifiedHistoryItem(
-                site = SiteType.COSER,
-                code = it.videoCode,
-                title = it.title,
-                coverUrl = it.coverUrl,
-                watchDate = it.watchDate,
-                positionMs = it.lastPosition,
-                durationMs = it.totalDuration,
-                path = null,
-                subtitle = null,
-                completed = it.totalDuration > 0 &&
-                        it.lastPosition >= it.totalDuration - 3_000L,
-            )
-        }).sortedByDescending { it.watchDate }
-    }.combine(safe(fullVideosHistoryRepo.loadAll())) { base, fullvideos ->
-        (base + fullvideos.map {
-            UnifiedHistoryItem(
-                site = SiteType.FULLVIDEOS,
-                code = it.videoCode,
-                title = it.title,
-                coverUrl = it.coverUrl,
-                watchDate = it.watchDate,
-                positionMs = it.lastPosition,
-                durationMs = it.totalDuration,
-                path = null,
-                subtitle = null,
-                completed = it.totalDuration > 0 &&
-                        it.lastPosition >= it.totalDuration - 3_000L,
-            )
-        }).sortedByDescending { it.watchDate }
-    }.combine(safe(fuckingSessionHistoryRepo.loadAll())) { base, fuckingsession ->
-        (base + fuckingsession.map {
-            UnifiedHistoryItem(
-                site = SiteType.FUCKINGSESSION,
-                code = it.videoCode,
-                title = it.title,
-                coverUrl = it.coverUrl,
-                watchDate = it.watchDate,
-                positionMs = it.lastPosition,
-                durationMs = it.totalDuration,
-                path = null,
-                subtitle = null,
-                completed = it.totalDuration > 0 &&
-                        it.lastPosition >= it.totalDuration - 3_000L,
-            )
-        }).sortedByDescending { it.watchDate }
-    }.combine(safe(hornySimpHistoryRepo.loadAll())) { base, hornysimp ->
-        (base + hornysimp.map {
-            UnifiedHistoryItem(
-                site = SiteType.HORNYSIMP,
-                code = it.videoCode,
-                title = it.title,
-                coverUrl = it.coverUrl,
-                watchDate = it.watchDate,
-                positionMs = it.lastPosition,
-                durationMs = it.totalDuration,
-                path = null,
-                subtitle = null,
-                completed = it.totalDuration > 0 &&
-                        it.lastPosition >= it.totalDuration - 3_000L,
-            )
-        }).sortedByDescending { it.watchDate }
-    }.combine(safe(wumaobiHistoryRepo.loadAll())) { base, wumaobi ->
-        (base + wumaobi.map {
-            UnifiedHistoryItem(
-                site = SiteType.WUMAOBI,
-                code = it.videoCode,
-                title = it.title,
-                coverUrl = it.coverUrl,
-                watchDate = it.watchDate,
-                positionMs = it.lastPosition,
-                durationMs = it.totalDuration,
-                path = null,
-                subtitle = null,
-                completed = it.totalDuration > 0 &&
-                        it.lastPosition >= it.totalDuration - 3_000L,
-            )
-        }).sortedByDescending { it.watchDate }
-    }.combine(safe(xXXTubeHistoryRepo.loadAll())) { base, xxxtube ->
-        (base + xxxtube.map {
-            UnifiedHistoryItem(
-                site = SiteType.XXXTUBE,
-                code = it.videoCode,
-                title = it.title,
-                coverUrl = it.coverUrl,
-                watchDate = it.watchDate,
-                positionMs = it.lastPosition,
-                durationMs = it.totalDuration,
-                path = null,
-                subtitle = null,
-                completed = it.totalDuration > 0 &&
-                        it.lastPosition >= it.totalDuration - 3_000L,
-            )
-        }).sortedByDescending { it.watchDate }
     }.combine(com.yenaly.han1meviewer.sites.SiteRegistry.observeHistories()) { base, registrySites ->
         (base + registrySites.map { (registrySite, row) ->
             UnifiedHistoryItem(
@@ -518,118 +288,6 @@ class UnifiedHistoryViewModel @Inject constructor(
                 subtitle = null,
                 completed = row.totalDuration > 0 &&
                         row.lastPosition >= row.totalDuration - 3_000L,
-            )
-        }).sortedByDescending { it.watchDate }
-    }.combine(safe(thotvidHistoryRepo.loadAll())) { base, thotvid ->
-        (base + thotvid.map {
-            UnifiedHistoryItem(
-                site = SiteType.THOTVID,
-                code = it.videoCode,
-                title = it.title,
-                coverUrl = it.coverUrl,
-                watchDate = it.watchDate,
-                positionMs = it.lastPosition,
-                durationMs = it.totalDuration,
-                path = null,
-                subtitle = null,
-                completed = it.totalDuration > 0 &&
-                        it.lastPosition >= it.totalDuration - 3_000L,
-            )
-        }).sortedByDescending { it.watchDate }
-    }.combine(safe(javMostHistoryRepo.loadAll())) { base, javmost ->
-        (base + javmost.map {
-            UnifiedHistoryItem(
-                site = SiteType.JAVMOST,
-                code = it.videoCode,
-                title = it.title,
-                coverUrl = it.coverUrl,
-                watchDate = it.watchDate,
-                positionMs = it.lastPosition,
-                durationMs = it.totalDuration,
-                path = null,
-                subtitle = null,
-                completed = it.totalDuration > 0 &&
-                        it.lastPosition >= it.totalDuration - 3_000L,
-            )
-        }).sortedByDescending { it.watchDate }
-    }.combine(safe(perverZijaHistoryRepo.loadAll())) { base, perverzija ->
-        (base + perverzija.map {
-            UnifiedHistoryItem(
-                site = SiteType.PERVERZIJA,
-                code = it.videoCode,
-                title = it.title,
-                coverUrl = it.coverUrl,
-                watchDate = it.watchDate,
-                positionMs = it.lastPosition,
-                durationMs = it.totalDuration,
-                path = null,
-                subtitle = null,
-                completed = it.totalDuration > 0 &&
-                        it.lastPosition >= it.totalDuration - 3_000L,
-            )
-        }).sortedByDescending { it.watchDate }
-    }.combine(safe(javDockHistoryRepo.loadAll())) { base, javdock ->
-        (base + javdock.map {
-            UnifiedHistoryItem(
-                site = SiteType.JAVDOCK,
-                code = it.videoCode,
-                title = it.title,
-                coverUrl = it.coverUrl,
-                watchDate = it.watchDate,
-                positionMs = it.lastPosition,
-                durationMs = it.totalDuration,
-                path = null,
-                subtitle = null,
-                completed = it.totalDuration > 0 &&
-                        it.lastPosition >= it.totalDuration - 3_000L,
-            )
-        }).sortedByDescending { it.watchDate }
-    }.combine(safe(javGuruHistoryRepo.loadAll())) { base, javguru ->
-        (base + javguru.map {
-            UnifiedHistoryItem(
-                site = SiteType.JAVGURU,
-                code = it.videoCode,
-                title = it.title,
-                coverUrl = it.coverUrl,
-                watchDate = it.watchDate,
-                positionMs = it.lastPosition,
-                durationMs = it.totalDuration,
-                path = null,
-                subtitle = null,
-                completed = it.totalDuration > 0 &&
-                        it.lastPosition >= it.totalDuration - 3_000L,
-            )
-        }).sortedByDescending { it.watchDate }
-    }.combine(safe(leakGalleryHistoryRepo.loadAll())) { base, leakgallery ->
-        (base + leakgallery.map {
-            UnifiedHistoryItem(
-                site = SiteType.LEAKGALLERY,
-                code = it.videoCode,
-                title = it.title,
-                coverUrl = it.coverUrl,
-                watchDate = it.watchDate,
-                positionMs = it.lastPosition,
-                durationMs = it.totalDuration,
-                path = null,
-                subtitle = null,
-                completed = it.totalDuration > 0 &&
-                        it.lastPosition >= it.totalDuration - 3_000L,
-            )
-        }).sortedByDescending { it.watchDate }
-    }.combine(safe(coomerHistoryRepo.loadAll())) { base, coomer ->
-        (base + coomer.map {
-            UnifiedHistoryItem(
-                site = SiteType.COOMER,
-                code = it.videoCode,
-                title = it.title,
-                coverUrl = it.coverUrl,
-                watchDate = it.watchDate,
-                positionMs = it.lastPosition,
-                durationMs = it.totalDuration,
-                path = null,
-                subtitle = null,
-                completed = it.totalDuration > 0 &&
-                        it.lastPosition >= it.totalDuration - 3_000L,
             )
         }).sortedByDescending { it.watchDate }
     }.combine(localWatchStore.get().entries) { base, local ->
@@ -666,28 +324,9 @@ class UnifiedHistoryViewModel @Inject constructor(
                     SiteType.FAPFOLDER -> item.code.toLongOrNull()?.let {
                         fapFolderHistoryRepo.deleteByPostId(it)
                     }
-                    SiteType.SUPJAV -> supJavHistoryRepo.deleteByVideoCode(item.code)
-                    SiteType.ROUVIDEO -> rouVideoHistoryRepo.deleteByVideoCode(item.code)
-                    SiteType.XHAMSTER -> xHamsterHistoryRepo.deleteByVideoCode(item.code)
                     SiteType.BUONDUA -> buonduaHistoryRepo.deleteByVideoCode(item.code)
                     SiteType.BLINKGIRL -> blinkgirlHistoryRepo.deleteByVideoCode(item.code)
-                    SiteType.COSPLAYTELE -> cosplayteleHistoryRepo.deleteByVideoCode(item.code)
-                    SiteType.COSPLAYBOOBS -> cosplayboobsHistoryRepo.deleteByVideoCode(item.code)
-                    SiteType.STRAWBERRYFIELDS -> strawberryFieldsHistoryRepo.deleteByVideoCode(item.code)
-                    SiteType.COSER -> coserHistoryRepo.deleteByVideoCode(item.code)
-                    SiteType.FULLVIDEOS -> fullVideosHistoryRepo.deleteByVideoCode(item.code)
-                    SiteType.FUCKINGSESSION -> fuckingSessionHistoryRepo.deleteByVideoCode(item.code)
-                    SiteType.HORNYSIMP -> hornySimpHistoryRepo.deleteByVideoCode(item.code)
-                    SiteType.WUMAOBI -> wumaobiHistoryRepo.deleteByVideoCode(item.code)
                     SiteType.REDGIFS -> Unit
-                    SiteType.XXXTUBE -> xXXTubeHistoryRepo.deleteByVideoCode(item.code)
-                    SiteType.THOTVID -> thotvidHistoryRepo.deleteByVideoCode(item.code)
-                    SiteType.JAVMOST -> javMostHistoryRepo.deleteByVideoCode(item.code)
-                    SiteType.PERVERZIJA -> perverZijaHistoryRepo.deleteByVideoCode(item.code)
-                    SiteType.JAVDOCK -> javDockHistoryRepo.deleteByVideoCode(item.code)
-                    SiteType.JAVGURU -> javGuruHistoryRepo.deleteByVideoCode(item.code)
-                    SiteType.COOMER -> coomerHistoryRepo.deleteByVideoCode(item.code)
-                    SiteType.LEAKGALLERY -> leakGalleryHistoryRepo.deleteByVideoCode(item.code)
                     else -> com.yenaly.han1meviewer.sites.SiteRegistry.history(item.site)?.delete(item.code)
                 }
             }
@@ -704,27 +343,8 @@ class UnifiedHistoryViewModel @Inject constructor(
                 if (site == null || site == SiteType.ONAIR) onAirHistoryRepo.deleteAll()
                 if (site == null || site == SiteType.STRAWBERRY) strawberryHistoryRepo.deleteAll()
                 if (site == null || site == SiteType.FAPFOLDER) fapFolderHistoryRepo.deleteAll()
-                if (site == null || site == SiteType.SUPJAV) supJavHistoryRepo.deleteAll()
-                if (site == null || site == SiteType.ROUVIDEO) rouVideoHistoryRepo.deleteAll()
-                if (site == null || site == SiteType.XHAMSTER) xHamsterHistoryRepo.deleteAll()
                 if (site == null || site == SiteType.BUONDUA) buonduaHistoryRepo.deleteAll()
                 if (site == null || site == SiteType.BLINKGIRL) blinkgirlHistoryRepo.deleteAll()
-                if (site == null || site == SiteType.COSPLAYTELE) cosplayteleHistoryRepo.deleteAll()
-                if (site == null || site == SiteType.COSPLAYBOOBS) cosplayboobsHistoryRepo.deleteAll()
-                if (site == null || site == SiteType.STRAWBERRYFIELDS) strawberryFieldsHistoryRepo.deleteAll()
-                if (site == null || site == SiteType.COSER) coserHistoryRepo.deleteAll()
-                if (site == null || site == SiteType.FULLVIDEOS) fullVideosHistoryRepo.deleteAll()
-                if (site == null || site == SiteType.FUCKINGSESSION) fuckingSessionHistoryRepo.deleteAll()
-                if (site == null || site == SiteType.HORNYSIMP) hornySimpHistoryRepo.deleteAll()
-                if (site == null || site == SiteType.WUMAOBI) wumaobiHistoryRepo.deleteAll()
-                if (site == null || site == SiteType.XXXTUBE) xXXTubeHistoryRepo.deleteAll()
-                if (site == null || site == SiteType.THOTVID) thotvidHistoryRepo.deleteAll()
-                if (site == null || site == SiteType.JAVMOST) javMostHistoryRepo.deleteAll()
-                if (site == null || site == SiteType.PERVERZIJA) perverZijaHistoryRepo.deleteAll()
-                if (site == null || site == SiteType.JAVDOCK) javDockHistoryRepo.deleteAll()
-                if (site == null || site == SiteType.JAVGURU) javGuruHistoryRepo.deleteAll()
-                if (site == null || site == SiteType.COOMER) coomerHistoryRepo.deleteAll()
-                if (site == null || site == SiteType.LEAKGALLERY) leakGalleryHistoryRepo.deleteAll()
                 com.yenaly.han1meviewer.sites.SiteRegistry.historySites().forEach { registrySite ->
                     if (site == null || site == registrySite) com.yenaly.han1meviewer.sites.SiteRegistry.history(registrySite)?.deleteAll()
                 }
@@ -779,27 +399,8 @@ private val filterSites = listOf(
     SiteType.ONAIR,
     SiteType.STRAWBERRY,
     SiteType.FAPFOLDER,
-    SiteType.SUPJAV,
-    SiteType.ROUVIDEO,
-    SiteType.XHAMSTER,
     SiteType.BUONDUA,
     SiteType.BLINKGIRL,
-    SiteType.COSPLAYTELE,
-    SiteType.COSPLAYBOOBS,
-    SiteType.STRAWBERRYFIELDS,
-    SiteType.COSER,
-    SiteType.FULLVIDEOS,
-    SiteType.FUCKINGSESSION,
-    SiteType.HORNYSIMP,
-    SiteType.WUMAOBI,
-    SiteType.XXXTUBE,
-    SiteType.THOTVID,
-    SiteType.JAVMOST,
-    SiteType.PERVERZIJA,
-    SiteType.JAVDOCK,
-    SiteType.JAVGURU,
-    SiteType.COOMER,
-    SiteType.LEAKGALLERY,
 )
 
 private fun siteBadge(site: SiteType): String = when (site) {

@@ -26,21 +26,8 @@ object SiteLayoutSettings {
         SiteType.ONAIR,
         SiteType.STRAWBERRY,
         SiteType.FAPFOLDER,
-        SiteType.SUPJAV,
-        SiteType.ROUVIDEO,
-        SiteType.XHAMSTER,
         SiteType.BUONDUA,
         SiteType.BLINKGIRL,
-        SiteType.FULLVIDEOS,
-        SiteType.FUCKINGSESSION,
-        SiteType.HORNYSIMP,
-        SiteType.WUMAOBI,
-        SiteType.XXXTUBE,
-        SiteType.THOTVID,
-        SiteType.JAVMOST,
-        SiteType.PERVERZIJA,
-        SiteType.JAVDOCK,
-        SiteType.JAVGURU,
     )
 
     fun gridColumnsKey(site: SiteType): String = "site_${site.name.lowercase()}_grid_columns"
@@ -103,19 +90,6 @@ object SiteCardSettings {
         SiteType.HENTAIMAMA,
         SiteType.ONAIR,
         SiteType.STRAWBERRY,
-        SiteType.SUPJAV,
-        SiteType.ROUVIDEO,
-        SiteType.XHAMSTER,
-        SiteType.FULLVIDEOS,
-        SiteType.FUCKINGSESSION,
-        SiteType.HORNYSIMP,
-        SiteType.WUMAOBI,
-        SiteType.XXXTUBE,
-        SiteType.THOTVID,
-        SiteType.JAVMOST,
-        SiteType.PERVERZIJA,
-        SiteType.JAVDOCK,
-        SiteType.JAVGURU,
     )
 
     private var version by mutableIntStateOf(0)
@@ -297,10 +271,8 @@ object SiteImageSettings {
             com.yenaly.han1meviewer.sites.SiteRegistry.sitesWhere { it.imageSetting }
 
     private val builtInSites: Set<SiteType> = setOf(
-        SiteType.MISSAV, SiteType.HENTAIMAMA, SiteType.ONAIR, SiteType.STRAWBERRY, SiteType.FAPFOLDER, SiteType.SUPJAV,
-        SiteType.ROUVIDEO, SiteType.XHAMSTER, SiteType.BUONDUA, SiteType.BLINKGIRL, SiteType.COSPLAYTELE, SiteType.COSPLAYBOOBS, SiteType.STRAWBERRYFIELDS, SiteType.COSER,
-        SiteType.FULLVIDEOS, SiteType.FUCKINGSESSION, SiteType.HORNYSIMP, SiteType.WUMAOBI, SiteType.XXXTUBE, SiteType.THOTVID, SiteType.JAVMOST, SiteType.PERVERZIJA, SiteType.JAVDOCK, SiteType.JAVGURU, SiteType.COOMER,
-        SiteType.LEAKGALLERY,
+        SiteType.MISSAV, SiteType.HENTAIMAMA, SiteType.ONAIR, SiteType.STRAWBERRY, SiteType.FAPFOLDER, 
+        SiteType.BUONDUA, SiteType.BLINKGIRL, 
     )
 
     private var version by mutableIntStateOf(0)
@@ -376,7 +348,7 @@ object SiteImageCardSettings {
     }
 
     val sites: Set<SiteType>
-        get() = setOf(SiteType.BUONDUA, SiteType.BLINKGIRL, SiteType.COSPLAYTELE, SiteType.COSPLAYBOOBS, SiteType.STRAWBERRYFIELDS, SiteType.COSER, SiteType.XHAMSTER, SiteType.COOMER, SiteType.LEAKGALLERY) +
+        get() = setOf(SiteType.BUONDUA, SiteType.BLINKGIRL) +
             com.yenaly.han1meviewer.sites.SiteRegistry.sitesWhere { it.imageCardSetting }
 
     private var version by mutableIntStateOf(0)
@@ -441,7 +413,7 @@ object SiteShortsCardSettings {
     }
 
     val sites: Set<SiteType>
-        get() = setOf(SiteType.XHAMSTER, SiteType.REDGIFS) +
+        get() = setOf(SiteType.REDGIFS) +
             com.yenaly.han1meviewer.sites.SiteRegistry.sitesWhere { it.shortsCardSetting }
     val COLUMN_CHOICES = listOf(2, 3, 4)
     const val DEFAULT_COLUMNS = 3

@@ -42,9 +42,6 @@ import com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryNetwork
 import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
-import com.yenaly.han1meviewer.SitesHub.SupJav.data.remote.SupJavNetwork
-import com.yenaly.han1meviewer.SitesHub.RouVideo.data.remote.RouVideoNetwork
-import com.yenaly.han1meviewer.SitesHub.XHamster.data.remote.XHamsterNetwork
 import com.yenaly.han1meviewer.SitesHub.Blinkgirl.data.remote.BlinkgirlNetwork
 import com.yenaly.han1meviewer.SitesHub.Buondua.data.remote.BuonduaNetwork
 import com.yenaly.han1meviewer.logic.network.HDns
@@ -86,28 +83,9 @@ private fun rebuildAllNetworks() {
     ignoreErrors { HentaiMamaNetwork.get().rebuildNetwork() }
     ignoreErrors { OnAirNetwork.get().rebuildNetwork() }
     ignoreErrors { StrawberryNetwork.get().rebuildNetwork() }
-    ignoreErrors { SupJavNetwork.get().rebuildNetwork() }
-    ignoreErrors { RouVideoNetwork.get().rebuildNetwork() }
-    ignoreErrors { XHamsterNetwork.get().rebuildNetwork() }
     ignoreErrors { FapFolderNetwork.get().rebuildNetwork() }
     ignoreErrors { BuonduaNetwork.get().rebuildNetwork() }
     ignoreErrors { BlinkgirlNetwork.get().rebuildNetwork() }
-    ignoreErrors { com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.remote.CosplayteleNetwork.get().rebuildNetwork() }
-    ignoreErrors { com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.remote.CosplayboobsNetwork.get().rebuildNetwork() }
-    ignoreErrors { com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.remote.StrawberryFieldsNetwork.get().rebuildNetwork() }
-    ignoreErrors { com.yenaly.han1meviewer.SitesHub.Coser.data.remote.CoserNetwork.get().rebuildNetwork() }
-    ignoreErrors { com.yenaly.han1meviewer.SitesHub.Coomer.data.remote.CoomerNetwork.get().rebuildNetwork() }
-    ignoreErrors { com.yenaly.han1meviewer.SitesHub.LeakGallery.data.remote.LeakGalleryNetwork.get().rebuildNetwork() }
-    ignoreErrors { com.yenaly.han1meviewer.SitesHub.FullVideos.data.remote.FullVideosNetwork.get().rebuildNetwork() }
-    ignoreErrors { com.yenaly.han1meviewer.SitesHub.FuckingSession.data.remote.FuckingSessionNetwork.get().rebuildNetwork() }
-    ignoreErrors { com.yenaly.han1meviewer.SitesHub.HornySimp.data.remote.HornySimpNetwork.get().rebuildNetwork() }
-    ignoreErrors { com.yenaly.han1meviewer.SitesHub.Wumaobi.data.remote.WumaobiNetwork.get().rebuildNetwork() }
-    ignoreErrors { com.yenaly.han1meviewer.SitesHub.XXXTube.data.remote.XXXTubeNetwork.get().rebuildNetwork() }
-    ignoreErrors { com.yenaly.han1meviewer.SitesHub.Thotvid.data.remote.ThotvidNetwork.get().rebuildNetwork() }
-    ignoreErrors { com.yenaly.han1meviewer.SitesHub.JavMost.data.remote.JavMostNetwork.get().rebuildNetwork() }
-    ignoreErrors { com.yenaly.han1meviewer.SitesHub.PerverZija.data.remote.PerverZijaNetwork.get().rebuildNetwork() }
-    ignoreErrors { com.yenaly.han1meviewer.SitesHub.JavDock.data.remote.JavDockNetwork.get().rebuildNetwork() }
-    ignoreErrors { com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote.JavGuruNetwork.get().rebuildNetwork() }
     ignoreErrors { com.yenaly.han1meviewer.sites.SiteRegistry.rebuildAllNetworks() }
 }
 

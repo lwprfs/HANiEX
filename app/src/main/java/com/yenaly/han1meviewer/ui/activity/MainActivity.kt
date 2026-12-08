@@ -84,26 +84,8 @@ import androidx.fragment.app.FragmentActivity
 import com.google.android.material.snackbar.Snackbar
 import com.yenaly.han1meviewer.SitesHub.Blinkgirl.data.remote.BlinkgirlNetwork
 import com.yenaly.han1meviewer.SitesHub.Buondua.data.remote.BuonduaNetwork
-import com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.remote.CosplayteleNetwork
-import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.remote.CosplayboobsNetwork
-import com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.remote.StrawberryFieldsNetwork
-import com.yenaly.han1meviewer.SitesHub.Coomer.data.remote.CoomerNetwork
-import com.yenaly.han1meviewer.SitesHub.LeakGallery.data.remote.LeakGalleryNetwork
-import com.yenaly.han1meviewer.SitesHub.Coser.data.remote.CoserNetwork
-import com.yenaly.han1meviewer.SitesHub.FullVideos.data.remote.FullVideosNetwork
-import com.yenaly.han1meviewer.SitesHub.FuckingSession.data.remote.FuckingSessionNetwork
-import com.yenaly.han1meviewer.SitesHub.HornySimp.data.remote.HornySimpNetwork
 import com.yenaly.han1meviewer.SitesHub.RedGifs.data.remote.RedGifsNetwork
-import com.yenaly.han1meviewer.SitesHub.XXXTube.data.remote.XXXTubeNetwork
-import com.yenaly.han1meviewer.SitesHub.Thotvid.data.remote.ThotvidNetwork
-import com.yenaly.han1meviewer.SitesHub.JavMost.data.remote.JavMostNetwork
-import com.yenaly.han1meviewer.SitesHub.PerverZija.data.remote.PerverZijaNetwork
-import com.yenaly.han1meviewer.SitesHub.JavDock.data.remote.JavDockNetwork
-import com.yenaly.han1meviewer.SitesHub.JavGuru.data.remote.JavGuruNetwork
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.remote.FapFolderNetwork
-import com.yenaly.han1meviewer.SitesHub.SupJav.data.remote.SupJavNetwork
-import com.yenaly.han1meviewer.SitesHub.RouVideo.data.remote.RouVideoNetwork
-import com.yenaly.han1meviewer.SitesHub.XHamster.data.remote.XHamsterNetwork
 import com.yenaly.han1meviewer.HanimeConstants
 import com.yenaly.han1meviewer.SitesHub.OnAir.common.OnAirSitePreferences
 import com.yenaly.han1meviewer.SitesHub.OnAir.data.remote.OnAirNetwork
@@ -146,9 +128,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import com.yenaly.han1meviewer.util.HAnalytics
 import kotlinx.coroutines.flow.MutableSharedFlow
 import java.util.Locale
-import com.yenaly.han1meviewer.SitesHub.MissAV.common.MissAvConstants
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.remote.MissAvNetwork
-import com.yenaly.han1meviewer.SitesHub.HentaiMama.common.HentaiMamaConstants
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaNetwork
 import com.yenaly.han1meviewer.util.ignoreErrors
 
@@ -476,18 +456,6 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
                 FapFolderNetwork.get().rebuildNetwork()
             }
 
-            SiteType.SUPJAV -> {
-                SupJavNetwork.get().rebuildNetwork()
-            }
-
-            SiteType.ROUVIDEO -> {
-                RouVideoNetwork.get().rebuildNetwork()
-            }
-
-            SiteType.XHAMSTER -> {
-                XHamsterNetwork.get().rebuildNetwork()
-            }
-
             SiteType.BUONDUA -> {
                 BuonduaNetwork.get().rebuildNetwork()
             }
@@ -496,65 +464,9 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
                 BlinkgirlNetwork.get().rebuildNetwork()
             }
 
-            SiteType.COSPLAYTELE -> {
-                CosplayteleNetwork.get().rebuildNetwork()
-            }
-            SiteType.COSPLAYBOOBS -> {
-                CosplayboobsNetwork.get().rebuildNetwork()
-            }
-            SiteType.STRAWBERRYFIELDS -> {
-                StrawberryFieldsNetwork.get().rebuildNetwork()
-            }
-
-            SiteType.COOMER -> {
-                CoomerNetwork.get().rebuildNetwork()
-            }
-
-            SiteType.LEAKGALLERY -> {
-                LeakGalleryNetwork.get().rebuildNetwork()
-            }
-
-            SiteType.COSER -> {
-                CoserNetwork.get().rebuildNetwork()
-            }
-
-            SiteType.FULLVIDEOS -> {
-                FullVideosNetwork.get().rebuildNetwork()
-            }
-
-            SiteType.FUCKINGSESSION -> {
-                FuckingSessionNetwork.get().rebuildNetwork()
-            }
-            SiteType.HORNYSIMP -> {
-                HornySimpNetwork.get().rebuildNetwork()
-            }
-
             SiteType.REDGIFS -> {
                 RedGifsNetwork.get().rebuildNetwork()
             }
-            SiteType.XXXTUBE -> {
-                XXXTubeNetwork.get().rebuildNetwork()
-            }
-            SiteType.THOTVID -> {
-                ThotvidNetwork.get().rebuildNetwork()
-            }
-            SiteType.JAVMOST -> {
-                JavMostNetwork.get().rebuildNetwork()
-            }
-            SiteType.PERVERZIJA -> {
-                PerverZijaNetwork.get().rebuildNetwork()
-            }
-            SiteType.JAVDOCK -> {
-                JavDockNetwork.get().rebuildNetwork()
-            }
-            SiteType.JAVGURU -> {
-                JavGuruNetwork.get().rebuildNetwork()
-            }
-
-            SiteType.WUMAOBI -> {
-                com.yenaly.han1meviewer.SitesHub.Wumaobi.data.remote.WumaobiNetwork.get().rebuildNetwork()
-            }
-
             else -> com.yenaly.han1meviewer.sites.SiteRegistry.rebuildNetwork(siteType)
         }
     }

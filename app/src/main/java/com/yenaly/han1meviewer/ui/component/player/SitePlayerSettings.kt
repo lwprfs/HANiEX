@@ -22,26 +22,7 @@ object SitePlayerSettings {
         SiteType.ONAIR,
         SiteType.STRAWBERRY,
         SiteType.FAPFOLDER,
-        SiteType.SUPJAV,
-        SiteType.ROUVIDEO,
-        SiteType.XHAMSTER,
-        SiteType.COSPLAYTELE,
-        SiteType.COSPLAYBOOBS,
-        SiteType.STRAWBERRYFIELDS,
-        SiteType.COSER,
-        SiteType.FULLVIDEOS,
-        SiteType.FUCKINGSESSION,
-        SiteType.HORNYSIMP,
         SiteType.REDGIFS,
-        SiteType.XXXTUBE,
-        SiteType.THOTVID,
-        SiteType.JAVMOST,
-        SiteType.PERVERZIJA,
-        SiteType.JAVDOCK,
-        SiteType.JAVGURU,
-        SiteType.WUMAOBI,
-        SiteType.COOMER,
-        SiteType.LEAKGALLERY,
     )
 
     fun label(site: SiteType): String = when (site) {
@@ -52,28 +33,9 @@ object SitePlayerSettings {
         SiteType.ONAIR -> "OnAir"
         SiteType.STRAWBERRY -> "Strawberry"
         SiteType.FAPFOLDER -> "FapFolder"
-        SiteType.SUPJAV -> "SupJav"
-        SiteType.ROUVIDEO -> applicationContext.getString(R.string.site_rouvideo_name)
-        SiteType.XHAMSTER -> applicationContext.getString(R.string.site_xhamster_name)
         SiteType.BUONDUA -> "Buondua"
         SiteType.BLINKGIRL -> "Blinkgirl"
-        SiteType.COSPLAYTELE -> "Cosplaytele"
-        SiteType.COSPLAYBOOBS -> "Cosplayboobs"
-        SiteType.STRAWBERRYFIELDS -> "Strawberry Fields"
-        SiteType.COSER -> "Coser"
-        SiteType.FULLVIDEOS -> "FullVideos"
-        SiteType.FUCKINGSESSION -> "FuckingSession"
-        SiteType.HORNYSIMP -> "HornySimp"
         SiteType.REDGIFS -> "RedGifs"
-        SiteType.XXXTUBE -> "X-X-X.tube"
-        SiteType.THOTVID -> "Thotvid"
-        SiteType.JAVMOST -> "JavMost"
-        SiteType.PERVERZIJA -> "PerverZija"
-        SiteType.JAVDOCK -> "JavDock"
-        SiteType.JAVGURU -> "JavGuru"
-        SiteType.WUMAOBI -> "Wumaobi"
-        SiteType.COOMER -> "Coomer"
-        SiteType.LEAKGALLERY -> "LeakGallery"
         else -> com.yenaly.han1meviewer.sites.SiteRegistry.displayName(site)
     }
 

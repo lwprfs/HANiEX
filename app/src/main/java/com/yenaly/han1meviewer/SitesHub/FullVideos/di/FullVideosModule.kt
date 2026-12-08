@@ -9,6 +9,11 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import com.yenaly.han1meviewer.SitesHub.FullVideos.data.local.FullVideosDatabase
 import com.yenaly.han1meviewer.SitesHub.FullVideos.data.local.FullVideosHistoryDao
+import com.yenaly.han1meviewer.SitesHub.FullVideos.common.FullVideosDescriptor
+import com.yenaly.han1meviewer.SitesHub.FullVideos.common.FullVideosImageLoader
+import com.yenaly.han1meviewer.SitesHub.FullVideos.data.repository.FullVideosHistoryStore
+import com.yenaly.han1meviewer.sites.SiteDescriptor
+import dagger.multibindings.IntoSet
 import javax.inject.Singleton
 
 @Module
@@ -25,6 +30,14 @@ object FullVideosModule {
         )
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
+
+    @Provides
+    @IntoSet
+    @Singleton
+    fun provideFullVideosDescriptor(
+        imageLoader: dagger.Lazy<FullVideosImageLoader>,
+        history: FullVideosHistoryStore,
+    ): SiteDescriptor = FullVideosDescriptor.create(imageLoader, history)
 
     @Provides
     fun provideFullVideosHistoryDao(db: FullVideosDatabase): FullVideosHistoryDao = db.fullVideosHistoryDao()

@@ -9,6 +9,11 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.local.HornySimpDatabase
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.local.HornySimpHistoryDao
+import com.yenaly.han1meviewer.SitesHub.HornySimp.common.HornySimpDescriptor
+import com.yenaly.han1meviewer.SitesHub.HornySimp.common.HornySimpImageLoader
+import com.yenaly.han1meviewer.SitesHub.HornySimp.data.repository.HornySimpHistoryStore
+import com.yenaly.han1meviewer.sites.SiteDescriptor
+import dagger.multibindings.IntoSet
 import javax.inject.Singleton
 
 @Module
@@ -25,6 +30,14 @@ object HornySimpModule {
         )
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
+
+    @Provides
+    @IntoSet
+    @Singleton
+    fun provideHornySimpDescriptor(
+        imageLoader: dagger.Lazy<HornySimpImageLoader>,
+        history: HornySimpHistoryStore,
+    ): SiteDescriptor = HornySimpDescriptor.create(imageLoader, history)
 
     @Provides
     fun provideHornySimpHistoryDao(db: HornySimpDatabase): HornySimpHistoryDao = db.hornySimpHistoryDao()

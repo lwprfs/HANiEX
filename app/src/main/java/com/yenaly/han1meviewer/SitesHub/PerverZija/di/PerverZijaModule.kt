@@ -9,6 +9,11 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import com.yenaly.han1meviewer.SitesHub.PerverZija.data.local.PerverZijaDatabase
 import com.yenaly.han1meviewer.SitesHub.PerverZija.data.local.PerverZijaHistoryDao
+import com.yenaly.han1meviewer.SitesHub.PerverZija.common.PerverZijaDescriptor
+import com.yenaly.han1meviewer.SitesHub.PerverZija.common.PerverZijaImageLoader
+import com.yenaly.han1meviewer.SitesHub.PerverZija.data.repository.PerverZijaHistoryStore
+import com.yenaly.han1meviewer.sites.SiteDescriptor
+import dagger.multibindings.IntoSet
 import javax.inject.Singleton
 
 @Module
@@ -25,6 +30,14 @@ object PerverZijaModule {
         )
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
+
+    @Provides
+    @IntoSet
+    @Singleton
+    fun providePerverZijaDescriptor(
+        imageLoader: dagger.Lazy<PerverZijaImageLoader>,
+        history: PerverZijaHistoryStore,
+    ): SiteDescriptor = PerverZijaDescriptor.create(imageLoader, history)
 
     @Provides
     fun providePerverZijaHistoryDao(db: PerverZijaDatabase): PerverZijaHistoryDao = db.perverZijaHistoryDao()

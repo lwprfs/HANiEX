@@ -25,48 +25,29 @@ import com.yenaly.han1meviewer.SitesHub.Strawberry.data.local.StrawberryHistoryE
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryCookieManager
 import com.yenaly.han1meviewer.SitesHub.OnAir.data.local.OnAirHistoryEntity
 import com.yenaly.han1meviewer.Preferences
-import com.yenaly.han1meviewer.SitesHub.SupJav.data.local.SupJavDatabase
 import com.yenaly.han1meviewer.SitesHub.SupJav.data.local.SupJavHistoryEntity
-import com.yenaly.han1meviewer.SitesHub.RouVideo.data.local.RouVideoDatabase
 import com.yenaly.han1meviewer.SitesHub.RouVideo.data.local.RouVideoHistoryEntity
-import com.yenaly.han1meviewer.SitesHub.XHamster.data.local.XHamsterDatabase
 import com.yenaly.han1meviewer.SitesHub.XHamster.data.local.XHamsterHistoryEntity
 import com.yenaly.han1meviewer.SitesHub.Blinkgirl.data.local.BlinkgirlDatabase
 import com.yenaly.han1meviewer.SitesHub.Blinkgirl.data.local.BlinkgirlHistoryEntity
 import com.yenaly.han1meviewer.SitesHub.Buondua.data.local.BuonduaDatabase
 import com.yenaly.han1meviewer.SitesHub.Buondua.data.local.BuonduaHistoryEntity
-import com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.local.CosplayteleDatabase
-import com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.local.StrawberryFieldsDatabase
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.local.CosplayteleHistoryEntity
-import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.local.CosplayboobsDatabase
 import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.local.CosplayboobsHistoryEntity
 import com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.local.StrawberryFieldsHistoryEntity
-import com.yenaly.han1meviewer.SitesHub.Coomer.data.local.CoomerDatabase
 import com.yenaly.han1meviewer.SitesHub.Coomer.data.local.CoomerHistoryEntity
-import com.yenaly.han1meviewer.SitesHub.LeakGallery.data.local.LeakGalleryDatabase
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.data.local.LeakGalleryHistoryEntity
-import com.yenaly.han1meviewer.SitesHub.Coser.data.local.CoserDatabase
 import com.yenaly.han1meviewer.SitesHub.Coser.data.local.CoserHistoryEntity
-import com.yenaly.han1meviewer.SitesHub.FullVideos.data.local.FullVideosDatabase
 import com.yenaly.han1meviewer.SitesHub.FullVideos.data.local.FullVideosHistoryEntity
-import com.yenaly.han1meviewer.SitesHub.FuckingSession.data.local.FuckingSessionDatabase
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.data.local.FuckingSessionHistoryEntity
-import com.yenaly.han1meviewer.SitesHub.HornySimp.data.local.HornySimpDatabase
 import com.yenaly.han1meviewer.SitesHub.HornySimp.data.local.HornySimpHistoryEntity
-import com.yenaly.han1meviewer.SitesHub.Wumaobi.data.local.WumaobiDatabase
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.data.local.WumaobiHistoryEntity
-import com.yenaly.han1meviewer.SitesHub.XXXTube.data.local.XXXTubeDatabase
 import com.yenaly.han1meviewer.SitesHub.XXXTube.data.local.XXXTubeHistoryEntity
 import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.data.local.CosplayPornTubeHistoryEntity
-import com.yenaly.han1meviewer.SitesHub.Thotvid.data.local.ThotvidDatabase
 import com.yenaly.han1meviewer.SitesHub.Thotvid.data.local.ThotvidHistoryEntity
-import com.yenaly.han1meviewer.SitesHub.JavMost.data.local.JavMostDatabase
 import com.yenaly.han1meviewer.SitesHub.JavMost.data.local.JavMostHistoryEntity
-import com.yenaly.han1meviewer.SitesHub.PerverZija.data.local.PerverZijaDatabase
 import com.yenaly.han1meviewer.SitesHub.PerverZija.data.local.PerverZijaHistoryEntity
-import com.yenaly.han1meviewer.SitesHub.JavDock.data.local.JavDockDatabase
 import com.yenaly.han1meviewer.SitesHub.JavDock.data.local.JavDockHistoryEntity
-import com.yenaly.han1meviewer.SitesHub.JavGuru.data.local.JavGuruDatabase
 import com.yenaly.han1meviewer.SitesHub.JavGuru.data.local.JavGuruHistoryEntity
 import com.yenaly.han1meviewer.logic.local.LocalPlaylist
 import com.yenaly.han1meviewer.logic.local.LocalPlaylistStore
@@ -108,30 +89,11 @@ class BackupInvalidException(
 class BackupManager @Inject constructor(
     private val blinkgirlDatabase: Lazy<BlinkgirlDatabase>,
     private val buonduaDatabase: Lazy<BuonduaDatabase>,
-    private val coomerDatabase: Lazy<CoomerDatabase>,
-    private val coserDatabase: Lazy<CoserDatabase>,
-    private val cosplayboobsDatabase: Lazy<CosplayboobsDatabase>,
-    private val cosplayteleDatabase: Lazy<CosplayteleDatabase>,
     private val fapFolderDatabase: Lazy<FapFolderDatabase>,
-    private val fuckingSessionDatabase: Lazy<FuckingSessionDatabase>,
-    private val fullVideosDatabase: Lazy<FullVideosDatabase>,
     private val hentaiMamaDatabase: Lazy<HentaiMamaDatabase>,
-    private val hornySimpDatabase: Lazy<HornySimpDatabase>,
-    private val javDockDatabase: Lazy<JavDockDatabase>,
-    private val javGuruDatabase: Lazy<JavGuruDatabase>,
-    private val javMostDatabase: Lazy<JavMostDatabase>,
-    private val leakGalleryDatabase: Lazy<LeakGalleryDatabase>,
     private val missAvDatabase: Lazy<MissAvDatabase>,
     private val onAirDatabase: Lazy<OnAirDatabase>,
-    private val perverZijaDatabase: Lazy<PerverZijaDatabase>,
-    private val rouVideoDatabase: Lazy<RouVideoDatabase>,
     private val strawberryDatabase: Lazy<StrawberryDatabase>,
-    private val strawberryFieldsDatabase: Lazy<StrawberryFieldsDatabase>,
-    private val supJavDatabase: Lazy<SupJavDatabase>,
-    private val thotvidDatabase: Lazy<ThotvidDatabase>,
-    private val wumaobiDatabase: Lazy<WumaobiDatabase>,
-    private val xHamsterDatabase: Lazy<XHamsterDatabase>,
-    private val xXXTubeDatabase: Lazy<XXXTubeDatabase>,
     private val checkInRecordDatabase: Lazy<CheckInRecordDatabase>,
     private val downloadDatabase: Lazy<DownloadDatabase>,
     private val historyDatabase: Lazy<HistoryDatabase>,
@@ -157,29 +119,10 @@ class BackupManager @Inject constructor(
         ONAIR_HISTORY(R.string.backup_section_onair_history, Group.DATA),
         STRAWBERRY_HISTORY(R.string.backup_section_strawberry_history, Group.DATA),
         FAPFOLDER_HISTORY(R.string.backup_section_fapfolder_history, Group.DATA),
-        SUPJAV_HISTORY(R.string.backup_section_supjav_history, Group.DATA),
-        ROUVIDEO_HISTORY(R.string.backup_section_rouvideo_history, Group.DATA),
-        XHAMSTER_HISTORY(R.string.backup_section_xhamster_history, Group.DATA),
         BUONDUA_HISTORY(R.string.backup_section_buondua_history, Group.DATA),
         BLINKGIRL_HISTORY(R.string.backup_section_blinkgirl_history, Group.DATA),
-        COSPLAYTELE_HISTORY(R.string.backup_section_cosplaytele_history, Group.DATA),
-        COSPLAYBOOBS_HISTORY(R.string.backup_section_cosplayboobs_history, Group.DATA),
-        STRAWBERRYFIELDS_HISTORY(R.string.backup_section_strawberryfields_history, Group.DATA),
-        COSER_HISTORY(R.string.backup_section_coser_history, Group.DATA),
-        FULLVIDEOS_HISTORY(R.string.backup_section_fullvideos_history, Group.DATA),
-        FUCKINGSESSION_HISTORY(R.string.backup_section_fuckingsession_history, Group.DATA),
-        HORNYSIMP_HISTORY(R.string.backup_section_hornysimp_history, Group.DATA),
-        WUMAOBI_HISTORY(R.string.backup_section_wumaobi_history, Group.DATA),
-        XXXTUBE_HISTORY(R.string.backup_section_xxxtube_history, Group.DATA),
         /** Histories of every site that registers a `SiteHistoryStore` (currently CosplayPornTube). */
         SITE_HISTORIES(R.string.backup_section_site_histories, Group.DATA),
-        THOTVID_HISTORY(R.string.backup_section_thotvid_history, Group.DATA),
-        JAVMOST_HISTORY(R.string.backup_section_javmost_history, Group.DATA),
-        PERVERZIJA_HISTORY(R.string.backup_section_perverzija_history, Group.DATA),
-        JAVDOCK_HISTORY(R.string.backup_section_javdock_history, Group.DATA),
-        JAVGURU_HISTORY(R.string.backup_section_javguru_history, Group.DATA),
-        COOMER_HISTORY(R.string.backup_section_coomer_history, Group.DATA),
-        LEAKGALLERY_HISTORY(R.string.backup_section_leakgallery_history, Group.DATA),
         LOCAL_PLAYLISTS(R.string.backup_section_local_playlists, Group.DATA),
         COOKIES_HANIME(R.string.backup_section_cookies_hanime, Group.COOKIES),
         COOKIES_MISSAV(R.string.backup_section_cookies_missav, Group.COOKIES),
@@ -243,6 +186,7 @@ class BackupManager @Inject constructor(
         val fuckingSessionHistories: List<FuckingSessionHistoryEntity>? = null,
         val hornySimpHistories: List<HornySimpHistoryEntity>? = null,
         val wumaobiHistories: List<WumaobiHistoryEntity>? = null,
+        /** Read-only: older backups stored XXXTube here. */
         val xxxTubeHistories: List<XXXTubeHistoryEntity>? = null,
         /** Read-only: backups made before the registry stored CosplayPornTube here. */
         val cosplayPornTubeHistories: List<CosplayPornTubeHistoryEntity>? = null,
@@ -334,26 +278,28 @@ class BackupManager @Inject constructor(
         if (backup.onAirHistories != null) add(Section.ONAIR_HISTORY)
         if (backup.strawberryHistories != null) add(Section.STRAWBERRY_HISTORY)
         if (backup.fapFolderHistories != null) add(Section.FAPFOLDER_HISTORY)
-        if (backup.supJavHistories != null) add(Section.SUPJAV_HISTORY)
-        if (backup.rouVideoHistories != null) add(Section.ROUVIDEO_HISTORY)
-        if (backup.xHamsterHistories != null) add(Section.XHAMSTER_HISTORY)
         if (backup.buonduaHistories != null) add(Section.BUONDUA_HISTORY)
         if (backup.blinkgirlHistories != null) add(Section.BLINKGIRL_HISTORY)
-        if (backup.cosplayteleHistories != null) add(Section.COSPLAYTELE_HISTORY)
-        if (backup.cosplayboobsHistories != null) add(Section.COSPLAYBOOBS_HISTORY)
-        if (backup.strawberryFieldsHistories != null) add(Section.STRAWBERRYFIELDS_HISTORY)
-        if (backup.coserHistories != null) add(Section.COSER_HISTORY)
-        if (backup.fullVideosHistories != null) add(Section.FULLVIDEOS_HISTORY)
-        if (backup.fuckingSessionHistories != null) add(Section.FUCKINGSESSION_HISTORY)
-        if (backup.hornySimpHistories != null) add(Section.HORNYSIMP_HISTORY)
-        if (backup.wumaobiHistories != null) add(Section.WUMAOBI_HISTORY)
-        if (backup.xxxTubeHistories != null) add(Section.XXXTUBE_HISTORY)
-        if (backup.siteHistories != null || backup.cosplayPornTubeHistories != null) add(Section.SITE_HISTORIES)
-        if (backup.thotvidHistories != null) add(Section.THOTVID_HISTORY)
-        if (backup.javMostHistories != null) add(Section.JAVMOST_HISTORY)
-        if (backup.javGuruHistories != null) add(Section.JAVGURU_HISTORY)
-        if (backup.coomerHistories != null) add(Section.COOMER_HISTORY)
-        if (backup.leakgalleryHistories != null) add(Section.LEAKGALLERY_HISTORY)
+        if (backup.siteHistories != null || backup.cosplayPornTubeHistories != null ||
+            backup.leakgalleryHistories != null ||
+            backup.xHamsterHistories != null ||
+            backup.wumaobiHistories != null ||
+            backup.rouVideoHistories != null ||
+            backup.supJavHistories != null ||
+            backup.coomerHistories != null ||
+            backup.cosplayteleHistories != null ||
+            backup.cosplayboobsHistories != null ||
+            backup.coserHistories != null ||
+            backup.strawberryFieldsHistories != null ||
+            backup.javGuruHistories != null ||
+            backup.javDockHistories != null ||
+            backup.perverZijaHistories != null ||
+            backup.javMostHistories != null ||
+            backup.thotvidHistories != null ||
+            backup.hornySimpHistories != null ||
+            backup.fuckingSessionHistories != null ||
+            backup.fullVideosHistories != null ||
+            backup.xxxTubeHistories != null) add(Section.SITE_HISTORIES)
         if (backup.localPlaylists != null) add(Section.LOCAL_PLAYLISTS)
         backup.cookies?.keys?.forEach { name ->
             Section.entries.firstOrNull { it.name == name && it.group == Section.Group.COOKIES }
@@ -462,21 +408,6 @@ class BackupManager @Inject constructor(
             }
         }
 
-        backup.supJavHistories?.takeIf { Section.SUPJAV_HISTORY in sections }?.let {
-            supJavDatabase.get().supJavHistoryDao().apply {
-                deleteAll(); insertAll(it)
-            }
-        }
-        backup.rouVideoHistories?.takeIf { Section.ROUVIDEO_HISTORY in sections }?.let {
-            rouVideoDatabase.get().rouVideoHistoryDao().apply {
-                deleteAll(); insertAll(it)
-            }
-        }
-        backup.xHamsterHistories?.takeIf { Section.XHAMSTER_HISTORY in sections }?.let {
-            xHamsterDatabase.get().xHamsterHistoryDao().apply {
-                deleteAll(); insertAll(it)
-            }
-        }
         backup.buonduaHistories?.takeIf { Section.BUONDUA_HISTORY in sections }?.let {
             buonduaDatabase.get().buonduaHistoryDao().apply {
                 deleteAll(); insertAll(it)
@@ -487,62 +418,198 @@ class BackupManager @Inject constructor(
                 deleteAll(); insertAll(it)
             }
         }
-        backup.cosplayteleHistories?.takeIf { Section.COSPLAYTELE_HISTORY in sections }?.let {
-            cosplayteleDatabase.get().cosplayteleHistoryDao().apply {
-                deleteAll(); insertAll(it)
-            }
-        }
-        backup.cosplayboobsHistories?.takeIf { Section.COSPLAYBOOBS_HISTORY in sections }?.let {
-            cosplayboobsDatabase.get().cosplayboobsHistoryDao().apply {
-                deleteAll(); insertAll(it)
-            }
-        }
-        backup.strawberryFieldsHistories?.takeIf { Section.STRAWBERRYFIELDS_HISTORY in sections }?.let {
-            strawberryFieldsDatabase.get().strawberryFieldsHistoryDao().apply {
-                deleteAll(); insertAll(it)
-            }
-        }
-        backup.coserHistories?.takeIf { Section.COSER_HISTORY in sections }?.let {
-            coserDatabase.get().coserHistoryDao().apply {
-                deleteAll(); insertAll(it)
-            }
-        }
-        backup.fullVideosHistories?.takeIf { Section.FULLVIDEOS_HISTORY in sections }?.let {
-            fullVideosDatabase.get().fullVideosHistoryDao().apply {
-                deleteAll(); insertAll(it)
-            }
-        }
-        backup.fuckingSessionHistories?.takeIf { Section.FUCKINGSESSION_HISTORY in sections }?.let {
-            fuckingSessionDatabase.get().fuckingSessionHistoryDao().apply {
-                deleteAll(); insertAll(it)
-            }
-        }
-        backup.hornySimpHistories?.takeIf { Section.HORNYSIMP_HISTORY in sections }?.let {
-            hornySimpDatabase.get().hornySimpHistoryDao().apply {
-                deleteAll(); insertAll(it)
-            }
-        }
-        backup.wumaobiHistories?.takeIf { Section.WUMAOBI_HISTORY in sections }?.let {
-            wumaobiDatabase.get().wumaobiHistoryDao().apply {
-                deleteAll(); insertAll(it)
-            }
-        }
-        backup.coomerHistories?.takeIf { Section.COOMER_HISTORY in sections }?.let {
-            coomerDatabase.get().coomerHistoryDao().apply {
-                deleteAll(); insertAll(it)
-            }
-        }
-        backup.leakgalleryHistories?.takeIf { Section.LEAKGALLERY_HISTORY in sections }?.let {
-            leakGalleryDatabase.get().leakgalleryHistoryDao().apply {
-                deleteAll(); insertAll(it)
-            }
-        }
-        backup.xxxTubeHistories?.takeIf { Section.XXXTUBE_HISTORY in sections }?.let {
-            xXXTubeDatabase.get().xxxTubeHistoryDao().apply {
-                deleteAll(); insertAll(it)
-            }
-        }
         if (Section.SITE_HISTORIES in sections) {
+            backup.fullVideosHistories?.let {
+                runCatching {
+                    com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
+                        "fullvideos",
+                        kotlinx.serialization.json.Json.encodeToString(
+                            kotlinx.serialization.builtins.ListSerializer(FullVideosHistoryEntity.serializer()), it
+                        ),
+                    )
+                }
+            }
+            backup.fuckingSessionHistories?.let {
+                runCatching {
+                    com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
+                        "fuckingsession",
+                        kotlinx.serialization.json.Json.encodeToString(
+                            kotlinx.serialization.builtins.ListSerializer(FuckingSessionHistoryEntity.serializer()), it
+                        ),
+                    )
+                }
+            }
+            backup.hornySimpHistories?.let {
+                runCatching {
+                    com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
+                        "hornysimp",
+                        kotlinx.serialization.json.Json.encodeToString(
+                            kotlinx.serialization.builtins.ListSerializer(HornySimpHistoryEntity.serializer()), it
+                        ),
+                    )
+                }
+            }
+            backup.thotvidHistories?.let {
+                runCatching {
+                    com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
+                        "thotvid",
+                        kotlinx.serialization.json.Json.encodeToString(
+                            kotlinx.serialization.builtins.ListSerializer(ThotvidHistoryEntity.serializer()), it
+                        ),
+                    )
+                }
+            }
+            backup.javMostHistories?.let {
+                runCatching {
+                    com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
+                        "javmost",
+                        kotlinx.serialization.json.Json.encodeToString(
+                            kotlinx.serialization.builtins.ListSerializer(JavMostHistoryEntity.serializer()), it
+                        ),
+                    )
+                }
+            }
+            backup.perverZijaHistories?.let {
+                runCatching {
+                    com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
+                        "perverzija",
+                        kotlinx.serialization.json.Json.encodeToString(
+                            kotlinx.serialization.builtins.ListSerializer(PerverZijaHistoryEntity.serializer()), it
+                        ),
+                    )
+                }
+            }
+            backup.javDockHistories?.let {
+                runCatching {
+                    com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
+                        "javdock",
+                        kotlinx.serialization.json.Json.encodeToString(
+                            kotlinx.serialization.builtins.ListSerializer(JavDockHistoryEntity.serializer()), it
+                        ),
+                    )
+                }
+            }
+            backup.javGuruHistories?.let {
+                runCatching {
+                    com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
+                        "javguru",
+                        kotlinx.serialization.json.Json.encodeToString(
+                            kotlinx.serialization.builtins.ListSerializer(JavGuruHistoryEntity.serializer()), it
+                        ),
+                    )
+                }
+            }
+            backup.strawberryFieldsHistories?.let {
+                runCatching {
+                    com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
+                        "strawberryfields",
+                        kotlinx.serialization.json.Json.encodeToString(
+                            kotlinx.serialization.builtins.ListSerializer(StrawberryFieldsHistoryEntity.serializer()), it
+                        ),
+                    )
+                }
+            }
+            backup.coserHistories?.let {
+                runCatching {
+                    com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
+                        "coser",
+                        kotlinx.serialization.json.Json.encodeToString(
+                            kotlinx.serialization.builtins.ListSerializer(CoserHistoryEntity.serializer()), it
+                        ),
+                    )
+                }
+            }
+            backup.cosplayboobsHistories?.let {
+                runCatching {
+                    com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
+                        "cosplayboobs",
+                        kotlinx.serialization.json.Json.encodeToString(
+                            kotlinx.serialization.builtins.ListSerializer(CosplayboobsHistoryEntity.serializer()), it
+                        ),
+                    )
+                }
+            }
+            backup.cosplayteleHistories?.let {
+                runCatching {
+                    com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
+                        "cosplaytele",
+                        kotlinx.serialization.json.Json.encodeToString(
+                            kotlinx.serialization.builtins.ListSerializer(CosplayteleHistoryEntity.serializer()), it
+                        ),
+                    )
+                }
+            }
+            backup.coomerHistories?.let {
+                runCatching {
+                    com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
+                        "coomer",
+                        kotlinx.serialization.json.Json.encodeToString(
+                            kotlinx.serialization.builtins.ListSerializer(CoomerHistoryEntity.serializer()), it
+                        ),
+                    )
+                }
+            }
+            backup.supJavHistories?.let {
+                runCatching {
+                    com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
+                        "supjav",
+                        kotlinx.serialization.json.Json.encodeToString(
+                            kotlinx.serialization.builtins.ListSerializer(SupJavHistoryEntity.serializer()), it
+                        ),
+                    )
+                }
+            }
+            backup.rouVideoHistories?.let {
+                runCatching {
+                    com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
+                        "rouvideo",
+                        kotlinx.serialization.json.Json.encodeToString(
+                            kotlinx.serialization.builtins.ListSerializer(RouVideoHistoryEntity.serializer()), it
+                        ),
+                    )
+                }
+            }
+            backup.wumaobiHistories?.let {
+                runCatching {
+                    com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
+                        "wumaobi",
+                        kotlinx.serialization.json.Json.encodeToString(
+                            kotlinx.serialization.builtins.ListSerializer(WumaobiHistoryEntity.serializer()), it
+                        ),
+                    )
+                }
+            }
+            backup.xHamsterHistories?.let {
+                runCatching {
+                    com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
+                        "xhamster",
+                        kotlinx.serialization.json.Json.encodeToString(
+                            kotlinx.serialization.builtins.ListSerializer(XHamsterHistoryEntity.serializer()), it
+                        ),
+                    )
+                }
+            }
+            backup.leakgalleryHistories?.let {
+                runCatching {
+                    com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
+                        "leakgallery",
+                        kotlinx.serialization.json.Json.encodeToString(
+                            kotlinx.serialization.builtins.ListSerializer(LeakGalleryHistoryEntity.serializer()), it
+                        ),
+                    )
+                }
+            }
+            // Legacy typed field; a newer `siteHistories` entry below overrides it.
+            backup.xxxTubeHistories?.let {
+                runCatching {
+                    com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
+                        "xxxtube",
+                        kotlinx.serialization.json.Json.encodeToString(
+                            kotlinx.serialization.builtins.ListSerializer(XXXTubeHistoryEntity.serializer()), it
+                        ),
+                    )
+                }
+            }
             backup.siteHistories?.forEach { (key, payload) ->
                 runCatching { com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(key, payload) }
             }
@@ -559,31 +626,6 @@ class BackupManager @Inject constructor(
                         ),
                     )
                 }
-            }
-        }
-        backup.thotvidHistories?.takeIf { Section.THOTVID_HISTORY in sections }?.let {
-            thotvidDatabase.get().thotvidHistoryDao().apply {
-                deleteAll(); insertAll(it)
-            }
-        }
-        backup.javMostHistories?.takeIf { Section.JAVMOST_HISTORY in sections }?.let {
-            javMostDatabase.get().javMostHistoryDao().apply {
-                deleteAll(); insertAll(it)
-            }
-        }
-        backup.perverZijaHistories?.takeIf { Section.PERVERZIJA_HISTORY in sections }?.let {
-            perverZijaDatabase.get().perverZijaHistoryDao().apply {
-                deleteAll(); insertAll(it)
-            }
-        }
-        backup.javDockHistories?.takeIf { Section.JAVDOCK_HISTORY in sections }?.let {
-            javDockDatabase.get().javDockHistoryDao().apply {
-                deleteAll(); insertAll(it)
-            }
-        }
-        backup.javGuruHistories?.takeIf { Section.JAVGURU_HISTORY in sections }?.let {
-            javGuruDatabase.get().javGuruHistoryDao().apply {
-                deleteAll(); insertAll(it)
             }
         }
         backup.localPlaylists?.takeIf { Section.LOCAL_PLAYLISTS in sections }?.let {
@@ -682,50 +724,12 @@ class BackupManager @Inject constructor(
                 strawberryCookieManager.get().cookiesRaw else null,
             fapFolderHistories = if (Section.FAPFOLDER_HISTORY in sections)
                 fapFolderDatabase.get().fapFolderHistoryDao().getAll() else null,
-            supJavHistories = if (Section.SUPJAV_HISTORY in sections)
-                supJavDatabase.get().supJavHistoryDao().getAllHistorySync() else null,
-            rouVideoHistories = if (Section.ROUVIDEO_HISTORY in sections)
-                rouVideoDatabase.get().rouVideoHistoryDao().getAllHistorySync() else null,
-            xHamsterHistories = if (Section.XHAMSTER_HISTORY in sections)
-                xHamsterDatabase.get().xHamsterHistoryDao().getAllHistorySync() else null,
             buonduaHistories = if (Section.BUONDUA_HISTORY in sections)
                 buonduaDatabase.get().buonduaHistoryDao().getAllHistorySync() else null,
             blinkgirlHistories = if (Section.BLINKGIRL_HISTORY in sections)
                 blinkgirlDatabase.get().blinkgirlHistoryDao().getAllHistorySync() else null,
-            cosplayteleHistories = if (Section.COSPLAYTELE_HISTORY in sections)
-                cosplayteleDatabase.get().cosplayteleHistoryDao().getAllHistorySync() else null,
-            cosplayboobsHistories = if (Section.COSPLAYBOOBS_HISTORY in sections)
-                cosplayboobsDatabase.get().cosplayboobsHistoryDao().getAllHistorySync() else null,
-            strawberryFieldsHistories = if (Section.STRAWBERRYFIELDS_HISTORY in sections)
-                strawberryFieldsDatabase.get().strawberryFieldsHistoryDao().getAllHistorySync() else null,
-            coserHistories = if (Section.COSER_HISTORY in sections)
-                coserDatabase.get().coserHistoryDao().getAllHistorySync() else null,
-            fullVideosHistories = if (Section.FULLVIDEOS_HISTORY in sections)
-                fullVideosDatabase.get().fullVideosHistoryDao().getAllHistorySync() else null,
-            fuckingSessionHistories = if (Section.FUCKINGSESSION_HISTORY in sections)
-                fuckingSessionDatabase.get().fuckingSessionHistoryDao().getAllHistorySync() else null,
-            hornySimpHistories = if (Section.HORNYSIMP_HISTORY in sections)
-                hornySimpDatabase.get().hornySimpHistoryDao().getAllHistorySync() else null,
-            wumaobiHistories = if (Section.WUMAOBI_HISTORY in sections)
-                wumaobiDatabase.get().wumaobiHistoryDao().getAllHistorySync() else null,
-            coomerHistories = if (Section.COOMER_HISTORY in sections)
-                coomerDatabase.get().coomerHistoryDao().getAllHistorySync() else null,
-            leakgalleryHistories = if (Section.LEAKGALLERY_HISTORY in sections)
-                leakGalleryDatabase.get().leakgalleryHistoryDao().getAllHistorySync() else null,
-            xxxTubeHistories = if (Section.XXXTUBE_HISTORY in sections)
-                xXXTubeDatabase.get().xxxTubeHistoryDao().getAllHistorySync() else null,
             siteHistories = if (Section.SITE_HISTORIES in sections)
                 com.yenaly.han1meviewer.sites.SiteRegistry.exportSiteHistories().takeIf { it.isNotEmpty() } else null,
-            thotvidHistories = if (Section.THOTVID_HISTORY in sections)
-                thotvidDatabase.get().thotvidHistoryDao().getAllHistorySync() else null,
-            javMostHistories = if (Section.JAVMOST_HISTORY in sections)
-                javMostDatabase.get().javMostHistoryDao().getAllHistorySync() else null,
-            perverZijaHistories = if (Section.PERVERZIJA_HISTORY in sections)
-                perverZijaDatabase.get().perverZijaHistoryDao().getAllHistorySync() else null,
-            javDockHistories = if (Section.JAVDOCK_HISTORY in sections)
-                javDockDatabase.get().javDockHistoryDao().getAllHistorySync() else null,
-            javGuruHistories = if (Section.JAVGURU_HISTORY in sections)
-                javGuruDatabase.get().javGuruHistoryDao().getAllHistorySync() else null,
             localPlaylists = if (Section.LOCAL_PLAYLISTS in sections)
                 localPlaylistStore.get().playlists.value else null,
         )

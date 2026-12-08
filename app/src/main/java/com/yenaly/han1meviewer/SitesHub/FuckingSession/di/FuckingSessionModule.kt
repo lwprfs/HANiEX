@@ -9,6 +9,11 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.data.local.FuckingSessionDatabase
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.data.local.FuckingSessionHistoryDao
+import com.yenaly.han1meviewer.SitesHub.FuckingSession.common.FuckingSessionDescriptor
+import com.yenaly.han1meviewer.SitesHub.FuckingSession.common.FuckingSessionImageLoader
+import com.yenaly.han1meviewer.SitesHub.FuckingSession.data.repository.FuckingSessionHistoryStore
+import com.yenaly.han1meviewer.sites.SiteDescriptor
+import dagger.multibindings.IntoSet
 import javax.inject.Singleton
 
 @Module
@@ -25,6 +30,14 @@ object FuckingSessionModule {
         )
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
+
+    @Provides
+    @IntoSet
+    @Singleton
+    fun provideFuckingSessionDescriptor(
+        imageLoader: dagger.Lazy<FuckingSessionImageLoader>,
+        history: FuckingSessionHistoryStore,
+    ): SiteDescriptor = FuckingSessionDescriptor.create(imageLoader, history)
 
     @Provides
     fun provideFuckingSessionHistoryDao(db: FuckingSessionDatabase): FuckingSessionHistoryDao = db.fuckingSessionHistoryDao()

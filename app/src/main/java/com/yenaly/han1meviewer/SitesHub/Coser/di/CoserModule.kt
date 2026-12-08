@@ -9,6 +9,11 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import com.yenaly.han1meviewer.SitesHub.Coser.data.local.CoserDatabase
 import com.yenaly.han1meviewer.SitesHub.Coser.data.local.CoserHistoryDao
+import com.yenaly.han1meviewer.SitesHub.Coser.common.CoserDescriptor
+import com.yenaly.han1meviewer.SitesHub.Coser.common.CoserImageLoader
+import com.yenaly.han1meviewer.SitesHub.Coser.data.repository.CoserHistoryStore
+import com.yenaly.han1meviewer.sites.SiteDescriptor
+import dagger.multibindings.IntoSet
 import javax.inject.Singleton
 
 @Module
@@ -25,6 +30,14 @@ object CoserModule {
         )
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
+
+    @Provides
+    @IntoSet
+    @Singleton
+    fun provideCoserDescriptor(
+        imageLoader: dagger.Lazy<CoserImageLoader>,
+        history: CoserHistoryStore,
+    ): SiteDescriptor = CoserDescriptor.create(imageLoader, history)
 
     @Provides
     fun provideCoserHistoryDao(db: CoserDatabase): CoserHistoryDao = db.coserHistoryDao()

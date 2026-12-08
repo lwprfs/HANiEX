@@ -3,24 +3,12 @@ package com.yenaly.han1meviewer.ui.navigation
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.SitesHub.Blinkgirl.common.BlinkgirlConstants
 import com.yenaly.han1meviewer.SitesHub.Buondua.common.BuonduaConstants
-import com.yenaly.han1meviewer.SitesHub.Coomer.common.CoomerConstants
-import com.yenaly.han1meviewer.SitesHub.Coser.common.CoserConstants
-import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.common.CosplayboobsConstants
-import com.yenaly.han1meviewer.SitesHub.Cosplaytele.common.CosplayteleConstants
 import com.yenaly.han1meviewer.SitesHub.FapFolder.common.FapFolderUrlUtils
-import com.yenaly.han1meviewer.SitesHub.FuckingSession.common.FuckingSessionConstants
-import com.yenaly.han1meviewer.SitesHub.FullVideos.common.FullVideosConstants
-import com.yenaly.han1meviewer.SitesHub.HornySimp.common.HornySimpConstants
 import com.yenaly.han1meviewer.SitesHub.JavMost.common.JavMostConstants
 import com.yenaly.han1meviewer.SitesHub.PerverZija.common.PerverZijaConstants
 import com.yenaly.han1meviewer.SitesHub.JavDock.common.JavDockConstants
 import com.yenaly.han1meviewer.SitesHub.JavGuru.common.JavGuruConstants
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.common.LeakGalleryConstants
-import com.yenaly.han1meviewer.SitesHub.StrawberryFields.common.StrawberryFieldsConstants
-import com.yenaly.han1meviewer.SitesHub.Thotvid.common.ThotvidConstants
-import com.yenaly.han1meviewer.SitesHub.Wumaobi.common.WumaobiConstants
-import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterConstants
-import com.yenaly.han1meviewer.SitesHub.XXXTube.common.XXXTubeConstants
 import com.yenaly.han1meviewer.logic.network.SiteNetworks
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -115,14 +103,6 @@ object SiteDeepLink {
                 else -> null
             }
 
-            SiteType.XHAMSTER -> when {
-                segs.size == 2 && segs[0] == "videos" ->
-                    XHamsterConstants.codeFromUrl("/videos/${segs[1]}")?.let { Target.Video(it) }
-
-                segs.size == 2 && segs[0] == "search" -> Target.Search(segs[1].trim())
-                else -> null
-            }
-
             SiteType.BUONDUA -> when {
                 segs.isEmpty() -> url.keyword("search")?.let { Target.Search(it) }
                 segs.size == 1 ->
@@ -139,56 +119,10 @@ object SiteDeepLink {
                 else -> null
             }
 
-            SiteType.COSPLAYTELE -> when {
-                segs.isEmpty() -> url.keyword("s")?.let { Target.Search(it) }
-                else -> CosplayteleConstants.slugFromPath(path)?.let { Target.Video(it) }
-            }
-
-            SiteType.COSPLAYBOOBS -> when {
-                segs.size == 1 && segs[0] == "search" ->
-                    url.keyword("search")?.let { Target.Search(it) }
-
-                else -> CosplayboobsConstants.slugFromPath(path)?.let { Target.Video(it) }
-            }
-
-            SiteType.STRAWBERRYFIELDS ->
-                StrawberryFieldsConstants.slugFromHref(url.toString())?.let { Target.Video(it) }
-
-            SiteType.COSER -> when {
-                segs.size == 1 && segs[0] == "search" -> url.keyword("q")?.let { Target.Search(it) }
-                else -> CoserConstants.slugFromPath(path)?.let { Target.Video(it) }
-            }
-
-            SiteType.FULLVIDEOS -> when {
-                segs.size >= 2 && segs[0] == "videos" ->
-                    FullVideosConstants.codeFromUrl(path)?.let { Target.Video(it) }
-
-                segs.size == 2 && segs[0] == "search" -> Target.Search(segs[1].trim())
-                else -> null
-            }
-
-            SiteType.FUCKINGSESSION -> when {
-                segs.isEmpty() -> url.keyword("s")?.let { Target.Search(it) }
-                else -> FuckingSessionConstants.codeFromUrl(url.toString())?.let { Target.Video(it) }
-            }
-
-            SiteType.HORNYSIMP -> when {
-                segs.isEmpty() -> url.keyword("s")?.let { Target.Search(it) }
-                else -> HornySimpConstants.codeFromUrl(url.toString())?.let { Target.Video(it) }
-            }
-
             SiteType.REDGIFS -> {
                 if (segs.size == 2 && segs[0] == "watch" && segs[1].isNotBlank()) {
                     Target.Video(segs[1])
                 } else null
-            }
-
-            SiteType.XXXTUBE ->
-                XXXTubeConstants.codeFromPath(path)?.let { Target.Video(it) }
-
-            SiteType.THOTVID -> when {
-                segs.isEmpty() -> url.keyword("s")?.let { Target.Search(it) }
-                else -> ThotvidConstants.codeFromPath(path)?.let { Target.Video(it) }
             }
 
             SiteType.JAVMOST -> when {
@@ -231,24 +165,12 @@ object SiteDeepLink {
                 else -> null
             }
 
-            SiteType.COOMER -> when {
-                segs.isEmpty() || (segs.size == 1 && segs[0] == "post-search") ->
-                    url.keyword("q")?.let { Target.Search(it) }
-
-                else -> CoomerConstants.slugFromPath(path)?.let { Target.Video(it) }
-            }
-
             SiteType.LEAKGALLERY -> {
                 if (segs.size == 2) {
                     LeakGalleryConstants.parsePostReference(
                         url.rehost(LeakGalleryConstants.HOSTNAME)
                     )?.let { Target.Video(it) }
                 } else null
-            }
-
-            SiteType.WUMAOBI -> when {
-                segs.size >= 2 && segs[0] == "search" -> Target.Search(segs[1].trim())
-                else -> WumaobiConstants.codeFromUrl(path)?.let { Target.Video(it) }
             }
 
             else -> com.yenaly.han1meviewer.sites.SiteRegistry.parseDeepLink(

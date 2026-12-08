@@ -23,25 +23,16 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation3.runtime.NavKey
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
-import com.yenaly.han1meviewer.SitesHub.Coomer.ui.navigation.CoomerSettingsRoute
-import com.yenaly.han1meviewer.SitesHub.Coser.ui.navigation.CoserSettingsRoute
-import com.yenaly.han1meviewer.SitesHub.Cosplaytele.ui.navigation.CosplayteleSettingsRoute
-import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.ui.navigation.CosplayboobsSettingsRoute
-import com.yenaly.han1meviewer.SitesHub.StrawberryFields.ui.navigation.StrawberryFieldsSettingsRoute
 import com.yenaly.han1meviewer.SitesHub.FapFolder.data.remote.FapFolderNetwork
 import com.yenaly.han1meviewer.SitesHub.FapFolder.ui.navigation.FapFolderAccountRoute
 import com.yenaly.han1meviewer.SitesHub.FapFolder.ui.navigation.FapFolderCookiesRoute
 import com.yenaly.han1meviewer.SitesHub.FapFolder.ui.navigation.FapFolderLoginRoute
 import com.yenaly.han1meviewer.SitesHub.FapFolder.ui.navigation.FapFolderPrivacyRoute
 import com.yenaly.han1meviewer.SitesHub.FapFolder.ui.navigation.FapFolderRegisterRoute
-import com.yenaly.han1meviewer.SitesHub.FuckingSession.ui.navigation.FuckingSessionSettingsRoute
-import com.yenaly.han1meviewer.SitesHub.HornySimp.ui.navigation.HornySimpSettingsRoute
-import com.yenaly.han1meviewer.SitesHub.FullVideos.ui.navigation.FullVideosSettingsRoute
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.navigation.HentaiMamaHomeSettingsRoute
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.navigation.HentaiMamaAccountRoute
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.navigation.HentaiMamaVideoSettingsRoute
 import com.yenaly.han1meviewer.SitesHub.LeakGallery.ui.navigation.LeakGalleryAccountRoute
-import com.yenaly.han1meviewer.SitesHub.LeakGallery.ui.navigation.LeakGallerySettingsRoute
 import com.yenaly.han1meviewer.SitesHub.MissAV.ui.navigation.MissAvAccountRoute
 import com.yenaly.han1meviewer.SitesHub.MissAV.ui.navigation.MissAvHomeCategoriesRoute
 import com.yenaly.han1meviewer.SitesHub.MissAV.ui.navigation.MissAvHostSettingsRoute
@@ -54,16 +45,10 @@ import com.yenaly.han1meviewer.SitesHub.RedGifs.ui.navigation.RedGifsSettingsRou
 import com.yenaly.han1meviewer.SitesHub.RouVideo.ui.navigation.RouVideoAccountRoute
 import com.yenaly.han1meviewer.SitesHub.RouVideo.ui.navigation.RouVideoHostSettingsRoute
 import com.yenaly.han1meviewer.SitesHub.RouVideo.ui.navigation.RouVideoSettingsRoute
-import com.yenaly.han1meviewer.SitesHub.SupJav.ui.navigation.SupJavSettingsRoute
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.ui.navigation.WumaobiAccountRoute
-import com.yenaly.han1meviewer.SitesHub.Wumaobi.ui.navigation.WumaobiSettingsRoute
 import com.yenaly.han1meviewer.SitesHub.XHamster.ui.navigation.XHamsterAccountSettingsRoute
 import com.yenaly.han1meviewer.SitesHub.XHamster.ui.navigation.XHamsterPrivacyRoute
 import com.yenaly.han1meviewer.SitesHub.XHamster.ui.navigation.XHamsterSettingsRoute
-import com.yenaly.han1meviewer.SitesHub.XXXTube.ui.navigation.XXXTubeSettingsRoute
-import com.yenaly.han1meviewer.SitesHub.Thotvid.ui.navigation.ThotvidSettingsRoute
-import com.yenaly.han1meviewer.SitesHub.JavMost.ui.navigation.JavMostSettingsRoute
-import com.yenaly.han1meviewer.SitesHub.JavGuru.ui.navigation.JavGuruSettingsRoute
 import com.yenaly.han1meviewer.ui.component.CardPlaylistPrefs
 import com.yenaly.han1meviewer.ui.component.player.SitePlayerSettings
 import com.yenaly.han1meviewer.ui.component.social.SiteSocialStyle
@@ -119,25 +104,8 @@ fun siteMainRows(site: SiteType): List<SiteSettingsRow> {
             SiteSettingsRow("host", R.string.drawer_host_mirror, R.string.rouvideo_host_subtitle, Icons.Default.Dns, RouVideoHostSettingsRoute),
             SiteSettingsRow("site_settings", R.string.rouvideo_settings_title, R.string.rouvideo_settings_summary, Icons.Default.Tune, RouVideoSettingsRoute),
         )
-        SiteType.SUPJAV -> playback(R.string.supjav_settings_playback_title, R.string.supjav_settings_playback_summary, SupJavSettingsRoute)
         SiteType.XHAMSTER -> playback(R.string.xhamster_settings_title, R.string.xhamster_settings_summary, XHamsterSettingsRoute)
-        SiteType.COSPLAYTELE -> playback(R.string.cosplaytele_settings_title, R.string.cosplaytele_settings_summary, CosplayteleSettingsRoute)
-        SiteType.COSPLAYBOOBS -> playback(R.string.cosplayboobs_settings_title, R.string.cosplayboobs_settings_summary, CosplayboobsSettingsRoute)
-        SiteType.STRAWBERRYFIELDS -> playback(R.string.strawberryfields_settings_title, R.string.strawberryfields_settings_summary, StrawberryFieldsSettingsRoute)
-        SiteType.COSER -> playback(R.string.coser_settings_title, R.string.coser_settings_summary, CoserSettingsRoute)
-        SiteType.FULLVIDEOS -> playback(R.string.fullvideos_settings_playback_title, R.string.fullvideos_settings_playback_summary, FullVideosSettingsRoute)
-        SiteType.FUCKINGSESSION -> playback(R.string.fuckingsession_settings_playback_title, R.string.fuckingsession_settings_playback_summary, FuckingSessionSettingsRoute)
-        SiteType.HORNYSIMP -> playback(R.string.hornysimp_settings_playback_title, R.string.hornysimp_settings_playback_summary, HornySimpSettingsRoute)
         SiteType.REDGIFS -> playback(R.string.redgifs_settings_title, R.string.redgifs_settings_summary, RedGifsSettingsRoute)
-        SiteType.WUMAOBI -> playback(R.string.wumaobi_settings_playback_title, R.string.wumaobi_settings_playback_summary, WumaobiSettingsRoute)
-        SiteType.XXXTUBE -> playback(R.string.xxxtube_settings_playback_title, R.string.xxxtube_settings_playback_summary, XXXTubeSettingsRoute)
-        SiteType.THOTVID -> playback(R.string.thotvid_settings_playback_title, R.string.thotvid_settings_playback_summary, ThotvidSettingsRoute)
-        SiteType.JAVMOST -> playback(R.string.javmost_settings_playback_title, R.string.javmost_settings_playback_summary, JavMostSettingsRoute)
-        SiteType.PERVERZIJA -> playback(R.string.perverzija_settings_playback_title, R.string.perverzija_settings_playback_summary, com.yenaly.han1meviewer.SitesHub.PerverZija.ui.navigation.PerverZijaSettingsRoute)
-        SiteType.JAVDOCK -> playback(R.string.javdock_settings_playback_title, R.string.javdock_settings_playback_summary, com.yenaly.han1meviewer.SitesHub.JavDock.ui.navigation.JavDockSettingsRoute)
-        SiteType.JAVGURU -> playback(R.string.javguru_settings_playback_title, R.string.javguru_settings_playback_summary, JavGuruSettingsRoute)
-        SiteType.COOMER -> playback(R.string.coomer_settings_title, R.string.coomer_settings_summary, CoomerSettingsRoute)
-        SiteType.LEAKGALLERY -> playback(R.string.leakgallery_settings_title, R.string.leakgallery_settings_summary, LeakGallerySettingsRoute)
 
         SiteType.HANIME, SiteType.JAVCHU, SiteType.ONAIR, SiteType.STRAWBERRY, SiteType.FAPFOLDER, SiteType.BUONDUA, SiteType.BLINKGIRL -> emptyList()
 
@@ -227,57 +195,6 @@ private fun siteResetAction(site: SiteType): (suspend () -> Unit)? = when (site)
     }
     SiteType.REDGIFS -> {
         { com.yenaly.han1meviewer.SitesHub.RedGifs.common.RedGifsSettings.resetToDefaults() }
-    }
-    SiteType.SUPJAV -> {
-        { com.yenaly.han1meviewer.SitesHub.SupJav.common.SupJavSettings.resetToDefaults() }
-    }
-    SiteType.COOMER -> {
-        { com.yenaly.han1meviewer.SitesHub.Coomer.common.CoomerSettings.resetToDefaults() }
-    }
-    SiteType.COSER -> {
-        { com.yenaly.han1meviewer.SitesHub.Coser.common.CoserSettings.resetToDefaults() }
-    }
-    SiteType.COSPLAYTELE -> {
-        { com.yenaly.han1meviewer.SitesHub.Cosplaytele.common.CosplayteleSettings.resetToDefaults() }
-    }
-    SiteType.COSPLAYBOOBS -> {
-        { com.yenaly.han1meviewer.SitesHub.Cosplayboobs.common.CosplayboobsSettings.resetToDefaults() }
-    }
-    SiteType.STRAWBERRYFIELDS -> {
-        { com.yenaly.han1meviewer.SitesHub.StrawberryFields.common.StrawberryFieldsSettings.resetToDefaults() }
-    }
-    SiteType.FULLVIDEOS -> {
-        { com.yenaly.han1meviewer.SitesHub.FullVideos.common.FullVideosSettings.resetToDefaults() }
-    }
-    SiteType.FUCKINGSESSION -> {
-        { com.yenaly.han1meviewer.SitesHub.FuckingSession.common.FuckingSessionSettings.resetToDefaults() }
-    }
-    SiteType.HORNYSIMP -> {
-        { com.yenaly.han1meviewer.SitesHub.HornySimp.common.HornySimpSettings.resetToDefaults() }
-    }
-    SiteType.LEAKGALLERY -> {
-        { com.yenaly.han1meviewer.SitesHub.LeakGallery.common.LeakGallerySettings.resetToDefaults() }
-    }
-    SiteType.WUMAOBI -> {
-        { com.yenaly.han1meviewer.SitesHub.Wumaobi.common.WumaobiSettings.resetToDefaults() }
-    }
-    SiteType.XXXTUBE -> {
-        { com.yenaly.han1meviewer.SitesHub.XXXTube.common.XXXTubeSettings.resetToDefaults() }
-    }
-    SiteType.THOTVID -> {
-        { com.yenaly.han1meviewer.SitesHub.Thotvid.common.ThotvidSettings.resetToDefaults() }
-    }
-    SiteType.JAVMOST -> {
-        { com.yenaly.han1meviewer.SitesHub.JavMost.common.JavMostSettings.resetToDefaults() }
-    }
-    SiteType.PERVERZIJA -> {
-        { com.yenaly.han1meviewer.SitesHub.PerverZija.common.PerverZijaSettings.resetToDefaults() }
-    }
-    SiteType.JAVDOCK -> {
-        { com.yenaly.han1meviewer.SitesHub.JavDock.common.JavDockSettings.resetToDefaults() }
-    }
-    SiteType.JAVGURU -> {
-        { com.yenaly.han1meviewer.SitesHub.JavGuru.common.JavGuruSettings.resetToDefaults() }
     }
     else -> com.yenaly.han1meviewer.sites.SiteRegistry.settings(site)?.resetDefaults?.let { reset -> suspend { reset() } }
 }

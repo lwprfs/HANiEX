@@ -97,58 +97,6 @@ internal fun siteSearchEntries(site: SiteType, contentAvailable: Boolean): List<
     }
 
 private fun siteScreenContents(site: SiteType, rowKey: String): IntArray = when (site) {
-    SiteType.COOMER -> intArrayOf(
-        R.string.coomer_photo_columns, R.string.coomer_viewer_tap,
-        R.string.coomer_troubleshooting, R.string.coomer_reset_defaults,
-    )
-    SiteType.COSER -> intArrayOf(
-        R.string.coser_pref_quality, R.string.coser_photo_columns, R.string.coser_viewer_tap,
-        R.string.coser_troubleshooting, R.string.coser_reset_defaults,
-    )
-    SiteType.COSPLAYTELE -> intArrayOf(
-        R.string.cosplaytele_pref_quality, R.string.cosplaytele_photo_columns,
-        R.string.cosplaytele_viewer_tap, R.string.cosplaytele_troubleshooting,
-        R.string.cosplaytele_reset_defaults,
-    )
-    SiteType.COSPLAYBOOBS -> intArrayOf(
-        R.string.cosplayboobs_pref_quality, R.string.cosplayboobs_photo_columns,
-        R.string.cosplayboobs_viewer_tap, R.string.cosplayboobs_troubleshooting,
-        R.string.cosplayboobs_reset_defaults,
-    )
-    SiteType.STRAWBERRYFIELDS -> intArrayOf(
-        R.string.strawberryfields_photo_columns,
-        R.string.strawberryfields_viewer_tap,
-        R.string.strawberryfields_reset_defaults,
-    )
-    SiteType.LEAKGALLERY -> intArrayOf(
-        R.string.leakgallery_default_section, R.string.leakgallery_photo_columns,
-        R.string.leakgallery_viewer_tap, R.string.leakgallery_troubleshooting,
-        R.string.leakgallery_reset_defaults,
-    )
-    SiteType.FUCKINGSESSION -> intArrayOf(
-        R.string.fuckingsession_home_sections, R.string.fuckingsession_troubleshooting,
-        R.string.fuckingsession_reset_defaults,
-    )
-    SiteType.HORNYSIMP -> intArrayOf(
-        R.string.hornysimp_home_sections, R.string.hornysimp_troubleshooting,
-        R.string.hornysimp_reset_defaults,
-    )
-    SiteType.XXXTUBE -> intArrayOf(
-        R.string.xxxtube_home_sections, R.string.xxxtube_troubleshooting,
-        R.string.xxxtube_reset_defaults,
-    )
-    SiteType.THOTVID -> intArrayOf(
-        R.string.thotvid_home_sections, R.string.thotvid_troubleshooting,
-        R.string.thotvid_reset_defaults,
-    )
-    SiteType.FULLVIDEOS -> intArrayOf(
-        R.string.fullvideos_home_sections, R.string.fullvideos_pref_quality,
-        R.string.fullvideos_troubleshooting, R.string.fullvideos_reset_defaults,
-    )
-    SiteType.WUMAOBI -> intArrayOf(
-        R.string.wumaobi_home_sections, R.string.wumaobi_pref_quality,
-        R.string.wumaobi_troubleshooting, R.string.wumaobi_reset_defaults,
-    )
     SiteType.REDGIFS -> intArrayOf(
         R.string.redgifs_pref_blocked_tags, R.string.redgifs_pref_content,
         R.string.redgifs_pref_quality, R.string.redgifs_pref_verified_only,
@@ -162,32 +110,6 @@ private fun siteScreenContents(site: SiteType, rowKey: String): IntArray = when 
             R.string.rouvideo_reset_defaults,
         )
     }
-    SiteType.JAVMOST -> intArrayOf(
-        R.string.javmost_pref_quality, R.string.javmost_auto_fallback,
-        R.string.javmost_subtitles, R.string.javmost_subtitle_language,
-        R.string.javmost_subtitle_translate, R.string.javmost_troubleshooting,
-        R.string.javmost_reset_defaults,
-    )
-    SiteType.PERVERZIJA -> intArrayOf(
-        R.string.perverzija_home_sections, R.string.perverzija_pref_quality,
-        R.string.perverzija_troubleshooting, R.string.perverzija_reset_defaults,
-    )
-    SiteType.JAVDOCK -> intArrayOf(
-        R.string.javdock_home_sections, R.string.javdock_troubleshooting,
-        R.string.javdock_reset_defaults,
-    )
-    SiteType.JAVGURU -> intArrayOf(
-        R.string.javguru_pref_quality, R.string.javguru_auto_fallback,
-        R.string.javguru_subtitles, R.string.javguru_subtitle_language,
-        R.string.javguru_subtitle_translate, R.string.javguru_troubleshooting,
-        R.string.javguru_reset_defaults,
-    )
-    SiteType.SUPJAV -> intArrayOf(
-        R.string.supjav_pref_quality, R.string.supjav_auto_fallback, R.string.supjav_servers,
-        R.string.supjav_site_language, R.string.supjav_subtitles,
-        R.string.supjav_subtitle_language, R.string.supjav_subtitle_translate,
-        R.string.supjav_troubleshooting, R.string.supjav_reset_defaults,
-    )
     SiteType.XHAMSTER -> intArrayOf(R.string.xhamster_pref_quality)
     SiteType.HENTAIMAMA -> if (rowKey == "video") {
         intArrayOf(

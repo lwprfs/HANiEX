@@ -937,28 +937,9 @@ fun SiteLogo(site: com.yenaly.han1meviewer.SiteType, modifier: Modifier = Modifi
         com.yenaly.han1meviewer.SiteType.ONAIR -> R.drawable.s_switch_onair
         com.yenaly.han1meviewer.SiteType.STRAWBERRY -> R.drawable.s_switch_strawberry
         com.yenaly.han1meviewer.SiteType.FAPFOLDER -> R.drawable.s_switch_fapfolder
-        com.yenaly.han1meviewer.SiteType.XHAMSTER -> R.drawable.s_switch_xhamster
-        com.yenaly.han1meviewer.SiteType.ROUVIDEO -> R.drawable.s_switch_rouvideo
-        com.yenaly.han1meviewer.SiteType.SUPJAV -> R.drawable.s_switch_supjav
         com.yenaly.han1meviewer.SiteType.BUONDUA -> R.drawable.s_switch_buondua
         com.yenaly.han1meviewer.SiteType.BLINKGIRL -> R.drawable.s_switch_blinkgirl
-        com.yenaly.han1meviewer.SiteType.COSPLAYTELE -> R.drawable.s_switch_cosplaytele
-        com.yenaly.han1meviewer.SiteType.COSPLAYBOOBS -> R.drawable.s_switch_cosplayboobs
-        com.yenaly.han1meviewer.SiteType.STRAWBERRYFIELDS -> R.drawable.s_switch_strawberryfields
-        com.yenaly.han1meviewer.SiteType.COSER -> R.drawable.s_switch_coser
-        com.yenaly.han1meviewer.SiteType.FULLVIDEOS -> R.drawable.s_switch_fullvideos
-        com.yenaly.han1meviewer.SiteType.FUCKINGSESSION -> R.drawable.s_switch_fuckingsession
-        com.yenaly.han1meviewer.SiteType.HORNYSIMP -> R.drawable.s_switch_hornysimp
         com.yenaly.han1meviewer.SiteType.REDGIFS -> R.drawable.s_switch_redgifs
-        com.yenaly.han1meviewer.SiteType.XXXTUBE -> R.drawable.s_switch_x_x_x
-        com.yenaly.han1meviewer.SiteType.THOTVID -> R.drawable.s_switch_thotvid
-        com.yenaly.han1meviewer.SiteType.JAVMOST -> R.drawable.s_switch_javmost
-        com.yenaly.han1meviewer.SiteType.PERVERZIJA -> R.drawable.s_switch_perverzija
-        com.yenaly.han1meviewer.SiteType.JAVDOCK -> R.drawable.s_switch_javdock
-        com.yenaly.han1meviewer.SiteType.JAVGURU -> R.drawable.s_switch_javguru
-        com.yenaly.han1meviewer.SiteType.COOMER -> R.drawable.s_switch_coomer
-        com.yenaly.han1meviewer.SiteType.LEAKGALLERY -> R.drawable.s_switch_leakgallery
-        com.yenaly.han1meviewer.SiteType.WUMAOBI -> R.drawable.s_switch_wumaobi
         else -> com.yenaly.han1meviewer.sites.SiteRegistry.logoRes(site)
             ?: R.drawable.ic_baseline_h_chan_single_color
     }

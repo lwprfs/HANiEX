@@ -9,6 +9,11 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import com.yenaly.han1meviewer.SitesHub.JavDock.data.local.JavDockDatabase
 import com.yenaly.han1meviewer.SitesHub.JavDock.data.local.JavDockHistoryDao
+import com.yenaly.han1meviewer.SitesHub.JavDock.common.JavDockDescriptor
+import com.yenaly.han1meviewer.SitesHub.JavDock.common.JavDockImageLoader
+import com.yenaly.han1meviewer.SitesHub.JavDock.data.repository.JavDockHistoryStore
+import com.yenaly.han1meviewer.sites.SiteDescriptor
+import dagger.multibindings.IntoSet
 import javax.inject.Singleton
 
 @Module
@@ -25,6 +30,14 @@ object JavDockModule {
         )
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
+
+    @Provides
+    @IntoSet
+    @Singleton
+    fun provideJavDockDescriptor(
+        imageLoader: dagger.Lazy<JavDockImageLoader>,
+        history: JavDockHistoryStore,
+    ): SiteDescriptor = JavDockDescriptor.create(imageLoader, history)
 
     @Provides
     fun provideJavDockHistoryDao(db: JavDockDatabase): JavDockHistoryDao = db.javDockHistoryDao()
