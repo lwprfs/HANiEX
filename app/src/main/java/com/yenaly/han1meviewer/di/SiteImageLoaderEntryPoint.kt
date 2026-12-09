@@ -24,6 +24,7 @@ import com.yenaly.han1meviewer.SitesHub.Thotvid.common.ThotvidImageLoader
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.common.WumaobiImageLoader
 import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterImageLoader
 import com.yenaly.han1meviewer.SitesHub.XXXTube.common.XXXTubeImageLoader
+import com.yenaly.han1meviewer.SitesHub.Balbums.common.BalbumsImageLoader
 import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.common.CosplayPornTubeImageLoader
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -61,6 +62,7 @@ interface SiteImageLoaderEntryPoint {
     fun xHamsterImageLoader(): XHamsterImageLoader
     fun xXXTubeImageLoader(): XXXTubeImageLoader
     fun cosplayPornTubeImageLoader(): CosplayPornTubeImageLoader
+    fun balbumsImageLoader(): BalbumsImageLoader
 
     companion object {
         fun get(context: Context): SiteImageLoaderEntryPoint =

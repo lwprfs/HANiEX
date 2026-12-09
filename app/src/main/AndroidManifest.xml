@@ -163,6 +163,12 @@
             android:launchMode="singleTask"/>
 
         <activity
+            android:name=".SitesHub.Balbums.cloudflare.BalbumsCloudflareActivity"
+            android:theme="@style/Theme.Hanime"
+            android:exported="false"
+            android:launchMode="singleTask"/>
+
+        <activity
             android:name=".SitesHub.Thotvid.cloudflare.ThotvidCloudflareActivity"
             android:theme="@style/Theme.Hanime"
             android:exported="false"
@@ -493,6 +499,9 @@
                 <!-- CosplayPornTube -->
                 <data android:host="cosplayporntube.com" />
                 <data android:host="*.cosplayporntube.com" />
+                <!-- Balbums (bunkr.cr links are handled by pasting them into search) -->
+                <data android:host="balbums.st" />
+                <data android:host="*.balbums.st" />
                 <!-- Thotvid -->
                 <data android:host="thotvid.com" />
                 <data android:host="*.thotvid.com" />

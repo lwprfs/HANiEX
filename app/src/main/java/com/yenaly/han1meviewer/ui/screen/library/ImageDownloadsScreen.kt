@@ -7,7 +7,7 @@ import com.yenaly.han1meviewer.util.offline.OfflineKind
 
 val IMAGE_DOWNLOAD_SITES = setOf(
     SiteType.FAPFOLDER, SiteType.BUONDUA, SiteType.BLINKGIRL, SiteType.XHAMSTER, SiteType.COSPLAYTELE, SiteType.COSPLAYBOOBS, SiteType.COSER,
-    SiteType.COOMER, SiteType.LEAKGALLERY, SiteType.STRAWBERRYFIELDS,
+    SiteType.COOMER, SiteType.LEAKGALLERY, SiteType.STRAWBERRYFIELDS, SiteType.BALBUMS,
 )
 
 @Composable

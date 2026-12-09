@@ -35,6 +35,9 @@ import com.yenaly.han1meviewer.SitesHub.Thotvid.data.remote.ThotvidNetwork
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.cloudflare.WumaobiCloudflareCookieManager
 import com.yenaly.han1meviewer.SitesHub.XHamster.cloudflare.XHamsterCloudflareCookieManager
 import com.yenaly.han1meviewer.SitesHub.XXXTube.cloudflare.XXXTubeCloudflareCookieManager
+import com.yenaly.han1meviewer.SitesHub.Balbums.cloudflare.BalbumsCloudflareCookieManager
+import com.yenaly.han1meviewer.SitesHub.Balbums.cloudflare.BalbumsCloudflareManager
+import com.yenaly.han1meviewer.SitesHub.Balbums.data.remote.BalbumsNetwork
 import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.cloudflare.CosplayPornTubeCloudflareCookieManager
 import com.yenaly.han1meviewer.SitesHub.XXXTube.data.remote.XXXTubeNetwork
 import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.data.remote.CosplayPornTubeNetwork
@@ -117,8 +120,10 @@ interface SiteNetworkEntryPoint {
     fun xHamsterCloudflareCookieManager(): XHamsterCloudflareCookieManager
     fun xXXTubeCloudflareCookieManager(): XXXTubeCloudflareCookieManager
     fun cosplayPornTubeCloudflareCookieManager(): CosplayPornTubeCloudflareCookieManager
+    fun balbumsCloudflareCookieManager(): BalbumsCloudflareCookieManager
     fun xXXTubeNetwork(): XXXTubeNetwork
     fun cosplayPornTubeNetwork(): CosplayPornTubeNetwork
+    fun balbumsNetwork(): BalbumsNetwork
     fun blinkgirlCloudflareManager(): BlinkgirlCloudflareManager
     fun buonduaCloudflareManager(): BuonduaCloudflareManager
     fun coserCloudflareManager(): CoserCloudflareManager
@@ -139,6 +144,7 @@ interface SiteNetworkEntryPoint {
     fun xHamsterCloudflareManager(): XHamsterCloudflareManager
     fun xXXTubeCloudflareManager(): XXXTubeCloudflareManager
     fun cosplayPornTubeCloudflareManager(): CosplayPornTubeCloudflareManager
+    fun balbumsCloudflareManager(): BalbumsCloudflareManager
     fun onAirNetwork(): OnAirNetwork
     fun strawberryNetwork(): StrawberryNetwork
     fun fapFolderNetwork(): FapFolderNetwork
