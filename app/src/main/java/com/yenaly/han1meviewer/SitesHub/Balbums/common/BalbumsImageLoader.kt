@@ -17,6 +17,10 @@ import com.yenaly.han1meviewer.USER_AGENT
 import okhttp3.Call
 import okhttp3.CookieJar
 import okhttp3.Interceptor
+import okhttp3.Request
+import okhttp3.Response
+import kotlinx.coroutines.runBlocking
+import com.yenaly.han1meviewer.SitesHub.Balbums.data.remote.BalbumsRepo
 import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
 import java.util.concurrent.TimeUnit
@@ -38,7 +42,38 @@ class BalbumsImageLoader @Inject constructor(
         } else {
             builder.header("Referer", BalbumsConstants.REFERER)
         }
-        chain.proceed(builder.build())
+        val response = chain.proceed(builder.build())
+        if (response.isSuccessful || BalbumsConstants.needsBunkrHeaders(original.url.host)) {
+            response
+        } else {
+            replaceMissingThumb(chain, original, response)
+        }
+    }
+
+    /**
+     * Some thumbnails are gone from the CDN (404/403). Swap in the file's signed full image so
+     * the card is not left empty; if there is none, the original error response is kept.
+     */
+    private fun replaceMissingThumb(
+        chain: Interceptor.Chain,
+        original: Request,
+        failed: Response,
+    ): Response {
+        val url = original.url.toString()
+        val fallback = runCatching {
+            runBlocking { BalbumsRepo.instance().fallbackImageUrl(url) }
+        }.getOrNull() ?: return failed
+        val retry = original.newBuilder()
+            .url(fallback)
+            .header("User-Agent", USER_AGENT)
+            .header("Referer", BalbumsConstants.BUNKR_REFERER)
+            .header("Origin", BalbumsConstants.BUNKR_URL)
+            .build()
+        return runCatching { chain.proceed(retry) }
+            .getOrNull()
+            ?.takeIf { it.isSuccessful }
+            ?.also { failed.close() }
+            ?: failed
     }
 
     private val siteClient: OkHttpClient by lazy {

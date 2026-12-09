@@ -39,6 +39,9 @@ class BalbumsRepo @Inject constructor(
     /** Signed links by file slug; dropped shortly before their token expires. */
     private val mediaCache = ConcurrentHashMap<String, BalbumsMedia>()
 
+    /** Thumbnail URL -> item code, so a thumbnail the server no longer has can be replaced. */
+    private val thumbOwners = ConcurrentHashMap<String, String>()
+
     private suspend fun fetchText(url: String, headers: Map<String, String>? = null): String =
         withContext(Dispatchers.IO) {
             val service = balbumsNetwork.get().service
@@ -54,6 +57,8 @@ class BalbumsRepo @Inject constructor(
         withContext(Dispatchers.Default) {
             if (BalbumsConstants.isLiveUrl(url)) BalbumsParser.parseLive(body)
             else BalbumsParser.parseListPage(body)
+        }.also { page ->
+            page.items.forEach { if (it.coverUrl.isNotBlank()) thumbOwners[it.coverUrl] = it.videoCode }
         }
     }
 
@@ -64,7 +69,33 @@ class BalbumsRepo @Inject constructor(
         withContext(Dispatchers.Default) {
             BalbumsParser.parseAlbum(html, code, page)
                 ?: throw IOException("Could not read album page")
+        }.also { parsed ->
+            parsed.files.forEach {
+                if (it.thumbUrl.isNotBlank()) thumbOwners[it.thumbUrl] = BalbumsConstants.fileCode(it.slug)
+            }
+            if (parsed.coverUrl.isNotBlank()) thumbOwners.putIfAbsent(parsed.coverUrl, code)
         }
+    }
+
+    /**
+     * A usable picture for a thumbnail that failed to load (the CDN answers 404 for some of
+     * them): the signed full image of the file, or of the album's first photo. `null` when there
+     * is nothing better, e.g. a video whose preview is gone.
+     */
+    suspend fun fallbackImageUrl(failedUrl: String): String? {
+        val code = thumbOwners[failedUrl] ?: return null
+        return runCatching {
+            if (BalbumsConstants.isAlbumCode(code)) {
+                val first = album(code, 1).getOrThrow()
+                val photo = first.files.firstOrNull { it.kind == BalbumsFileKind.IMAGE }
+                    ?: return@runCatching null
+                media(BalbumsConstants.fileCode(photo.slug)).getOrThrow().url
+            } else {
+                val media = media(code).getOrThrow()
+                if (media.kind == BalbumsFileKind.IMAGE) media.url
+                else media.posterUrl?.takeIf { it != failedUrl }
+            }
+        }.getOrNull()
     }
 
     /** Every file of the album, all pages. [first] is page 1 (already loaded by the caller). */
