@@ -62,6 +62,7 @@ object SettingsKeys {
         "wumaobi_pref_quality", "wumaobi_section_order", "wumaobi_sections_hidden",
         "xxxtube_section_order", "xxxtube_sections_hidden",
         "cosplayporntube_section_order", "cosplayporntube_sections_hidden",
+        "candidshiny_section_order", "candidshiny_sections_hidden",
         SettingsPreferenceKeys.SHOW_PLAYED_INDICATOR,
     )
 

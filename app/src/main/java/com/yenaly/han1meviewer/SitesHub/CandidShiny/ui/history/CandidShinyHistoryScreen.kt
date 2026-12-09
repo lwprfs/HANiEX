@@ -1,0 +1,43 @@
+package com.yenaly.han1meviewer.SitesHub.CandidShiny.ui.history
+
+import androidx.compose.runtime.Composable
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import com.yenaly.han1meviewer.R
+import com.yenaly.han1meviewer.SiteType
+import com.yenaly.han1meviewer.SitesHub.CandidShiny.common.CandidShinyImageLoader
+import com.yenaly.han1meviewer.SitesHub.CandidShiny.data.local.CandidShinyHistoryEntity
+import com.yenaly.han1meviewer.SitesHub.CandidShiny.data.repository.CandidShinyHistoryRepo
+import com.yenaly.han1meviewer.ui.component.SiteHistoryEntry
+import com.yenaly.han1meviewer.ui.component.SiteHistoryScreen
+import kotlinx.coroutines.flow.map
+
+@Composable
+fun CandidShinyHistoryScreen(
+    onNavigateToVideo: (String) -> Unit,
+    onBack: () -> Unit,
+) {
+    val repo = hiltViewModel<CandidShinyHistoryViewModel>().repo
+    val entries = remember { repo.loadAll().map { list -> list.map { it.toEntry() } } }
+    SiteHistoryScreen(
+        site = SiteType.CANDIDSHINY,
+        entries = entries,
+        emptyHint = R.string.candidshiny_no_history,
+        imageLoader = { CandidShinyImageLoader.get(it) },
+        onDeleteAll = { repo.deleteAll() },
+        onDelete = { repo.deleteByVideoCode(it) },
+        onNavigateToVideo = onNavigateToVideo,
+        onBack = onBack,
+    )
+}
+
+private fun CandidShinyHistoryEntity.toEntry() = SiteHistoryEntry(
+    videoCode = videoCode,
+    title = title,
+    coverUrl = coverUrl,
+    progress = if (totalDuration > 0L) lastPosition.toFloat() / totalDuration else null,
+    positionMs = lastPosition,
+    durationMs = totalDuration,
+    watchDate = watchDate,
+)

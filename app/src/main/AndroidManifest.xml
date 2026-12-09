@@ -184,6 +184,11 @@
             android:theme="@style/Theme.Hanime"
             android:exported="false"
             android:launchMode="singleTask"/>
+        <activity
+            android:name=".SitesHub.CandidShiny.cloudflare.CandidShinyCloudflareActivity"
+            android:theme="@style/Theme.Hanime"
+            android:exported="false"
+            android:launchMode="singleTask"/>
 
         <activity
             android:name=".SitesHub.RouVideo.cloudflare.RouVideoCloudflareActivity"
@@ -489,6 +494,9 @@
                 <!-- FuckingSession -->
                 <data android:host="fuckingsession.com" />
                 <data android:host="*.fuckingsession.com" />
+                <!-- CandidShiny -->
+                <data android:host="candidshiny.com" />
+                <data android:host="*.candidshiny.com" />
                 <!-- BestBondageVideos -->
                 <data android:host="bestbondagevideos.com" />
                 <data android:host="*.bestbondagevideos.com" />

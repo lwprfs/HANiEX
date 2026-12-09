@@ -44,6 +44,9 @@ import com.yenaly.han1meviewer.SitesHub.Balbums.data.remote.BalbumsNetwork
 import com.yenaly.han1meviewer.SitesHub.XFetish.cloudflare.XFetishCloudflareCookieManager
 import com.yenaly.han1meviewer.SitesHub.XFetish.cloudflare.XFetishCloudflareManager
 import com.yenaly.han1meviewer.SitesHub.XFetish.data.remote.XFetishNetwork
+import com.yenaly.han1meviewer.SitesHub.CandidShiny.cloudflare.CandidShinyCloudflareCookieManager
+import com.yenaly.han1meviewer.SitesHub.CandidShiny.cloudflare.CandidShinyCloudflareManager
+import com.yenaly.han1meviewer.SitesHub.CandidShiny.data.remote.CandidShinyNetwork
 import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.cloudflare.CosplayPornTubeCloudflareCookieManager
 import com.yenaly.han1meviewer.SitesHub.XXXTube.data.remote.XXXTubeNetwork
 import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.data.remote.CosplayPornTubeNetwork
@@ -125,10 +128,12 @@ interface SiteNetworkEntryPoint {
     fun cosplayPornTubeCloudflareCookieManager(): CosplayPornTubeCloudflareCookieManager
     fun balbumsCloudflareCookieManager(): BalbumsCloudflareCookieManager
     fun xfetishCloudflareCookieManager(): XFetishCloudflareCookieManager
+    fun candidShinyCloudflareCookieManager(): CandidShinyCloudflareCookieManager
     fun xXXTubeNetwork(): XXXTubeNetwork
     fun cosplayPornTubeNetwork(): CosplayPornTubeNetwork
     fun balbumsNetwork(): BalbumsNetwork
     fun xfetishNetwork(): XFetishNetwork
+    fun candidShinyNetwork(): CandidShinyNetwork
     fun blinkgirlCloudflareManager(): BlinkgirlCloudflareManager
     fun buonduaCloudflareManager(): BuonduaCloudflareManager
     fun coserCloudflareManager(): CoserCloudflareManager
@@ -152,6 +157,7 @@ interface SiteNetworkEntryPoint {
     fun cosplayPornTubeCloudflareManager(): CosplayPornTubeCloudflareManager
     fun balbumsCloudflareManager(): BalbumsCloudflareManager
     fun xfetishCloudflareManager(): XFetishCloudflareManager
+    fun candidShinyCloudflareManager(): CandidShinyCloudflareManager
     fun onAirNetwork(): OnAirNetwork
     fun strawberryNetwork(): StrawberryNetwork
     fun fapFolderNetwork(): FapFolderNetwork
