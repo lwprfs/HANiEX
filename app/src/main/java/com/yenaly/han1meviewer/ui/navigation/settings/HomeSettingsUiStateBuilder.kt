@@ -64,6 +64,7 @@ internal fun buildHomeSettingsUiState(
         ignoreSystemDisplaySize = Preferences.ignoreSystemDisplaySize,
         allowPipMode = Preferences.preferenceSp.getBoolean(SettingsPreferenceKeys.ALLOW_PIP_MODE, false),
         allowResumePlayback = Preferences.allowResumePlayback,
+        autoPlayOnEnter = Preferences.autoPlayOnEnter,
         showPlayedIndicator = Preferences.showPlayedIndicator,
         watchedProgressThreshold = Preferences.watchedProgressThreshold,
         searchPagination = Preferences.searchPagination,

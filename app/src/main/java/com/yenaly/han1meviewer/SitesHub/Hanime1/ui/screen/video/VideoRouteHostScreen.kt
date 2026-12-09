@@ -469,7 +469,12 @@ fun VideoRouteHostScreen(
                                 )
                             )
                         }
-                        if (route.autoPlay) {
+                        // Auto-play: the playlist "next episode" always plays; a normal entry follows
+                        // the setting. A covered page never auto-plays (same reason as preload: its
+                        // kernel would take over the global mpv).
+                        val autoPlay = route.autoPlay ||
+                                (Preferences.autoPlayOnEnter && currentIsBackStackTop)
+                        if (autoPlay) {
                             controller.startVideo()
                         } else if (currentIsBackStackTop) {
 

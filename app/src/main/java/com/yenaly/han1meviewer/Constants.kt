@@ -44,6 +44,23 @@ object HanimeConstants {
 @JvmField
 val HANIME_LOGIN_URL = HANIME_BASE_URL + "login"
 
+/**
+ * Headers that Hanime video / media requests must carry.
+ *
+ * Some mirror sites serve a `/jmpres/` redirect endpoint that 302s to rotating CDN hosts. Those
+ * CDNs check the Referer (hotlink protection) and answer a missing Referer with a 10-second
+ * placeholder HLS playlist instead of the real MP4. Browsers send the Referer automatically, the
+ * player / downloader must add it explicitly; the current site's home page is enough.
+ *
+ * Must be a getter: the base URL follows the settings and the selected site (Hanime / Javchu),
+ * a top-level `val` would be read once at class load.
+ */
+val HANIME_MEDIA_HEADERS: Map<String, String>
+    get() = mapOf(
+        "Referer" to Preferences.baseUrl,
+        "User-Agent" to USER_AGENT,
+    )
+
 const val HANIME_MEDIA_CDN_HOST = "vdownload.hembed.com"
 
 const val HANIME_BACKUP_MEDIA_CDN_HOST = "1497203185.rsc.cdn77.org"

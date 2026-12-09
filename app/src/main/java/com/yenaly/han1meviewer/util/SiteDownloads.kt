@@ -328,7 +328,8 @@ class SiteDownloadClients @Inject constructor(
             )
             else -> SiteCheckIn.siteOfDishCode(videoCode)
                 ?.let { com.yenaly.han1meviewer.sites.SiteRegistry.downloadHeaders(it, SiteCheckIn.rawCodeOfDishCode(videoCode)) }
-                .orEmpty()
+                // No site prefix = a Hanime / Javchu video: its mirror CDNs check the Referer
+                ?: mapOf("Referer" to Preferences.baseUrl)
         }
     }
 

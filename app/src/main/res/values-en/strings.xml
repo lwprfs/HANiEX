@@ -4451,4 +4451,6 @@ Found: %1$d video folders, %2$d photo albums, %3$d short folders.</string>
     <string name="balbums_no_images">This album has no photos to save</string>
     <string name="balbums_photos_download_started">Saving photos…</string>
     <string name="backup_section_balbums_history">Balbums history</string>
+    <string name="auto_play_on_enter_title">Auto-play on open</string>
+    <string name="auto_play_on_enter_summary">Start playing automatically when a video is opened, without tapping the play button</string>
 </resources>

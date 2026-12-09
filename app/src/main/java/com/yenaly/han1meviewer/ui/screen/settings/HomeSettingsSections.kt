@@ -160,6 +160,7 @@ internal fun AnimatedLazyListScope.playbackSettings(
     state: HomeSettingsUiState,
     onAllowPipModeChange: (Boolean) -> Unit,
     onAllowResumePlaybackChange: (Boolean) -> Unit,
+    onAutoPlayOnEnterChange: (Boolean) -> Unit,
     onDisableMobileDataWarningChange: (Boolean) -> Unit,
     onOpenPlayerSettings: () -> Unit,
     onShowPlayedIndicatorChange: (Boolean) -> Unit,
@@ -181,6 +182,15 @@ internal fun AnimatedLazyListScope.playbackSettings(
                 checked = state.allowResumePlayback,
                 iconRes = R.drawable.ic_baseline_skip_24,
                 onCheckedChange = onAllowResumePlaybackChange,
+            )
+        }
+        item {
+            SettingSwitchItem(
+                title = stringResource(R.string.auto_play_on_enter_title),
+                summary = stringResource(R.string.auto_play_on_enter_summary),
+                checked = state.autoPlayOnEnter,
+                iconRes = R.drawable.ic_baseline_play_arrow_24,
+                onCheckedChange = onAutoPlayOnEnterChange,
             )
         }
         item {

@@ -9,6 +9,7 @@ import android.net.NetworkCapabilities
 import android.util.Log
 import android.view.Surface
 import com.yenaly.han1meviewer.FirebaseConstants
+import com.yenaly.han1meviewer.HANIME_MEDIA_HEADERS
 import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.ResolutionLinkMap
 import com.yenaly.han1meviewer.ui.player.HanimePlayerController.Companion.RESUME_THRESHOLD_MS
@@ -399,6 +400,8 @@ class HanimePlayerController(
             MediaRequest(
                 url = quality.second,
                 title = state.title,
+                // Mirror CDNs check the Referer (hotlink protection); without it a placeholder video is served
+                headers = HANIME_MEDIA_HEADERS,
                 looping = state.isLooping,
                 startPositionMs = positionMs,
                 speed = PlayerDefaults.speedArray[state.speedIndex],

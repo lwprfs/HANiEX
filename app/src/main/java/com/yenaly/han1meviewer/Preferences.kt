@@ -334,6 +334,10 @@ class Preferences @Inject constructor(
     val autoPlayNext: Boolean
         get() = preferenceSp.getBoolean(SettingsPreferenceKeys.AUTO_PLAY_NEXT, false)
 
+    /** Start playing automatically after entering a Hanime video page (off = only preload). */
+    val autoPlayOnEnter: Boolean
+        get() = preferenceSp.getBoolean(SettingsPreferenceKeys.AUTO_PLAY_ON_ENTER, false)
+
     val relatedVideoAsTab: Boolean
         get() = preferenceSp.getBoolean(SettingsPreferenceKeys.RELATED_VIDEO_AS_TAB, false)
 
@@ -868,6 +872,9 @@ class Preferences @Inject constructor(
 
         val autoPlayNext: Boolean
             get() = get().autoPlayNext
+
+        val autoPlayOnEnter: Boolean
+            get() = get().autoPlayOnEnter
 
         val relatedVideoAsTab: Boolean
             get() = get().relatedVideoAsTab

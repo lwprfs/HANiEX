@@ -238,6 +238,10 @@ fun SettingsCategoryRouteScreen(
             saveBoolean(SettingsPreferenceKeys.ALLOW_RESUME_PLAYBACK, it)
             refreshKey++
         },
+        onAutoPlayOnEnterChange = {
+            saveBoolean(SettingsPreferenceKeys.AUTO_PLAY_ON_ENTER, it)
+            refreshKey++
+        },
         onShowPlayedIndicatorChange = {
             saveBoolean(SettingsPreferenceKeys.SHOW_PLAYED_INDICATOR, it)
             refreshKey++

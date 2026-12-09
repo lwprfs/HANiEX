@@ -19,6 +19,7 @@ object SettingsPreferenceKeys {
     const val PURE_BLACK_DARK_MODE = "pure_black_dark_mode"
     const val AUTO_HIDE_BOTTOM_NAV_BAR = "auto_hide_bottom_nav_bar"
     const val ALLOW_RESUME_PLAYBACK = "allow_resume_playback"
+    const val AUTO_PLAY_ON_ENTER = "auto_play_on_enter"
     const val ALLOW_PIP_MODE = "allow_pip_mode"
     const val PIN_VIDEO_TO_TOP = "pin_video_to_top"
     const val PINCH_ZOOM_FULLSCREEN = "pinch_zoom_fullscreen"

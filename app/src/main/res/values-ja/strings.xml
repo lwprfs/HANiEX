@@ -2315,4 +2315,6 @@ hanime1.me以外のドメインは、特定の時間帯にhanime1.meにリダイ
     <string name="balbums_no_images">保存できる写真がありません</string>
     <string name="balbums_photos_download_started">写真を保存中…</string>
     <string name="backup_section_balbums_history">Balbums 閲覧履歴</string>
+    <string name="auto_play_on_enter_title">開いたら自動再生</string>
+    <string name="auto_play_on_enter_summary">動画を開いたら再生ボタンを押さずに自動的に再生を開始します</string>
 </resources>

@@ -392,8 +392,25 @@ class MpvKernel(
         listener?.onPreparing()
     }
 
+    /**
+     * Maps [MediaRequest.headers] to mpv's `http-header-fields` (`Field: value`, comma separated).
+     *
+     * Mirror CDNs check the Referer (hotlink protection) and answer a missing one with a placeholder
+     * HLS playlist instead of the real MP4. The ExoPlayer kernel gets the same headers, so both
+     * kernels behave the same. `User-Agent` is already set through the dedicated `user-agent`
+     * option, so it is skipped here to avoid duplicating it.
+     */
+    private fun applyHttpHeaders(headers: Map<String, String>) {
+        val fields = headers.entries
+            .filterNot { it.key.equals("User-Agent", ignoreCase = true) }
+            .joinToString(",") { "${it.key}: ${it.value}" }
+        if (fields.isEmpty()) return
+        MPVLib.setOptionString("http-header-fields", fields)
+    }
+
     private fun loadFile(path: String, request: MediaRequest) {
         hasIssuedLoad = true
+        applyHttpHeaders(request.headers)
 
         MPVLib.setPropertyBoolean("pause", request.startPaused)
 
