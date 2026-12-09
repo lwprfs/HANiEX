@@ -20,7 +20,6 @@ import com.yenaly.han1meviewer.sites.SiteStream
 import com.yenaly.han1meviewer.ui.component.SiteCategory
 import com.yenaly.han1meviewer.ui.screen.main.SiteDrawerSection
 
-/** Site data and behaviour of JavMost, contributed to the registry by `JavMostModule`. */
 object JavMostDescriptor {
 
     val descriptor = SiteDescriptor(
@@ -112,7 +111,7 @@ headers = { code ->
                 val referer = com.yenaly.han1meviewer.SitesHub.JavMost.data.remote.JavMostNetwork.get()
                     .streamRefererFor(code)
                 mapOf("Referer" to referer, "Origin" to referer.trimEnd('/'))
-            
+
 },
 resolveStream = resolve@{ code ->
                 val detail = com.yenaly.han1meviewer.SitesHub.JavMost.data.remote.JavMostRepo
@@ -132,7 +131,7 @@ resolveStream = resolve@{ code ->
                     return@resolve SiteStream(stream.url, stream.label, detail.title, detail.coverUrl)
                 }
                 return@resolve null
-            
+
 },
             ),
         ),

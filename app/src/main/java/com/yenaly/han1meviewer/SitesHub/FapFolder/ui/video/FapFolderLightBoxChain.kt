@@ -1,6 +1,5 @@
 package com.yenaly.han1meviewer.SitesHub.FapFolder.ui.video
 
-
 import javax.inject.Inject
 import javax.inject.Singleton
 import android.util.Log
@@ -28,7 +27,6 @@ data class FapFolderLightboxChainStep(
 class FapFolderLightboxChain @Inject constructor(
     private val fapFolderNetworkRepo: Lazy<FapFolderNetworkRepo>,
 ) {
-
 
     fun walkForward(
         startPhotoId: Long,

@@ -1,6 +1,5 @@
 package com.yenaly.han1meviewer.SitesHub.Coser.data.remote
 
-
 import javax.inject.Inject
 import javax.inject.Singleton
 import android.annotation.SuppressLint
@@ -20,7 +19,6 @@ import kotlin.coroutines.resume
 
 @Singleton
 class CoserWebSniffer @Inject constructor() {
-
 
     private val AD_HOSTS = listOf("doubleclick", "googlesyndication", "tsyndicate", "onclckstr", "superbdish")
 

@@ -14,12 +14,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.R
 
-/**
- * 导入已下载文件的进度弹窗：零按钮、不可取消，导入期间不提供任何关闭途径。
- *
- * @param currentName 正在处理的文件名，为 null 时不显示这一行
- * @param wavyProgress 为 true 时使用波浪进度条，否则使用普通进度条（保留两个页面原有的样式）
- */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ImportProgressDialog(

@@ -14,15 +14,6 @@ import com.yenaly.han1meviewer.Preferences
 @Singleton
 class HentaiMamaCardSettings @Inject constructor() {
 
-
-
-
-
-
-
-
-
-
     private val _cardMultiplier = mutableFloatStateOf(DEFAULT_CARD_MULTIPLIER)
     private val _heightMultiplier = mutableFloatStateOf(DEFAULT_HEIGHT_MULTIPLIER)
     private val _widthMultiplier = mutableFloatStateOf(DEFAULT_WIDTH_MULTIPLIER)
@@ -243,7 +234,6 @@ class HentaiMamaCardSettings @Inject constructor() {
         private const val PREF_UPCOMING_WIDTH_MULT = "hentaimama_upcoming_card_width_multiplier"
         private const val BASE_HEIGHT_PER_WIDTH = 9f / 16f
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): HentaiMamaCardSettings = SiteObjectsEntryPoint.get(applicationContext).hentaiMamaCardSettings()
     }
 }

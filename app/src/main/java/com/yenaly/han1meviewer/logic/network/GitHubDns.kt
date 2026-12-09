@@ -4,12 +4,6 @@ import okhttp3.Dns
 import java.net.InetAddress
 import java.net.UnknownHostException
 
-/**
- * Resolves GitHub hosts with the system resolver first. The hard-coded addresses are only a
- * last resort for networks where the system resolver fails: they go *after* the real answers,
- * so a stale/blocked IP can never shadow a working one (and never costs a connect timeout
- * before the good addresses are tried).
- */
 object GitHubDns : Dns {
 
     private val fallbacks: Map<String, List<String>> = mapOf(

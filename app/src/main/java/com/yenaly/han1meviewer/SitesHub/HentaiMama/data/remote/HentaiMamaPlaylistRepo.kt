@@ -1,6 +1,5 @@
 package com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote
 
-
 import javax.inject.Inject
 import javax.inject.Singleton
 import android.util.Log
@@ -18,7 +17,6 @@ import dagger.Lazy
 class HentaiMamaPlaylistRepo @Inject constructor(
     private val hentaiMamaNetwork: Lazy<HentaiMamaNetwork>,
 ) {
-
 
     fun playlistsUrl(page: Int = 1, sort: String? = null): String {
         val base = "${hentaiMamaNetwork.get().baseUrl.trimEnd('/')}/playlists/"

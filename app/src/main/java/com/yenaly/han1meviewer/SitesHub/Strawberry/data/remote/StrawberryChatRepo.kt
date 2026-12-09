@@ -16,7 +16,6 @@ class StrawberryChatRepo @Inject constructor(
     private val strawberryNetwork: Lazy<StrawberryNetwork>,
 ) {
 
-
     sealed interface ChatPostResult {
         data object Success : ChatPostResult
         data class FormError(val message: String) : ChatPostResult

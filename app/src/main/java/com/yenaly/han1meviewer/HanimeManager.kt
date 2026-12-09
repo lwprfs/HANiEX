@@ -48,7 +48,6 @@ fun String.toVideoCode() = videoUrlRegex.find(this)?.groupValues?.get(1)
 
 fun logout() {
     isAlreadyLogin = false
-    // 与上游一致：清 userId 与登录 cookie，保留 Cloudflare cookie
     loginCookie = CookieString(EMPTY_STRING)
     Preferences.preferenceSp.edit { remove(SAVED_USER_ID) }
     HCookieJar.cookieMap.clear()

@@ -16,10 +16,7 @@ class ThotvidHistoryRepo @Inject constructor(
     private val dao: ThotvidHistoryDao,
 ) {
 
-
     private val writeMutex = Mutex()
-
-
 
     suspend fun insertOrUpdate(history: ThotvidHistoryEntity) {
         withContext(Dispatchers.IO) { dao.insertOrUpdate(history) }

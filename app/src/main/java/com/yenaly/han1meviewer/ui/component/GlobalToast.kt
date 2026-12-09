@@ -72,11 +72,6 @@ import kotlin.time.Duration.Companion.milliseconds
 
 private const val MAX_VISIBLE_COUNT = 3
 
-/**
- * Hilt singleton. The companion keeps the legacy `GlobalToasts.show(...)` call shape alive for
- * composables and `object`s that cannot be injected yet; remove it once callers inject
- * [GlobalToasts].
- */
 @Singleton
 class GlobalToasts @Inject constructor(
     @MainDispatcher mainDispatcher: CoroutineDispatcher,

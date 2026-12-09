@@ -21,7 +21,6 @@ import com.yenaly.han1meviewer.sites.SiteStream
 import com.yenaly.han1meviewer.ui.component.SiteCategory
 import com.yenaly.han1meviewer.ui.screen.main.SiteDrawerSection
 
-/** Site data and behaviour of Coomer, contributed to the registry by `CoomerModule`. */
 object CoomerDescriptor {
 
     val descriptor = SiteDescriptor(
@@ -137,13 +136,13 @@ headers = { code ->
                     "Referer" to referer,
                     "Origin" to com.yenaly.han1meviewer.SitesHub.Coomer.common.CoomerConstants.BASE_URL,
                 )
-            
+
 },
 resolveStream = resolve@{ code ->
                 val detail = com.yenaly.han1meviewer.SitesHub.Coomer.data.remote.CoomerRepo.instance()
                     .detail(code).getOrThrow()
                 SiteStream(detail.videos.firstOrNull() ?: return@resolve null, "", detail.title, detail.coverUrl)
-            
+
 },
             ),
         ),

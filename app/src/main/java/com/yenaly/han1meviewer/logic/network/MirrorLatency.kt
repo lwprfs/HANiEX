@@ -75,7 +75,6 @@ class MirrorLatency @Inject constructor() {
 
     companion object {
         private const val ROUND_TRIPS = 2.5
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): MirrorLatency = SiteObjectsEntryPoint.get(applicationContext).mirrorLatency()
     }
 }

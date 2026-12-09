@@ -39,7 +39,6 @@ class MissAvNetworkRepo @Inject constructor(
     private val missAvNetwork: Lazy<MissAvNetwork>,
 ) {
 
-
     private val recommMap: MutableMap<String, String> = ConcurrentHashMap()
     private val uuid by lazy { Preferences.missAvUuid }
 
@@ -55,7 +54,6 @@ class MissAvNetworkRepo @Inject constructor(
             try {
                 return operation()
             } catch (e: Exception) {
-                // 取消不是网络错误，直接抛出，不上报 / 不重试
                 if (e is CancellationException) throw e
                 lastException = e
                 Log.w(TAG, "Attempt ${attempt + 1}/$maxRetries failed: ${e.message}")
@@ -121,7 +119,6 @@ class MissAvNetworkRepo @Inject constructor(
             )
             emit(result)
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "Home page error", e)
             val errorState = when (e) {
@@ -164,7 +161,6 @@ class MissAvNetworkRepo @Inject constructor(
             )
             emit(result)
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "Popular videos error", e)
             emit(PageLoadingState.Error(e))
@@ -203,7 +199,6 @@ class MissAvNetworkRepo @Inject constructor(
                 }
             )
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "Genre videos error", e)
             emptyList()
@@ -236,7 +231,6 @@ class MissAvNetworkRepo @Inject constructor(
             )
             emit(result)
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "Genre videos error", e)
             emit(PageLoadingState.Error(e))
@@ -269,7 +263,6 @@ class MissAvNetworkRepo @Inject constructor(
             )
             emit(result)
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "Latest videos error", e)
             emit(PageLoadingState.Error(e))
@@ -335,7 +328,6 @@ class MissAvNetworkRepo @Inject constructor(
             )
             emit(result)
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "Search videos error", e)
             when (e) {
@@ -375,7 +367,6 @@ class MissAvNetworkRepo @Inject constructor(
             )
             emit(result)
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "Video detail error", e)
             when (e) {
@@ -421,7 +412,6 @@ class MissAvNetworkRepo @Inject constructor(
             )
             emit(result)
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "Related videos error", e)
             emit(WebsiteState.Error(e))
@@ -433,7 +423,6 @@ class MissAvNetworkRepo @Inject constructor(
         private const val MAX_RETRY_COUNT = 3
         private const val RETRY_DELAY_MS = 2000L
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): MissAvNetworkRepo = SiteObjectsEntryPoint.get(applicationContext).missAvNetworkRepo()
     }
 }
@@ -507,7 +496,6 @@ object MissAvApiHelper {
 
         "$data&frontend_sign=$hexString"
     } catch (e: Exception) {
-        // 取消不是网络错误，直接抛出，不上报 / 不重试
         if (e is CancellationException) throw e
         Log.e(TAG, "HMAC signature generation failed", e)
         data

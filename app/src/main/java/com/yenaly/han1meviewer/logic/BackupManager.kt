@@ -115,7 +115,6 @@ class BackupManager @Inject constructor(
         ONAIR_HISTORY(R.string.backup_section_onair_history, Group.DATA),
         STRAWBERRY_HISTORY(R.string.backup_section_strawberry_history, Group.DATA),
         FAPFOLDER_HISTORY(R.string.backup_section_fapfolder_history, Group.DATA),
-        /** Histories of every site that registers a `SiteHistoryStore` (currently CosplayPornTube). */
         SITE_HISTORIES(R.string.backup_section_site_histories, Group.DATA),
         LOCAL_PLAYLISTS(R.string.backup_section_local_playlists, Group.DATA),
         COOKIES_HANIME(R.string.backup_section_cookies_hanime, Group.COOKIES),
@@ -170,9 +169,7 @@ class BackupManager @Inject constructor(
         val supJavHistories: List<SupJavHistoryEntity>? = null,
         val rouVideoHistories: List<RouVideoHistoryEntity>? = null,
         val xHamsterHistories: List<XHamsterHistoryEntity>? = null,
-        /** Read-only: older backups stored Buondua here. */
         val buonduaHistories: List<BuonduaHistoryEntity>? = null,
-        /** Read-only: older backups stored Blinkgirl here. */
         val blinkgirlHistories: List<BlinkgirlHistoryEntity>? = null,
         val cosplayteleHistories: List<CosplayteleHistoryEntity>? = null,
         val cosplayboobsHistories: List<CosplayboobsHistoryEntity>? = null,
@@ -182,11 +179,8 @@ class BackupManager @Inject constructor(
         val fuckingSessionHistories: List<FuckingSessionHistoryEntity>? = null,
         val hornySimpHistories: List<HornySimpHistoryEntity>? = null,
         val wumaobiHistories: List<WumaobiHistoryEntity>? = null,
-        /** Read-only: older backups stored XXXTube here. */
         val xxxTubeHistories: List<XXXTubeHistoryEntity>? = null,
-        /** Read-only: backups made before the registry stored CosplayPornTube here. */
         val cosplayPornTubeHistories: List<CosplayPornTubeHistoryEntity>? = null,
-        /** Registry sites' histories as `checkInKey -> site-private JSON`. */
         val siteHistories: Map<String, String>? = null,
         val thotvidHistories: List<ThotvidHistoryEntity>? = null,
         val javMostHistories: List<JavMostHistoryEntity>? = null,
@@ -585,7 +579,6 @@ class BackupManager @Inject constructor(
                     )
                 }
             }
-            // Legacy typed field; a newer `siteHistories` entry below overrides it.
             backup.xxxTubeHistories?.let {
                 ignoreErrors {
                     com.yenaly.han1meviewer.sites.SiteRegistry.importSiteHistory(
@@ -778,10 +771,6 @@ class BackupManager @Inject constructor(
         return copy(sideDishes = normalized)
     }
 
-    /**
-     * Legacy static access for code that cannot be constructor-injected yet. All state lives in the
-     * Hilt singleton; remove once callers inject [BackupManager] directly.
-     */
     companion object {
         private const val BACKUP_VERSION = 1
         private const val KEY_ONAIR_COOKIES = "onair_cookies_raw"

@@ -24,12 +24,6 @@ import com.yenaly.han1meviewer.ui.component.SiteCategory
 import com.yenaly.han1meviewer.ui.screen.main.SiteDrawerEntry
 import com.yenaly.han1meviewer.ui.screen.main.SiteDrawerSection
 
-/**
- * Site data and behaviour of RedGifs, contributed to the registry by `RedGifsModule`.
- *
- * RedGifs has no watch history and no download behaviour. Its login branch (`SiteLoginStatus`),
- * account row (`SiteSettingsProvider`) and social style (`SocialStyles`) stay in the shared files.
- */
 object RedGifsDescriptor {
 
     val descriptor = SiteDescriptor(

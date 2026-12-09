@@ -173,10 +173,6 @@ class NavigationManager @Inject constructor() {
         return currentNavigator?.isAt(siteHomeKey(site)) == true
     }
 
-    /**
-     * Legacy static access for code that cannot be constructor-injected yet. All state lives in the
-     * Hilt singleton; remove once callers inject [NavigationManager] directly.
-     */
     companion object {
         private const val TAG = "NavigationManager"
         private const val SWITCH_HOME_DELAY_MS = 300L

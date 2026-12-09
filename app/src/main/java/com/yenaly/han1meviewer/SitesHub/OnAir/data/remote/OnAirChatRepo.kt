@@ -16,7 +16,6 @@ class OnAirChatRepo @Inject constructor(
     private val onAirNetwork: Lazy<OnAirNetwork>,
 ) {
 
-
     sealed interface ChatPostResult {
         data object Success : ChatPostResult
         data class FormError(val message: String) : ChatPostResult

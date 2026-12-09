@@ -63,7 +63,6 @@ class PlayerOrientation @Inject constructor() {
         const val LANDSCAPE = "landscape"
         const val PORTRAIT = "portrait"
         private const val KEY = "player_fullscreen_orientation"
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): PlayerOrientation = SiteObjectsEntryPoint.get(applicationContext).playerOrientation()
     }
 }

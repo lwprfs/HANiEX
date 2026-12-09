@@ -24,7 +24,6 @@ class StrawberryStreamFetcher @Inject constructor(
     private val strawberryNetwork: Lazy<StrawberryNetwork>,
 ) {
 
-
     private val streamQualityRegex = Regex("""/streamq/\d+/(\d+)""")
     private val hlsQualityRegex = Regex("""/hls/\d+/master\.m3u8""", RegexOption.IGNORE_CASE)
     private val originalStreamRegex =
@@ -244,7 +243,6 @@ class StrawberryStreamFetcher @Inject constructor(
     companion object {
         private const val TAG = "StrawberryStreamFetcher"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): StrawberryStreamFetcher = SiteObjectsEntryPoint.get(applicationContext).strawberryStreamFetcher()
     }
 }

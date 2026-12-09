@@ -29,7 +29,6 @@ class FuckingSessionImageLoader @Inject constructor(
     private val fuckingSessionNetwork: FuckingSessionNetwork,
 ) {
 
-
     private fun isFuckingSessionHost(host: String): Boolean =
         FuckingSessionConstants.HOSTNAME.any { host == it || host.endsWith(".$it") }
 

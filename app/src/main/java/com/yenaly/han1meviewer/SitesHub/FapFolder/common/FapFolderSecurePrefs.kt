@@ -65,7 +65,6 @@ class FapFolderSecurePrefs @Inject constructor() {
     companion object {
         private const val FILE_NAME = "fapfolder_secure"
         private const val FALLBACK_FILE_NAME = "fapfolder_secure_fallback"
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): FapFolderSecurePrefs = SiteObjectsEntryPoint.get(applicationContext).fapFolderSecurePrefs()
     }
 }

@@ -300,7 +300,6 @@ class VideoViewModel @Inject constructor(
                             type = "video/mp4"
                         )
                         VideoLoadingState.Success(
-                            // 本地檔案只有下載時選中的那一個版本，不展示版本切換入口
                             state.info.copy(
                                 videoUrls = resolution.toResolutionLinkMap(),
                                 versions = emptyList(),
@@ -324,13 +323,6 @@ class VideoViewModel @Inject constructor(
         }
     }
 
-    /**
-     * 切換同一影片的版本（例如「通常版 / 全裸版」，站點 `#variation-switcher-bar`）。
-     *
-     * 只把 [HanimeVideo.videoUrls] 換成該版本的連結映射：頁面監聽到變化後讓播放器換源
-     * （保留進度），下載也隨之取得當前版本的連結。其餘頁面資料不變，
-     * 因此不經 [hanimeVideoStateFlow] 重發，避免頁面把它當成重新載入而重置播放器。
-     */
     fun switchVersion(key: String) {
         val fromKey = _hanimeVideoFlow.value?.currentVersionKey ?: return
         if (fromKey == key) return

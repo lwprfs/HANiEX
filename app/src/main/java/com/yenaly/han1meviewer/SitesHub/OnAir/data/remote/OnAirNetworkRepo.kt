@@ -1,6 +1,5 @@
 package com.yenaly.han1meviewer.SitesHub.OnAir.data.remote
 
-
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
@@ -39,7 +38,6 @@ class OnAirNetworkRepo @Inject constructor(
     private val onAirProfileCache: Lazy<OnAirProfileCache>,
 ) {
 
-
     private class OnAirHttpException(
         val httpCode: Int,
         override val message: String,
@@ -56,7 +54,6 @@ class OnAirNetworkRepo @Inject constructor(
                 }
                 lastError = e
             } catch (e: Exception) {
-                // 取消不是网络错误，直接抛出，不上报 / 不重试
                 if (e is CancellationException) throw e
                 lastError = e
             }
@@ -118,7 +115,6 @@ class OnAirNetworkRepo @Inject constructor(
             result.currentUsername?.let(onAirProfileCache.get()::setCurrentUsername)
             emit(WebsiteState.Success(result))
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getHomePage failed", e)
             emit(WebsiteState.Error(e))
@@ -153,7 +149,6 @@ class OnAirNetworkRepo @Inject constructor(
             }
             emit(result)
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getHomePagePaged failed", e)
             emit(PageLoadingState.Error(e))
@@ -197,7 +192,6 @@ class OnAirNetworkRepo @Inject constructor(
             }
             emit(result)
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "searchVideos failed", e)
             emit(PageLoadingState.Error(e))
@@ -243,7 +237,6 @@ class OnAirNetworkRepo @Inject constructor(
             }
             emit(result)
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getTagPage failed", e)
             emit(PageLoadingState.Error(e))
@@ -272,7 +265,6 @@ class OnAirNetworkRepo @Inject constructor(
             }
             emit(result)
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getTagsPage failed", e)
             emit(PageLoadingState.Error(e))
@@ -300,7 +292,6 @@ class OnAirNetworkRepo @Inject constructor(
             }
             emit(result)
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getPicturesPage failed", e)
             emit(PageLoadingState.Error(e))
@@ -318,7 +309,6 @@ class OnAirNetworkRepo @Inject constructor(
             }
             emit(WebsiteState.Success(result))
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getAnnouncements failed", e)
             emit(WebsiteState.Error(e))
@@ -393,7 +383,6 @@ class OnAirNetworkRepo @Inject constructor(
             }
             emit(result)
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getVideoDetail failed", e)
             emit(VideoLoadingState.Error(e))
@@ -419,7 +408,6 @@ class OnAirNetworkRepo @Inject constructor(
                 OnAirWatchParser.parseStreamFromPage(html, onAirNetwork.get().baseUrl, quality)
             }
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "fetchStreamUrlForQuality failed for $quality", e)
             null
@@ -451,7 +439,6 @@ class OnAirNetworkRepo @Inject constructor(
             }
             emit(result)
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getUserProfile failed", e)
             emit(VideoLoadingState.Error(e))
@@ -516,7 +503,6 @@ class OnAirNetworkRepo @Inject constructor(
     private const val TAG = "OnAirNetworkRepo"
     private const val MAX_RETRY_COUNT = 3
     private const val RETRY_DELAY_MS = 2_000L
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): OnAirNetworkRepo = SiteObjectsEntryPoint.get(applicationContext).onAirNetworkRepo()
     }
 }

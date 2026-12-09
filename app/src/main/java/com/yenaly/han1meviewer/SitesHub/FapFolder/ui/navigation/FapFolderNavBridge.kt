@@ -160,7 +160,6 @@ class FapFolderNavBridge @Inject constructor() {
 
     companion object {
         private const val TAG = "FapFolderNavBridge"
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): FapFolderNavBridge = SiteObjectsEntryPoint.get(applicationContext).fapFolderNavBridge()
     }
 }

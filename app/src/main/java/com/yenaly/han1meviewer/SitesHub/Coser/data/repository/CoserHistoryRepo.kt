@@ -19,8 +19,6 @@ class CoserHistoryRepo @Inject constructor(
 
     private val writeMutex = Mutex()
 
-
-
     fun loadAll(): Flow<List<CoserHistoryEntity>> = dao.loadAll()
 
     suspend fun getAllHistory(): List<CoserHistoryEntity> = withContext(Dispatchers.IO) {

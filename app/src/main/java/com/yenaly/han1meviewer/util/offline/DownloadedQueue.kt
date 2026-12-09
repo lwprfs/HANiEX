@@ -86,7 +86,6 @@ class DownloadedQueue @Inject constructor(
     }
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): DownloadedQueue = SiteObjectsEntryPoint.get(applicationContext).downloadedQueue()
     }
 }

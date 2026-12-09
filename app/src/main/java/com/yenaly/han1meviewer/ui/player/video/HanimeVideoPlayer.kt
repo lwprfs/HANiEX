@@ -207,7 +207,6 @@ fun HanimeVideoPlayer(
         }
     }
 
-    // 非全屏下不可能处于手势锁定状态（锁定按钮只在全屏出现），退出全屏时自动解锁
     LaunchedEffect(isFullscreen, uiState.isGestureLocked) {
         if (!isFullscreen && uiState.isGestureLocked) {
             controller.setGestureLocked(false)
@@ -216,7 +215,6 @@ fun HanimeVideoPlayer(
 
     LaunchedEffect(resumeVisible) {
         if (!resumeVisible) return@LaunchedEffect
-        // 等播放真正稳定后再开始 5 秒倒计时，避免缓冲期间按钮提前消失
         val settledState = snapshotFlow { uiState.state }.first {
             it == PlayerState.PLAYING ||
                 it == PlayerState.COMPLETED ||

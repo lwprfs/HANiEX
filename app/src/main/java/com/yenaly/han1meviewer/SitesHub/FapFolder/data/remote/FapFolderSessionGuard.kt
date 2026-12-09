@@ -70,7 +70,6 @@ class FapFolderCredentialStore @Inject constructor(
         private const val KEY_PASS = "fapfolder_auto_pass"
         private const val KEY_REJECTED = "fapfolder_auto_rejected"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): FapFolderCredentialStore = SiteObjectsEntryPoint.get(applicationContext).fapFolderCredentialStore()
     }
 }
@@ -226,7 +225,6 @@ class FapFolderSessionGuard @Inject constructor(
         private const val TAG = "FapFolderSessionGuard"
         private const val RECENT_RESIGNIN_WINDOW_MS = 20_000L
         private const val FAILED_RESIGNIN_BACKOFF_MS = 60_000L
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): FapFolderSessionGuard = SiteObjectsEntryPoint.get(applicationContext).fapFolderSessionGuard()
     }
 }

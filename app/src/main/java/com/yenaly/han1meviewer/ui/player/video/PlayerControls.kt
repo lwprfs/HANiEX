@@ -63,9 +63,6 @@ import java.util.Locale
 import kotlin.time.Duration.Companion.milliseconds
 import androidx.compose.foundation.layout.widthIn
 
-/**
- * 玻璃拟态背景容器（顶栏/底栏共享视觉）。
- */
 @Composable
 internal fun FrostedGlassBar(
     modifier: Modifier = Modifier,
@@ -82,12 +79,6 @@ internal fun FrostedGlassBar(
     }
 }
 
-/**
- * 顶栏小胶囊按钮（🥵关键帧 / 倍速 / Anime4K）。
- *
- * @param onClick 点击回调，携带按钮的 [androidx.compose.ui.layout.LayoutCoordinates]
- * （供气泡弹窗定位锚点）
- */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun CompactChip(
@@ -124,11 +115,6 @@ internal fun CompactChip(
     }
 }
 
-/**
- * 电量 + 系统时间指示（全屏顶栏用）。
- *
- * 电量经 [Context.ACTION_BATTERY_CHANGED] 广播刷新，时间每 30 秒刷新。
- */
 @Composable
 internal fun BatteryTimeChip(modifier: Modifier = Modifier) {
     val context = LocalContext.current
@@ -146,7 +132,6 @@ internal fun BatteryTimeChip(modifier: Modifier = Modifier) {
                 }
             }
         }
-        // 初始读取一次
         val sticky = context.registerReceiver(receiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         if (sticky != null) {
             val level = sticky.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
@@ -195,14 +180,6 @@ private fun batteryIcon(pct: Int): ImageVector = when {
     else -> Icons.Outlined.Battery0Bar
 }
 
-/**
- * 播放器顶栏。
- *
- * 全屏：返回 + 标题 +（🥵 / 倍速 / Anime4K）胶囊 + 电量时间；
- * 普通窗口：返回 + 回到首页（标题不展示，对齐旧版行为）。
- *
- * 倍速/超分点击回调携带按钮锚点坐标，供气泡弹窗定位。
- */
 @Composable
 internal fun PlayerTopBar(
     isFullscreen: Boolean,
@@ -296,17 +273,6 @@ internal fun PlayerTopBar(
     }
 }
 
-/**
- * 播放器底栏。
- *
- * 时间（当前/总时长）+ 进度条（含缓冲）+ 循环 + 版本（多版本影片才有）+ 清晰度 + 全屏切换。
- * 版本/清晰度点击回调携带按钮锚点坐标，供气泡弹窗定位。
- *
- * @param onProgressChange 拖动中回调（0..1）
- * @param onProgressChangeFinished 拖动/点击结束回调，携带进度条最终值（0..1），上层据此 seek
- * @param onProgressDragCancelled 已变更值后拖动被外层抢走而终止（未发生 seek），上层仅解除「拖动中」状态
- * @param versionTitle 当前版本名（如「通常版」），null 表示单版本影片、不展示切换入口
- */
 @Composable
 internal fun PlayerBottomBar(
     currentTime: String,
@@ -371,7 +337,6 @@ internal fun PlayerBottomBar(
                     )
                 }
                 Spacer(modifier = Modifier.width(2.dp))
-                // 版本（通常版 / 全裸版…）：仅多版本影片展示，点击弹出气泡切换
                 if (versionTitle != null) {
                     BarTextButton(
                         text = versionTitle,
@@ -402,12 +367,6 @@ internal fun PlayerBottomBar(
     }
 }
 
-/**
- * 底栏文字按钮（清晰度 / 版本共用）：点击回调携带自身锚点坐标，供气泡弹窗定位。
- *
- * @param textMaxWidth 文字最大宽度，超出省略（版本名长短不定，避免挤掉全屏键）
- * @param trailing 尾部内容（如版本的下拉箭头），不需要时为 null
- */
 @Composable
 private fun BarTextButton(
     text: String,

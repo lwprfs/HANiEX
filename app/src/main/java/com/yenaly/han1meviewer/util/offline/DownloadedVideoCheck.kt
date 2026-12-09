@@ -1,6 +1,5 @@
 package com.yenaly.han1meviewer.util.offline
 
-
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
@@ -28,7 +27,6 @@ class DownloadedVideoCheck @Inject constructor() {
     }
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): DownloadedVideoCheck = SiteObjectsEntryPoint.get(applicationContext).downloadedVideoCheck()
     }
 }

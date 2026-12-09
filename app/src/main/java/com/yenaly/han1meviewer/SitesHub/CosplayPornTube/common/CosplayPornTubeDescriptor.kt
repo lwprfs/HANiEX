@@ -21,15 +21,6 @@ import com.yenaly.han1meviewer.sites.SiteSettingsBehavior
 import com.yenaly.han1meviewer.sites.SiteStream
 import com.yenaly.han1meviewer.ui.component.SiteCategory
 
-/**
- * The only place where CosplayPornTube's site data and behaviour are declared. Contributed to the
- * registry from `CosplayPornTubeModule`; the shared files (network profiles, switcher, categories,
- * logo, folders, check-in key, layout flags, Pages tab, navigation, drawer, deep links, network
- * rebuild, image loader, settings rows, history, downloads) read it through `SiteRegistry`.
- *
- * [descriptor] is the data-only part (used by unit tests); [create] adds the behaviour, whose
- * collaborators are Hilt [dagger.Lazy]s so nothing heavy is built at start-up.
- */
 object CosplayPornTubeDescriptor {
 
     val descriptor = SiteDescriptor(

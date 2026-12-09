@@ -1,6 +1,5 @@
 package com.yenaly.han1meviewer.util.offline
 
-
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
@@ -259,7 +258,6 @@ class OfflineFs @Inject constructor() {
     companion object {
     private const val TAG = "OfflineFs"
     const val NO_MEDIA = ".nomedia"
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): OfflineFs = SiteObjectsEntryPoint.get(applicationContext).offlineFs()
     }
 }

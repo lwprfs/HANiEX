@@ -27,7 +27,6 @@ class FuckingSessionCloudflareCookieManager @Inject constructor() : CloudflareCo
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): FuckingSessionCloudflareCookieManager = SiteNetworkEntryPoint.get(applicationContext).fuckingSessionCloudflareCookieManager()
     }
 }
@@ -54,7 +53,6 @@ class FuckingSessionCloudflareManager @Inject constructor(
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): FuckingSessionCloudflareManager = SiteNetworkEntryPoint.get(applicationContext).fuckingSessionCloudflareManager()
     }
 }

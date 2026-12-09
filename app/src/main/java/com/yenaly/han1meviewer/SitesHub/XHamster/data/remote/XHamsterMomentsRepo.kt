@@ -294,7 +294,6 @@ class XHamsterMomentsRepo @Inject constructor(
                 URLEncoder.encode(pageUrl, "UTF-8")
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): XHamsterMomentsRepo = SiteObjectsEntryPoint.get(applicationContext).xHamsterMomentsRepo()
     }
 }

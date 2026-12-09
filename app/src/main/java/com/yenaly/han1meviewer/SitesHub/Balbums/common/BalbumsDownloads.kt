@@ -53,7 +53,6 @@ object BalbumsDownloads {
 
     private fun photoSegments(title: String) = listOf("Balbums", "Photos", DownloadLayout.sanitize(title))
 
-    /** Saves every image of the album (all pages). Each image link is signed first. */
     suspend fun downloadAllImages(
         context: Context,
         albumCode: String,

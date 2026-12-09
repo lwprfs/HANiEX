@@ -18,7 +18,6 @@ import com.yenaly.han1meviewer.sites.SiteHistoryStore
 import com.yenaly.han1meviewer.ui.component.SiteCategory
 import com.yenaly.han1meviewer.ui.screen.main.SiteDrawerSection
 
-/** Site data and behaviour of Blinkgirl, contributed to the registry by `BlinkgirlModule`. */
 object BlinkgirlDescriptor {
 
     val descriptor = SiteDescriptor(

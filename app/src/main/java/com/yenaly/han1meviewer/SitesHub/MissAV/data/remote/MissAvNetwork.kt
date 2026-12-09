@@ -95,7 +95,6 @@ class MissAvNetwork @Inject constructor(
     }
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): MissAvNetwork = SiteNetworkEntryPoint.get(applicationContext).missAvNetwork()
     }
 }

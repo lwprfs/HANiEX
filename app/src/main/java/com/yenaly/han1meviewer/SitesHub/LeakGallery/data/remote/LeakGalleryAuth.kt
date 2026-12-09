@@ -18,7 +18,6 @@ class LeakGalleryAuth @Inject constructor(
     private val leakGallerySession: Lazy<LeakGallerySession>,
 ) {
 
-
     private val sp: SharedPreferences
         get() = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -93,7 +92,6 @@ class LeakGalleryAuth @Inject constructor(
         private const val K_AVATAR = "avatar"
         private const val K_PREMIUM = "premium"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): LeakGalleryAuth = SiteObjectsEntryPoint.get(applicationContext).leakGalleryAuth()
     }
 }

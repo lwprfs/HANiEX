@@ -146,10 +146,6 @@ class HAnalytics @Inject constructor() {
         else -> "unknown"
     }
 
-    /**
-     * Legacy static access for code that cannot be constructor-injected yet. All state lives in the
-     * Hilt singleton; remove once callers inject [HAnalytics] directly.
-     */
     companion object {
         private const val TAG = "HAnalytics"
         private const val MAX_PARAM_VALUE_LENGTH = 100

@@ -30,7 +30,6 @@ class WumaobiImageLoader @Inject constructor(
     private val wumaobiNetwork: Lazy<WumaobiNetwork>,
 ) {
 
-
     private fun isWumaobiHost(host: String): Boolean =
         WumaobiConstants.HOSTNAME.any { host == it || host.endsWith(".$it") }
 

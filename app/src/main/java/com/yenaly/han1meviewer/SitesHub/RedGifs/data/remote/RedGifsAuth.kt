@@ -37,8 +37,6 @@ class RedGifsAuth @Inject constructor(
     private val redGifsSession: Lazy<RedGifsSession>,
 ) {
 
-
-
     private val lock = Any()
 
     private val sp: SharedPreferences
@@ -345,7 +343,6 @@ class RedGifsAuth @Inject constructor(
         private const val K_AVATAR = "avatar"
         private const val K_SESSION = "session_id"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): RedGifsAuth = SiteObjectsEntryPoint.get(applicationContext).redGifsAuth()
     }
 }

@@ -12,7 +12,7 @@ class SettingsKeysTest {
     private val sites = listOf(
         "Coser", "Coomer", "Cosplaytele", "Cosplayboobs", "HornySimp", "Thotvid", "XXXTube",
         "FullVideos", "FuckingSession", "StrawberryFields", "LeakGallery", "RedGifs", "Wumaobi",
-        "SupJav",
+        "SupJav", "BestBondageVideos",
     )
 
     private fun settingsFile(site: String): File {

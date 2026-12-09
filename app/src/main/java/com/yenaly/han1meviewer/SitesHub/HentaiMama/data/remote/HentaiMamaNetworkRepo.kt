@@ -1,6 +1,5 @@
 package com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote
 
-
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
@@ -48,7 +47,6 @@ class HentaiMamaNetworkRepo @Inject constructor(
     private val hentaiMamaSeriesRepo: Lazy<HentaiMamaSeriesRepo>,
 ) {
 
-
     private fun isChallengeResponse(code: Int, body: String?): Boolean {
         if (code != 403) return false
         if (body.isNullOrBlank()) return true
@@ -70,7 +68,6 @@ class HentaiMamaNetworkRepo @Inject constructor(
             try {
                 return operation()
             } catch (e: Exception) {
-                // 取消不是网络错误，直接抛出，不上报 / 不重试
                 if (e is CancellationException) throw e
                 lastError = e
                 Log.w(TAG, "Attempt ${attempt + 1}/$maxRetries failed: ${e.message}")
@@ -127,7 +124,6 @@ class HentaiMamaNetworkRepo @Inject constructor(
             }
             emit(result)
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getHomePage error", e)
             emit(WebsiteState.Error(e))
@@ -191,7 +187,6 @@ class HentaiMamaNetworkRepo @Inject constructor(
                 }
             }
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getCategoryVideos failed for '${category.key}'", e)
             emptyList()
@@ -220,7 +215,6 @@ class HentaiMamaNetworkRepo @Inject constructor(
             }
             emit(result)
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getLatestVideos error", e)
             emit(PageLoadingState.Error(e))
@@ -275,7 +269,6 @@ class HentaiMamaNetworkRepo @Inject constructor(
             }
             emit(result)
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "searchVideos failed", e)
             emit(PageLoadingState.Error(e))
@@ -309,7 +302,6 @@ class HentaiMamaNetworkRepo @Inject constructor(
             }
             emit(result)
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "searchSeriesCards failed", e)
             emit(emptyList<SeriesCard>())
@@ -359,7 +351,6 @@ class HentaiMamaNetworkRepo @Inject constructor(
             }
             emit(result)
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "searchGenreVideos failed", e)
             emit(PageLoadingState.Error(e))
@@ -412,7 +403,6 @@ class HentaiMamaNetworkRepo @Inject constructor(
             }
             emit(result)
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "filterVideos error", e)
             emit(PageLoadingState.Error(e))
@@ -466,7 +456,6 @@ class HentaiMamaNetworkRepo @Inject constructor(
             }
             emit(result)
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "filterSeriesCards failed", e)
             emit(emptyList<SeriesCard>())
@@ -508,7 +497,6 @@ class HentaiMamaNetworkRepo @Inject constructor(
                 )
             }
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "fetchGenrePage failed for ${slug.logId()}", e)
             null
@@ -555,7 +543,6 @@ class HentaiMamaNetworkRepo @Inject constructor(
             }
             emit(result)
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getGenrePageFlow failed", e)
             emit(VideoLoadingState.Error(e))
@@ -578,7 +565,6 @@ class HentaiMamaNetworkRepo @Inject constructor(
                 HentaiMamaGenreParser.parse(body = body, baseUrl = nextUrl, slug = slug)
             }
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "fetchGenreNextPage failed", e)
             null
@@ -610,7 +596,6 @@ class HentaiMamaNetworkRepo @Inject constructor(
             }
             emit(result)
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getVideoDetail failed", e)
             emit(VideoLoadingState.Error(e))
@@ -642,7 +627,6 @@ class HentaiMamaNetworkRepo @Inject constructor(
             }
             emit(result)
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getSeriesDetail failed", e)
             emit(VideoLoadingState.Error(e))
@@ -698,7 +682,6 @@ class HentaiMamaNetworkRepo @Inject constructor(
                 else HentaiMamaSeriesCardParser.parseAzBar(Jsoup.parse(body, full))
             }
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getAzBar failed", e)
             emptyList()
@@ -748,7 +731,6 @@ class HentaiMamaNetworkRepo @Inject constructor(
                 cards
             }
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "fetchAdvanceSearch failed", e)
             emptyList()
@@ -879,7 +861,6 @@ class HentaiMamaNetworkRepo @Inject constructor(
     private const val TAG = "HentaiMamaRepo"
     private const val MAX_RETRY_COUNT = 3
     private const val RETRY_DELAY_MS = 1500L
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): HentaiMamaNetworkRepo = SiteObjectsEntryPoint.get(applicationContext).hentaiMamaNetworkRepo()
     }
 }

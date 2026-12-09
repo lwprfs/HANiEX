@@ -59,7 +59,6 @@ class PlaylistDownloader @Inject constructor(
     private val hentaiMamaNetwork: Lazy<com.yenaly.han1meviewer.SitesHub.HentaiMama.data.remote.HentaiMamaNetwork>,
 ) {
 
-
     data class Item(
         val site: SiteType,
         val code: String,
@@ -409,7 +408,6 @@ class PlaylistDownloader @Inject constructor(
         private const val TAG = "PlaylistDownloader"
         private const val RESOLVE_TIMEOUT = 60_000L
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): PlaylistDownloader = SiteObjectsEntryPoint.get(applicationContext).playlistDownloader()
     }
 }

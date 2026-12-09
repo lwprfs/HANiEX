@@ -1,6 +1,5 @@
 package com.yenaly.han1meviewer.util.offline
 
-
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
@@ -134,7 +133,6 @@ class OfflineRepository @Inject constructor(
 
     companion object {
     const val INFO_JSON = "info.json"
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): OfflineRepository = SiteObjectsEntryPoint.get(applicationContext).offlineRepository()
     }
 }

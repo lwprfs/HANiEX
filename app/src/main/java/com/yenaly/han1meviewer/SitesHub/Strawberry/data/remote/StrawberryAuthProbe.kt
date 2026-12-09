@@ -41,7 +41,6 @@ class StrawberryAuthProbe @Inject constructor(
     private val strawberryNetwork: Lazy<StrawberryNetwork>,
 ) {
 
-
     private val rateLimitPattern = Regex(
         "too many requests|too much request|rate.?limit|request limit exceeded|" +
             "temporarily blocked|slow down|try again later|requests are being limited",
@@ -184,7 +183,6 @@ class StrawberryAuthProbe @Inject constructor(
     companion object {
         private const val TAG = "StrawberryAuthProbe"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): StrawberryAuthProbe = SiteObjectsEntryPoint.get(applicationContext).strawberryAuthProbe()
     }
 }

@@ -23,7 +23,6 @@ import com.yenaly.han1meviewer.sites.SiteStream
 import com.yenaly.han1meviewer.ui.component.SiteCategory
 import com.yenaly.han1meviewer.ui.screen.main.SiteDrawerSection
 
-/** The only place where XXXTube's site data and behaviour are declared. */
 object XXXTubeDescriptor {
 
     val descriptor = SiteDescriptor(

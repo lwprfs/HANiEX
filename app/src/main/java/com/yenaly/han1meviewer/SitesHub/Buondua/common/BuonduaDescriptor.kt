@@ -17,7 +17,6 @@ import com.yenaly.han1meviewer.sites.SiteHistoryStore
 import com.yenaly.han1meviewer.ui.component.SiteCategory
 import com.yenaly.han1meviewer.ui.screen.main.SiteDrawerSection
 
-/** Site data and behaviour of Buondua, contributed to the registry by `BuonduaModule`. */
 object BuonduaDescriptor {
 
     val descriptor = SiteDescriptor(

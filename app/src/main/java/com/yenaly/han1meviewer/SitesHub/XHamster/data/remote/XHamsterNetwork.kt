@@ -126,7 +126,6 @@ class XHamsterNetwork @Inject constructor(
     }
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): XHamsterNetwork = SiteNetworkEntryPoint.get(applicationContext).xHamsterNetwork()
     }
 }

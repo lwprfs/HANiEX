@@ -148,7 +148,6 @@ class LogRecorder @Inject constructor() {
         private const val MAX_FILE_BYTES = 2L * 1024 * 1024
         private const val CURRENT = "app.log"
         private const val PREVIOUS = "app.1.log"
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): LogRecorder = SiteObjectsEntryPoint.get(applicationContext).logRecorder()
     }
 }

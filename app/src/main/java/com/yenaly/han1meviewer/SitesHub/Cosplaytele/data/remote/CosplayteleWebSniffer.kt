@@ -1,6 +1,5 @@
 package com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.remote
 
-
 import javax.inject.Inject
 import javax.inject.Singleton
 import android.annotation.SuppressLint
@@ -20,7 +19,6 @@ import kotlin.coroutines.resume
 
 @Singleton
 class CosplayteleWebSniffer @Inject constructor() {
-
 
     @SuppressLint("SetJavaScriptEnabled")
     suspend fun sniff(embedUrl: String, referer: String): String? =

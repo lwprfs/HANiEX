@@ -251,7 +251,6 @@ class StrawberryNetwork @Inject constructor(
     }
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): StrawberryNetwork = SiteNetworkEntryPoint.get(applicationContext).strawberryNetwork()
     }
 }

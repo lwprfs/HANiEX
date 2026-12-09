@@ -100,7 +100,6 @@ class CosplayteleRepo @Inject constructor(
     }
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): CosplayteleRepo = SiteObjectsEntryPoint.get(applicationContext).cosplayteleRepo()
     }
 }

@@ -23,7 +23,6 @@ data class SubtitleCue(
 @Singleton
 class OnAirSubtitleHelper @Inject constructor() {
 
-
     fun parseSrt(content: String): List<SubtitleCue> {
         val cues = mutableListOf<SubtitleCue>()
         val lines = content.replace("\r\n", "\n").replace('\r', '\n').lines()

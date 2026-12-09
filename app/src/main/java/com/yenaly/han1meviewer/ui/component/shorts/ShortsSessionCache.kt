@@ -47,9 +47,6 @@ class ShortsWindowEntry(val offset: Int, val key: String?, val url: String?)
 @Singleton
 class ShortsSessionCache @Inject constructor() {
 
-
-
-
     private val PRELOAD_CAP_BYTES = longArrayOf(10 * MIB, 6 * MIB, 4 * MIB)
 
     val priorityTaskManager = PriorityTaskManager()
@@ -427,7 +424,6 @@ class ShortsSessionCache @Inject constructor() {
         private const val UNKNOWN_DISTANCE = 100
         private const val MIB = 1024L * 1024L
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): ShortsSessionCache = SiteObjectsEntryPoint.get(applicationContext).shortsSessionCache()
     }
 }

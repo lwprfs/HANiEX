@@ -1,6 +1,5 @@
 package com.yenaly.han1meviewer.util
 
-
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
@@ -213,7 +212,6 @@ class FapFolderImageLocation @Inject constructor() {
 
     companion object {
         private const val KEY = "fapfolder_image_download_uri"
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): FapFolderImageLocation = SiteObjectsEntryPoint.get(applicationContext).fapFolderImageLocation()
     }
 }
@@ -251,7 +249,6 @@ class DownloadFailureStore @Inject constructor() {
 
     companion object {
     private const val PREFS = "download_failures"
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): DownloadFailureStore = SiteObjectsEntryPoint.get(applicationContext).downloadFailureStore()
     }
 }
@@ -276,8 +273,6 @@ class SiteDownloadClients @Inject constructor(
                 .getOrDefault(ServiceCreator.downloadClient)
             SiteType.MISSAV -> runCatching { com.yenaly.han1meviewer.SitesHub.MissAV.data.remote.MissAvNetwork.get().downloadOkHttpClient }
                 .getOrDefault(ServiceCreator.downloadClient)
-
-
 
             else -> SiteCheckIn.siteOfDishCode(videoCode)
                 ?.let { com.yenaly.han1meviewer.sites.SiteRegistry.downloadClient(it) }
@@ -328,7 +323,6 @@ class SiteDownloadClients @Inject constructor(
             )
             else -> SiteCheckIn.siteOfDishCode(videoCode)
                 ?.let { com.yenaly.han1meviewer.sites.SiteRegistry.downloadHeaders(it, SiteCheckIn.rawCodeOfDishCode(videoCode)) }
-                // No site prefix = a Hanime / Javchu video: its mirror CDNs check the Referer
                 ?: mapOf("Referer" to Preferences.baseUrl)
         }
     }
@@ -339,7 +333,6 @@ class SiteDownloadClients @Inject constructor(
     }
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): SiteDownloadClients = SiteObjectsEntryPoint.get(applicationContext).siteDownloadClients()
     }
 }
@@ -484,7 +477,6 @@ class SiteImageSaver @Inject constructor(
     )
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): SiteImageSaver = SiteObjectsEntryPoint.get(applicationContext).siteImageSaver()
     }
 }

@@ -1,6 +1,5 @@
 package com.yenaly.han1meviewer.worker
 
-
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
@@ -30,7 +29,6 @@ import dagger.assisted.AssistedInject
 
 @Singleton
 class DownloadSchedule @Inject constructor() {
-
 
     enum class Block { WINDOW, CHARGING, BATTERY }
 
@@ -145,7 +143,6 @@ class DownloadSchedule @Inject constructor() {
     private const val KEY_END = "download_schedule_end_minute"
     private const val WAKE_WORK = "download_schedule_wake"
     private const val LOW_BATTERY_PERCENT = 15
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): DownloadSchedule = SiteObjectsEntryPoint.get(applicationContext).downloadSchedule()
     }
 }

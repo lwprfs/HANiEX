@@ -502,7 +502,6 @@ class RedGifsRepo @Inject constructor(
     }
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): RedGifsRepo = SiteObjectsEntryPoint.get(applicationContext).redGifsRepo()
     }
 }

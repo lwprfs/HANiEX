@@ -13,10 +13,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.yenaly.han1meviewer.ui.viewmodel.UiEffect
 import kotlinx.coroutines.flow.Flow
 
-/**
- * 收集 ViewModel 的一次性效果：[UiEffect.Toast]、[UiEffect.Message] 直接展示，其余效果交给 [onEffect]。
- * 页面处于 STARTED 以上时才消费，避免后台页面弹出提示。
- */
 @Composable
 fun UiEffectHost(
     effects: Flow<UiEffect>,

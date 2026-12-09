@@ -25,7 +25,7 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.ExperimentalTime
 
 enum class SiteType {
-    HANIME, MISSAV, HENTAIMAMA, JAVCHU, ONAIR, FAPFOLDER, SUPJAV, ROUVIDEO, XHAMSTER, BUONDUA, COSPLAYTELE, COSER, FULLVIDEOS, FUCKINGSESSION, REDGIFS, WUMAOBI, XXXTUBE, COOMER, LEAKGALLERY, STRAWBERRY, STRAWBERRYFIELDS, COSPLAYBOOBS, BLINKGIRL, HORNYSIMP, THOTVID, JAVMOST, PERVERZIJA, JAVDOCK, JAVGURU, COSPLAYPORNTUBE, BALBUMS
+    HANIME, MISSAV, HENTAIMAMA, JAVCHU, ONAIR, FAPFOLDER, SUPJAV, ROUVIDEO, XHAMSTER, BUONDUA, COSPLAYTELE, COSER, FULLVIDEOS, FUCKINGSESSION, REDGIFS, WUMAOBI, XXXTUBE, COOMER, LEAKGALLERY, STRAWBERRY, STRAWBERRYFIELDS, COSPLAYBOOBS, BLINKGIRL, HORNYSIMP, THOTVID, JAVMOST, PERVERZIJA, JAVDOCK, JAVGURU, COSPLAYPORNTUBE, BALBUMS, BESTBONDAGEVIDEOS, XFETISH
 }
 
 object MissAvConstants {
@@ -59,7 +59,6 @@ class Preferences @Inject constructor(
         get() = preferenceSp.getBoolean(USAGE_NOTICE_ACCEPTED, false)
         set(value) = preferenceSp.edit { putBoolean(USAGE_NOTICE_ACCEPTED, value) }
 
-
     var lastHandledClipboard: String
         get() = LegacyFilePrefs.getString(packageFile, LAST_HANDLED_CLIPBOARD, EMPTY_STRING)
         set(value) = LegacyFilePrefs.putString(packageFile, LAST_HANDLED_CLIPBOARD, value)
@@ -83,7 +82,6 @@ class Preferences @Inject constructor(
             LegacyFilePrefs.putString(packageFile, CLOUDFLARE_COOKIE, value.cookie)
         }
     val cloudFlareCookieStateFlow = MutableStateFlow(cloudFlareCookie)
-
 
     var updateNodeId: String
         get() = LegacyFilePrefs.getString(packageFile, UPDATE_NODE_ID, EMPTY_STRING)
@@ -119,13 +117,11 @@ class Preferences @Inject constructor(
         }
         set(value) = preferenceSp.edit { putString("site_type", value.name) }
 
-
     var disabledSites: Set<SiteType>
         get() = preferenceSp.getStringSet(DISABLED_SITES, emptySet()).orEmpty()
             .mapNotNull { name -> SiteType.entries.firstOrNull { it.name == name } }
             .toSet()
         set(value) = preferenceSp.edit { putStringSet(DISABLED_SITES, value.map { it.name }.toSet()) }
-
 
     var confirmSiteSwitch: Boolean
         get() = preferenceSp.getBoolean(CONFIRM_SITE_SWITCH, true)
@@ -139,7 +135,6 @@ class Preferences @Inject constructor(
         if (!enabled) unpinSite(site)
         return true
     }
-
 
     var pinnedSites: List<SiteType>
         get() = preferenceSp.getString(PINNED_SITES, null).orEmpty()
@@ -239,6 +234,9 @@ class Preferences @Inject constructor(
     val fuckingSessionBaseUrl: String
         get() = SiteNetworkPrefs.baseUrl(SiteType.FUCKINGSESSION)
 
+    val bestBondageVideosBaseUrl: String
+        get() = SiteNetworkPrefs.baseUrl(SiteType.BESTBONDAGEVIDEOS)
+
     val hornySimpBaseUrl: String
         get() = SiteNetworkPrefs.baseUrl(SiteType.HORNYSIMP)
 
@@ -253,6 +251,9 @@ class Preferences @Inject constructor(
 
     val balbumsBaseUrl: String
         get() = SiteNetworkPrefs.baseUrl(SiteType.BALBUMS)
+
+    val xfetishBaseUrl: String
+        get() = SiteNetworkPrefs.baseUrl(SiteType.XFETISH)
 
     val thotvidBaseUrl: String
         get() = SiteNetworkPrefs.baseUrl(SiteType.THOTVID)
@@ -334,7 +335,6 @@ class Preferences @Inject constructor(
     val autoPlayNext: Boolean
         get() = preferenceSp.getBoolean(SettingsPreferenceKeys.AUTO_PLAY_NEXT, false)
 
-    /** Start playing automatically after entering a Hanime video page (off = only preload). */
     val autoPlayOnEnter: Boolean
         get() = preferenceSp.getBoolean(SettingsPreferenceKeys.AUTO_PLAY_ON_ENTER, false)
 
@@ -542,7 +542,6 @@ class Preferences @Inject constructor(
         get() = preferenceSp.getString(SettingsPreferenceKeys.THEME_COLOR, null)
     val pureBlackDarkMode: Boolean
         get() = preferenceSp.getBoolean(SettingsPreferenceKeys.PURE_BLACK_DARK_MODE, false)
-    /** 手机版面下底部导航栏是否随滚动收起；关闭后始终显示（与上游一致，默认关闭）。 */
     val autoHideBottomNavBar: Boolean
         get() = preferenceSp.getBoolean(SettingsPreferenceKeys.AUTO_HIDE_BOTTOM_NAV_BAR, false)
     val allowResumePlayback: Boolean
@@ -623,10 +622,6 @@ class Preferences @Inject constructor(
             return uuid
         }
 
-    /**
-     * Legacy static access for code that cannot be constructor-injected yet (composables and
-     * `object`s). All state lives in the Hilt singleton; remove once callers inject [Preferences].
-     */
     companion object {
         private const val USAGE_NOTICE_ACCEPTED = "usage_notice_accepted"
         private const val LAST_HANDLED_CLIPBOARD = "last_handled_clipboard"
@@ -792,6 +787,9 @@ class Preferences @Inject constructor(
         val fuckingSessionBaseUrl: String
             get() = get().fuckingSessionBaseUrl
 
+        val bestBondageVideosBaseUrl: String
+            get() = get().bestBondageVideosBaseUrl
+
         val hornySimpBaseUrl: String
             get() = get().hornySimpBaseUrl
 
@@ -806,6 +804,9 @@ class Preferences @Inject constructor(
 
         val balbumsBaseUrl: String
             get() = get().balbumsBaseUrl
+
+        val xfetishBaseUrl: String
+            get() = get().xfetishBaseUrl
 
         val thotvidBaseUrl: String
             get() = get().thotvidBaseUrl

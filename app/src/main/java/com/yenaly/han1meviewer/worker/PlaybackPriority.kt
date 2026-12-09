@@ -61,10 +61,6 @@ class PlaybackPriority @Inject constructor() {
         if (isBuffering) delay(READ_PAUSE_MS)
     }
 
-    /**
-     * Legacy static access for code that cannot be constructor-injected yet. All state lives in the
-     * Hilt singleton; remove once callers inject [PlaybackPriority] directly.
-     */
     companion object {
         private const val RECOVERY_MS = 6_000L
         private const val BUFFERING_STALE_MS = 45_000L

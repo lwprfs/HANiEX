@@ -53,7 +53,6 @@ object CosplayPornTubeParser {
         )
     }
 
-    /** One `.item` card. Ad cards (external links, no `/video/<slug>/` href) return null. */
     internal fun parseVideoCard(el: Element): HanimeInfo? {
         val link = el.selectFirst("a.clip-link[href]") ?: return null
         if (link.hasClass("external-link")) return null
@@ -82,11 +81,6 @@ object CosplayPornTubeParser {
 
     private fun link(a: Element) = CosplayPornTubeLink(a.text().trim(), a.absUrl("href"))
 
-    /**
-     * Streams are either a direct MP4 (`<source type="video/mp4">`) or an HLS playlist
-     * (`<source type="application/x-mpegURL">`). The page also carries the same URL in the
-     * JSON-LD `contentUrl` and in `og:video:url`; duplicates are merged.
-     */
     internal fun buildSources(doc: Document, ld: String): List<CosplayPornTubeSource> {
         val referer = CosplayPornTubeConstants.BASE_URL + "/"
         val declaredHeight = doc.selectFirst("meta[property=og:video:height]")

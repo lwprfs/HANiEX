@@ -29,7 +29,6 @@ class FullVideosImageLoader @Inject constructor(
     private val fullVideosNetwork: FullVideosNetwork,
 ) {
 
-
     private fun isFullVideosHost(host: String): Boolean =
         FullVideosConstants.HOSTNAME.any { host == it || host.endsWith(".$it") }
 

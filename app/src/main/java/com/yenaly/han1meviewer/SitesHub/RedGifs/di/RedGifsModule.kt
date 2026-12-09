@@ -10,7 +10,6 @@ import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 import javax.inject.Singleton
 
-/** RedGifs has no database; this module only contributes its registry descriptor. */
 @Module
 @InstallIn(SingletonComponent::class)
 object RedGifsModule {

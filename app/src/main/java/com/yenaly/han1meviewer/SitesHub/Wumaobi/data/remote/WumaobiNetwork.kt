@@ -129,7 +129,6 @@ class WumaobiNetwork @Inject constructor(
         const val HEADER_SORT = "X-Wmb-Sort"
         const val HEADER_CATEGORY_SORT = "X-Wmb-Category-Sort"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): WumaobiNetwork = SiteNetworkEntryPoint.get(applicationContext).wumaobiNetwork()
     }
 }

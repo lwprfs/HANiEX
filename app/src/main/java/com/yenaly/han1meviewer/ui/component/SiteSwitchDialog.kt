@@ -83,7 +83,6 @@ data class SiteSwitchOption(
     val category: SiteCategory get() = siteType.siteCategory()
 }
 
-/** Built-in sites first, then every site that contributed a `SiteDescriptor`. */
 val DefaultSiteSwitchOptions: List<SiteSwitchOption>
     get() = BuiltInSiteSwitchOptions + com.yenaly.han1meviewer.sites.SiteRegistry.switchOptions()
 

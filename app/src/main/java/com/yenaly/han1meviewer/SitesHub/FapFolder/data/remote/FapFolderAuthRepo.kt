@@ -66,9 +66,7 @@ class FapFolderAuthRepo @Inject constructor(
     private val fapFolderSessionCache: Lazy<FapFolderSessionCache>,
 ) {
 
-
     private val loginMutex = Mutex()
-
 
     private class ProbeFetch(val code: Int, val body: String)
 
@@ -392,7 +390,6 @@ class FapFolderAuthRepo @Inject constructor(
         private const val TAG = "FapFolderAuthRepo"
         private const val PROBE_CONFIRM_ATTEMPTS = 2
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): FapFolderAuthRepo = SiteObjectsEntryPoint.get(applicationContext).fapFolderAuthRepo()
     }
 }

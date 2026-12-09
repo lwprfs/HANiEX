@@ -18,7 +18,6 @@ class RedGifsSession @Inject constructor() {
     }
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): RedGifsSession = SiteObjectsEntryPoint.get(applicationContext).redGifsSession()
     }
 }

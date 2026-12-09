@@ -127,7 +127,6 @@ class HentaiMamaNetwork @Inject constructor(
     }
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): HentaiMamaNetwork = SiteNetworkEntryPoint.get(applicationContext).hentaiMamaNetwork()
     }
 }

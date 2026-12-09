@@ -16,10 +16,7 @@ class HornySimpHistoryRepo @Inject constructor(
     private val dao: HornySimpHistoryDao,
 ) {
 
-
     private val writeMutex = Mutex()
-
-
 
     suspend fun insertOrUpdate(history: HornySimpHistoryEntity) {
         withContext(Dispatchers.IO) { dao.insertOrUpdate(history) }

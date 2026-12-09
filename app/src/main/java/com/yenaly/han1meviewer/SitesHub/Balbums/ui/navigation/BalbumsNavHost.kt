@@ -50,7 +50,6 @@ data class BalbumsSearchRoute(val query: String? = null) : NavKey
 @Serializable
 data class BalbumsAlbumRoute(val videoCode: String, val resumePosition: Long = 0L) : NavKey
 
-/** A single bunkr file (`f/<slug>`): video player or image viewer. */
 @Serializable
 data class BalbumsFileRoute(val videoCode: String, val resumePosition: Long = 0L) : NavKey
 
@@ -84,7 +83,6 @@ fun BalbumsNavHost(
     contentPadding: PaddingValues = PaddingValues(0.dp),
 ) {
 
-    // Listing items (and search links) are `a/<id>` albums or `f/<slug>` files.
     val openItem: (String) -> Unit = { code ->
         navigator.navigateSafely(
             if (BalbumsConstants.isFileCode(code)) BalbumsFileRoute(code) else BalbumsAlbumRoute(code)

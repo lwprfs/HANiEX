@@ -56,8 +56,6 @@ class HanimeApplication : BaseApplication(), SingletonImageLoader.Factory, Confi
     @Inject
     lateinit var appViewModel: dagger.Lazy<AppViewModel>
 
-    // The default WorkManagerInitializer is removed in the manifest; WorkManager is created lazily
-    // with the Hilt worker factory the first time it is requested (always after Hilt injection).
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
             .setWorkerFactory(workerFactory)
@@ -173,7 +171,6 @@ class HanimeApplication : BaseApplication(), SingletonImageLoader.Factory, Confi
         } catch (e: Exception) {
             Log.e(TAG, "Failed to initialize HentaiMamaNetwork", e)
         }
-
 
         try {
             HentaiMamaCardSettings.instance().load()

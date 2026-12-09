@@ -10,7 +10,6 @@ import java.util.concurrent.ConcurrentHashMap
 @Singleton
 class FapFolderProfileCache @Inject constructor() {
 
-
     data class Entry(val profile: FapFolderUserProfile, val fetchedAt: Long)
 
     private val cache = ConcurrentHashMap<String, Entry>()
@@ -59,7 +58,6 @@ class FapFolderProfileCache @Inject constructor() {
     companion object {
         private const val DEFAULT_TTL_MS = 5 * 60 * 1000L
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): FapFolderProfileCache = SiteObjectsEntryPoint.get(applicationContext).fapFolderProfileCache()
     }
 }

@@ -16,10 +16,7 @@ class JavMostHistoryRepo @Inject constructor(
     private val dao: JavMostHistoryDao,
 ) {
 
-
     private val writeMutex = Mutex()
-
-
 
     suspend fun insertOrUpdate(history: JavMostHistoryEntity) {
         withContext(Dispatchers.IO) { dao.insertOrUpdate(history) }

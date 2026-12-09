@@ -21,7 +21,6 @@ import com.yenaly.han1meviewer.sites.SiteStream
 import com.yenaly.han1meviewer.ui.component.SiteCategory
 import com.yenaly.han1meviewer.ui.screen.main.SiteDrawerSection
 
-/** Site data and behaviour of Coser, contributed to the registry by `CoserModule`. */
 object CoserDescriptor {
 
     val descriptor = SiteDescriptor(
@@ -139,7 +138,7 @@ headers = { code ->
                     "Referer" to referer,
                     "Origin" to com.yenaly.han1meviewer.SitesHub.Coser.common.CoserConstants.STREAM_ORIGIN,
                 )
-            
+
 },
 resolveStream = resolve@{ code ->
                 val detail = com.yenaly.han1meviewer.SitesHub.Coser.data.remote.CoserRepo.instance()
@@ -153,7 +152,7 @@ resolveStream = resolve@{ code ->
                 com.yenaly.han1meviewer.SitesHub.Coser.data.remote.CoserNetwork.get()
                     .rememberStreamReferer(code, stream.referer)
                 SiteStream(stream.url, stream.label, detail.title, detail.coverUrl)
-            
+
 },
             ),
         ),

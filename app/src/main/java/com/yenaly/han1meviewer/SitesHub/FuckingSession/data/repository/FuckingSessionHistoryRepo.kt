@@ -16,10 +16,7 @@ class FuckingSessionHistoryRepo @Inject constructor(
     private val dao: FuckingSessionHistoryDao,
 ) {
 
-
     private val writeMutex = Mutex()
-
-
 
     suspend fun insertOrUpdate(history: FuckingSessionHistoryEntity) {
         withContext(Dispatchers.IO) { dao.insertOrUpdate(history) }

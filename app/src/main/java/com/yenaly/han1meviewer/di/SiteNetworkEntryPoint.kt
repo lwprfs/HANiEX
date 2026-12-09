@@ -14,6 +14,9 @@ import com.yenaly.han1meviewer.SitesHub.Cosplaytele.cloudflare.CosplayteleCloudf
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.remote.CosplayteleNetwork
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.cloudflare.FuckingSessionCloudflareCookieManager
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.data.remote.FuckingSessionNetwork
+import com.yenaly.han1meviewer.SitesHub.BestBondageVideos.cloudflare.BestBondageVideosCloudflareCookieManager
+import com.yenaly.han1meviewer.SitesHub.BestBondageVideos.cloudflare.BestBondageVideosCloudflareManager
+import com.yenaly.han1meviewer.SitesHub.BestBondageVideos.data.remote.BestBondageVideosNetwork
 import com.yenaly.han1meviewer.SitesHub.FullVideos.cloudflare.FullVideosCloudflareCookieManager
 import com.yenaly.han1meviewer.SitesHub.FullVideos.data.remote.FullVideosNetwork
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.cloudflare.HentaiMamaCloudflareCookieManager
@@ -38,6 +41,9 @@ import com.yenaly.han1meviewer.SitesHub.XXXTube.cloudflare.XXXTubeCloudflareCook
 import com.yenaly.han1meviewer.SitesHub.Balbums.cloudflare.BalbumsCloudflareCookieManager
 import com.yenaly.han1meviewer.SitesHub.Balbums.cloudflare.BalbumsCloudflareManager
 import com.yenaly.han1meviewer.SitesHub.Balbums.data.remote.BalbumsNetwork
+import com.yenaly.han1meviewer.SitesHub.XFetish.cloudflare.XFetishCloudflareCookieManager
+import com.yenaly.han1meviewer.SitesHub.XFetish.cloudflare.XFetishCloudflareManager
+import com.yenaly.han1meviewer.SitesHub.XFetish.data.remote.XFetishNetwork
 import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.cloudflare.CosplayPornTubeCloudflareCookieManager
 import com.yenaly.han1meviewer.SitesHub.XXXTube.data.remote.XXXTubeNetwork
 import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.data.remote.CosplayPornTubeNetwork
@@ -77,11 +83,6 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 
-/**
- * Bridge for per-site network classes and Cloudflare cookie stores that are injectable but are
- * still reached from code that is not (objects, composables). Remove together with the matching
- * companion `get()` once every caller injects them.
- */
 @EntryPoint
 @InstallIn(SingletonComponent::class)
 interface SiteNetworkEntryPoint {
@@ -98,6 +99,8 @@ interface SiteNetworkEntryPoint {
     fun cosplayteleNetwork(): CosplayteleNetwork
     fun fuckingSessionCloudflareCookieManager(): FuckingSessionCloudflareCookieManager
     fun fuckingSessionNetwork(): FuckingSessionNetwork
+    fun bestBondageVideosCloudflareCookieManager(): BestBondageVideosCloudflareCookieManager
+    fun bestBondageVideosNetwork(): BestBondageVideosNetwork
     fun fullVideosCloudflareCookieManager(): FullVideosCloudflareCookieManager
     fun fullVideosNetwork(): FullVideosNetwork
     fun hentaiMamaCloudflareCookieManager(): HentaiMamaCloudflareCookieManager
@@ -121,15 +124,18 @@ interface SiteNetworkEntryPoint {
     fun xXXTubeCloudflareCookieManager(): XXXTubeCloudflareCookieManager
     fun cosplayPornTubeCloudflareCookieManager(): CosplayPornTubeCloudflareCookieManager
     fun balbumsCloudflareCookieManager(): BalbumsCloudflareCookieManager
+    fun xfetishCloudflareCookieManager(): XFetishCloudflareCookieManager
     fun xXXTubeNetwork(): XXXTubeNetwork
     fun cosplayPornTubeNetwork(): CosplayPornTubeNetwork
     fun balbumsNetwork(): BalbumsNetwork
+    fun xfetishNetwork(): XFetishNetwork
     fun blinkgirlCloudflareManager(): BlinkgirlCloudflareManager
     fun buonduaCloudflareManager(): BuonduaCloudflareManager
     fun coserCloudflareManager(): CoserCloudflareManager
     fun cosplayboobsCloudflareManager(): CosplayboobsCloudflareManager
     fun cosplayteleCloudflareManager(): CosplayteleCloudflareManager
     fun fuckingSessionCloudflareManager(): FuckingSessionCloudflareManager
+    fun bestBondageVideosCloudflareManager(): BestBondageVideosCloudflareManager
     fun fullVideosCloudflareManager(): FullVideosCloudflareManager
     fun hentaiMamaCloudflareManager(): HentaiMamaCloudflareManager
     fun hornySimpCloudflareManager(): HornySimpCloudflareManager
@@ -145,6 +151,7 @@ interface SiteNetworkEntryPoint {
     fun xXXTubeCloudflareManager(): XXXTubeCloudflareManager
     fun cosplayPornTubeCloudflareManager(): CosplayPornTubeCloudflareManager
     fun balbumsCloudflareManager(): BalbumsCloudflareManager
+    fun xfetishCloudflareManager(): XFetishCloudflareManager
     fun onAirNetwork(): OnAirNetwork
     fun strawberryNetwork(): StrawberryNetwork
     fun fapFolderNetwork(): FapFolderNetwork

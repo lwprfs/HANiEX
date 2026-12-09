@@ -1,6 +1,5 @@
 package com.yenaly.han1meviewer.SitesHub.OnAir.github
 
-
 import javax.inject.Inject
 import javax.inject.Singleton
 import android.content.Context
@@ -19,7 +18,6 @@ class OnAirDownloadedIds @Inject constructor(
     private val hanimeDownloadDao: Lazy<HanimeDownloadDao>,
     private val offlineFs: Lazy<OfflineFs>,
 ) {
-
 
     private fun idOf(code: String): String? =
         if (code.startsWith("onair:", ignoreCase = true)) code.substringAfter(':').takeIf { it.isNotBlank() } else null

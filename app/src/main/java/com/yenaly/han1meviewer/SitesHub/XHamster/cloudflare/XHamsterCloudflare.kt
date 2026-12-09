@@ -27,7 +27,6 @@ class XHamsterCloudflareCookieManager @Inject constructor() : CloudflareCookieSt
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): XHamsterCloudflareCookieManager = SiteNetworkEntryPoint.get(applicationContext).xHamsterCloudflareCookieManager()
     }
 }
@@ -54,7 +53,6 @@ class XHamsterCloudflareManager @Inject constructor(
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): XHamsterCloudflareManager = SiteNetworkEntryPoint.get(applicationContext).xHamsterCloudflareManager()
     }
 }

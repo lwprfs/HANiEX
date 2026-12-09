@@ -27,8 +27,6 @@ class OnAirCookieManager @Inject constructor(
     private val onAirNetwork: Lazy<OnAirNetwork>,
 ) {
 
-
-
     private val requiredCookieNames = setOf("session", "laravel_session")
 
     private val junkCookieNames = setOf(
@@ -278,7 +276,6 @@ class OnAirCookieManager @Inject constructor(
         private const val PREF_ONAIR_COOKIES = "onair_cookies_raw"
         private const val CAPTCHA_SESSION_PREFIX = "eyJjYXB0Y2hh"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): OnAirCookieManager = SiteObjectsEntryPoint.get(applicationContext).onAirCookieManager()
     }
 }

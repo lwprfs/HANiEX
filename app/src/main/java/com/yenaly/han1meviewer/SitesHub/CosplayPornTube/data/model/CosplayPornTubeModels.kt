@@ -9,7 +9,6 @@ data class CosplayPornTubeListPage(
 
 data class CosplayPornTubeLink(val title: String, val url: String) {
 
-    /** Listing path of the taxonomy page (`/category/..`, `/media/..`, `/character/..`, `/tag/..`). */
     val path: String
         get() = runCatching { java.net.URI(url).path }.getOrNull().orEmpty().ifBlank { url }
 }

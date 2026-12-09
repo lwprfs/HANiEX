@@ -20,7 +20,6 @@ class FapFolderVideoPlaylist @Inject constructor() {
         ids.indexOf(current).takeIf { it >= 0 && it < ids.lastIndex }?.let { ids[it + 1] }
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): FapFolderVideoPlaylist = SiteObjectsEntryPoint.get(applicationContext).fapFolderVideoPlaylist()
     }
 }

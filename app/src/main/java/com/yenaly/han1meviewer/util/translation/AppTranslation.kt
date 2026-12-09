@@ -646,7 +646,6 @@ class AppTranslation @Inject constructor() {
             else -> listOf(Kind.TITLE, Kind.DESC, Kind.COMMENT)
         }
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): AppTranslation =
             SiteObjectsEntryPoint.get(applicationContext).appTranslation()
     }

@@ -27,7 +27,6 @@ class CoserCloudflareCookieManager @Inject constructor() : CloudflareCookieStore
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): CoserCloudflareCookieManager = SiteNetworkEntryPoint.get(applicationContext).coserCloudflareCookieManager()
     }
 }
@@ -54,7 +53,6 @@ class CoserCloudflareManager @Inject constructor(
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): CoserCloudflareManager = SiteNetworkEntryPoint.get(applicationContext).coserCloudflareManager()
     }
 }

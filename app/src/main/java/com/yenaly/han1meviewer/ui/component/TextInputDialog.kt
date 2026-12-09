@@ -22,17 +22,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.ui.preview.ComponentPreview
 
-/**
- * 文本输入对话框的一个字段。
- *
- * @param label 输入框标签，可为空（此时通常配合 [placeholder]）
- * @param placeholder 为空时的占位提示
- * @param readOnly 只读展示，例如不可修改的视频代码（密码字段固定单行且不可只读，忽略此项）
- * @param isPassword 密码输入：遮罩显示并切换到密码键盘
- * @param minLines 大于 1 时多行输入（密码字段忽略此项）
- * @param maxChars 最大字数，设置后右下角显示 `n/max` 计数
- * @param inputFilter 输入过滤，例如只允许数字 `{ it.isDigit() }`
- */
 data class TextInputField(
     val label: String? = null,
     val initialValue: String = "",
@@ -45,12 +34,6 @@ data class TextInputField(
     val inputFilter: ((Char) -> Boolean)? = null,
 )
 
-/**
- * 多字段文本输入对话框。字段过多时正文在 [DialogBody] 内滚动。
- *
- * @param enabled 为 false 时禁用所有输入框和按钮，例如提交中
- * @param confirmEnabled 根据当前输入决定确认按钮是否可用
- */
 @Composable
 fun TextInputDialog(
     visible: Boolean,
@@ -63,9 +46,7 @@ fun TextInputDialog(
     enabled: Boolean = true,
     confirmEnabled: (List<String>) -> Boolean = { true },
 ) {
-    // 须在父 composition 读，见 DialogBody
     val windowHeightPx = LocalWindowInfo.current.containerSize.height
-    // 以 visible 作 key：每次显示都从初始值重新开始。字段里的 lambda 影响 data class 相等性，用初始值作另一个 key
     val states = remember(visible, fields.map { it.initialValue }) {
         fields.map { TextFieldState(it.initialValue) }
     }
@@ -81,7 +62,6 @@ fun TextInputDialog(
                 ) {
                     fields.forEachIndexed { index, field ->
                         val state = states[index]
-                        // label 参数带 TextFieldLabelScope 接收者，须按该类型声明；Compose 不会隐式补接收者
                         val label: (@Composable TextFieldLabelScope.() -> Unit)? =
                             field.label?.let { text -> { Text(text) } }
                         val placeholder: (@Composable () -> Unit)? =
@@ -89,7 +69,6 @@ fun TextInputDialog(
                         val supportingText: (@Composable () -> Unit)? = field.maxChars?.let { max ->
                             { Text("${state.text.length}/$max") }
                         }
-                        // 先按 inputFilter 过滤，再检查字数上限；超限时整体拒绝本次输入而非截断（与旧行为一致）
                         val inputTransformation = if (field.inputFilter == null && field.maxChars == null) {
                             null
                         } else {
@@ -99,7 +78,6 @@ fun TextInputDialog(
                             }
                         }
                         if (field.isPassword) {
-                            // 默认已关闭自动更正并使用密码键盘
                             OutlinedSecureTextField(
                                 state = state,
                                 modifier = Modifier.fillMaxWidth(),

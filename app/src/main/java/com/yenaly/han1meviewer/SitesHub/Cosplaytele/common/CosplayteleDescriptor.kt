@@ -21,7 +21,6 @@ import com.yenaly.han1meviewer.sites.SiteStream
 import com.yenaly.han1meviewer.ui.component.SiteCategory
 import com.yenaly.han1meviewer.ui.screen.main.SiteDrawerSection
 
-/** Site data and behaviour of Cosplaytele, contributed to the registry by `CosplayteleModule`. */
 object CosplayteleDescriptor {
 
     val descriptor = SiteDescriptor(
@@ -144,7 +143,7 @@ headers = { code ->
                     "Referer" to referer,
                     "Origin" to com.yenaly.han1meviewer.SitesHub.Cosplaytele.common.CosplayteleConstants.STREAM_ORIGIN,
                 )
-            
+
 },
 resolveStream = resolve@{ code ->
                 val detail = com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.remote.CosplayteleRepo.instance()
@@ -158,7 +157,7 @@ resolveStream = resolve@{ code ->
                 com.yenaly.han1meviewer.SitesHub.Cosplaytele.data.remote.CosplayteleNetwork.get()
                     .rememberStreamReferer(code, stream.referer)
                 SiteStream(stream.url, stream.label, detail.title, detail.coverUrl)
-            
+
 },
             ),
         ),

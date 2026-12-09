@@ -20,10 +20,6 @@ import com.yenaly.han1meviewer.sites.SiteStream
 import com.yenaly.han1meviewer.ui.component.SiteCategory
 import com.yenaly.han1meviewer.ui.screen.main.SiteDrawerSection
 
-/**
- * Site data and behaviour of Balbums, contributed to the registry by `BalbumsModule`.
- * balbums.st lists, bunkr.cr serves the albums and files (see [BalbumsConstants]).
- */
 object BalbumsDescriptor {
 
     val descriptor = SiteDescriptor(
@@ -88,8 +84,6 @@ object BalbumsDescriptor {
                 )
             },
             deepLink = { r ->
-                // balbums.st itself only has lists; the only unambiguous targets are a keyword
-                // search and (for bunkr-style paths) an album or file page.
                 when {
                     r.segments.isEmpty() -> r.keyword("search")?.let { SiteDeepLinkTarget.Search(it) }
                     r.segments.size == 2 ->

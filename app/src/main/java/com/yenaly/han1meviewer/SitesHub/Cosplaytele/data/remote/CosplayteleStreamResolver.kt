@@ -158,7 +158,6 @@ class CosplayteleStreamResolver @Inject constructor(
     }
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): CosplayteleStreamResolver = SiteObjectsEntryPoint.get(applicationContext).cosplayteleStreamResolver()
     }
 }

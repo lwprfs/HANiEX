@@ -30,16 +30,6 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.Duration.Companion.milliseconds
 
-/**
- * Process-lifetime app state (CSRF token, update check, running-download counter).
- *
- * This used to be an `object : BaseViewModel(application)`. It is now a Hilt `@Singleton` that is no
- * longer a `ViewModel`: it was never created by a `ViewModelProvider`, so nothing was ever scoped to
- * it. Its own scope reproduces `viewModelScope` (`SupervisorJob() + Dispatchers.Main.immediate`) and
- * it is never cancelled, as before. The side effects still start the first time it is requested.
- *
- * Composables reach it through [AppStateViewModel]; Hilt-built classes inject it as `Lazy`.
- */
 @Singleton
 class AppViewModel @Inject constructor(
     @ApplicationContext private val application: Context,
@@ -72,7 +62,6 @@ class AppViewModel @Inject constructor(
         scope.launch(Dispatchers.Main) {
             preferences.get().loginStateFlow.collect { isLogin ->
                 Log.d("LoginState", "isLogin: $isLogin")
-                // 登出 / 登录态失效后不再保留旧会话的 CSRF token，避免后续请求带旧令牌被 419
                 if (!isLogin) csrfToken = null
                 Firebase.crashlytics.setCustomKeys {
                     key(FirebaseConstants.LOGIN_STATE, isLogin)

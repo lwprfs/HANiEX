@@ -21,7 +21,6 @@ class OfflinePlaybackGuard @Inject constructor() {
     }
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): OfflinePlaybackGuard = SiteObjectsEntryPoint.get(applicationContext).offlinePlaybackGuard()
     }
 }

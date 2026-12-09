@@ -27,7 +27,6 @@ class PerverZijaCloudflareCookieManager @Inject constructor() : CloudflareCookie
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): PerverZijaCloudflareCookieManager = SiteNetworkEntryPoint.get(applicationContext).perverZijaCloudflareCookieManager()
     }
 }
@@ -54,7 +53,6 @@ class PerverZijaCloudflareManager @Inject constructor(
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): PerverZijaCloudflareManager = SiteNetworkEntryPoint.get(applicationContext).perverZijaCloudflareManager()
     }
 }

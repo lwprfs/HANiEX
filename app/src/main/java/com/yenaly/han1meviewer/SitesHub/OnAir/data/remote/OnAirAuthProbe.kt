@@ -40,7 +40,6 @@ class OnAirAuthProbe @Inject constructor(
     private val onAirNetwork: Lazy<OnAirNetwork>,
 ) {
 
-
     suspend fun probe(context: Context): OnAirProbeResult = withContext(Dispatchers.IO) {
         if (!onAirCookieManager.get().hasCookies) {
             return@withContext OnAirProbeResult(
@@ -174,7 +173,6 @@ class OnAirAuthProbe @Inject constructor(
     companion object {
         private const val TAG = "OnAirAuthProbe"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): OnAirAuthProbe = SiteObjectsEntryPoint.get(applicationContext).onAirAuthProbe()
     }
 }

@@ -158,9 +158,7 @@ private fun GridConfigInputRow(option: GridRangeOption, isDecimal: Boolean) {
         option.onValueChange(textValue)
     }
 
-    // option.value 提升在父级（+/- 按钮也会改它），state-based 输入框需与之双向同步
     val inputState = rememberSyncedTextFieldState(option.value, option.onValueChange)
-    // 只接受整数，或形如 "1" / "1." / "1.5" 的一位小数；不合法的输入整体拒绝
     val decimalRegex = remember { Regex("^\\d*(\\.\\d*)?$") }
     val inputTransformation = remember(isDecimal, decimalRegex) {
         InputTransformation.byValue { current, proposed ->

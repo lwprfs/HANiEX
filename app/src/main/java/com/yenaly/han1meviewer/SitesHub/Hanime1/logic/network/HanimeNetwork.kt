@@ -66,10 +66,6 @@ class HanimeNetwork @Inject constructor(
         HAnalytics.updateNetworkContextKeys()
     }
 
-    /**
-     * Legacy static access for code that cannot be constructor-injected yet. All state lives in the
-     * Hilt singleton; remove once callers inject [HanimeNetwork] directly.
-     */
     companion object {
         fun get(): HanimeNetwork = NetworkEntryPoint.get(applicationContext).hanimeNetwork()
 

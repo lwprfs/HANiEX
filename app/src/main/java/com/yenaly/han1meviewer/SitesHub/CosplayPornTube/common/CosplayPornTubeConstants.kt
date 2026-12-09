@@ -13,14 +13,12 @@ object CosplayPornTubeConstants {
 
     data class Section(val key: String, val title: String, val path: String)
 
-    /** Home tabs (path is relative to the site root). */
     val SECTIONS: List<Section> = listOf(
         Section("trending", "Trending", "/"),
         Section("newest", "Newest", "/?orderby=date"),
         Section("popular", "Most Popular", "/?orderby=views"),
     )
 
-    /** Sort options available on every listing page (`?orderby=`). Trending is the site default. */
     val ORDERS: List<Section> = listOf(
         Section("trending", "Trending", ""),
         Section("newest", "Newest", "?orderby=date"),
@@ -85,7 +83,6 @@ object CosplayPornTubeConstants {
         BrowsePage("Amateur", "/tag/amateur/"),
     )
 
-    /** Video pages look like `/video/<slug>/`; the slug is the video code. */
     private val VIDEO_PATH = Regex("""^/video/([^/?#]+)/?$""")
 
     fun absUrl(pathOrUrl: String): String =
@@ -98,7 +95,6 @@ object CosplayPornTubeConstants {
         return if (path.contains('?')) "$path&$q" else "$path?$q"
     }
 
-    /** WordPress search: `/?s=<keywords>` (the site's own search form is a GET form with field `s`). */
     fun searchUrl(query: String): String {
         val encoded = java.net.URLEncoder.encode(query.trim(), "UTF-8")
         return "$BASE_URL/?s=$encoded"

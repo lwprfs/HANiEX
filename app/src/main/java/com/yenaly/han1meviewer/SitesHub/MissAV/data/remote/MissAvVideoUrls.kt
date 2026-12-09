@@ -238,7 +238,6 @@ class MissAvStreamResolver @Inject constructor(
     companion object {
         private const val TAG = "MissAvStreamResolver"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): MissAvStreamResolver = SiteObjectsEntryPoint.get(applicationContext).missAvStreamResolver()
     }
 }

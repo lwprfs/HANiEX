@@ -40,7 +40,6 @@ class MissAvOptions @Inject constructor() {
     val sortOptions: List<MissAvTag> get() = tags.sort
     val filterOptions: List<MissAvTag> get() = tags.filter
 
-
     val genreGroupNames: List<String> by lazy {
         val present = genreOptions.mapNotNull { it.group }.distinct()
         val ordered = present.filter { it != OTHER_GROUP }
@@ -70,7 +69,6 @@ class MissAvOptions @Inject constructor() {
         const val DEFAULT_GENRE_KEY = "en/release"
         const val OTHER_GROUP = "Other"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): MissAvOptions = SiteObjectsEntryPoint.get(applicationContext).missAvOptions()
     }
 }

@@ -46,11 +46,6 @@ fun String.toSearchOptionSet(): Set<SearchOption> =
     if (isBlank()) emptySet()
     else split(",").map { SearchOption(searchKey = it) }.toSet()
 
-/**
- * Hilt singleton facade over the Room DAOs. The companion keeps the legacy
- * `DatabaseRepo.WatchHistory.xxx` call shape alive for code that cannot be injected yet
- * (composables and `object`s); remove it once every caller injects [DatabaseRepo].
- */
 @Singleton
 class DatabaseRepo @Inject constructor(
     @ApplicationContext context: Context,
@@ -167,7 +162,7 @@ class DatabaseRepo @Inject constructor(
             videoCode: String,
             keyframe: HKeyframeEntity.Keyframe,
         ) = hKeyframeDao.removeKeyframe(videoCode, keyframe)
-    
+
     }
 
     class SearchHistoryRepo(
@@ -186,7 +181,7 @@ class DatabaseRepo @Inject constructor(
 
         suspend fun deleteByKeyword(query: String) =
             searchHistoryDao.deleteByKeyword(query)
-    
+
     }
 
     class AdvancedSearchRepo(
@@ -217,7 +212,7 @@ class DatabaseRepo @Inject constructor(
 
         fun getSearchHistories(limit: Int = 20) = dao.loadHistories(limit)
         suspend fun deleteHistory(id: Long) = dao.deleteHistory(id)
-    
+
     }
 
     class WatchHistoryRepo(
@@ -249,7 +244,7 @@ class DatabaseRepo @Inject constructor(
 
         suspend fun markWatched(videoCode: String) =
             watchHistoryDao.markWatched(videoCode)
-    
+
     }
 
     class HanimeDownloadRepo(
@@ -393,7 +388,7 @@ class DatabaseRepo @Inject constructor(
                 }
             sp.edit().putBoolean(SITE_GROUPS_MIGRATED, true).apply()
         }
-    
+
     }
 
     companion object {

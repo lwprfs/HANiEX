@@ -1,6 +1,5 @@
 package com.yenaly.han1meviewer.SitesHub.XHamster.data.remote
 
-
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
@@ -39,7 +38,6 @@ import dagger.Lazy
 class XHamsterUserRepo @Inject constructor(
     private val xHamsterNetwork: Lazy<XHamsterNetwork>,
 ) {
-
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
     private val TEXT_PLAIN = "text/plain;charset=UTF-8".toMediaType()
@@ -284,7 +282,6 @@ class XHamsterUserRepo @Inject constructor(
 
     companion object {
     const val LOGIN_REQUIRED = "LOGIN_REQUIRED"
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): XHamsterUserRepo = SiteObjectsEntryPoint.get(applicationContext).xHamsterUserRepo()
     }
 }

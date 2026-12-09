@@ -27,7 +27,6 @@ class MissAvAuth @Inject constructor(
     private val missAvNetwork: Lazy<MissAvNetwork>,
 ) {
 
-
     private val _user = MutableStateFlow<MissAvUser?>(null)
     val user: StateFlow<MissAvUser?> = _user.asStateFlow()
 
@@ -133,7 +132,6 @@ class MissAvAuth @Inject constructor(
         private const val TAG = "MissAvAuth"
         private const val PREF_USER = "missav_auth_user"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): MissAvAuth = SiteObjectsEntryPoint.get(applicationContext).missAvAuth()
     }
 }

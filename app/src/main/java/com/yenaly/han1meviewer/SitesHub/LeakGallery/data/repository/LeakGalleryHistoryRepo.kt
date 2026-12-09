@@ -19,8 +19,6 @@ class LeakGalleryHistoryRepo @Inject constructor(
 
     private val writeMutex = Mutex()
 
-
-
     fun loadAll(): Flow<List<LeakGalleryHistoryEntity>> = dao.loadAll()
 
     suspend fun getAllHistory(): List<LeakGalleryHistoryEntity> = withContext(Dispatchers.IO) {

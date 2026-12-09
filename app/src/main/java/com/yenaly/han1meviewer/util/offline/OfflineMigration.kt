@@ -298,7 +298,6 @@ class OfflineMigration @Inject constructor(
     companion object {
         private const val TAG = "OfflineMigration"
         private const val KEY_DONE = "offline_layout_v3_done"
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): OfflineMigration = SiteObjectsEntryPoint.get(applicationContext).offlineMigration()
     }
 }

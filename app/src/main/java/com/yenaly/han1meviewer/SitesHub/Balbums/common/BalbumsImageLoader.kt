@@ -30,7 +30,6 @@ class BalbumsImageLoader @Inject constructor(
     private val balbumsNetwork: BalbumsNetwork,
 ) {
 
-    /** Thumbnails need the listing site as Referer; signed CDN images need bunkr as Referer + Origin. */
     private val refererInterceptor = Interceptor { chain ->
         val original = chain.request()
         val builder = original.newBuilder()
@@ -50,10 +49,6 @@ class BalbumsImageLoader @Inject constructor(
         }
     }
 
-    /**
-     * Some thumbnails are gone from the CDN (404/403). Swap in the file's signed full image so
-     * the card is not left empty; if there is none, the original error response is kept.
-     */
     private fun replaceMissingThumb(
         chain: Interceptor.Chain,
         original: Request,

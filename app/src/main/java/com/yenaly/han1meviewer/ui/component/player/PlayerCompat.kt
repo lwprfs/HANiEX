@@ -1,6 +1,5 @@
 package com.yenaly.han1meviewer.ui.component.player
 
-
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
@@ -66,7 +65,6 @@ class StreamFallback @Inject constructor() {
     }
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): StreamFallback = SiteObjectsEntryPoint.get(applicationContext).streamFallback()
     }
 }

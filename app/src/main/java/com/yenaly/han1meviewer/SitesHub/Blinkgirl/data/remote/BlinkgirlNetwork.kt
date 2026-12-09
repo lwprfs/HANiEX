@@ -28,7 +28,6 @@ class BlinkgirlNetwork @Inject constructor(
     )
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): BlinkgirlNetwork = SiteNetworkEntryPoint.get(applicationContext).blinkgirlNetwork()
     }
 }

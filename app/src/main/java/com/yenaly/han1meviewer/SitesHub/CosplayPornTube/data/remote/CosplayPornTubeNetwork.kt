@@ -22,7 +22,6 @@ class CosplayPornTubeNetwork @Inject constructor(
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): CosplayPornTubeNetwork = SiteNetworkEntryPoint.get(applicationContext).cosplayPornTubeNetwork()
     }
 }

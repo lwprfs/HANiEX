@@ -29,7 +29,6 @@ class JavGuruImageLoader @Inject constructor(
     private val javGuruNetwork: JavGuruNetwork,
 ) {
 
-
     private fun isJavGuruHost(host: String): Boolean =
         (JavGuruConstants.HOSTNAME.toList() + JavGuruConstants.IMAGE_HOST_SUFFIXES)
             .any { host == it || host.endsWith(".$it") }

@@ -26,7 +26,6 @@ class SupJavStreamResolver @Inject constructor(
     private val supJavNetwork: Lazy<SupJavNetwork>,
 ) {
 
-
     private val STREAMTAPE_REGEX = Regex(
         """getElementById\('robotlink'\)\.innerHTML\s*=\s*'([^']*)'\s*\+\s*\('([^']*)'\)((?:\.substring\(\d+\))*)"""
     )
@@ -283,7 +282,6 @@ class SupJavStreamResolver @Inject constructor(
     companion object {
         private const val TAG = "SupJavResolver"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): SupJavStreamResolver = SiteObjectsEntryPoint.get(applicationContext).supJavStreamResolver()
     }
 }

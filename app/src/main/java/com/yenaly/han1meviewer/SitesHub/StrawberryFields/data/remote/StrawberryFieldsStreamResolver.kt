@@ -82,7 +82,6 @@ class StrawberryFieldsStreamResolver @Inject constructor(
     }
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): StrawberryFieldsStreamResolver = SiteObjectsEntryPoint.get(applicationContext).strawberryFieldsStreamResolver()
     }
 }

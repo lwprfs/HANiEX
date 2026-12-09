@@ -29,7 +29,6 @@ class JavDockImageLoader @Inject constructor(
     private val javDockNetwork: JavDockNetwork,
 ) {
 
-
     private fun isJavDockHost(host: String): Boolean =
         JavDockConstants.HOSTNAME.any { host == it || host.endsWith(".$it") }
 

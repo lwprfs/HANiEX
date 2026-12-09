@@ -22,7 +22,6 @@ import com.yenaly.han1meviewer.sites.SiteStream
 import com.yenaly.han1meviewer.ui.component.SiteCategory
 import com.yenaly.han1meviewer.ui.screen.main.SiteDrawerSection
 
-/** Site data and behaviour of Thotvid, contributed to the registry by `ThotvidModule`. */
 object ThotvidDescriptor {
 
     val descriptor = SiteDescriptor(
@@ -123,14 +122,14 @@ headers = { code ->
                 val referer = com.yenaly.han1meviewer.SitesHub.Thotvid.data.remote.ThotvidNetwork.get()
                     .streamRefererFor(code)
                 mapOf("Referer" to referer)
-            
+
 },
 resolveStream = resolve@{ code ->
                 val detail = com.yenaly.han1meviewer.SitesHub.Thotvid.data.remote.ThotvidRepo.instance()
                     .detail(code).getOrThrow()
                 val source = detail.sources.maxByOrNull { it.height } ?: return@resolve null
                 SiteStream(source.url, source.label, detail.title, detail.coverUrl)
-            
+
 },
             ),
         ),

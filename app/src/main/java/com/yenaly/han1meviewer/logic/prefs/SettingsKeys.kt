@@ -44,6 +44,7 @@ object SettingsKeys {
         "cosplayboobs_photo_columns", "cosplayboobs_pref_quality", "cosplayboobs_viewer_tap_next",
         "cosplaytele_photo_columns", "cosplaytele_pref_quality", "cosplaytele_viewer_tap_next",
         "fuckingsession_section_order", "fuckingsession_sections_hidden",
+        "bestbondagevideos_section_order", "bestbondagevideos_sections_hidden",
         "fullvideos_pref_quality", "fullvideos_section_order", "fullvideos_sections_hidden",
         "hornysimp_section_order", "hornysimp_sections_hidden",
         "leakgallery_default_section", "leakgallery_photo_columns", "leakgallery_viewer_tap_next",

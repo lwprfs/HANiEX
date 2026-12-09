@@ -14,10 +14,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 
-/**
- * FullVideos's history as a [SiteHistoryStore]. The repo and DAO are [Lazy] so building the
- * site descriptor at start-up does not touch the Room database.
- */
 @Singleton
 class FullVideosHistoryStore @Inject constructor(
     private val repo: Lazy<FullVideosHistoryRepo>,
@@ -51,7 +47,6 @@ class FullVideosHistoryStore @Inject constructor(
         )
     }
 
-    /** Same entity list the old typed backup field held, so the data is identical. */
     override suspend fun exportJson(): String = withContext(Dispatchers.IO) {
         json.encodeToString(listSerializer, dao.get().getAllHistorySync())
     }

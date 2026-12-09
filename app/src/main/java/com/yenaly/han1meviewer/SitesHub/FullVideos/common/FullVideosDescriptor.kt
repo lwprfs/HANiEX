@@ -21,7 +21,6 @@ import com.yenaly.han1meviewer.sites.SiteStream
 import com.yenaly.han1meviewer.ui.component.SiteCategory
 import com.yenaly.han1meviewer.ui.screen.main.SiteDrawerSection
 
-/** Site data and behaviour of FullVideos, contributed to the registry by `FullVideosModule`. */
 object FullVideosDescriptor {
 
     val descriptor = SiteDescriptor(
@@ -124,7 +123,7 @@ headers = { code ->
                 val referer = com.yenaly.han1meviewer.SitesHub.FullVideos.data.remote.FullVideosNetwork.get()
                     .streamRefererFor(code)
                 mapOf("Referer" to referer, "Origin" to referer.trimEnd('/'))
-            
+
 },
 resolveStream = resolve@{ code ->
                 val detail = com.yenaly.han1meviewer.SitesHub.FullVideos.data.remote.FullVideosRepo.instance()
@@ -135,7 +134,7 @@ resolveStream = resolve@{ code ->
                 val source = sorted.firstOrNull { it.height in 1..target }
                     ?: sorted.lastOrNull() ?: return@resolve null
                 SiteStream(source.url, source.label, detail.title, detail.coverUrl)
-            
+
 },
             ),
         ),

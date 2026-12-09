@@ -28,7 +28,6 @@ class BuonduaNetwork @Inject constructor(
     )
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): BuonduaNetwork = SiteNetworkEntryPoint.get(applicationContext).buonduaNetwork()
     }
 }

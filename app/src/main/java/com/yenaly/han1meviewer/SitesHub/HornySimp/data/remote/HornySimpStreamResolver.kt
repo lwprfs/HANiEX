@@ -26,7 +26,6 @@ class HornySimpStreamResolver @Inject constructor(
     private val hornySimpNetwork: Lazy<HornySimpNetwork>,
 ) {
 
-
     private val MEDIA_REGEX = Regex(
         """https?://[^\s"'<>\\]+?\.(?:mp4|m3u8)(?:\?[^\s"'<>\\]*)?""",
         RegexOption.IGNORE_CASE,

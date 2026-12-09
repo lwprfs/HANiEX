@@ -27,7 +27,6 @@ class StrawberryAuthRepo @Inject constructor(
     private val strawberryNetwork: Lazy<StrawberryNetwork>,
 ) {
 
-
     private val CAPTCHA_NAME = Regex("captcha|capcha|kcaptcha|antibot|verify|secret|code|kod|answer|check|sec_?code", RegexOption.IGNORE_CASE)
     private val CAPTCHA_SRC = Regex("captcha|capcha|verify|secur|antibot|code|rand|image\\.php|img\\.php|kcaptcha|\\.php\\?", RegexOption.IGNORE_CASE)
     private val USER_NAME = Regex("login|user|nick|name|mail", RegexOption.IGNORE_CASE)
@@ -589,7 +588,6 @@ class StrawberryAuthRepo @Inject constructor(
     companion object {
         private const val TAG = "StrawberryAuthRepo"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): StrawberryAuthRepo = SiteObjectsEntryPoint.get(applicationContext).strawberryAuthRepo()
     }
 }

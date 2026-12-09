@@ -23,7 +23,6 @@ class HentaiMamaAccountRepo @Inject constructor(
     private val hentaiMamaNetwork: Lazy<HentaiMamaNetwork>,
 ) {
 
-
     @Volatile
     private var cached: HentaiMamaAccountInfo? = null
 

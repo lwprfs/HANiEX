@@ -21,7 +21,6 @@ class OnAirAuthRepo @Inject constructor(
     private val onAirNetwork: Lazy<OnAirNetwork>,
 ) {
 
-
     data class CaptchaChallenge(
         val csrfToken: String,
         val honeypotName: String,
@@ -327,7 +326,6 @@ class OnAirAuthRepo @Inject constructor(
     companion object {
         private const val TAG = "OnAirAuthRepo"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): OnAirAuthRepo = SiteObjectsEntryPoint.get(applicationContext).onAirAuthRepo()
     }
 }

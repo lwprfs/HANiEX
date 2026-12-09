@@ -49,7 +49,6 @@ object BalbumsParser {
         else -> null
     }
 
-    /** The page writes `\/` and `\uXXXX` in JS string literals. */
     private fun unescapeJs(raw: String): String {
         if ('\\' !in raw) return raw
         val sb = StringBuilder(raw.length)
@@ -78,9 +77,6 @@ object BalbumsParser {
 
     private fun cleanUrl(raw: String?): String = raw.orEmpty().trim()
 
-    // ---- balbums.st listing ---------------------------------------------------------------
-
-    /** Search results and the top lists: cards linking to `bunkr.cr/<a|f|v|i>/...`. */
     fun parseListPage(html: String): BalbumsListPage {
         val doc = Jsoup.parse(html, BalbumsConstants.BASE_URL + "/")
         val items = doc.select("main a[href]")
@@ -112,7 +108,6 @@ object BalbumsParser {
         )
     }
 
-    /** `/api/live?type=album|file`: `{"albums":[...]}` or `{"files":[...]}`. */
     fun parseLive(body: String): BalbumsListPage {
         val root = runCatching { json.parseToJsonElement(body).jsonObject }.getOrNull()
             ?: return BalbumsListPage(emptyList(), null)
@@ -148,8 +143,6 @@ object BalbumsParser {
 
     private fun viewersLabel(o: JsonObject): String? =
         (o["viewers"] as? kotlinx.serialization.json.JsonPrimitive)?.intOrNull?.let { "$it viewers" }
-
-    // ---- bunkr.cr album page --------------------------------------------------------------
 
     fun parseAlbum(html: String, code: String, requestedPage: Int): BalbumsAlbumPage? {
         val doc = Jsoup.parse(html, BalbumsConstants.BUNKR_URL + "/")
@@ -216,8 +209,6 @@ object BalbumsParser {
             dateText = row.selectFirst(".theDate")?.text()?.trim().orEmpty(),
         )
     }
-
-    // ---- bunkr.cr file page ---------------------------------------------------------------
 
     fun parseFilePage(html: String, slug: String): BalbumsFilePage? {
         val doc = Jsoup.parse(html, BalbumsConstants.BUNKR_URL + "/")

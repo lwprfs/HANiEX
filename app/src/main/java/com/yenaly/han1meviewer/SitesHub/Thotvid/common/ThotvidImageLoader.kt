@@ -29,7 +29,6 @@ class ThotvidImageLoader @Inject constructor(
     private val thotvidNetwork: ThotvidNetwork,
 ) {
 
-
     private fun isThotvidHost(host: String): Boolean =
         ThotvidConstants.HOSTNAME.any { host == it || host.endsWith(".$it") }
 

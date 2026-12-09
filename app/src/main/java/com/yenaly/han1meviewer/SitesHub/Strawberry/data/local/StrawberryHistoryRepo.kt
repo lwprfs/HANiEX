@@ -14,11 +14,7 @@ class StrawberryHistoryRepo @Inject constructor(
     private val dao: StrawberryHistoryDao,
 ) {
 
-
-
     private val writeMutex = Mutex()
-
-
 
     fun loadAll(): Flow<List<StrawberryHistoryEntity>> = dao.loadAll()
 

@@ -16,7 +16,6 @@ import java.util.concurrent.TimeUnit
 @Singleton
 class OnAirMirrorStatusRepo @Inject constructor() {
 
-
     private val client = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(35, TimeUnit.SECONDS)

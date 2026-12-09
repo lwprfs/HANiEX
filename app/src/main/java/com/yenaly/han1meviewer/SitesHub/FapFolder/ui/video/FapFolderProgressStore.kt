@@ -51,7 +51,6 @@ class FapFolderProgressStore @Inject constructor() {
     }
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): FapFolderProgressStore = SiteObjectsEntryPoint.get(applicationContext).fapFolderProgressStore()
     }
 }

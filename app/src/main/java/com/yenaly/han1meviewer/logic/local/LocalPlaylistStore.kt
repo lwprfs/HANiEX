@@ -106,7 +106,6 @@ class LocalPlaylistStore @Inject constructor(
         private const val PREFS = "local_playlists"
         private const val KEY = "playlists_v1"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): LocalPlaylistStore = SiteObjectsEntryPoint.get(applicationContext).localPlaylistStore()
     }
 }

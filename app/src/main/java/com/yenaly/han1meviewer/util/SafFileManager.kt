@@ -426,13 +426,6 @@ class SafFileManager @Inject constructor(
         DownloadFolderRegistry.remove(videoCode)
     }
 
-    /**
-     * 新建下载文件后失败的清理：目标文件仍是 0 字节时删掉它；视频目录里没有别的内容了再删目录。
-     * 已有内容的文件（包括同一视频其他清晰度）不动。
-     *
-     * @param fileName 本次要写入的视频文件名
-     * @param hint 本次创建或找到的视频文件 SAF URI，没有则为 null；有它时直接查大小，不依赖目录列表
-     */
     fun cleanupFailedDownload(context: Context, videoCode: String, fileName: String, hint: Uri? = null) {
         runCatching {
             val useSaf = hint != null || (!Preferences.isUsePrivateStorage && isSafReady())
@@ -467,7 +460,6 @@ class SafFileManager @Inject constructor(
         }.onFailure { Log.w(TAG, "清理失败的下载文件失败: videoCode=${videoCode.logId()}", it) }
     }
 
-    /** 文档大小（字节）；文档不存在、大小未知或查询失败时返回 null。 */
     private fun documentSize(context: Context, uri: Uri): Long? {
         return runCatching {
             context.contentResolver.query(uri, arrayOf(DocumentsContract.Document.COLUMN_SIZE), null, null, null)
@@ -475,7 +467,6 @@ class SafFileManager @Inject constructor(
         }.getOrNull()
     }
 
-    /** 只查找不创建；目录不存在或没有授权时返回 null。 */
     private fun findDownloadVideoFolderSaf(context: Context, videoCode: String): DocumentFile? {
         var dir: DocumentFile = getAppDownloadFolderSaf(context) ?: return null
         for (segment in DownloadLayout.segmentsFor(videoCode)) {
@@ -494,7 +485,6 @@ class SafFileManager @Inject constructor(
 
         private val noMediaDupRegex = Regex("""^\s*\(\d+\)\.nomedia$|^\.nomedia\s*\(\d+\)$""")
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): SafFileManager =
             SiteObjectsEntryPoint.get(applicationContext).safFileManager()
     }

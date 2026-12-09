@@ -28,7 +28,6 @@ class HentaiMamaCloudflareCookieManager @Inject constructor() : CloudflareCookie
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): HentaiMamaCloudflareCookieManager = SiteNetworkEntryPoint.get(applicationContext).hentaiMamaCloudflareCookieManager()
     }
 }
@@ -55,7 +54,6 @@ class HentaiMamaCloudflareManager @Inject constructor(
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): HentaiMamaCloudflareManager = SiteNetworkEntryPoint.get(applicationContext).hentaiMamaCloudflareManager()
     }
 }

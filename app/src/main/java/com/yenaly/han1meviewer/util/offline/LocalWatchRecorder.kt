@@ -1,6 +1,5 @@
 package com.yenaly.han1meviewer.util.offline
 
-
 import com.yenaly.han1meviewer.SitesHub.Strawberry.data.local.StrawberryHistoryRepo
 import dagger.Lazy
 import javax.inject.Inject
@@ -28,7 +27,6 @@ class LocalWatchRecorder @Inject constructor(
     private val missAvHistory: Lazy<MissAvHistoryRepo>,
     private val localWatchStore: Lazy<LocalWatchStore>,
 ) {
-
 
     suspend fun record(
         dishCode: String,
@@ -125,7 +123,6 @@ class LocalWatchRecorder @Inject constructor(
     companion object {
     private const val TAG = "LocalWatchRecorder"
     private const val COMPLETE_GRACE_MS = 3_000L
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): LocalWatchRecorder = SiteObjectsEntryPoint.get(applicationContext).localWatchRecorder()
     }
 }

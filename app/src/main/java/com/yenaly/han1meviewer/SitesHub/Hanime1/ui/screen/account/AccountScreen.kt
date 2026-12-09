@@ -458,10 +458,6 @@ private fun AccountContent(
     }
 }
 
-/**
- * 带显示/隐藏切换的密码输入框。隐藏态全遮罩（不受系统"显示密码"设置影响，与旧行为一致），
- * 显示态明文并切换到可见密码键盘，避免 IME 仍按密码处理。
- */
 @Composable
 private fun PasswordOutlineTextField(
     state: TextFieldState,

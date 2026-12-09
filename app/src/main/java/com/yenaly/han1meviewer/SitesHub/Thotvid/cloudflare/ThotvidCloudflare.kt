@@ -27,7 +27,6 @@ class ThotvidCloudflareCookieManager @Inject constructor() : CloudflareCookieSto
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): ThotvidCloudflareCookieManager = SiteNetworkEntryPoint.get(applicationContext).thotvidCloudflareCookieManager()
     }
 }
@@ -54,7 +53,6 @@ class ThotvidCloudflareManager @Inject constructor(
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): ThotvidCloudflareManager = SiteNetworkEntryPoint.get(applicationContext).thotvidCloudflareManager()
     }
 }

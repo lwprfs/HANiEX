@@ -4,7 +4,6 @@ import okhttp3.Interceptor
 import okhttp3.Response
 
 class SpeedLimitInterceptor(
-    // 每次请求时取值，设置改动后从下一次请求起生效；在途响应仍按开始时的值限速
     private val maxSpeed: () -> Long,
 ) : Interceptor {
 

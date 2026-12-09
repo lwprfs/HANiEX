@@ -16,10 +16,7 @@ class PerverZijaHistoryRepo @Inject constructor(
     private val dao: PerverZijaHistoryDao,
 ) {
 
-
     private val writeMutex = Mutex()
-
-
 
     suspend fun insertOrUpdate(history: PerverZijaHistoryEntity) {
         withContext(Dispatchers.IO) { dao.insertOrUpdate(history) }

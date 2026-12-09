@@ -23,9 +23,6 @@ class FapFolderAccountRepo @Inject constructor(
     private val fapFolderSessionCache: Lazy<FapFolderSessionCache>,
 ) {
 
-
-
-
     data class Viewer(val username: String?, val avatarUrl: String?, val loggedIn: Boolean)
 
     data class AccountSettings(val email: String, val username: String)
@@ -52,7 +49,6 @@ class FapFolderAccountRepo @Inject constructor(
         data class Created(val message: String) : RegisterResult
         data class Error(val message: String) : RegisterResult
     }
-
 
     private fun url(path: String) = FapFolderConstants.BASE_URL + path.trimStart('/')
 
@@ -294,7 +290,6 @@ class FapFolderAccountRepo @Inject constructor(
         const val VISIBILITY_FRIENDS = "friends"
         const val VISIBILITY_ME = "me"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): FapFolderAccountRepo = SiteObjectsEntryPoint.get(applicationContext).fapFolderAccountRepo()
     }
 }

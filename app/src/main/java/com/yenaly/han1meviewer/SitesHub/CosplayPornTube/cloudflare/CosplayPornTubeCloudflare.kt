@@ -27,7 +27,6 @@ class CosplayPornTubeCloudflareCookieManager @Inject constructor() : CloudflareC
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): CosplayPornTubeCloudflareCookieManager = SiteNetworkEntryPoint.get(applicationContext).cosplayPornTubeCloudflareCookieManager()
     }
 }
@@ -54,7 +53,6 @@ class CosplayPornTubeCloudflareManager @Inject constructor(
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): CosplayPornTubeCloudflareManager = SiteNetworkEntryPoint.get(applicationContext).cosplayPornTubeCloudflareManager()
     }
 }

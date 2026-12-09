@@ -73,7 +73,6 @@ class BalbumsAlbumViewModel @Inject constructor(
 
     fun retry() = load(code, force = true)
 
-    /** Next `?page=N` of the album; called when the grid scrolls near its end. */
     fun loadNextPage() {
         val s = _state.value
         if (s.isLoading || s.isLoadingMore || !s.hasMorePages) return

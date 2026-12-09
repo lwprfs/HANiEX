@@ -25,7 +25,6 @@ class JavGuruStreamResolver @Inject constructor(
     private val javGuruNetwork: Lazy<JavGuruNetwork>,
 ) {
 
-
     private val STREAMTAPE_REGEX = Regex(
         """getElementById\('(?:robotlink|ideoooolink|norobotlink)'\)\.innerHTML\s*=\s*'([^']*)'\s*\+\s*\('([^']*)'\)((?:\.substring\(\d+\))*)"""
     )
@@ -429,7 +428,6 @@ class JavGuruStreamResolver @Inject constructor(
     companion object {
         private const val TAG = "JavGuruResolver"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): JavGuruStreamResolver = SiteObjectsEntryPoint.get(applicationContext).javGuruStreamResolver()
     }
 }

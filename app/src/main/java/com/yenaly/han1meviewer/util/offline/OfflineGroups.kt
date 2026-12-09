@@ -135,7 +135,6 @@ class OfflineGroups @Inject constructor() {
 
     companion object {
         const val DEFAULT_ID = 1
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): OfflineGroups = SiteObjectsEntryPoint.get(applicationContext).offlineGroups()
     }
 }

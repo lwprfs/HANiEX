@@ -29,7 +29,6 @@ class SiteDescriptorTest {
         assertEquals("Cosplay Porn-Tube", d.downloadGroupName)
     }
 
-    /** These two values are on-disk / backup contracts and must never change. */
     @Test
     fun cosplayPornTubeKeepsItsStoredContracts() {
         val d = CosplayPornTubeDescriptor.descriptor
@@ -49,7 +48,6 @@ class SiteDescriptorTest {
         assertNull(CosplayPornTubeDescriptor.descriptor.behavior.history)
     }
 
-    /** Without Hilt (unit tests, early start-up) every behaviour lookup answers "nothing". */
     @Test
     fun registryBehaviourLookupsNeverThrowWithoutHilt() {
         val site = SiteType.COSPLAYPORNTUBE
@@ -62,7 +60,6 @@ class SiteDescriptorTest {
         SiteRegistry.rebuildAllNetworks()
     }
 
-    /** MissAV, HentaiMama and FapFolder moved from hard-coded branches: their stored values must not change. */
     @Test
     fun migratedCoreSitesKeepTheirStoredContracts() {
         val missav = MissAvDescriptor.descriptor
@@ -88,7 +85,6 @@ class SiteDescriptorTest {
         assertTrue(fap.supportsSubscriptions && fap.gridColumnsSetting && !fap.playlistLongPress)
     }
 
-    /** Check-in prefixes still resolve without Hilt (unit tests, early start-up). */
     @Test
     fun checkInKeysResolveWithoutTheRegistry() {
         assertEquals(SiteType.ONAIR, SiteRegistry.siteForCheckInKey("onair"))

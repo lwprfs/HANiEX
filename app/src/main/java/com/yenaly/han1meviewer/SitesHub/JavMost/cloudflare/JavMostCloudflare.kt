@@ -27,7 +27,6 @@ class JavMostCloudflareCookieManager @Inject constructor() : CloudflareCookieSto
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): JavMostCloudflareCookieManager = SiteNetworkEntryPoint.get(applicationContext).javMostCloudflareCookieManager()
     }
 }
@@ -54,7 +53,6 @@ class JavMostCloudflareManager @Inject constructor(
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): JavMostCloudflareManager = SiteNetworkEntryPoint.get(applicationContext).javMostCloudflareManager()
     }
 }

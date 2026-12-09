@@ -216,7 +216,6 @@ fun Modifier.playerGestures(
                     currentOnSeekTo(targetPosition)
                 }
                 } finally {
-                    // 手势被取消/中断时也要清掉指示器，避免残留
                     if (dragging) currentOnIndicator(null)
                 }
             }

@@ -346,7 +346,6 @@ class HanimeDownloadWorker @AssistedInject constructor(
                 }
                 lastSetupError = e
                 e.printStackTrace()
-                // 同时覆盖 SAF 与私有目录：SAF 模式下 [file] 并不存在，原先的判断清理不到
                 safFileManager.get().cleanupFailedDownload(context, videoCode, file.name, safUri)
             } finally {
                 raf?.closeQuietly()

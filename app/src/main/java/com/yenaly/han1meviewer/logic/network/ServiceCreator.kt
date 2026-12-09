@@ -76,12 +76,6 @@ class ServiceCreator @Inject constructor(
     var getchuClient: OkHttpClient = buildGetchuClient()
         private set
 
-    /**
-     * Client for the (pre-signed, token-free) CDN URLs of app updates. HTTP/1.1 on purpose: HTTP/2
-     * would multiplex every parallel range request over a single TCP connection and defeat the
-     * point of splitting the download. Deliberately has no speed-limit interceptor (that setting
-     * is for video downloads) and no GitHub token (signed URLs reject a second auth mechanism).
-     */
     val updateDownloadClient: OkHttpClient by unsafeLazy { buildUpdateDownloadClient() }
 
     fun rebuildOkHttpClient() {
@@ -159,11 +153,6 @@ class ServiceCreator @Inject constructor(
             .build()
     }
 
-    /**
-     * Legacy static access for code that cannot be constructor-injected yet (`object` repositories,
-     * composables). All state lives in the Hilt singleton; remove once callers inject
-     * [ServiceCreator] directly.
-     */
     companion object {
         fun get(): ServiceCreator = NetworkEntryPoint.get(applicationContext).serviceCreator()
 

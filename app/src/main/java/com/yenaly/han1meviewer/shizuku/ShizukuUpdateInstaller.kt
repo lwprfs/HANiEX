@@ -1,6 +1,5 @@
 package com.yenaly.han1meviewer.shizuku
 
-
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
@@ -46,7 +45,6 @@ sealed interface ShizukuInstallResult {
 
 @Singleton
 class ShizukuUpdateInstaller @Inject constructor() {
-
 
     fun isShizukuInstalled(context: Context): Boolean {
         if (isRunning()) return true
@@ -240,7 +238,6 @@ class ShizukuUpdateInstaller @Inject constructor() {
     private const val SERVICE_TIMEOUT_MS = 10_000L
     private const val INSTALL_TIMEOUT_MS = 120_000L
     private const val ACTION_INSTALL_RESULT = "${BuildConfig.APPLICATION_ID}.ACTION_SHIZUKU_INSTALL_RESULT"
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): ShizukuUpdateInstaller = SiteObjectsEntryPoint.get(applicationContext).shizukuUpdateInstaller()
     }
 }

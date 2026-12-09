@@ -67,7 +67,6 @@ class FapFolderNetworkRepo @Inject constructor(
     private val fapFolderSessionGuard: Lazy<FapFolderSessionGuard>,
 ) {
 
-
     private class SessionExpiredException : IllegalStateException("Session expired.")
 
     private fun sessionLooksDead(
@@ -271,7 +270,6 @@ class FapFolderNetworkRepo @Inject constructor(
             )
             emit(WebsiteState.Success(HomePageBundle(page = page, extras = extras)))
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getPageWithExtras failed", e)
             emit(WebsiteState.Error(e))
@@ -344,7 +342,6 @@ class FapFolderNetworkRepo @Inject constructor(
                 )
             )
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getSavedPage failed", e)
             emit(WebsiteState.Error(e))
@@ -428,7 +425,6 @@ class FapFolderNetworkRepo @Inject constructor(
                 return@flow
             }
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "loadMore failed", e)
             emit(PageLoadingState.Error(e))
@@ -480,7 +476,6 @@ class FapFolderNetworkRepo @Inject constructor(
             if (posts.isEmpty()) emit(PageLoadingState.NoMoreData)
             else emit(PageLoadingState.Success(posts.map { FapFolderFeedItem.Post(it) }))
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "filterPosts failed", e)
             emit(PageLoadingState.Error(e))
@@ -527,7 +522,6 @@ class FapFolderNetworkRepo @Inject constructor(
             if (posts.isEmpty()) emit(PageLoadingState.NoMoreData)
             else emit(PageLoadingState.Success(posts.map { FapFolderFeedItem.Post(it) }))
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "loadDedicatedFeed failed", e)
             emit(PageLoadingState.Error(e))
@@ -723,7 +717,6 @@ class FapFolderNetworkRepo @Inject constructor(
             )
             emit(WebsiteState.Success(result))
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getSearchPage failed", e)
             emit(WebsiteState.Error(e))
@@ -755,7 +748,6 @@ class FapFolderNetworkRepo @Inject constructor(
                 emit(WebsiteState.Success(resultsHtml))
             }
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "autocomplete failed", e)
             emit(WebsiteState.Error(e))
@@ -791,7 +783,6 @@ class FapFolderNetworkRepo @Inject constructor(
             }
             emit(WebsiteState.Success(rows))
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "autocompleteRows failed", e)
             emit(WebsiteState.Error(e))
@@ -871,7 +862,6 @@ class FapFolderNetworkRepo @Inject constructor(
 
             emit(VideoLoadingState.Success(post))
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getPostDetail failed", e)
             emit(VideoLoadingState.Error(e))
@@ -946,7 +936,6 @@ class FapFolderNetworkRepo @Inject constructor(
                     emit(WebsiteState.Success(location))
                 }
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "resolveVideoPlayUrl failed", e)
             emit(WebsiteState.Error(e))
@@ -991,7 +980,6 @@ class FapFolderNetworkRepo @Inject constructor(
             if (group == null) emit(VideoLoadingState.NoContent)
             else emit(VideoLoadingState.Success(group))
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getGroupPage failed", e)
             emit(VideoLoadingState.Error(e))
@@ -1039,7 +1027,6 @@ class FapFolderNetworkRepo @Inject constructor(
             if (profile == null) emit(VideoLoadingState.NoContent)
             else emit(VideoLoadingState.Success(profile))
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getProfilePage failed", e)
             emit(VideoLoadingState.Error(e))
@@ -1086,7 +1073,6 @@ class FapFolderNetworkRepo @Inject constructor(
             if (album == null) emit(VideoLoadingState.NoContent)
             else emit(VideoLoadingState.Success(album))
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getAlbumPage failed", e)
             emit(VideoLoadingState.Error(e))
@@ -1143,7 +1129,6 @@ class FapFolderNetworkRepo @Inject constructor(
                 emit(WebsiteState.Success(resolved))
             }
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "openLightbox failed", e)
             emit(WebsiteState.Error(e))
@@ -1205,7 +1190,6 @@ class FapFolderNetworkRepo @Inject constructor(
                 )
             }
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getComments failed", e)
             emit(PageLoadingState.Error(e))
@@ -1254,7 +1238,6 @@ class FapFolderNetworkRepo @Inject constructor(
                 emit(PageLoadingState.Success(comments))
             }
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "loadMoreReplies failed", e)
             emit(PageLoadingState.Error(e))
@@ -1310,7 +1293,6 @@ class FapFolderNetworkRepo @Inject constructor(
                 )
             }
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getGroupMembers failed", e)
             emit(PageLoadingState.Error(e))
@@ -1361,7 +1343,6 @@ class FapFolderNetworkRepo @Inject constructor(
             val parsed = FapFolderFollowedCommunitiesParser.parseFirstPage(rawBody, url)
             emit(VideoLoadingState.Success(parsed))
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getFollowedCommunitiesFirstPage failed", e)
             emit(VideoLoadingState.Error(e))
@@ -1423,7 +1404,6 @@ class FapFolderNetworkRepo @Inject constructor(
                 emit(PageLoadingState.Success(items))
             }
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "loadMoreFollowedCommunities failed", e)
             emit(PageLoadingState.Error(e))
@@ -1462,7 +1442,6 @@ class FapFolderNetworkRepo @Inject constructor(
             }
             emit(WebsiteState.Success(Unit))
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "reactToPost failed", e)
             emit(WebsiteState.Error(e))
@@ -1501,7 +1480,6 @@ class FapFolderNetworkRepo @Inject constructor(
             }
             emit(WebsiteState.Success(Unit))
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "reactToComment failed", e)
             emit(WebsiteState.Error(e))
@@ -1531,7 +1509,6 @@ class FapFolderNetworkRepo @Inject constructor(
             }
             emit(WebsiteState.Success(Unit))
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "joinGroup failed", e)
             emit(WebsiteState.Error(e))
@@ -1552,7 +1529,6 @@ class FapFolderNetworkRepo @Inject constructor(
             }
             emit(WebsiteState.Success(Unit))
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "leaveGroup failed", e)
             emit(WebsiteState.Error(e))
@@ -1573,7 +1549,6 @@ class FapFolderNetworkRepo @Inject constructor(
             }
             emit(WebsiteState.Success(Unit))
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "followUser failed", e)
             emit(WebsiteState.Error(e))
@@ -1594,7 +1569,6 @@ class FapFolderNetworkRepo @Inject constructor(
             }
             emit(WebsiteState.Success(Unit))
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "unfollowUser failed", e)
             emit(WebsiteState.Error(e))
@@ -1640,7 +1614,6 @@ class FapFolderNetworkRepo @Inject constructor(
                 emit(WebsiteState.Success(comment))
             }
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "postComment failed", e)
             emit(WebsiteState.Error(e))
@@ -1668,7 +1641,6 @@ class FapFolderNetworkRepo @Inject constructor(
     companion object {
         private const val TAG = "FapFolderNetworkRepo"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): FapFolderNetworkRepo = SiteObjectsEntryPoint.get(applicationContext).fapFolderNetworkRepo()
     }
 }

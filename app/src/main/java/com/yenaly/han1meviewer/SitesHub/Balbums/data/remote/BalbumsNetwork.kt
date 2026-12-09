@@ -21,7 +21,6 @@ class BalbumsNetwork @Inject constructor(
     cloudflareInterceptor = { BalbumsCloudflareInterceptor(it) },
 ) {
 
-    /** Media (CDN) requests are accepted only with bunkr as Referer and Origin. */
     fun mediaHeaders(): Map<String, String> = mapOf(
         "Referer" to BalbumsConstants.BUNKR_REFERER,
         "Origin" to BalbumsConstants.BUNKR_URL,
@@ -29,7 +28,6 @@ class BalbumsNetwork @Inject constructor(
     )
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): BalbumsNetwork = SiteNetworkEntryPoint.get(applicationContext).balbumsNetwork()
     }
 }

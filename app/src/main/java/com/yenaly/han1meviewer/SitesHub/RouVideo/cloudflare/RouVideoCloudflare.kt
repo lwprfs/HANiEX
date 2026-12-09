@@ -27,7 +27,6 @@ class RouVideoCloudflareCookieManager @Inject constructor() : CloudflareCookieSt
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): RouVideoCloudflareCookieManager = SiteNetworkEntryPoint.get(applicationContext).rouVideoCloudflareCookieManager()
     }
 }
@@ -54,7 +53,6 @@ class RouVideoCloudflareManager @Inject constructor(
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): RouVideoCloudflareManager = SiteNetworkEntryPoint.get(applicationContext).rouVideoCloudflareManager()
     }
 }

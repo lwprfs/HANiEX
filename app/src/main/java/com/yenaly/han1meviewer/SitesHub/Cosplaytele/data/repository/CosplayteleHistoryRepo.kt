@@ -19,8 +19,6 @@ class CosplayteleHistoryRepo @Inject constructor(
 
     private val writeMutex = Mutex()
 
-
-
     fun loadAll(): Flow<List<CosplayteleHistoryEntity>> = dao.loadAll()
 
     suspend fun getAllHistory(): List<CosplayteleHistoryEntity> = withContext(Dispatchers.IO) {

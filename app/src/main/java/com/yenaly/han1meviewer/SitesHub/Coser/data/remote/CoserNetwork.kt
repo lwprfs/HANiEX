@@ -23,7 +23,6 @@ class CoserNetwork @Inject constructor(
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): CoserNetwork = SiteNetworkEntryPoint.get(applicationContext).coserNetwork()
     }
 }

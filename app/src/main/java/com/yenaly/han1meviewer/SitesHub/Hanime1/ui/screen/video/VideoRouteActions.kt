@@ -53,11 +53,6 @@ class VideoRouteActions(
     private val onPendingDownloadPromptChange: (DownloadPromptState?) -> Unit,
     private val getCheckedQuality: () -> String?,
     private val setCheckedQuality: (String?) -> Unit,
-    /**
-     * 播放器当前清晰度的直链（外部播放器用）。
-     *
-     * 取的是用户正在看的清晰度/版本，而不是下载时选中的那一档；播放器未就绪时为 null。
-     */
     private val getCurrentVideoUrl: () -> String?,
     private val onStoragePermissionDenied: () -> Unit,
     private val onRequestUnsubscribeConfirm: (HanimeVideo.Artist) -> Unit,
@@ -170,13 +165,6 @@ class VideoRouteActions(
         context.browse(getHanimeVideoLink(viewModel.videoCode))
     }
 
-    /**
-     * 用外部播放器打开当前播放源的视频直链。
-     *
-     * 直链在点击时才读取：用户可能刚切换过清晰度或版本，控制器里的当前源才是要交出去的
-     * 那一个。用系统选择器而不是直接 startActivity，避免「外部播放器」被默认交给浏览器；
-     * 设备上没有任何能处理视频的应用时给个提示，不做静默失败。
-     */
     fun openVideoInExternalPlayer() {
         val url = getCurrentVideoUrl()
         if (url.isNullOrBlank()) {

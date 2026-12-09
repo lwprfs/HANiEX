@@ -165,7 +165,6 @@ class MissAvAccountRepo @Inject constructor(
     }
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): MissAvAccountRepo = SiteObjectsEntryPoint.get(applicationContext).missAvAccountRepo()
     }
 }

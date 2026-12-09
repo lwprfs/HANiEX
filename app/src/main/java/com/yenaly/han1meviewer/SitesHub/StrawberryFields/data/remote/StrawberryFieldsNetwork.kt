@@ -74,7 +74,6 @@ class StrawberryFieldsNetwork @Inject constructor() {
     }
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): StrawberryFieldsNetwork = SiteNetworkEntryPoint.get(applicationContext).strawberryFieldsNetwork()
     }
 }

@@ -22,13 +22,6 @@ import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import dagger.Lazy
 
-/**
- * Listing (balbums.st) and content (bunkr.cr) access.
- *
- * A bunkr file is shown in three steps: the `/f/<slug>` page names the CDN file (`jsCDN`), the
- * signer returns a `{token, ex}` pair for its path, and the signed URL is only accepted with
- * bunkr as Referer and Origin (`BalbumsNetwork.mediaHeaders`).
- */
 @Singleton
 class BalbumsRepo @Inject constructor(
     private val balbumsNetwork: Lazy<BalbumsNetwork>,
@@ -36,10 +29,8 @@ class BalbumsRepo @Inject constructor(
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
-    /** Signed links by file slug; dropped shortly before their token expires. */
     private val mediaCache = ConcurrentHashMap<String, BalbumsMedia>()
 
-    /** Thumbnail URL -> item code, so a thumbnail the server no longer has can be replaced. */
     private val thumbOwners = ConcurrentHashMap<String, String>()
 
     private suspend fun fetchText(url: String, headers: Map<String, String>? = null): String =
@@ -50,8 +41,6 @@ class BalbumsRepo @Inject constructor(
             response.body()?.string().orEmpty()
         }
 
-    // ---- Listing --------------------------------------------------------------------------
-
     suspend fun list(url: String): Result<BalbumsListPage> = runCatching {
         val body = fetchText(url)
         withContext(Dispatchers.Default) {
@@ -61,8 +50,6 @@ class BalbumsRepo @Inject constructor(
             page.items.forEach { if (it.coverUrl.isNotBlank()) thumbOwners[it.coverUrl] = it.videoCode }
         }
     }
-
-    // ---- Albums ---------------------------------------------------------------------------
 
     suspend fun album(code: String, page: Int): Result<BalbumsAlbumPage> = runCatching {
         val html = fetchText(BalbumsConstants.albumUrl(code, page))
@@ -77,11 +64,6 @@ class BalbumsRepo @Inject constructor(
         }
     }
 
-    /**
-     * A usable picture for a thumbnail that failed to load (the CDN answers 404 for some of
-     * them): the signed full image of the file, or of the album's first photo. `null` when there
-     * is nothing better, e.g. a video whose preview is gone.
-     */
     suspend fun fallbackImageUrl(failedUrl: String): String? {
         val code = thumbOwners[failedUrl] ?: return null
         return runCatching {
@@ -98,7 +80,6 @@ class BalbumsRepo @Inject constructor(
         }.getOrNull()
     }
 
-    /** Every file of the album, all pages. [first] is page 1 (already loaded by the caller). */
     suspend fun allFiles(code: String, first: BalbumsAlbumPage): List<BalbumsFile> {
         val files = LinkedHashMap<String, BalbumsFile>()
         first.files.forEach { files[it.slug] = it }
@@ -109,9 +90,6 @@ class BalbumsRepo @Inject constructor(
         return files.values.toList()
     }
 
-    // ---- Files ----------------------------------------------------------------------------
-
-    /** Resolves `f/<slug>` to a playable, signed [BalbumsMedia]. */
     suspend fun media(code: String): Result<BalbumsMedia> = runCatching {
         val slug = BalbumsConstants.idOf(code)
         mediaCache[slug]?.let { cached ->
@@ -161,10 +139,6 @@ class BalbumsRepo @Inject constructor(
         return Signed(signed, ex * 1000L)
     }
 
-    /**
-     * The stream the playlist downloader should fetch for [code]: the file itself, or the first
-     * video of an album.
-     */
     suspend fun streamFor(code: String): BalbumsMedia? {
         val fileCode = if (BalbumsConstants.isAlbumCode(code)) {
             val first = album(code, 1).getOrThrow()
@@ -180,7 +154,6 @@ class BalbumsRepo @Inject constructor(
         const val MAX_PAGES = 200
         private const val EXPIRY_MARGIN_MS = 5 * 60 * 1000L
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): BalbumsRepo = SiteObjectsEntryPoint.get(applicationContext).balbumsRepo()
     }
 }

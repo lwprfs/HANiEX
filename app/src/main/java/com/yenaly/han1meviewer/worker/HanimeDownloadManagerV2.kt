@@ -52,11 +52,6 @@ import dagger.Lazy
 private const val TAG = "HanimeDownloadManager"
 private const val USER_PAUSED_KEY = "download_user_paused"
 
-/**
- * Hilt singleton. The companion keeps the legacy `HanimeDownloadManagerV2.addTask(...)` call
- * shape alive for composables, receivers and `object`s that cannot be injected yet; remove it
- * once callers inject [HanimeDownloadManagerV2].
- */
 @Singleton
 class HanimeDownloadManagerV2 @Inject constructor(
     @ApplicationContext private val appContext: Context,

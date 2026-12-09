@@ -27,7 +27,6 @@ class WumaobiCloudflareCookieManager @Inject constructor() : CloudflareCookieSto
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): WumaobiCloudflareCookieManager = SiteNetworkEntryPoint.get(applicationContext).wumaobiCloudflareCookieManager()
     }
 }
@@ -54,7 +53,6 @@ class WumaobiCloudflareManager @Inject constructor(
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): WumaobiCloudflareManager = SiteNetworkEntryPoint.get(applicationContext).wumaobiCloudflareManager()
     }
 }

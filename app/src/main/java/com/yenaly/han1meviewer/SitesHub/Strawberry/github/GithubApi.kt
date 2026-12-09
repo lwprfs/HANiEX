@@ -167,7 +167,6 @@ class GithubApi @Inject constructor() {
     companion object {
         private const val API = "https://api.github.com"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): GithubApi = SiteObjectsEntryPoint.get(applicationContext).strawberryGithubApi()
     }
 }

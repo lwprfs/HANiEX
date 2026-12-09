@@ -624,7 +624,6 @@ private fun MissAvSubtitleCatSection(
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
 
-
     val langName = MissAvSubtitleSettingsRepo.languageName(langCode)
 
     var manualQuery by remember { mutableStateOf("") }

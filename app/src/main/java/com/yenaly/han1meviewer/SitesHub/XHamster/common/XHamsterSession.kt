@@ -18,7 +18,6 @@ class XHamsterSession @Inject constructor() {
         _epoch.value = _epoch.value + 1
     }
 
-
     private val sp get() = Preferences.preferenceSp
 
     var orientation: String
@@ -48,7 +47,6 @@ class XHamsterSession @Inject constructor() {
         private const val KEY_LANG_LABEL = "xhamster_site_lang_label"
         private const val KEY_COLLECTION = "xhamster_default_collection"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): XHamsterSession = SiteObjectsEntryPoint.get(applicationContext).xHamsterSession()
     }
 }

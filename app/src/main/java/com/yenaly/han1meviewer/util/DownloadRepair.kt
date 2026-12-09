@@ -1,6 +1,5 @@
 package com.yenaly.han1meviewer.util
 
-
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
@@ -17,7 +16,6 @@ import dagger.Lazy
 class DownloadRepair @Inject constructor(
     private val safFileManager: Lazy<SafFileManager>,
 ) {
-
 
     suspend fun usableVideoUri(context: Context, entity: HanimeDownloadEntity): String =
         withContext(Dispatchers.IO) {
@@ -38,7 +36,6 @@ class DownloadRepair @Inject constructor(
 
     companion object {
     private const val TAG = "DownloadRepair"
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): DownloadRepair = SiteObjectsEntryPoint.get(applicationContext).downloadRepair()
     }
 }

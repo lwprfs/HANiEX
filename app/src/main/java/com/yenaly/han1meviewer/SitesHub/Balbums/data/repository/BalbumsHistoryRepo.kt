@@ -17,10 +17,7 @@ class BalbumsHistoryRepo @Inject constructor(
     private val dao: BalbumsHistoryDao,
 ) {
 
-
     private val writeMutex = Mutex()
-
-
 
     fun loadAll(): Flow<List<BalbumsHistoryEntity>> = dao.loadAll()
 

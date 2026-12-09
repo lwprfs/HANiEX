@@ -15,7 +15,6 @@ class FuckingSessionStreamResolver @Inject constructor(
     private val fuckingSessionNetwork: Lazy<FuckingSessionNetwork>,
 ) {
 
-
     private val MEDIA_REGEX = Regex(
         """https?://[^\s"'<>\\]+?\.(?:mp4|m3u8)(?:\?[^\s"'<>\\]*)?""",
         RegexOption.IGNORE_CASE,
@@ -26,7 +25,6 @@ class FuckingSessionStreamResolver @Inject constructor(
         "bkcdn.net", "magsrv.com", "realsrv.com", "pemsrv.com", "exoclick", "juicyads",
         "trafficjunky", "doubleclick",
     )
-
 
     fun resolve(embeds: List<String>, pageUrl: String): List<FuckingSessionSource> {
         for (embed in embeds.take(MAX_EMBEDS)) {

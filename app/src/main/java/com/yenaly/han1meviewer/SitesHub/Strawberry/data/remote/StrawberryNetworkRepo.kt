@@ -1,6 +1,5 @@
 package com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote
 
-
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
@@ -51,7 +50,6 @@ class StrawberryNetworkRepo @Inject constructor(
     private val strawberryProfileCache: Lazy<StrawberryProfileCache>,
 ) {
 
-
     private class StrawberryHttpException(
         val httpCode: Int,
         override val message: String,
@@ -68,7 +66,6 @@ class StrawberryNetworkRepo @Inject constructor(
                 }
                 lastError = e
             } catch (e: Exception) {
-                // 取消不是网络错误，直接抛出，不上报 / 不重试
                 if (e is CancellationException) throw e
                 lastError = e
             }
@@ -125,7 +122,6 @@ class StrawberryNetworkRepo @Inject constructor(
             result.currentUsername?.let(strawberryProfileCache.get()::setCurrentUsername)
             emit(WebsiteState.Success(result))
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getHomePage failed", e)
             emit(WebsiteState.Error(e))
@@ -155,7 +151,6 @@ class StrawberryNetworkRepo @Inject constructor(
             }
             emit(result)
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getHomePagePaged failed", e)
             emit(PageLoadingState.Error(e))
@@ -209,7 +204,6 @@ class StrawberryNetworkRepo @Inject constructor(
             }
             emit(result)
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "searchVideos failed", e)
             emit(PageLoadingState.Error(e))
@@ -250,7 +244,6 @@ class StrawberryNetworkRepo @Inject constructor(
             }
             emit(result)
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getTagPage failed", e)
             emit(PageLoadingState.Error(e))
@@ -279,7 +272,6 @@ class StrawberryNetworkRepo @Inject constructor(
             }
             emit(result)
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getTagsPage failed", e)
             emit(PageLoadingState.Error(e))
@@ -307,7 +299,6 @@ class StrawberryNetworkRepo @Inject constructor(
             }
             emit(result)
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getPicturesPage failed", e)
             emit(PageLoadingState.Error(e))
@@ -325,7 +316,6 @@ class StrawberryNetworkRepo @Inject constructor(
             }
             emit(WebsiteState.Success(result))
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getAnnouncements failed", e)
             emit(WebsiteState.Error(e))
@@ -418,7 +408,6 @@ class StrawberryNetworkRepo @Inject constructor(
             }
             emit(result)
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getVideoDetail failed", e)
             emit(VideoLoadingState.Error(e))
@@ -444,7 +433,6 @@ class StrawberryNetworkRepo @Inject constructor(
                 StrawberryWatchParser.parseStreamFromPage(html, strawberryNetwork.get().baseUrl, quality)
             }
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "fetchStreamUrlForQuality failed for $quality", e)
             null
@@ -476,7 +464,6 @@ class StrawberryNetworkRepo @Inject constructor(
             }
             emit(result)
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getUserProfile failed", e)
             emit(VideoLoadingState.Error(e))
@@ -522,7 +509,6 @@ class StrawberryNetworkRepo @Inject constructor(
             }
             emit(result)
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getListing($path) failed", e)
             emit(PageLoadingState.Error(e))
@@ -538,7 +524,6 @@ class StrawberryNetworkRepo @Inject constructor(
             }
             emit(WebsiteState.Success(result))
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getCategories failed", e)
             emit(WebsiteState.Error(e))
@@ -560,7 +545,6 @@ class StrawberryNetworkRepo @Inject constructor(
             }
             emit(WebsiteState.Success(result))
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getInfoPage($path) failed", e)
             emit(WebsiteState.Error(e))
@@ -580,7 +564,6 @@ class StrawberryNetworkRepo @Inject constructor(
             }
             emit(WebsiteState.Success(result))
         } catch (e: Exception) {
-            // 取消不是网络错误，直接抛出，不上报 / 不重试
             if (e is CancellationException) throw e
             Log.e(TAG, "getFormPage($path) failed", e)
             emit(WebsiteState.Error(e))
@@ -680,7 +663,6 @@ class StrawberryNetworkRepo @Inject constructor(
     private const val TAG = "StrawberryNetworkRepo"
     private const val MAX_RETRY_COUNT = 3
     private const val RETRY_DELAY_MS = 2_000L
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): StrawberryNetworkRepo = SiteObjectsEntryPoint.get(applicationContext).strawberryNetworkRepo()
     }
 }

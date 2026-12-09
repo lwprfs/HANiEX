@@ -18,7 +18,6 @@ class LeakGallerySession @Inject constructor() {
     }
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): LeakGallerySession = SiteObjectsEntryPoint.get(applicationContext).leakGallerySession()
     }
 }

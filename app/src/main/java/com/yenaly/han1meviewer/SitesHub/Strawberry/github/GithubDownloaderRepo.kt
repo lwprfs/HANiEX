@@ -103,7 +103,6 @@ class GithubDownloaderRepo @Inject constructor(
     }
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): GithubDownloaderRepo = SiteObjectsEntryPoint.get(applicationContext).strawberryGithubDownloaderRepo()
     }
 }

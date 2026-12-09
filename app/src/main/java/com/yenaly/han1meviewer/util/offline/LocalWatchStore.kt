@@ -44,7 +44,6 @@ data class LocalWatchEntry(
 @Singleton
 class LocalWatchStore @Inject constructor() {
 
-
     private val state: MutableStateFlow<Map<String, LocalWatchEntry>> by lazy {
         MutableStateFlow(load())
     }
@@ -103,7 +102,6 @@ class LocalWatchStore @Inject constructor() {
         private const val PREF_KEY = "local_watch_store_v1"
         private const val MAX_ENTRIES = 1500
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): LocalWatchStore = SiteObjectsEntryPoint.get(applicationContext).localWatchStore()
     }
 }
@@ -131,7 +129,6 @@ class LocalDownloadedCodes @Inject constructor(
     }
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): LocalDownloadedCodes = SiteObjectsEntryPoint.get(applicationContext).localDownloadedCodes()
     }
 }

@@ -19,7 +19,6 @@ import com.yenaly.han1meviewer.sites.SiteStream
 import com.yenaly.han1meviewer.ui.component.SiteCategory
 import com.yenaly.han1meviewer.ui.screen.main.SiteDrawerSection
 
-/** Site data and behaviour of Wumaobi, contributed to the registry by `WumaobiModule`. */
 object WumaobiDescriptor {
 
     val descriptor = SiteDescriptor(
@@ -149,7 +148,7 @@ headers = { code ->
                 val referer = com.yenaly.han1meviewer.SitesHub.Wumaobi.data.remote.WumaobiNetwork.get()
                     .streamRefererFor(code)
                 mapOf("Referer" to referer, "Origin" to referer.trimEnd('/'))
-            
+
 },
 resolveStream = resolve@{ code ->
                 val detail = com.yenaly.han1meviewer.SitesHub.Wumaobi.data.remote.WumaobiRepo
@@ -159,7 +158,7 @@ resolveStream = resolve@{ code ->
                 val source = detail.sources.firstOrNull { it.hq == high }
                     ?: detail.sources.firstOrNull() ?: return@resolve null
                 SiteStream(source.url, source.label, detail.title, detail.coverUrl)
-            
+
 },
             ),
         ),

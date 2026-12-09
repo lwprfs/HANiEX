@@ -27,7 +27,6 @@ class XXXTubeCloudflareCookieManager @Inject constructor() : CloudflareCookieSto
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): XXXTubeCloudflareCookieManager = SiteNetworkEntryPoint.get(applicationContext).xXXTubeCloudflareCookieManager()
     }
 }
@@ -54,7 +53,6 @@ class XXXTubeCloudflareManager @Inject constructor(
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): XXXTubeCloudflareManager = SiteNetworkEntryPoint.get(applicationContext).xXXTubeCloudflareManager()
     }
 }

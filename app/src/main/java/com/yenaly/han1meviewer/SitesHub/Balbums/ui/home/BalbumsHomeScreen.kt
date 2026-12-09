@@ -29,7 +29,6 @@ import com.yenaly.han1meviewer.ui.component.SiteHomeTopBar
 import com.yenaly.han1meviewer.ui.component.SitePullToRefresh
 import com.yenaly.han1meviewer.ui.component.SiteScrollToTopButton
 
-/** One chip of the home screen. [top] tabs also show the 24H / 7D / 30D / All switch. */
 private data class HomeTab(
     val key: String,
     val title: String,

@@ -22,7 +22,6 @@ class SupJavNetwork @Inject constructor(
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): SupJavNetwork = SiteNetworkEntryPoint.get(applicationContext).supJavNetwork()
     }
 }

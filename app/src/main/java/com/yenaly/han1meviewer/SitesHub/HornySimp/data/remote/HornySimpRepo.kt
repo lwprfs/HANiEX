@@ -139,7 +139,6 @@ class HornySimpRepo @Inject constructor(
     }
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): HornySimpRepo = SiteObjectsEntryPoint.get(applicationContext).hornySimpRepo()
     }
 }

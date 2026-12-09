@@ -29,7 +29,6 @@ class PerverZijaImageLoader @Inject constructor(
     private val perverZijaNetwork: PerverZijaNetwork,
 ) {
 
-
     private fun isPerverZijaHost(host: String): Boolean =
         PerverZijaConstants.HOSTNAME.any { host == it || host.endsWith(".$it") }
 

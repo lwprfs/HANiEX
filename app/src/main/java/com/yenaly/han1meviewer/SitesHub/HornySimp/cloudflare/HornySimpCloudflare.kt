@@ -27,7 +27,6 @@ class HornySimpCloudflareCookieManager @Inject constructor() : CloudflareCookieS
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): HornySimpCloudflareCookieManager = SiteNetworkEntryPoint.get(applicationContext).hornySimpCloudflareCookieManager()
     }
 }
@@ -54,7 +53,6 @@ class HornySimpCloudflareManager @Inject constructor(
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): HornySimpCloudflareManager = SiteNetworkEntryPoint.get(applicationContext).hornySimpCloudflareManager()
     }
 }

@@ -14,11 +14,7 @@ class OnAirHistoryRepo @Inject constructor(
     private val dao: OnAirHistoryDao,
 ) {
 
-
-
     private val writeMutex = Mutex()
-
-
 
     fun loadAll(): Flow<List<OnAirHistoryEntity>> = dao.loadAll()
 

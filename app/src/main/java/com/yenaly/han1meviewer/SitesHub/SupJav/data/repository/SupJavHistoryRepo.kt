@@ -16,10 +16,7 @@ class SupJavHistoryRepo @Inject constructor(
     private val dao: SupJavHistoryDao,
 ) {
 
-
     private val writeMutex = Mutex()
-
-
 
     suspend fun insertOrUpdate(history: SupJavHistoryEntity) {
         withContext(Dispatchers.IO) { dao.insertOrUpdate(history) }

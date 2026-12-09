@@ -27,8 +27,6 @@ class StrawberryCookieManager @Inject constructor(
     private val strawberryNetwork: Lazy<StrawberryNetwork>,
 ) {
 
-
-
     private val requiredCookieNames = setOf("id", "session_id")
 
     private val junkCookieNames = setOf(
@@ -288,7 +286,6 @@ class StrawberryCookieManager @Inject constructor(
         private const val PREF_STRAWBERRY_COOKIES = "strawberry_cookies_raw"
         private const val CAPTCHA_SESSION_PREFIX = "eyJjYXB0Y2hh"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): StrawberryCookieManager = SiteObjectsEntryPoint.get(applicationContext).strawberryCookieManager()
     }
 }

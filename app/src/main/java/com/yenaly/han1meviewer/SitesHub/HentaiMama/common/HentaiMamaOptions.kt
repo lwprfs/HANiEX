@@ -22,7 +22,6 @@ data class HentaiMamaOrder(
 @Singleton
 class HentaiMamaOptions @Inject constructor() {
 
-
     private val json = Json {
         ignoreUnknownKeys = true
         isLenient = true
@@ -93,7 +92,6 @@ class HentaiMamaOptions @Inject constructor() {
     companion object {
         const val OTHER_GROUP = "Other"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): HentaiMamaOptions = SiteObjectsEntryPoint.get(applicationContext).hentaiMamaOptions()
     }
 }

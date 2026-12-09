@@ -5,7 +5,6 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.Multibinds
 
-/** Declares the (possibly empty) set that every site module adds its descriptor to. */
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class SiteRegistryModule {

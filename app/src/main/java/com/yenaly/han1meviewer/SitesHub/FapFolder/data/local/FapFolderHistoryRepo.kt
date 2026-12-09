@@ -14,12 +14,7 @@ class FapFolderHistoryRepo @Inject constructor(
     private val dao: FapFolderHistoryDao,
 ) {
 
-
-
-
     private val writeMutex = Mutex()
-
-
 
     fun loadAll(): Flow<List<FapFolderHistoryEntity>> = dao.loadAll()
 

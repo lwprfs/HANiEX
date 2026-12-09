@@ -5,29 +5,18 @@ import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.logic.network.SiteNetworkPrefs
 import java.net.URLEncoder
 
-/**
- * Balbums is two sites in one: `balbums.st` only LISTS (search, live, top lists) and every item it
- * lists lives on `bunkr.cr` (album pages, file pages, signed CDN links).
- *
- * Item codes used by the app (route code, history code, playlist code):
- * - `a/<id>`   a bunkr album (`https://bunkr.cr/a/<id>`)
- * - `f/<slug>` a single bunkr file (`https://bunkr.cr/f/<slug>`; `/v/` and `/i/` redirect there)
- */
 object BalbumsConstants {
 
-    /** The listing site (user configurable mirror). */
     val BASE_URL: String
         get() = Preferences.balbumsBaseUrl.trimEnd('/')
 
     val HOSTNAME: Array<String>
         get() = SiteNetworkPrefs.knownHosts(SiteType.BALBUMS, listOf("balbums.st"))
 
-    /** The content site every listed item points to. */
     const val BUNKR_URL = "https://bunkr.cr"
 
     val BUNKR_HOSTS: Array<String> = arrayOf("bunkr.cr")
 
-    /** Signs a `/storage/media/...` path so the CDN accepts it (JSON `{ex, token}`). */
     const val SIGN_URL = "https://glb-apisign.cdn.cr/sign"
 
     private const val CDN_SUFFIX = "cdn.cr"
@@ -54,10 +43,7 @@ object BalbumsConstants {
         return h == CDN_SUFFIX || h.endsWith(".$CDN_SUFFIX")
     }
 
-    /** Hosts that need the bunkr Referer/Origin (content pages, CDN, signer). */
     fun needsBunkrHeaders(host: String): Boolean = isBunkrHost(host) || isCdnHost(host)
-
-    // ---- Codes ----------------------------------------------------------------------------
 
     fun albumCode(id: String): String = ALBUM_PREFIX + id.trim('/')
 
@@ -76,15 +62,12 @@ object BalbumsConstants {
 
     fun fileUrl(code: String): String = "$BUNKR_URL/f/${idOf(code)}"
 
-    // ---- Listing site ---------------------------------------------------------------------
-
     enum class Sort(val key: String, val title: String) {
         LATEST("latest", "Latest"),
         OLDEST("oldest", "Oldest"),
         FILES("files", "Most files"),
     }
 
-    /** `lapse` values of the top lists. */
     val LAPSES: List<Pair<String, String>> = listOf(
         "24h" to "24H",
         "7d" to "7D",
@@ -121,14 +104,8 @@ object BalbumsConstants {
 
     fun isLiveUrl(url: String): Boolean = url.contains("/api/live")
 
-    // ---- Links ----------------------------------------------------------------------------
-
     private val CONTENT_PATH = Regex("""^/(a|f|v|i)/([^/?#]+)/?$""")
 
-    /**
-     * Maps a bunkr content path (`/a/<id>`, `/f|v|i/<slug>`) to an app code, or `null` when the
-     * path is anything else (home, faq, upload, ...).
-     */
     fun codeFromPath(path: String): String? {
         val m = CONTENT_PATH.find(path.trim()) ?: return null
         val (kind, id) = m.destructured
@@ -141,7 +118,6 @@ object BalbumsConstants {
         return codeFromPath(path)
     }
 
-    /** A pasted bunkr or balbums link that points at an album or file. */
     fun parseReference(input: String): String? {
         val text = input.trim()
         if (!(text.startsWith("http://") || text.startsWith("https://"))) return null

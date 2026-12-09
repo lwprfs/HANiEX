@@ -121,7 +121,6 @@ class RouVideoNetwork @Inject constructor(
     }
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): RouVideoNetwork = SiteNetworkEntryPoint.get(applicationContext).rouVideoNetwork()
     }
 }

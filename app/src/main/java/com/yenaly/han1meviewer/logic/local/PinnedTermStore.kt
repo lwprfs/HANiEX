@@ -58,7 +58,6 @@ class PinnedTermStore @Inject constructor(
         private const val PREFS = "pinned_terms"
         private const val KEY = "pins_v1"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): PinnedTermStore = SiteObjectsEntryPoint.get(applicationContext).pinnedTermStore()
     }
 }

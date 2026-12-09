@@ -318,7 +318,6 @@ fun siteLoginStatus(context: Context, site: SiteType): SiteLoginStatus = when (s
         onClick = null,
     )
 
-    // Sites declared through SiteRegistry have no account unless they add their own branch above.
     else -> SiteLoginStatus(
         title = context.getString(R.string.login_status_no_account),
         subtitle = context.getString(R.string.login_status_unavailable, CrossSiteNavigator.instance().siteLabel(site)),

@@ -22,7 +22,6 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
-/** Core (non-site) Room databases. Names, versions, migrations and fallbacks are unchanged. */
 @Module
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {

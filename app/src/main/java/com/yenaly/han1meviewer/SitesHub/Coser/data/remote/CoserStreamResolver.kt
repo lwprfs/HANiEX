@@ -210,7 +210,6 @@ class CoserStreamResolver @Inject constructor(
     }
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): CoserStreamResolver = SiteObjectsEntryPoint.get(applicationContext).coserStreamResolver()
     }
 }

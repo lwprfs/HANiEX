@@ -26,7 +26,6 @@ import com.yenaly.han1meviewer.ui.component.SiteCategory
 import com.yenaly.han1meviewer.ui.screen.main.SiteDrawerSection
 import com.yenaly.han1meviewer.util.applicationContext
 
-/** Site data and behaviour of XHamster, contributed to the registry by `XHamsterModule`. */
 object XHamsterDescriptor {
 
     val descriptor = SiteDescriptor(
@@ -153,7 +152,7 @@ resolveStream = resolve@{ code ->
                     ?: streams.maxByOrNull { it.height }
                     ?: return@resolve null
                 SiteStream(chosen.url, chosen.label, detail.title, detail.coverUrl)
-            
+
 },
             ),
         ),

@@ -22,7 +22,6 @@ import com.yenaly.han1meviewer.ui.component.SiteCategory
 import com.yenaly.han1meviewer.ui.screen.main.SiteDrawerSection
 import com.yenaly.han1meviewer.util.applicationContext
 
-/** Site data and behaviour of RouVideo, contributed to the registry by `RouVideoModule`. */
 object RouVideoDescriptor {
 
     val descriptor = SiteDescriptor(
@@ -126,7 +125,7 @@ resolveStream = resolve@{ code ->
                         .absolute(detail.streamPath),
                     "", detail.displayTitle, detail.coverUrl,
                 )
-            
+
 },
             ),
         ),

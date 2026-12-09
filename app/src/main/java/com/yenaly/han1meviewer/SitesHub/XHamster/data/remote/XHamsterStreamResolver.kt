@@ -1,6 +1,5 @@
 package com.yenaly.han1meviewer.SitesHub.XHamster.data.remote
 
-
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterConstants
@@ -19,7 +18,6 @@ import dagger.Lazy
 class XHamsterStreamResolver @Inject constructor(
     private val xHamsterNetwork: Lazy<XHamsterNetwork>,
 ) {
-
 
     private val HEIGHT = Regex("""(\d{3,4})""")
     private val RESOLUTION = Regex("""RESOLUTION=(\d+)x(\d+)""")
@@ -117,4 +115,3 @@ class XHamsterStreamResolver @Inject constructor(
         const val AUTO = "Auto"
     }
 }
-

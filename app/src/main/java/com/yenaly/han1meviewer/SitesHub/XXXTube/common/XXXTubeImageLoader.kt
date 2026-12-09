@@ -29,7 +29,6 @@ class XXXTubeImageLoader @Inject constructor(
     private val xXXTubeNetwork: XXXTubeNetwork,
 ) {
 
-
     private fun isXXXTubeHost(host: String): Boolean =
         XXXTubeConstants.HOSTNAME.any { host == it || host.endsWith(".$it") }
 

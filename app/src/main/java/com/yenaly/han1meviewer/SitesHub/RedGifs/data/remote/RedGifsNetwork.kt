@@ -114,7 +114,6 @@ class RedGifsNetwork @Inject constructor(
     }
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): RedGifsNetwork = SiteNetworkEntryPoint.get(applicationContext).redGifsNetwork()
     }
 }

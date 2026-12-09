@@ -23,7 +23,6 @@ class OnAirStreamFetcher @Inject constructor(
     private val onAirNetwork: Lazy<OnAirNetwork>,
 ) {
 
-
     private val streamQualityRegex = Regex("""/streamq/\d+/(\d+)""")
     private val hlsQualityRegex = Regex("""/hls/\d+/master\.m3u8""", RegexOption.IGNORE_CASE)
     private val originalStreamRegex =
@@ -231,7 +230,6 @@ class OnAirStreamFetcher @Inject constructor(
     companion object {
         private const val TAG = "OnAirStreamFetcher"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): OnAirStreamFetcher = SiteObjectsEntryPoint.get(applicationContext).onAirStreamFetcher()
     }
 }

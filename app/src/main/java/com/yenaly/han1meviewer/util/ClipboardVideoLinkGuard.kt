@@ -1,6 +1,5 @@
 package com.yenaly.han1meviewer.util
 
-
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
@@ -10,7 +9,6 @@ import com.yenaly.han1meviewer.videoUrlRegex
 
 @Singleton
 class ClipboardVideoLinkGuard @Inject constructor() {
-
 
     fun findNewVideoCode(): String? {
         val clipText = textFromClipboard?.toString()?.trim().orEmpty()
@@ -26,7 +24,6 @@ class ClipboardVideoLinkGuard @Inject constructor() {
 
     companion object {
     private const val SELF_SHARE_SUFFIX = "- From Han1meViewer -"
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): ClipboardVideoLinkGuard = SiteObjectsEntryPoint.get(applicationContext).clipboardVideoLinkGuard()
     }
 }

@@ -8,10 +8,6 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 
-/**
- * Bridge for the legacy static accessors on [ServiceCreator] and [HanimeNetwork]'s companions.
- * Remove together with those companions once every caller is constructor-injected.
- */
 @EntryPoint
 @InstallIn(SingletonComponent::class)
 interface NetworkEntryPoint {

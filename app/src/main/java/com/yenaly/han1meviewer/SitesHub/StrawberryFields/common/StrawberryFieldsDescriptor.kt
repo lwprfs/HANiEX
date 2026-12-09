@@ -21,7 +21,6 @@ import com.yenaly.han1meviewer.sites.SiteStream
 import com.yenaly.han1meviewer.ui.component.SiteCategory
 import com.yenaly.han1meviewer.ui.screen.main.SiteDrawerSection
 
-/** Site data and behaviour of StrawberryFields, contributed to the registry by `StrawberryFieldsModule`. */
 object StrawberryFieldsDescriptor {
 
     val descriptor = SiteDescriptor(
@@ -141,7 +140,7 @@ headers = { code ->
                     "Referer" to referer,
                     "Origin" to referer.trimEnd('/'),
                 )
-            
+
 },
 resolveStream = resolve@{ code ->
                 val repo = com.yenaly.han1meviewer.SitesHub.StrawberryFields.data.remote.StrawberryFieldsRepo.instance()
@@ -162,7 +161,7 @@ resolveStream = resolve@{ code ->
                     return@resolve SiteStream(stream.url, stream.label, detail.title, detail.coverUrl)
                 }
                 return@resolve null
-            
+
 },
             ),
         ),

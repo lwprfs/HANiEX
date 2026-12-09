@@ -149,15 +149,10 @@ class SiteCheckIn @Inject constructor(
             .insertAll(listOf(SideDishEntity(dishCode, title, coverUrl)))
     }
 
-    /**
-     * Legacy static access for code that cannot be constructor-injected yet. All state lives in the
-     * Hilt singleton; remove once callers inject [SiteCheckIn] directly.
-     */
     companion object {
         const val SEP = "\u001E"
 
         fun get(): SiteCheckIn = ServicesEntryPoint.get(applicationContext).siteCheckIn()
-
 
         private fun prefixOf(site: SiteType): String? = when (site) {
             SiteType.HANIME, SiteType.JAVCHU -> null

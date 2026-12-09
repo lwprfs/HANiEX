@@ -14,7 +14,6 @@ import java.util.concurrent.ConcurrentHashMap
 @Singleton
 class MissAvCloudflareCookieManager @Inject constructor() {
 
-
     private val cookieCache = ConcurrentHashMap<String, String>()
 
     private fun cookieKey(host: String) = "${PREF_PREFIX_COOKIE}_$host"
@@ -116,7 +115,6 @@ class MissAvCloudflareCookieManager @Inject constructor() {
         private const val PREF_PREFIX_EXPIRY = "missav_cf_expiry"
         private const val FALLBACK_EXPIRY_MS = 30 * 60 * 1000L
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): MissAvCloudflareCookieManager = SiteObjectsEntryPoint.get(applicationContext).missAvCloudflareCookieManager()
     }
 }

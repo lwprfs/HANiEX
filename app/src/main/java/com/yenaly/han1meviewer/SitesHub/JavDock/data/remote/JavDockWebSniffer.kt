@@ -27,13 +27,9 @@ class JavDockWebSniffer @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
 
-
-
     private val SEGMENT_EXT = setOf(
         "ts", "m4s", "mp4", "m4a", "m4v", "aac", "mp3", "webm", "cmfv", "cmfa", "mpd",
     )
-
-
 
     private fun isPlaylist(url: String) = url.substringBefore('?').endsWith(".m3u8", ignoreCase = true)
 

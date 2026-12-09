@@ -14,13 +14,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 
-/**
- * Buondua's history as a [SiteHistoryStore]. The repo and DAO are [Lazy] so building the
- * site descriptor at start-up does not touch the Room database.
- *
- * Buondua has no playback progress (albums only), so [saveProgress] does nothing, like the old
- * `LocalWatchRecorder` branch. Visits are recorded by `BuonduaHistoryRepo.recordVisit`.
- */
 @Singleton
 class BuonduaHistoryStore @Inject constructor(
     private val repo: Lazy<BuonduaHistoryRepo>,
@@ -50,7 +43,6 @@ class BuonduaHistoryStore @Inject constructor(
         completed: Boolean,
     ) = Unit
 
-    /** Same entity list the old typed backup field held, so the data is identical. */
     override suspend fun exportJson(): String = withContext(Dispatchers.IO) {
         json.encodeToString(listSerializer, dao.get().getAllHistorySync())
     }

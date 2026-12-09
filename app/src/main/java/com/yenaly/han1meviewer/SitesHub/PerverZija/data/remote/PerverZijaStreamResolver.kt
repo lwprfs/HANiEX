@@ -21,7 +21,6 @@ class PerverZijaStreamResolver @Inject constructor(
     private val perverZijaNetwork: Lazy<PerverZijaNetwork>,
 ) {
 
-
     private val FILE_REGEX = Regex("""["']?(?:file|src|hls\d*|source)["']?\s*[:=]\s*["'](https?://[^"'\s]+\.(?:m3u8|mp4)[^"'\s]*)["']""")
     private val ANY_PLAYLIST_REGEX = Regex("""https?://[^"'\s\\]+\.m3u8[^"'\s\\]*""")
     private val PACKED_REGEX = Regex(
@@ -234,7 +233,6 @@ class PerverZijaStreamResolver @Inject constructor(
     companion object {
         private const val TAG = "PerverZijaResolver"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): PerverZijaStreamResolver = SiteObjectsEntryPoint.get(applicationContext).perverZijaStreamResolver()
     }
 }

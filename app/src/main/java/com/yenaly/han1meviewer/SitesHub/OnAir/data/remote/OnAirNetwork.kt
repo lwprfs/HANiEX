@@ -196,7 +196,6 @@ class OnAirNetwork @Inject constructor(
     }
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): OnAirNetwork = SiteNetworkEntryPoint.get(applicationContext).onAirNetwork()
     }
 }

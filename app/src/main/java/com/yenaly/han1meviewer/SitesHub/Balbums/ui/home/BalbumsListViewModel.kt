@@ -17,7 +17,6 @@ import javax.inject.Inject
 import dagger.Lazy
 
 sealed interface BalbumsSource {
-    /** Search / latest on balbums.st (an empty [query] lists everything). */
     data class Browse(
         val query: String = "",
         val sort: BalbumsConstants.Sort = BalbumsConstants.Sort.LATEST,

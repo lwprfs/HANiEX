@@ -72,7 +72,6 @@ object SiteNetworks {
         "2606:4700:3035::ac43:bb8d", "2606:4700:3030::6815:746", "2606:4700:3030::6815:714"
     )
 
-    /** Built-in sites plus every site that contributed a `SiteDescriptor` (see `SiteRegistry`). */
     val profiles: List<SiteNetworkProfile>
         get() = builtInProfiles + SiteRegistry.networkProfiles()
 
@@ -105,7 +104,6 @@ object SiteNetworks {
 
     @Volatile private var hostIndexCache: Pair<Int, Map<String, SiteNetworkProfile>>? = null
 
-    /** Rebuilt when the profile count changes, so registry sites that load late are still found. */
     private val hostIndex: Map<String, SiteNetworkProfile>
         get() {
             val all = profiles

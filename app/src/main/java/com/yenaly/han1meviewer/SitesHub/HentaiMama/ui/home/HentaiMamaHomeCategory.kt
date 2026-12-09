@@ -1,6 +1,5 @@
 package com.yenaly.han1meviewer.SitesHub.HentaiMama.ui.home
 
-
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
@@ -65,9 +64,6 @@ private data class HentaiMamaHomeCategoriesFile(
 
 @Singleton
 class HentaiMamaHomeCategoryRepo @Inject constructor() {
-
-
-
 
     private val json = Json {
         ignoreUnknownKeys = true
@@ -147,7 +143,6 @@ class HentaiMamaHomeCategoryRepo @Inject constructor() {
     private const val ASSET_PATH = "hentaimama_options/home_categories.json"
     private const val PREF_OVERRIDE = "hentaimama_home_categories_override"
     private const val PREF_OVERRIDE_VERSION = "hentaimama_home_categories_override_version"
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): HentaiMamaHomeCategoryRepo = SiteObjectsEntryPoint.get(applicationContext).hentaiMamaHomeCategoryRepo()
     }
 }

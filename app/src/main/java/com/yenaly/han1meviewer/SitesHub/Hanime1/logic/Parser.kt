@@ -46,17 +46,13 @@ object Parser {
 
         val avCdnHost = Regex("""^(\s*(?:https?:)?//)t\d+\.cdn2020\.com(?=[/:]|\z)""", RegexOption.IGNORE_CASE)
 
-        // 同影片不同版本（#variation-switcher-bar）：資料在頁尾腳本的版本表 JSON 陣列，
-        // 陣列內的物件不含巢狀陣列，非貪婪匹配到第一個 `];` 即為陣列結尾
         val playbackVersions = Regex(
             """\bvar\s+playbackVersions\s*=\s*(\[.*?])\s*;""",
             RegexOption.DOT_MATCHES_ALL,
         )
 
-        // 頁面標記的當前版本 key（影片頁 `<video>` 來源即該版本）
         val activeVersionKey = Regex("""\bvar\s+activeKey\s*=\s*"([^"]*)"""")
 
-        // 版本只給單條 sd 連結時，從檔名推斷清晰度，如 `409596-v1-1080p.mp4` → 1080
         val resolutionInUrl = Regex("""-(\d+)p\.""", RegexOption.IGNORE_CASE)
     }
 
@@ -345,17 +341,6 @@ object Parser {
         return Regex.avCdnHost.replace(url) { "${it.groupValues[1]}t33.cdn2020.com" }
     }
 
-    /**
-     * 解析同一影片的不同版本（站點 `#variation-switcher-bar`，如「通常版 / 全裸版」）。
-     *
-     * 站點在影片頁頁尾腳本內嵌 `var playbackVersions = [...]`（每項含 key / title /
-     * duration_text / qualities，缺 qualities 時只有單條 sd 連結），以
-     * `#variation-switcher-bar button[data-var-key]` 渲染切換按鈕，`var activeKey` 標記當前版本。
-     * 這裡以按鈕順序為準（按鈕即使用者可見的版本），找不到按鈕時按腳本順序。
-     *
-     * @return 版本列表（僅多版本且每個版本都有可用連結時非空，單版本不展示切換入口）
-     * 與頁面標記的當前版本 key（無法確定時為 null）
-     */
     private fun parseVideoVersions(parseBody: Element): Pair<List<HanimeVideo.Version>, String?> {
         val empty = emptyList<HanimeVideo.Version>() to null
         val script = parseBody.select("script")
@@ -382,7 +367,6 @@ object Parser {
 
         val bar = parseBody.getElementById("variation-switcher-bar")
         val barButtons = bar?.select("button[data-var-key]")
-        // 按鈕順序即展示順序；無按鈕時按腳本順序
         val orderedKeys = barButtons?.map { it.attr("data-var-key") }
             ?.filter { versionByKey.containsKey(it) }
             ?.takeIf { it.isNotEmpty() }
@@ -394,10 +378,6 @@ object Parser {
                 activeKey?.takeIf { key -> versions.any { it.key == key } }
     }
 
-    /**
-     * 版本物件 → 清晰度 → 連結映射：優先取 `qualities`（清晰度 → 連結），
-     * 否則取單條 `sd` 連結（網頁把它當 720p 播放，檔名帶清晰度時以檔名為準）。
-     */
     private fun parseVersionVideoUrls(item: JSONObject): ResolutionLinkMap {
         val resolution = HanimeResolution()
         val qualities = item.optJSONObject("qualities")
@@ -633,8 +613,6 @@ object Parser {
         val videos = videoClass?.children()
         if (!videos.isNullOrEmpty()) {
             videos.forEach { source ->
-                // 站点用 size 表示高度（720/1080/2160），不要再补 "P"：
-                // 2160 需要映射成 4K，其他分辨率也应由解析层统一处理。
                 val resolution = source.attr("size").ifBlank { source.attr("label") }
                 val sourceUrl = fixAvCdnHost(source.absUrl("src"))
                 val videoType = source.attr("type")
@@ -654,7 +632,6 @@ object Parser {
             }
         }
 
-        // 同影片不同版本（#variation-switcher-bar）：單版本影片返回空列表
         val (videoVersions, currentVersionKey) = parseVideoVersions(parseBody)
 
         val artistAvatarUrl = parseBody

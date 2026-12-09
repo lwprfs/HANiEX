@@ -40,8 +40,6 @@ class FapFolderCookieManager @Inject constructor(
     private val fapFolderSecurePrefs: Lazy<FapFolderSecurePrefs>,
 ) {
 
-
-
     private val requiredCookieNames = setOf("PHPSESSID", "c_user", "xs")
 
     private val recognizedCookieNames = requiredCookieNames + setOf(
@@ -290,7 +288,6 @@ class FapFolderCookieManager @Inject constructor(
         private const val TAG = "FapFolderCookieManager"
         private const val PREF_FAPFOLDER_COOKIES = "fapfolder_cookies_raw"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): FapFolderCookieManager = SiteObjectsEntryPoint.get(applicationContext).fapFolderCookieManager()
     }
 }

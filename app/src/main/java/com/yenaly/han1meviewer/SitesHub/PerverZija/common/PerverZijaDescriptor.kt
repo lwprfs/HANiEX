@@ -17,7 +17,6 @@ import com.yenaly.han1meviewer.sites.SiteStream
 import com.yenaly.han1meviewer.ui.component.SiteCategory
 import com.yenaly.han1meviewer.ui.screen.main.SiteDrawerSection
 
-/** Site data and behaviour of PerverZija, contributed to the registry by `PerverZijaModule`. */
 object PerverZijaDescriptor {
 
     val descriptor = SiteDescriptor(
@@ -115,7 +114,7 @@ headers = { code ->
                 val referer = com.yenaly.han1meviewer.SitesHub.PerverZija.data.remote.PerverZijaNetwork.get()
                     .streamRefererFor(code)
                 mapOf("Referer" to referer, "Origin" to referer.trimEnd('/'))
-            
+
 },
 resolveStream = resolve@{ code ->
                 val detail = com.yenaly.han1meviewer.SitesHub.PerverZija.data.remote.PerverZijaRepo
@@ -125,7 +124,7 @@ resolveStream = resolve@{ code ->
                 com.yenaly.han1meviewer.SitesHub.PerverZija.data.remote.PerverZijaNetwork.get()
                     .rememberStreamReferer(code, stream.referer)
                 SiteStream(stream.url, stream.label, detail.title, detail.coverUrl)
-            
+
 },
             ),
         ),

@@ -26,7 +26,6 @@ class JavGuruNetwork @Inject constructor(
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): JavGuruNetwork = SiteNetworkEntryPoint.get(applicationContext).javGuruNetwork()
     }
 }

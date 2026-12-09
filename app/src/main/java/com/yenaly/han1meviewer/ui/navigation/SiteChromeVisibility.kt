@@ -13,7 +13,6 @@ class SiteChromeVisibility @Inject constructor() {
     var navigationSuiteSuppressed by mutableStateOf(false)
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): SiteChromeVisibility = SiteObjectsEntryPoint.get(applicationContext).siteChromeVisibility()
     }
 }

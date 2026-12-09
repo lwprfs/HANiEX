@@ -21,7 +21,6 @@ import com.yenaly.han1meviewer.sites.SiteStream
 import com.yenaly.han1meviewer.ui.component.SiteCategory
 import com.yenaly.han1meviewer.ui.screen.main.SiteDrawerSection
 
-/** Site data and behaviour of Cosplayboobs, contributed to the registry by `CosplayboobsModule`. */
 object CosplayboobsDescriptor {
 
     val descriptor = SiteDescriptor(
@@ -138,7 +137,7 @@ headers = { code ->
                     "Referer" to referer,
                     "Origin" to com.yenaly.han1meviewer.SitesHub.Cosplayboobs.common.CosplayboobsConstants.STREAM_ORIGIN,
                 )
-            
+
 },
 resolveStream = resolve@{ code ->
                 val detail = com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.remote.CosplayboobsRepo.instance()
@@ -152,7 +151,7 @@ resolveStream = resolve@{ code ->
                 com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.remote.CosplayboobsNetwork.get()
                     .rememberStreamReferer(code, stream.referer)
                 SiteStream(stream.url, stream.label, detail.title, detail.coverUrl)
-            
+
 },
             ),
         ),

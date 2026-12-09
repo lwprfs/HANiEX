@@ -1,6 +1,5 @@
 package com.yenaly.han1meviewer.SitesHub.CosplayPornTube.data.remote
 
-
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
@@ -42,7 +41,6 @@ class CosplayPornTubeRepo @Inject constructor(
     }
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): CosplayPornTubeRepo = SiteObjectsEntryPoint.get(applicationContext).cosplayPornTubeRepo()
     }
 }

@@ -16,10 +16,7 @@ class CosplayPornTubeHistoryRepo @Inject constructor(
     private val dao: CosplayPornTubeHistoryDao,
 ) {
 
-
     private val writeMutex = Mutex()
-
-
 
     suspend fun insertOrUpdate(history: CosplayPornTubeHistoryEntity) {
         withContext(Dispatchers.IO) { dao.insertOrUpdate(history) }

@@ -1,6 +1,5 @@
 package com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote
 
-
 import javax.inject.Inject
 import javax.inject.Singleton
 import org.jsoup.Jsoup

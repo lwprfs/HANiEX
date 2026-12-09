@@ -1,6 +1,5 @@
 package com.yenaly.han1meviewer.SitesHub.Buondua.data.remote
 
-
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
@@ -71,7 +70,6 @@ class BuonduaRepo @Inject constructor(
         return urls.toList()
     }
 
-
     suspend fun allVideos(code: String, first: BuonduaAlbumPage) =
         buildList {
             addAll(first.videos)
@@ -99,7 +97,6 @@ class BuonduaRepo @Inject constructor(
 
     companion object {
     const val MAX_PAGES = 200
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): BuonduaRepo = SiteObjectsEntryPoint.get(applicationContext).buonduaRepo()
     }
 }

@@ -29,7 +29,6 @@ class HornySimpImageLoader @Inject constructor(
     private val hornySimpNetwork: HornySimpNetwork,
 ) {
 
-
     private fun isHornySimpHost(host: String): Boolean =
         HornySimpConstants.HOSTNAME.any { host == it || host.endsWith(".$it") }
 

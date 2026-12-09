@@ -22,7 +22,6 @@ class PerverZijaNetwork @Inject constructor(
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): PerverZijaNetwork = SiteNetworkEntryPoint.get(applicationContext).perverZijaNetwork()
     }
 }

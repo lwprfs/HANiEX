@@ -29,7 +29,6 @@ class JavMostImageLoader @Inject constructor(
     private val javMostNetwork: JavMostNetwork,
 ) {
 
-
     private fun isJavMostHost(host: String): Boolean =
         JavMostConstants.HOSTNAME.any { host == it || host.endsWith(".$it") }
 

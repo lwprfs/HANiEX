@@ -145,11 +145,6 @@ class SettingsStore @Inject constructor(
         override fun readAll(): Map<String, *> = prefs.all
     }
 
-    /**
-     * Legacy static access for code that cannot be constructor-injected yet (`Preferences`,
-     * `AppLocale`, per-site settings objects). All state lives in the Hilt singleton; remove once
-     * callers inject [SettingsStore].
-     */
     companion object {
         private const val TAG = "SettingsStore"
 

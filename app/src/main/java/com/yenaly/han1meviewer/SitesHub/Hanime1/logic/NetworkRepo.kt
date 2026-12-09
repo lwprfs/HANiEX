@@ -100,7 +100,6 @@ class NetworkRepo @Inject constructor(
         }
         emit(WebsiteState.Success(Parser.hanimePreviewFromSearch(list)))
     }.catch { e ->
-        // 取消不是网络错误，直接抛出，不上报
         if (e is CancellationException) throw e
         HAnalytics.logNetworkError("preview", e)
         emit(WebsiteState.Error(handleException(e)))
@@ -553,13 +552,10 @@ class NetworkRepo @Inject constructor(
             emit(WebsiteState.Error(IllegalStateException(getString(R.string.account_or_password_wrong))))
         }
     }.catch { e ->
-        // 取消不是网络错误，直接抛出，不上报
         if (e is CancellationException) throw e
         HAnalytics.logNetworkError("login", e)
         emit(WebsiteState.Error(handleException(e)))
     }.flowOn(Dispatchers.IO)
-
-    /** 账号修改接口：302 跳转即成功；若带回了页面，按解析结果判断有无错误。 */
 
     private fun accountActionResult(body: String): WebsiteState<Unit> =
         if (body.isBlank()) {
@@ -586,7 +582,6 @@ class NetworkRepo @Inject constructor(
             requestResult.throwRequestException()
         }
     }.catch { e ->
-        // 取消不是网络错误，直接抛出，不上报
         if (e is CancellationException) throw e
         HAnalytics.logNetworkError(source, e)
         emit(WebsiteState.Error(handleException(e)))
@@ -605,7 +600,6 @@ class NetworkRepo @Inject constructor(
             requestResult.throwRequestException()
         }
     }.catch { e ->
-        // 取消不是网络错误，直接抛出，不上报
         if (e is CancellationException) throw e
         HAnalytics.logNetworkError(source, e)
         emit(PageLoadingState.Error(handleException(e)))
@@ -624,7 +618,6 @@ class NetworkRepo @Inject constructor(
             requestResult.throwRequestException()
         }
     }.catch { e ->
-        // 取消不是网络错误，直接抛出，不上报
         if (e is CancellationException) throw e
         HAnalytics.logNetworkError(source, e)
         emit(VideoLoadingState.Error(handleException(e)))
@@ -652,10 +645,6 @@ class NetworkRepo @Inject constructor(
 
     private fun getString(resId: Int) = applicationContext.getString(resId)
 
-    /**
-     * Legacy static access for code that cannot be constructor-injected yet. All state lives in the
-     * Hilt singleton; remove once callers inject [NetworkRepo] directly.
-     */
     companion object {
         private fun getString(resId: Int) = applicationContext.getString(resId)
 
@@ -666,23 +655,23 @@ class NetworkRepo @Inject constructor(
                     when {
                         "you have been blocked" in body ->
                             throw IPBlockedException(getString(R.string.cloudflare_ip_block_warning))
-    
+
                         "Just a moment" in body ->
                             throw CloudFlareBlockedException(getString(R.string.cloudflare_network_mismatch))
-    
+
                         else ->
                             throw HanimeNotFoundException(getString(R.string.video_might_not_exist))
                     }
                 } else throw IllegalStateException("$code ${message()}")
-    
+
                 500 -> throw HanimeNotFoundException(getString(R.string.video_might_not_exist))
-    
+
                 404 -> if (!isAlreadyLogin) {
                     throw IllegalStateException(getString(R.string.not_logged_in_currently))
                 } else {
                     throw IllegalStateException("$code ${message()}")
                 }
-    
+
                 else -> throw IllegalStateException("$code ${message()}")
             }
         }

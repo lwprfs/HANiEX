@@ -25,7 +25,6 @@ class HentaiMamaAuth @Inject constructor(
     private val hentaiMamaNetwork: Lazy<HentaiMamaNetwork>,
 ) {
 
-
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val sp get() = Preferences.preferenceSp
 
@@ -119,7 +118,6 @@ class HentaiMamaAuth @Inject constructor(
         private const val KEY_USER_NAME = "hentaimama_user_name"
         private const val KEY_USER_AVATAR = "hentaimama_user_avatar"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): HentaiMamaAuth = SiteObjectsEntryPoint.get(applicationContext).hentaiMamaAuth()
     }
 }

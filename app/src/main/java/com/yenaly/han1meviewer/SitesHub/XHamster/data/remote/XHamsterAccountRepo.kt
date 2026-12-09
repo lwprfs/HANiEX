@@ -316,7 +316,6 @@ class XHamsterAccountRepo @Inject constructor(
     }
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): XHamsterAccountRepo = SiteObjectsEntryPoint.get(applicationContext).xHamsterAccountRepo()
     }
 }

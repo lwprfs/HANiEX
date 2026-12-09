@@ -19,7 +19,6 @@ import com.yenaly.han1meviewer.sites.SiteStream
 import com.yenaly.han1meviewer.ui.component.SiteCategory
 import com.yenaly.han1meviewer.ui.screen.main.SiteDrawerSection
 
-/** Site data and behaviour of SupJav, contributed to the registry by `SupJavModule`. */
 object SupJavDescriptor {
 
     val descriptor = SiteDescriptor(
@@ -119,7 +118,7 @@ headers = { code ->
                 val referer = com.yenaly.han1meviewer.SitesHub.SupJav.data.remote.SupJavNetwork.get()
                     .streamRefererFor(code)
                 mapOf("Referer" to referer, "Origin" to referer.trimEnd('/'))
-            
+
 },
 resolveStream = resolve@{ code ->
                 val settings = com.yenaly.han1meviewer.SitesHub.SupJav.common.SupJavSettings
@@ -148,7 +147,7 @@ resolveStream = resolve@{ code ->
                     return@resolve SiteStream(stream.url, stream.label, detail.title, detail.coverUrl)
                 }
                 return@resolve null
-            
+
 },
             ),
         ),

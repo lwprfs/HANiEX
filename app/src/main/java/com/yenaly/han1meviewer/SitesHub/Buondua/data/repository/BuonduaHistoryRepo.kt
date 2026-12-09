@@ -17,10 +17,7 @@ class BuonduaHistoryRepo @Inject constructor(
     private val dao: BuonduaHistoryDao,
 ) {
 
-
     private val writeMutex = Mutex()
-
-
 
     fun loadAll(): Flow<List<BuonduaHistoryEntity>> = dao.loadAll()
 

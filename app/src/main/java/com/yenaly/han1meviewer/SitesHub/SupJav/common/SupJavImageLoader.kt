@@ -29,7 +29,6 @@ class SupJavImageLoader @Inject constructor(
     private val supJavNetwork: SupJavNetwork,
 ) {
 
-
     private fun isSupJavHost(host: String): Boolean =
         SupJavConstants.HOSTNAME.any { host == it || host.endsWith(".$it") }
 

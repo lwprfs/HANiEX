@@ -327,7 +327,6 @@ class StorageManager @Inject constructor(
     companion object {
         private const val TAG = "StorageManager"
         private const val SUBTITLE_CACHE = "subtitle_http_cache"
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): StorageManager = SiteObjectsEntryPoint.get(applicationContext).storageManager()
     }
 }

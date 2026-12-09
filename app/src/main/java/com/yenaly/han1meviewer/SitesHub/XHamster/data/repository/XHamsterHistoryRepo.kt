@@ -16,10 +16,7 @@ class XHamsterHistoryRepo @Inject constructor(
     private val dao: XHamsterHistoryDao,
 ) {
 
-
     private val writeMutex = Mutex()
-
-
 
     suspend fun insertOrUpdate(history: XHamsterHistoryEntity) {
         withContext(Dispatchers.IO) { dao.insertOrUpdate(history) }

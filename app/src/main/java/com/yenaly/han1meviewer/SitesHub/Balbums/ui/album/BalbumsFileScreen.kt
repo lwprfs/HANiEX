@@ -82,10 +82,6 @@ private fun buildMediaSource(context: Context, url: String): MediaSource {
         .createMediaSource(MediaItem.Builder().setUri(url).build())
 }
 
-/**
- * One bunkr file (`f/<slug>`): plays a video, shows a zoomable image, or reports that the file
- * cannot be previewed. The CDN link is signed when the screen opens.
- */
 @SuppressLint("UnsafeOptInUsageError")
 @Composable
 fun BalbumsFileScreen(

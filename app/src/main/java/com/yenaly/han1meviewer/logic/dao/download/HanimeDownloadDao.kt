@@ -15,8 +15,6 @@ import com.yenaly.han1meviewer.logic.entity.download.VideoWithCategories
 import com.yenaly.han1meviewer.logic.state.DownloadState
 import kotlinx.coroutines.flow.Flow
 
-// 查询参数里的 DownloadState 必须走与实体字段相同的转换器：Room 不会沿用实体上声明的转换器，
-// 找不到时按枚举名存成文本，读回来就变成 Unknown
 @Dao
 @TypeConverters(HanimeDownloadEntity.StateTypeConverter::class)
 abstract class HanimeDownloadDao {

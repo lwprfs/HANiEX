@@ -27,16 +27,6 @@ import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 
-/**
- * Downloads update packages (release APKs, CI artifact zips, delta zips) as fast as the network
- * allows.
- *
- * GitHub answers these URLs with a redirect to a pre-signed CDN URL. We follow that redirect once,
- * then fetch the file as several 2 MiB `Range` segments over [CONNECTIONS] parallel HTTP/1.1
- * connections (a single connection is what made updates crawl on throttled networks). Anything
- * unexpected - no Range support, a small file, a non-redirected URL, a failure that survives the
- * per-segment retries - silently falls back to the plain single-stream download.
- */
 object UpdateDownloader {
 
     private const val TAG = "UpdateDownloader"
@@ -52,7 +42,6 @@ object UpdateDownloader {
 
     private class HttpStatusException(val code: Int) : IOException("HTTP $code")
 
-    /** [progress] receives `(percent, totalBytes, downloadedBytes)`, like [copyTo]. */
     suspend fun download(
         url: String,
         dest: File,
@@ -85,16 +74,11 @@ object UpdateDownloader {
         single(url, dest, progress)
     }
 
-    /**
-     * Follows the redirect with a 1-byte ranged request. Returns null when parallel download is not
-     * possible (no Range support, small file, or the URL did not redirect to a signed CDN URL).
-     */
     private suspend fun resolve(url: String): Plan? = withContext(Dispatchers.IO) {
         val request = Request.Builder().url(url).header("Range", "bytes=0-0").build()
         ServiceCreator.githubClient.newCall(request).execute().use { resp ->
             if (resp.code != 206) return@use null
             val finalUrl = resp.request.url
-            // Not redirected: the URL still needs our GitHub token, which only the API client adds.
             if (finalUrl.host == request.url.host) return@use null
             val total = resp.header("Content-Range")
                 ?.substringAfter('/', "")
@@ -128,8 +112,6 @@ object UpdateDownloader {
             raf.setLength(total)
             val channel = raf.channel
             coroutineScope {
-                // A worker blocked in a socket read does not notice coroutine cancellation by
-                // itself; cancelling its Call makes the read fail immediately.
                 val watcher = launch {
                     try {
                         awaitCancellation()
@@ -208,15 +190,12 @@ object UpdateDownloader {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: IOException) {
-                // This segment is fetched again from its start, so un-count what it contributed.
                 done.addAndGet(-written)
-                // A cancelled Call surfaces as an IOException; turn it back into cancellation.
                 currentCoroutineContext().ensureActive()
                 attempt++
                 if (attempt >= MAX_ATTEMPTS) throw e
                 Log.w(TAG, "segment $start-$end failed (attempt $attempt): ${e.message}")
                 if (e is HttpStatusException && (e.code == 401 || e.code == 403 || e.code == 410)) {
-                    // The signed URL probably expired: resolve a fresh one.
                     val fresh = try {
                         resolve(originalUrl)
                     } catch (c: CancellationException) {

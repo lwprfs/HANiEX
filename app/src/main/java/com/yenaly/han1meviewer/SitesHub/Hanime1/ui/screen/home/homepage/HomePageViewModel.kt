@@ -91,7 +91,6 @@ class HomePageViewModel @Inject constructor(
                     is WebsiteState.Error -> {
                         announcementsDeferred.cancel()
                         if (networkState.throwable is LoginStateExpiredException) {
-                            // 先清令牌，保证之后的请求不再带旧会话的 CSRF token
                             appViewModel.get().csrfToken = null
                             logout()
                             _sessionExpiredMessage.emit(

@@ -19,7 +19,6 @@ data class WumaobiAuthState(
 @Singleton
 class WumaobiAuth @Inject constructor() {
 
-
     private val sp get() = Preferences.preferenceSp
 
     private val _state = MutableStateFlow(readState())
@@ -82,7 +81,6 @@ class WumaobiAuth @Inject constructor() {
     companion object {
         private const val KEY_USER_NAME = "wumaobi_user_name"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): WumaobiAuth = SiteObjectsEntryPoint.get(applicationContext).wumaobiAuth()
     }
 }

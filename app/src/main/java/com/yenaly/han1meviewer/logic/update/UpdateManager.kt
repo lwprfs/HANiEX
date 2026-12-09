@@ -114,8 +114,6 @@ class UpdateManager @Inject constructor(
     private val hDeltaUpdater: Lazy<HDeltaUpdater>,
 ) {
 
-
-
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private val _state = MutableStateFlow(UpdateUiState())
@@ -464,7 +462,6 @@ class UpdateManager @Inject constructor(
         private const val TAG = "UpdateManager"
         private const val INSTALL_WAIT_MS = 25_000L
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): UpdateManager = SiteObjectsEntryPoint.get(applicationContext).updateManager()
     }
 }

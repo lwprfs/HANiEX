@@ -14,11 +14,7 @@ class HentaiMamaHistoryRepo @Inject constructor(
     private val dao: HentaiMamaHistoryDao,
 ) {
 
-
-
     private val writeMutex = Mutex()
-
-
 
     fun loadAll(): Flow<List<HentaiMamaHistoryEntity>> = dao.loadAll()
 

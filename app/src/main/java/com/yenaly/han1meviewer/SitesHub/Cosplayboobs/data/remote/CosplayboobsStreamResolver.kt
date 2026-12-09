@@ -1,6 +1,5 @@
 package com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.remote
 
-
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
@@ -27,7 +26,6 @@ class CosplayboobsStreamResolver @Inject constructor() {
         streams.firstOrNull()
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): CosplayboobsStreamResolver = SiteObjectsEntryPoint.get(applicationContext).cosplayboobsStreamResolver()
     }
 }

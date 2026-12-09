@@ -62,10 +62,6 @@ class GlobalDialogs @Inject constructor() {
         _queue.value = _queue.value.filterNot { it.id == id }
     }
 
-    /**
-     * Legacy static access for code that cannot be constructor-injected yet. All state lives in the
-     * Hilt singleton; remove once callers inject [GlobalDialogs] directly.
-     */
     companion object {
         fun get(): GlobalDialogs = ServicesEntryPoint.get(applicationContext).globalDialogs()
 

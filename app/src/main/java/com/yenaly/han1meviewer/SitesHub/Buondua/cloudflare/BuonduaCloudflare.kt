@@ -27,7 +27,6 @@ class BuonduaCloudflareCookieManager @Inject constructor() : CloudflareCookieSto
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): BuonduaCloudflareCookieManager = SiteNetworkEntryPoint.get(applicationContext).buonduaCloudflareCookieManager()
     }
 }
@@ -54,7 +53,6 @@ class BuonduaCloudflareManager @Inject constructor(
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): BuonduaCloudflareManager = SiteNetworkEntryPoint.get(applicationContext).buonduaCloudflareManager()
     }
 }

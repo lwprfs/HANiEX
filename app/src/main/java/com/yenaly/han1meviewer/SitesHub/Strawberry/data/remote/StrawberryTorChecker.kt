@@ -38,7 +38,6 @@ class StrawberryTorChecker @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
 
-
     private val client = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
@@ -119,7 +118,6 @@ class StrawberryTorChecker @Inject constructor(
         private const val TAG = "StrawberryTorChecker"
         private const val CHECK_URL = "https://check.torproject.org/api/ip"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): StrawberryTorChecker = SiteObjectsEntryPoint.get(applicationContext).strawberryTorChecker()
     }
 }

@@ -22,7 +22,6 @@ import com.yenaly.han1meviewer.sites.SiteStream
 import com.yenaly.han1meviewer.ui.component.SiteCategory
 import com.yenaly.han1meviewer.ui.screen.main.SiteDrawerSection
 
-/** Site data and behaviour of HornySimp, contributed to the registry by `HornySimpModule`. */
 object HornySimpDescriptor {
 
     val descriptor = SiteDescriptor(
@@ -124,14 +123,14 @@ headers = { code ->
                 val referer = com.yenaly.han1meviewer.SitesHub.HornySimp.data.remote.HornySimpNetwork.get()
                     .streamRefererFor(code)
                 mapOf("Referer" to referer)
-            
+
 },
 resolveStream = resolve@{ code ->
                 val detail = com.yenaly.han1meviewer.SitesHub.HornySimp.data.remote.HornySimpRepo.instance()
                     .detail(code).getOrThrow()
                 val source = detail.sources.firstOrNull() ?: return@resolve null
                 SiteStream(source.url, source.label, detail.title, detail.coverUrl)
-            
+
 },
             ),
         ),

@@ -16,10 +16,6 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 
-/**
- * Bridge for the legacy static accessors on the companions of the app-level services below.
- * Remove together with those companions once every caller is constructor-injected.
- */
 @EntryPoint
 @InstallIn(SingletonComponent::class)
 interface ServicesEntryPoint {

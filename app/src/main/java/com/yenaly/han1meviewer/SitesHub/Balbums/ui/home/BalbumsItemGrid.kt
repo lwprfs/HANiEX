@@ -35,7 +35,6 @@ import com.yenaly.han1meviewer.ui.screen.rememberVideoGridColumns
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 
-/** balbums.st thumbnails are square. */
 private const val COVER_ASPECT = 1f
 
 @Composable

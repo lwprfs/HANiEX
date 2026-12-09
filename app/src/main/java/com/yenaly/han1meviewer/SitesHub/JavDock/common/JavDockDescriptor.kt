@@ -17,7 +17,6 @@ import com.yenaly.han1meviewer.sites.SiteStream
 import com.yenaly.han1meviewer.ui.component.SiteCategory
 import com.yenaly.han1meviewer.ui.screen.main.SiteDrawerSection
 
-/** Site data and behaviour of JavDock, contributed to the registry by `JavDockModule`. */
 object JavDockDescriptor {
 
     val descriptor = SiteDescriptor(
@@ -114,7 +113,7 @@ headers = { code ->
                 val referer = com.yenaly.han1meviewer.SitesHub.JavDock.data.remote.JavDockNetwork.get()
                     .streamRefererFor(code)
                 mapOf("Referer" to referer, "Origin" to referer.trimEnd('/'))
-            
+
 },
 resolveStream = resolve@{ code ->
                 val javDock = com.yenaly.han1meviewer.SitesHub.JavDock.data.remote.JavDockStreamResolver.instance()
@@ -129,7 +128,7 @@ resolveStream = resolve@{ code ->
                 com.yenaly.han1meviewer.SitesHub.JavDock.data.remote.JavDockNetwork.get()
                     .rememberStreamReferer(code, found.referer)
                 SiteStream(found.url, found.label, detail.title, detail.coverUrl)
-            
+
 },
             ),
         ),

@@ -18,7 +18,6 @@ import com.yenaly.han1meviewer.sites.SiteDescriptor
 import com.yenaly.han1meviewer.ui.component.SiteCategory
 import com.yenaly.han1meviewer.ui.screen.main.SiteDrawerSection
 
-/** Site data and behaviour of MissAV, contributed to the registry by `MissAVModule`. */
 object MissAvDescriptor {
 
     val descriptor = SiteDescriptor(

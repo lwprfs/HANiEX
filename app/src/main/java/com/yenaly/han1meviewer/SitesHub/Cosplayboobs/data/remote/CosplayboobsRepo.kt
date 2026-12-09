@@ -24,7 +24,6 @@ class CosplayboobsRepo @Inject constructor(
     private val cosplayboobsNetwork: Lazy<CosplayboobsNetwork>,
 ) {
 
-
     private val detailCache = object : LinkedHashMap<String, CosplayboobsDetail>(8, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, CosplayboobsDetail>?) = size > 12
     }
@@ -118,7 +117,6 @@ class CosplayboobsRepo @Inject constructor(
     companion object {
         private const val MAX_CHUNK_REQUESTS = 80
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): CosplayboobsRepo = SiteObjectsEntryPoint.get(applicationContext).cosplayboobsRepo()
     }
 }

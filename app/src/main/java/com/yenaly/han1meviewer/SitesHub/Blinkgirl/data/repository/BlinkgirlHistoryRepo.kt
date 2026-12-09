@@ -17,10 +17,7 @@ class BlinkgirlHistoryRepo @Inject constructor(
     private val dao: BlinkgirlHistoryDao,
 ) {
 
-
     private val writeMutex = Mutex()
-
-
 
     fun loadAll(): Flow<List<BlinkgirlHistoryEntity>> = dao.loadAll()
 

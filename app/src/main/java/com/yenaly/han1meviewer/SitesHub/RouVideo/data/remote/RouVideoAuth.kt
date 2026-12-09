@@ -27,7 +27,6 @@ class RouVideoAuth @Inject constructor(
     private val rouVideoAccountRepo: Lazy<RouVideoAccountRepo>,
 ) {
 
-
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val sp get() = Preferences.preferenceSp
 
@@ -143,7 +142,6 @@ class RouVideoAuth @Inject constructor(
         private const val KEY_USER_NAME = "rouvideo_user_name"
         private const val KEY_USER_EMAIL = "rouvideo_user_email"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): RouVideoAuth = SiteObjectsEntryPoint.get(applicationContext).rouVideoAuth()
     }
 }

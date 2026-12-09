@@ -16,10 +16,7 @@ class WumaobiHistoryRepo @Inject constructor(
     private val dao: WumaobiHistoryDao,
 ) {
 
-
     private val writeMutex = Mutex()
-
-
 
     suspend fun insertOrUpdate(history: WumaobiHistoryEntity) {
         withContext(Dispatchers.IO) { dao.insertOrUpdate(history) }

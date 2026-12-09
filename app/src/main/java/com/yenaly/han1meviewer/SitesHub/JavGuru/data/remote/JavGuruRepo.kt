@@ -76,7 +76,6 @@ class JavGuruRepo @Inject constructor(
         }
     }
 
-
     fun canReplyTo(comment: JavGuruComment): Boolean = comment.depth < MAX_REPLY_DEPTH
 
     suspend fun postComment(
@@ -138,7 +137,6 @@ class JavGuruRepo @Inject constructor(
         private const val AJAX_PATH = "/wp-admin/admin-ajax.php"
         private const val MAX_REPLY_DEPTH = 3
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): JavGuruRepo = SiteObjectsEntryPoint.get(applicationContext).javGuruRepo()
     }
 }

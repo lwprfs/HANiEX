@@ -33,7 +33,6 @@ class XHamsterAuth @Inject constructor(
     private val xHamsterNetwork: Lazy<XHamsterNetwork>,
 ) {
 
-
     private val sp get() = Preferences.preferenceSp
 
     val isLoggedIn: Boolean
@@ -153,7 +152,6 @@ class XHamsterAuth @Inject constructor(
     companion object {
         private const val KEY_USER = "xhamster_user_cache"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): XHamsterAuth = SiteObjectsEntryPoint.get(applicationContext).xHamsterAuth()
     }
 }

@@ -56,7 +56,6 @@ class OnAirDownloadTags @Inject constructor() {
         }
     }
 
-
     companion object {
         fun instance(): OnAirDownloadTags = SiteObjectsEntryPoint.get(applicationContext).onAirDownloadTags()
     }

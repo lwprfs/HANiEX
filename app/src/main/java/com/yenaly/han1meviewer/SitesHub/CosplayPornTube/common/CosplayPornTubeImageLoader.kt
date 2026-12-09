@@ -29,7 +29,6 @@ class CosplayPornTubeImageLoader @Inject constructor(
     private val cosplayPornTubeNetwork: CosplayPornTubeNetwork,
 ) {
 
-
     private fun isCosplayPornTubeHost(host: String): Boolean =
         CosplayPornTubeConstants.HOSTNAME.any { host == it || host.endsWith(".$it") }
 

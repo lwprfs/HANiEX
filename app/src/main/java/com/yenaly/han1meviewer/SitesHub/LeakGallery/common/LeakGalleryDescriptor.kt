@@ -20,7 +20,6 @@ import com.yenaly.han1meviewer.sites.SiteStream
 import com.yenaly.han1meviewer.ui.component.SiteCategory
 import com.yenaly.han1meviewer.ui.screen.main.SiteDrawerSection
 
-/** Site data and behaviour of LeakGallery, contributed to the registry by `LeakGalleryModule`. */
 object LeakGalleryDescriptor {
 
     val descriptor = SiteDescriptor(
@@ -144,7 +143,7 @@ headers = { code ->
                     "Referer" to referer,
                     "Origin" to com.yenaly.han1meviewer.SitesHub.LeakGallery.common.LeakGalleryConstants.BASE_URL,
                 )
-            
+
 },
 resolveStream = resolve@{ code ->
                 val detail = com.yenaly.han1meviewer.SitesHub.LeakGallery.data.remote.LeakGalleryRepo.instance()
@@ -153,7 +152,7 @@ resolveStream = resolve@{ code ->
                     detail.mediaUrl.takeIf { detail.hasVideo } ?: return@resolve null, "",
                     detail.title, detail.coverUrl,
                 )
-            
+
 },
             ),
         ),

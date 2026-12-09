@@ -1,6 +1,5 @@
 package com.yenaly.han1meviewer.ui.navigation
 
-
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
@@ -137,7 +136,6 @@ class CrossSiteNavigator @Inject constructor(
     }
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): CrossSiteNavigator = SiteObjectsEntryPoint.get(applicationContext).crossSiteNavigator()
     }
 }

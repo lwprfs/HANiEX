@@ -14,13 +14,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 
-/**
- * Blinkgirl's history as a [SiteHistoryStore]. The repo and DAO are [Lazy] so building the
- * site descriptor at start-up does not touch the Room database.
- *
- * Blinkgirl has no playback progress (albums only), so [saveProgress] does nothing, like the old
- * `LocalWatchRecorder` branch. Visits are recorded by `BlinkgirlHistoryRepo.recordVisit`.
- */
 @Singleton
 class BlinkgirlHistoryStore @Inject constructor(
     private val repo: Lazy<BlinkgirlHistoryRepo>,
@@ -50,7 +43,6 @@ class BlinkgirlHistoryStore @Inject constructor(
         completed: Boolean,
     ) = Unit
 
-    /** Same entity list the old typed backup field held, so the data is identical. */
     override suspend fun exportJson(): String = withContext(Dispatchers.IO) {
         json.encodeToString(listSerializer, dao.get().getAllHistorySync())
     }

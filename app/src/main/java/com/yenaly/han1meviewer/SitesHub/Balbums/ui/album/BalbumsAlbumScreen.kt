@@ -72,10 +72,6 @@ private fun BalbumsFile.matches(filter: FileFilter): Boolean = when (filter) {
     FileFilter.VIDEOS -> kind == BalbumsFileKind.VIDEO
 }
 
-/**
- * A bunkr album. Photos open in a swipeable viewer, videos (and other files) open the file
- * screen. The album is paged (`?page=N`), the next page loads when the grid nears its end.
- */
 @Composable
 fun BalbumsAlbumScreen(
     code: String,

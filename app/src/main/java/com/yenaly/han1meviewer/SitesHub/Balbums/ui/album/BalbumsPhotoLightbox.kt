@@ -172,7 +172,6 @@ internal fun ZoomablePhoto(
     onTap: () -> Unit,
 ) {
     val loader = BalbumsImageLoader.get(LocalContext.current)
-    // The CDN link needs a fresh token, so it is resolved when the page is shown.
     val media by produceState<Result<String>?>(initialValue = null, slug) {
         value = BalbumsRepo.instance().media(BalbumsConstants.fileCode(slug)).map { it.url }
     }

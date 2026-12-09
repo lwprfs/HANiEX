@@ -8,7 +8,6 @@ import com.yenaly.han1meviewer.util.applicationContext
 @Singleton
 class StrawberryThumbCache @Inject constructor() {
 
-
     private val map = object : LinkedHashMap<String, String>(256, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>?): Boolean =
             size > MAX_ENTRIES
@@ -27,7 +26,6 @@ class StrawberryThumbCache @Inject constructor() {
     companion object {
         private const val MAX_ENTRIES = 2000
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): StrawberryThumbCache = SiteObjectsEntryPoint.get(applicationContext).strawberryThumbCache()
     }
 }

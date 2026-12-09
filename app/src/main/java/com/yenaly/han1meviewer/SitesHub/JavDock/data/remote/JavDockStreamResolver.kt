@@ -26,7 +26,6 @@ class JavDockStreamResolver @Inject constructor(
     private val javDockWebSniffer: Lazy<JavDockWebSniffer>,
 ) {
 
-
     private val M3U8_REGEX = Regex(
         """https?:(?:\\?/){2}[^"'\s<>\\]+(?:\\?/)?[^"'\s<>]*?\.m3u8[^"'\s<>]*"""
     )
@@ -217,7 +216,6 @@ class JavDockStreamResolver @Inject constructor(
     companion object {
         private const val TAG = "JavDockResolver"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): JavDockStreamResolver = SiteObjectsEntryPoint.get(applicationContext).javDockStreamResolver()
     }
 }

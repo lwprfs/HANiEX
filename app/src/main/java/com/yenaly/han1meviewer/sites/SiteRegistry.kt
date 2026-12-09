@@ -17,13 +17,6 @@ import com.yenaly.han1meviewer.ui.component.SiteSwitchOption
 import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.util.ignoreErrors
 
-/**
- * Read access to every [SiteDescriptor] contributed through Hilt multibinding.
- *
- * Shared code uses it as the fallback for sites that are not hard-coded in a `when`/list yet. It
- * never throws: if Hilt is not ready (unit tests, very early start-up) it answers "no descriptors"
- * and retries on the next call, so an early miss is not cached.
- */
 object SiteRegistry {
 
     @Volatile private var cache: List<SiteDescriptor>? = null
@@ -51,10 +44,6 @@ object SiteRegistry {
 
     fun checkInKey(site: SiteType): String? = (getOrNull(site)?.checkInKey ?: site.name.lowercase())
 
-    /**
-     * Falls back to `SiteType.name.lowercase()` (the default check-in key) when the registry is not
-     * available yet, so codes like `onair:abc` still resolve in unit tests and during start-up.
-     */
     fun siteForCheckInKey(key: String): SiteType? =
         all().firstOrNull { it.checkInKey == key }?.siteType
             ?: SiteType.entries.firstOrNull {
@@ -63,11 +52,9 @@ object SiteRegistry {
 
     fun logoRes(site: SiteType): Int? = getOrNull(site)?.logoRes
 
-    /** Sites whose descriptor has [flag] set. */
     fun sitesWhere(flag: (SiteDescriptor) -> Boolean): List<SiteType> =
         all().filter(flag).map { it.siteType }
 
-    /** Network profiles for [SiteNetworks]; built once so mirror lookups stay cached. */
     fun networkProfiles(): List<SiteNetworkProfile> {
         profileCache?.let { return it }
         val descriptors = all()
@@ -86,7 +73,6 @@ object SiteRegistry {
         return built
     }
 
-    /** Entries for the site switcher / wizard. */
     fun switchOptions(): List<SiteSwitchOption> {
         optionCache?.let { return it }
         val descriptors = all()
@@ -104,9 +90,6 @@ object SiteRegistry {
         return built
     }
 
-    // ---- Behaviour (phase 2 + 3) -----------------------------------------------------------
-    // Every accessor answers "nothing" instead of throwing, like the data lookups above.
-
     fun behaviorOf(site: SiteType): SiteBehavior? = getOrNull(site)?.behavior
 
     fun homeRoute(site: SiteType): NavKey? = behaviorOf(site)?.homeRoute
@@ -114,7 +97,6 @@ object SiteRegistry {
     fun videoRoute(site: SiteType, videoCode: String, resumePosition: Long): NavKey? =
         behaviorOf(site)?.videoRoute?.invoke(videoCode, resumePosition)
 
-    /** Like the overload above, for sites whose route needs a [path] or [autoPlay]. */
     fun videoRoute(
         site: SiteType,
         videoCode: String,
@@ -139,7 +121,6 @@ object SiteRegistry {
         behaviorOf(site)?.rebuildNetwork?.let { ignoreErrors { it() } }
     }
 
-    /** Used by "apply network settings": rebuilds every registered site, ignoring failures. */
     fun rebuildAllNetworks() {
         all().forEach { d -> d.behavior.rebuildNetwork?.let { ignoreErrors { it() } } }
     }
@@ -151,10 +132,8 @@ object SiteRegistry {
 
     fun history(site: SiteType): SiteHistoryStore? = behaviorOf(site)?.history
 
-    /** Sites that expose a [SiteHistoryStore]. */
     fun historySites(): List<SiteType> = sitesWhere { it.behavior.history != null }
 
-    /** Live history of every registered site; never completes empty, so it is safe to `combine`. */
     fun observeHistories(): Flow<List<Pair<SiteType, SiteHistoryRow>>> {
         val sources = all().mapNotNull { d ->
             d.behavior.history?.let { store ->
@@ -167,7 +146,6 @@ object SiteRegistry {
         return combine(sources) { parts -> parts.toList().flatten() }
     }
 
-    /** Backup payloads keyed by check-in key; sites whose export fails are skipped. */
     suspend fun exportSiteHistories(): Map<String, String> = buildMap {
         all().forEach { d ->
             val store = d.behavior.history ?: return@forEach
@@ -188,7 +166,6 @@ object SiteRegistry {
             ?.let { runCatching { it(rawCode) }.getOrNull() }
             .orEmpty()
 
-    /** `null` when the site has no resolver or no playable stream; the caller reports it. */
     suspend fun resolveStream(site: SiteType, rawCode: String): SiteStream? =
         behaviorOf(site)?.downloads?.resolveStream?.invoke(rawCode)
 }

@@ -52,7 +52,6 @@ class FapFolderNetwork @Inject constructor(
     @Volatile
     private var isInitialized = false
 
-    /** Restores persisted cookies once; safe to call repeatedly. */
     fun initialize() {
         if (isInitialized) return
         synchronized(this) {
@@ -318,7 +317,6 @@ class FapFolderNetwork @Inject constructor(
     companion object {
         private const val TAG = "FapFolderNetwork"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): FapFolderNetwork = SiteNetworkEntryPoint.get(applicationContext).fapFolderNetwork()
     }
 }

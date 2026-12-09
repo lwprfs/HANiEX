@@ -117,7 +117,6 @@ class AppDataStore @Inject constructor() {
     companion object {
         private const val TAG = "AppDataStore"
         private const val FILE_NAME = "legacy_prefs_mirror.json"
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): AppDataStore = SiteObjectsEntryPoint.get(applicationContext).appDataStore()
     }
 }

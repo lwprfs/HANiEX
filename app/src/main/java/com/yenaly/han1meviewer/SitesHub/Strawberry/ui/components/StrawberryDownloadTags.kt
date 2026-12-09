@@ -56,7 +56,6 @@ class StrawberryDownloadTags @Inject constructor() {
         }
     }
 
-
     companion object {
         fun instance(): StrawberryDownloadTags = SiteObjectsEntryPoint.get(applicationContext).strawberryDownloadTags()
     }

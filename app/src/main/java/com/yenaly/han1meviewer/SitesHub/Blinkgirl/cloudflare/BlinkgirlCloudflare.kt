@@ -27,7 +27,6 @@ class BlinkgirlCloudflareCookieManager @Inject constructor() : CloudflareCookieS
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): BlinkgirlCloudflareCookieManager = SiteNetworkEntryPoint.get(applicationContext).blinkgirlCloudflareCookieManager()
     }
 }
@@ -54,7 +53,6 @@ class BlinkgirlCloudflareManager @Inject constructor(
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): BlinkgirlCloudflareManager = SiteNetworkEntryPoint.get(applicationContext).blinkgirlCloudflareManager()
     }
 }

@@ -1,6 +1,5 @@
 package com.yenaly.han1meviewer.SitesHub.XHamster.data.remote
 
-
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.yenaly.han1meviewer.di.SiteObjectsEntryPoint
@@ -328,7 +327,6 @@ class XHamsterRepo @Inject constructor(
     }
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): XHamsterRepo = SiteObjectsEntryPoint.get(applicationContext).xHamsterRepo()
     }
 }

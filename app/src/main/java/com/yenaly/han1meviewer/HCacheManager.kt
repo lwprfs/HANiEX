@@ -38,7 +38,6 @@ class HCacheManager @Inject constructor(
     private val safFileManager: Lazy<SafFileManager>,
 ) {
 
-
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     fun saveHanimeVideoInfoDetached(context: Context, videoCode: String, info: HanimeVideo) {
@@ -190,7 +189,6 @@ class HCacheManager @Inject constructor(
         private const val CACHE_INFO_FILE = "info.json"
         private const val TAG = "HanimeDownload"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): HCacheManager = SiteObjectsEntryPoint.get(applicationContext).hCacheManager()
     }
 }

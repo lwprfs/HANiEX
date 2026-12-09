@@ -27,7 +27,6 @@ class BalbumsCloudflareCookieManager @Inject constructor() : CloudflareCookieSto
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): BalbumsCloudflareCookieManager = SiteNetworkEntryPoint.get(applicationContext).balbumsCloudflareCookieManager()
     }
 }
@@ -54,7 +53,6 @@ class BalbumsCloudflareManager @Inject constructor(
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): BalbumsCloudflareManager = SiteNetworkEntryPoint.get(applicationContext).balbumsCloudflareManager()
     }
 }

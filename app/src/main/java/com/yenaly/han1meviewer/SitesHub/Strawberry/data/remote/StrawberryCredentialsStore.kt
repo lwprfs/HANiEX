@@ -16,7 +16,6 @@ class StrawberryCredentialsStore @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
 
-
     private val preferences: SharedPreferences? by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         runCatching {
             EncryptedSharedPreferences.create(
@@ -59,7 +58,6 @@ class StrawberryCredentialsStore @Inject constructor(
         private const val KEY_USERNAME = "username"
         private const val KEY_PASSWORD = "password"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): StrawberryCredentialsStore = SiteObjectsEntryPoint.get(applicationContext).strawberryCredentialsStore()
     }
 }

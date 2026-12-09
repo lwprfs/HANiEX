@@ -27,7 +27,6 @@ class FullVideosCloudflareCookieManager @Inject constructor() : CloudflareCookie
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): FullVideosCloudflareCookieManager = SiteNetworkEntryPoint.get(applicationContext).fullVideosCloudflareCookieManager()
     }
 }
@@ -54,7 +53,6 @@ class FullVideosCloudflareManager @Inject constructor(
 ) {
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun get(): FullVideosCloudflareManager = SiteNetworkEntryPoint.get(applicationContext).fullVideosCloudflareManager()
     }
 }

@@ -219,7 +219,6 @@ fun MainActivityContent(
             }
         }
 
-        // 底部导航栏随滚动收起的开关（设置 → 外观）；监听 SharedPreferences 以便设置页改动后即时生效
         var autoHideBottomNavBar by remember { mutableStateOf(Preferences.autoHideBottomNavBar) }
         DisposableEffect(Unit) {
             val sp = Preferences.preferenceSp

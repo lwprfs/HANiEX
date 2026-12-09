@@ -84,7 +84,6 @@ class FapFolderSessionCache @Inject constructor() {
     fun lastUpdated(): Long = lastUpdatedAt
 
     companion object {
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): FapFolderSessionCache = SiteObjectsEntryPoint.get(applicationContext).fapFolderSessionCache()
     }
 }

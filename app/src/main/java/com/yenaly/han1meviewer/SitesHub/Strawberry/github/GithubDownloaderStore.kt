@@ -24,7 +24,6 @@ class GithubDownloaderStore @Inject constructor(
     private val strawberryNetwork: Lazy<StrawberryNetwork>,
 ) {
 
-
     private val prefs by lazy {
         context.getSharedPreferences("strawberry_github_downloader", Context.MODE_PRIVATE)
     }
@@ -168,7 +167,6 @@ class GithubDownloaderStore @Inject constructor(
         const val DOWNLOADED_IDS_FILE = "downloaded_id.txt"
         const val COMMIT_TAG = "[haniex]"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): GithubDownloaderStore = SiteObjectsEntryPoint.get(applicationContext).strawberryGithubDownloaderStore()
     }
 }

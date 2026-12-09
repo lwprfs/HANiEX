@@ -100,8 +100,6 @@ class HUpdater @Inject constructor(
 
         val artifacts = requestArtifacts(workflowRun.artifactsUrl)
 
-        // Only the real APK artifact may be offered as the full package: falling back to "any other
-        // artifact" used to be able to pick the R8 mapping upload and try to install it.
         val artifact = artifacts.artifacts.firstOrNull {
             it.name.startsWith(APK_ARTIFACT_PREFIX) && !it.expired
         }
@@ -140,8 +138,6 @@ class HUpdater @Inject constructor(
         val ver = requestLatestRelease()
         if (!checkNeedUpdate(ver.tagName)) return null
 
-        // The full package must be an APK; the old fallback to "any non-delta asset" could select a
-        // checksum / source archive and hand it to the installer.
         val asset = ver.assets.firstOrNull {
             it.state == "uploaded" && it.name.endsWith(".apk", ignoreCase = true)
         }
@@ -242,8 +238,6 @@ class HUpdater @Inject constructor(
             UpdateDownloader.download(url, this, progress)
             return
         }
-        // CI artifacts arrive as a zip that wraps the APK. Fetch the zip (in parallel, with an exact
-        // byte count for progress) and unpack it afterwards, instead of guessing the unpacked size.
         Log.d(TAG, "Injecting update from zip (${url.logHost()})")
         val zipFile = File(parentFile, "update.full.zip")
         try {

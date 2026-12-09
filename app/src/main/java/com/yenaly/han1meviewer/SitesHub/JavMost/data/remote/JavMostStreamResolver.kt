@@ -27,7 +27,6 @@ class JavMostStreamResolver @Inject constructor(
     private val javMostNetwork: Lazy<JavMostNetwork>,
 ) {
 
-
     private val STREAMTAPE_REGEX = Regex(
         """getElementById\('(?:robotlink|ideoooolink|norobotlink)'\)\.innerHTML\s*=\s*'([^']*)'\s*\+\s*\('([^']*)'\)((?:\.substring\(\d+\))*)"""
     )
@@ -408,7 +407,6 @@ class JavMostStreamResolver @Inject constructor(
     companion object {
         private const val TAG = "JavMostResolver"
 
-        /** Legacy static access for callers that cannot be injected yet. */
         fun instance(): JavMostStreamResolver = SiteObjectsEntryPoint.get(applicationContext).javMostStreamResolver()
     }
 }

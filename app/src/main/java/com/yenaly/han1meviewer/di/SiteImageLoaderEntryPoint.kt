@@ -8,6 +8,7 @@ import com.yenaly.han1meviewer.SitesHub.Coser.common.CoserImageLoader
 import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.common.CosplayboobsImageLoader
 import com.yenaly.han1meviewer.SitesHub.Cosplaytele.common.CosplayteleImageLoader
 import com.yenaly.han1meviewer.SitesHub.FuckingSession.common.FuckingSessionImageLoader
+import com.yenaly.han1meviewer.SitesHub.BestBondageVideos.common.BestBondageVideosImageLoader
 import com.yenaly.han1meviewer.SitesHub.FullVideos.common.FullVideosImageLoader
 import com.yenaly.han1meviewer.SitesHub.HentaiMama.common.HentaiMamaImageLoader
 import com.yenaly.han1meviewer.SitesHub.HornySimp.common.HornySimpImageLoader
@@ -25,16 +26,13 @@ import com.yenaly.han1meviewer.SitesHub.Wumaobi.common.WumaobiImageLoader
 import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterImageLoader
 import com.yenaly.han1meviewer.SitesHub.XXXTube.common.XXXTubeImageLoader
 import com.yenaly.han1meviewer.SitesHub.Balbums.common.BalbumsImageLoader
+import com.yenaly.han1meviewer.SitesHub.XFetish.common.XFetishImageLoader
 import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.common.CosplayPornTubeImageLoader
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 
-/**
- * Bridge for per-site image loaders that are injectable but still called statically
- * (`XImageLoader.get(context)`). Remove together with the companion forwarders.
- */
 @EntryPoint
 @InstallIn(SingletonComponent::class)
 interface SiteImageLoaderEntryPoint {
@@ -45,6 +43,7 @@ interface SiteImageLoaderEntryPoint {
     fun cosplayboobsImageLoader(): CosplayboobsImageLoader
     fun cosplayteleImageLoader(): CosplayteleImageLoader
     fun fuckingSessionImageLoader(): FuckingSessionImageLoader
+    fun bestBondageVideosImageLoader(): BestBondageVideosImageLoader
     fun fullVideosImageLoader(): FullVideosImageLoader
     fun hentaiMamaImageLoader(): HentaiMamaImageLoader
     fun hornySimpImageLoader(): HornySimpImageLoader
@@ -63,6 +62,7 @@ interface SiteImageLoaderEntryPoint {
     fun xXXTubeImageLoader(): XXXTubeImageLoader
     fun cosplayPornTubeImageLoader(): CosplayPornTubeImageLoader
     fun balbumsImageLoader(): BalbumsImageLoader
+    fun xfetishImageLoader(): XFetishImageLoader
 
     companion object {
         fun get(context: Context): SiteImageLoaderEntryPoint =

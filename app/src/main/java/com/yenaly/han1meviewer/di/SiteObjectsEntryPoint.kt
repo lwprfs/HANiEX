@@ -6,11 +6,6 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 
-/**
- * Bridge for per-site and app-level stateful classes that are injectable but are still reached from
- * code that is not (objects, composables, activities). Remove together with the matching companion
- * `instance()` once every caller injects them.
- */
 @EntryPoint
 @InstallIn(SingletonComponent::class)
 interface SiteObjectsEntryPoint {
@@ -121,9 +116,11 @@ interface SiteObjectsEntryPoint {
     fun xXXTubeRepo(): com.yenaly.han1meviewer.SitesHub.XXXTube.data.remote.XXXTubeRepo
     fun cosplayPornTubeRepo(): com.yenaly.han1meviewer.SitesHub.CosplayPornTube.data.remote.CosplayPornTubeRepo
     fun balbumsRepo(): com.yenaly.han1meviewer.SitesHub.Balbums.data.remote.BalbumsRepo
+    fun xfetishRepo(): com.yenaly.han1meviewer.SitesHub.XFetish.data.remote.XFetishRepo
     fun fullVideosRepo(): com.yenaly.han1meviewer.SitesHub.FullVideos.data.remote.FullVideosRepo
     fun thotvidRepo(): com.yenaly.han1meviewer.SitesHub.Thotvid.data.remote.ThotvidRepo
     fun fuckingSessionRepo(): com.yenaly.han1meviewer.SitesHub.FuckingSession.data.remote.FuckingSessionRepo
+    fun bestBondageVideosRepo(): com.yenaly.han1meviewer.SitesHub.BestBondageVideos.data.remote.BestBondageVideosRepo
     fun cosplayboobsStreamResolver(): com.yenaly.han1meviewer.SitesHub.Cosplayboobs.data.remote.CosplayboobsStreamResolver
     fun strawberryNetworkRepo(): com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryNetworkRepo
     fun onAirNetworkRepo(): com.yenaly.han1meviewer.SitesHub.OnAir.data.remote.OnAirNetworkRepo

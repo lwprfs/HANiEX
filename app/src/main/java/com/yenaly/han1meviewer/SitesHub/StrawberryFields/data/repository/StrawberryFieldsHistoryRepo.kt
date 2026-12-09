@@ -19,8 +19,6 @@ class StrawberryFieldsHistoryRepo @Inject constructor(
 
     private val writeMutex = Mutex()
 
-
-
     fun loadAll(): Flow<List<StrawberryFieldsHistoryEntity>> = dao.loadAll()
 
     suspend fun getAllHistory(): List<StrawberryFieldsHistoryEntity> = withContext(Dispatchers.IO) {
