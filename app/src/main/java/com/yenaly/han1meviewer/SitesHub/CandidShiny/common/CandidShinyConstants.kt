@@ -40,8 +40,11 @@ object CandidShinyConstants {
     /** `/{cat}-{ID4}`: category slugs never contain `-`, the id is 4 chars of `[A-Za-z0-9_]`. */
     private val CODE_REGEX = Regex("""^([a-z0-9]+)-([A-Za-z0-9_]{4})$""")
 
-    private val EMBED_REGEX = Regex(
-        """(?:https?:)?//(?:[A-Za-z0-9-]+\.)*streamcash\.to/embed/[A-Za-z0-9_-]+""",
+    /**
+     * Any streamcash link that carries the video id: the embed page, the HLS url or the poster.
+     */
+    private val STREAM_ID_REGEX = Regex(
+        """(?:https?:)?//(?:[A-Za-z0-9-]+\.)*streamcash\.to/(?:embed|e|v|videos|uploads/thumbnails)/([A-Za-z0-9_-]+)""",
         RegexOption.IGNORE_CASE,
     )
 
@@ -126,11 +129,20 @@ object CandidShinyConstants {
     /** Detail pages have no trailing slash: `/spycam-lH8L`. */
     fun videoUrl(code: String): String = "$BASE_URL/${code.trim('/')}"
 
-    /** Every `streamcash.to/embed/{id}` link found in raw page HTML (also JSON-escaped ones). */
-    fun findEmbedUrls(html: String): List<String> =
-        EMBED_REGEX.findAll(html.replace("\\/", "/"))
-            .map { m -> m.value.let { if (it.startsWith("//")) "https:$it" else it } }
-            .map { it.replaceFirst("http://", "https://") }
+    fun streamIdOf(url: String): String? = STREAM_ID_REGEX.find(url)?.groupValues?.get(1)
+
+    fun embedUrl(id: String): String = "https://$EMBED_HOST/embed/$id"
+
+    fun hlsUrl(id: String): String = "https://cdn.$EMBED_HOST/videos/$id/index.m3u8"
+
+    /** Embed urls for every streamcash id in the page HTML (also JSON or percent escaped). */
+    fun findEmbedUrls(html: String): List<String> {
+        val text = html.replace("\\/", "/")
+            .replace("%3A", ":", ignoreCase = true)
+            .replace("%2F", "/", ignoreCase = true)
+        return STREAM_ID_REGEX.findAll(text)
+            .map { embedUrl(it.groupValues[1]) }
             .distinct()
             .toList()
+    }
 }

@@ -68,14 +68,18 @@ class CandidShinyStreamResolver @Inject constructor(
             .header("Referer", pageUrl)
             .header("Accept", "text/html,application/xhtml+xml,*/*;q=0.8")
             .build()
-        val html = candidShinyNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
-            if (!resp.isSuccessful) {
-                Log.w(TAG, "HTTP ${resp.code} for ${embedUrl.logHost()}")
-                return emptyList()
+        // A failed embed fetch is not fatal: the HLS url can still be built from the video id.
+        val html = runCatching {
+            candidShinyNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
+                if (!resp.isSuccessful) {
+                    Log.w(TAG, "HTTP ${resp.code} for ${embedUrl.logHost()}")
+                    ""
+                } else {
+                    resp.body.string()
+                }
             }
-            resp.body.string().orEmpty()
-        }
-        if (html.isBlank()) return emptyList()
+        }.onFailure { Log.w(TAG, "embed fetch failed for ${embedUrl.logHost()}", it) }
+            .getOrDefault("")
 
         val urls = LinkedHashSet<String>()
         decodeConfig(html)?.optString("src").orEmpty()
@@ -88,7 +92,9 @@ class CandidShinyStreamResolver @Inject constructor(
                 .forEach { urls.add(it.value) }
         }
 
-        val usable = urls.filter { !isIgnored(it) }
+        val usable = urls.filter { !isIgnored(it) }.ifEmpty {
+            listOfNotNull(CandidShinyConstants.streamIdOf(embedUrl)?.let(CandidShinyConstants::hlsUrl))
+        }
         return usable.mapIndexed { index, url ->
             val height = HEIGHT_REGEX.find(url.substringBefore('?').substringAfterLast('/'))
                 ?.groupValues?.get(1)?.toIntOrNull() ?: 0
