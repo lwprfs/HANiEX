@@ -1,20 +1,22 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video
 
-import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -25,12 +27,15 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.roundToInt
 
 private const val FLING_FRICTION_PER_SECOND = 2f
+
+internal val LocalVideoHeaderScrollConnection = staticCompositionLocalOf<NestedScrollConnection?> { null }
 
 @Composable
 fun VideoCollapsingHeader(
@@ -39,143 +44,124 @@ fun VideoCollapsingHeader(
     initialCollapsed: Boolean,
     onCollapseRatioChange: (Float) -> Unit,
     modifier: Modifier = Modifier,
+    collapsedHeightPx: Int = 0,
+    allowHideCompactHeader: Boolean = false,
     headerContent: @Composable () -> Unit,
     content: @Composable () -> Unit,
 ) {
-
-    var collapsedRatio by remember {
-        mutableFloatStateOf(if (initialCollapsed) 1f else 0f)
-    }
-
-    val maxCollapse = headerHeightPx.toFloat()
-
-    val lockAnimatable = remember { Animatable(if (initialCollapsed) 1f else 0f) }
+    var foldProgress by remember { mutableFloatStateOf(if (initialCollapsed) 1f else 0f) }
+    var collapseRangePx by remember { mutableIntStateOf(0) }
+    var compactPx by remember { mutableIntStateOf(0) }
     val currentScrollEnabled by rememberUpdatedState(scrollEnabled)
+    val canHideCompact by rememberUpdatedState(allowHideCompactHeader)
+    val pinned by rememberUpdatedState(collapsedHeightPx > 0)
+    val currentOnCollapseRatioChange by rememberUpdatedState(onCollapseRatioChange)
 
-    val effectiveRatio = remember {
-        derivedStateOf {
-            if (currentScrollEnabled) {
-                collapsedRatio.coerceIn(0f, 1f)
-            } else {
-                lockAnimatable.value.coerceIn(0f, 1f)
+    LaunchedEffect(scrollEnabled, allowHideCompactHeader) {
+        val limit = when {
+            !scrollEnabled -> 0f
+            allowHideCompactHeader -> 2f
+            else -> 1f
+        }
+        if (foldProgress > limit) {
+            animate(foldProgress, limit, animationSpec = tween(durationMillis = 220)) { value, _ ->
+                foldProgress = minOf(foldProgress, value)
             }
         }
     }
-
-    LaunchedEffect(scrollEnabled) {
-        if (!scrollEnabled) {
-
-            if (lockAnimatable.value > 0f) {
-                lockAnimatable.animateTo(0f, animationSpec = tween(durationMillis = 220))
-            }
-
-            collapsedRatio = 0f
-        } else {
-
-            snapshotFlow { collapsedRatio }.collect { lockAnimatable.snapTo(it) }
-        }
-    }
-
     LaunchedEffect(Unit) {
-        snapshotFlow { effectiveRatio.value }.collect { onCollapseRatioChange(it) }
+        snapshotFlow { foldProgress.coerceAtMost(1f) }.collect { currentOnCollapseRatioChange(it) }
     }
+
+    fun foldedPx(): Float = collapseRangePx * foldProgress.coerceAtMost(1f) +
+            compactPx * (foldProgress - 1f).coerceAtLeast(0f)
+
+    fun maxFoldPx() = collapseRangePx + if (canHideCompact) compactPx else 0
 
     fun consumeFold(delta: Float): Float {
-        val prev = collapsedRatio
-        val next = (prev - delta / maxCollapse).coerceIn(0f, 1f)
-        if (next != prev) {
-            collapsedRatio = next
-
-            return (prev - next) * maxCollapse
+        if (!currentScrollEnabled || delta == 0f) return 0f
+        val previous = foldedPx()
+        val next = (previous - delta).coerceIn(0f, maxOf(previous, maxFoldPx().toFloat()))
+        if (previous == next) return 0f
+        foldProgress = if (next > collapseRangePx) {
+            1f + (next - collapseRangePx) / compactPx
+        } else if (collapseRangePx > 0) {
+            next / collapseRangePx
+        } else {
+            0f
         }
-        return 0f
+        return previous - next
     }
 
     val minFlingVelocityPx = with(LocalDensity.current) { 50.dp.toPx() }
 
-    suspend fun flingCollapse(velocityY: Float): Velocity {
-        var velocity = velocityY
-        var lastFrame = -1L
-        while (abs(velocity) >= minFlingVelocityPx &&
-            !((collapsedRatio >= 1f && velocity < 0f) || (collapsedRatio <= 0f && velocity > 0f))
-        ) {
-            val frame = withFrameNanos { it }
-            if (lastFrame >= 0L) {
-                val dt = ((frame - lastFrame) / 1_000_000_000f).coerceIn(0.001f, 0.032f)
-                val dy = velocity * dt
-                val consumed = consumeFold(dy)
-                velocity *= exp(-FLING_FRICTION_PER_SECOND * dt)
-                if (abs(consumed) < abs(dy) - 0.5f) {
+    suspend fun consumeFling(velocityY: Float): Velocity {
+        fun canFold() = currentScrollEnabled &&
+                (if (velocityY < 0f) foldedPx() < maxFoldPx() else foldedPx() > 0f)
 
-                    velocity *= (1f - abs(consumed) / abs(dy)).coerceIn(0f, 1f)
-                    break
-                }
+        if (abs(velocityY) < minFlingVelocityPx || !canFold()) return Velocity.Zero
+        var velocity = velocityY
+        var lastFrame = withFrameNanos { it }
+        while (abs(velocity) >= minFlingVelocityPx) {
+            val frame = withFrameNanos { it }
+            val dt = ((frame - lastFrame) / 1_000_000_000f).coerceIn(0f, 0.032f)
+            val nextVelocity = velocity * exp(-FLING_FRICTION_PER_SECOND * dt)
+            val consumed = consumeFold((velocity - nextVelocity) / FLING_FRICTION_PER_SECOND)
+            if (!canFold()) {
+                val remaining = velocity - consumed * FLING_FRICTION_PER_SECOND
+                return Velocity(0f, velocityY - remaining)
             }
+            velocity = nextVelocity
             lastFrame = frame
         }
-        return Velocity(0f, velocity)
+        return Velocity(0f, velocityY)
     }
 
-    val nestedScrollConnection = remember(scrollEnabled, maxCollapse) {
+    val nestedScrollConnection = remember(minFlingVelocityPx) {
         object : NestedScrollConnection {
-
-            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (!scrollEnabled) return Offset.Zero
-                val dy = available.y
-                return when {
-
-                    dy < 0 -> Offset(0f, consumeFold(dy))
-
-                    dy > 0 && collapsedRatio > 0f -> Offset(0f, consumeFold(dy))
-
-                    else -> Offset.Zero
-                }
-            }
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset =
+                if (available.y < 0f || !pinned) Offset(0f, consumeFold(available.y)) else Offset.Zero
 
             override fun onPostScroll(
                 consumed: Offset,
                 available: Offset,
                 source: NestedScrollSource,
-            ): Offset {
-                if (!scrollEnabled) return Offset.Zero
-                val dy = available.y
+            ): Offset =
+                if (available.y > 0f) Offset(0f, consumeFold(available.y)) else Offset.Zero
 
-                return if (dy > 0) Offset(0f, consumeFold(dy)) else Offset.Zero
-            }
+            override suspend fun onPreFling(available: Velocity): Velocity =
+                if (available.y < 0f || !pinned) consumeFling(available.y) else Velocity.Zero
 
-            override suspend fun onPreFling(available: Velocity): Velocity {
-                if (!scrollEnabled || available.y == 0f) return Velocity.Zero
-
-                val leftover = flingCollapse(available.y)
-                return available - leftover
-            }
+            override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity =
+                if (pinned && available.y > 0f) consumeFling(available.y) else Velocity.Zero
         }
     }
 
     Column(modifier = modifier.fillMaxSize()) {
-
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .layout { measurable, constraints ->
-                    val ratio = effectiveRatio.value
-                    val h = (maxCollapse * (1f - ratio)).roundToInt().coerceAtLeast(0)
-                    val placeable = measurable.measure(
-                        constraints.copy(minHeight = h, maxHeight = h),
-                    )
-                    layout(placeable.width, h) { placeable.place(0, 0) }
+                    val expanded = constraints.constrainHeight(headerHeightPx)
+                    compactPx = constraints.constrainHeight(collapsedHeightPx).coerceAtMost(expanded)
+                    collapseRangePx = expanded - compactPx
+                    val height = expanded - foldedPx().roundToInt()
+                    val placeable = measurable.measure(constraints.copy(minHeight = height, maxHeight = height))
+                    layout(placeable.width, height) { placeable.place(0, 0) }
                 }
                 .clipToBounds(),
         ) {
             headerContent()
         }
-
         Box(
             modifier = Modifier
                 .weight(1f)
                 .nestedScroll(nestedScrollConnection),
         ) {
-            content()
+            CompositionLocalProvider(
+                LocalVideoHeaderScrollConnection provides nestedScrollConnection.takeIf { collapsedHeightPx > 0 },
+                content = content,
+            )
         }
     }
 }

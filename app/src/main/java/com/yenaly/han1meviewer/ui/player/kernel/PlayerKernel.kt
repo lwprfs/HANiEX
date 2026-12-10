@@ -32,6 +32,8 @@ interface KernelListener {
 
     fun onPrepared() {}
 
+    fun onVideoFrameReady() {}
+
     fun onBuffering() {}
 
     fun onPlaying() {}

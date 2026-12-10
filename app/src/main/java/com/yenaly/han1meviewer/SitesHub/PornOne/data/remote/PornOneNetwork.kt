@@ -19,6 +19,11 @@ class PornOneNetwork @Inject constructor(
     cookieKey = "pornone",
     cloudflareCookies = cookieManager,
     cloudflareInterceptor = { PornOneCloudflareInterceptor(it) },
+    defaultHeaders = mapOf(
+        "Accept" to "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+        "Accept-Language" to "en-US,en;q=0.9",
+        "Referer" to "https://pornone.com/",
+    ),
 ) {
 
     companion object {

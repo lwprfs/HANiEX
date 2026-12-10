@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.ui.player
 
+import android.util.Size
 import android.content.Context
 import android.graphics.SurfaceTexture
 import android.media.AudioFocusRequest
@@ -79,7 +80,7 @@ class HanimePlayerController(
 
     private var preloadedReady = false
 
-    private var resumePausedAfterPrepare = false
+    private var playWhenReady = false
 
     private var pendingVideoUrls: ResolutionLinkMap? = null
 
@@ -130,6 +131,7 @@ class HanimePlayerController(
         posterUrl: String? = null,
     ) {
         this.savedProgressMs = savedProgressMs
+        playWhenReady = false
         hasRestoredProgress = false
         preloadedUrl = null
         preloadedReady = false
@@ -199,6 +201,7 @@ class HanimePlayerController(
             FirebaseConstants.PARAM_METHOD to "start",
         )
         if (preloadedUrl == quality.second && preloadedReady) {
+            playWhenReady = true
             preloadedUrl = null
             preloadedReady = false
             requestAudioFocus()
@@ -276,7 +279,7 @@ class HanimePlayerController(
             }
 
             else -> {
-                _uiState.update { it.copy(state = PlayerState.IDLE) }
+                _uiState.update { it.copy(state = PlayerState.IDLE, hasVideoFrame = false) }
                 _progress.value = PlayerProgress()
                 preloadedUrl = null
                 preloadedReady = false
@@ -288,7 +291,8 @@ class HanimePlayerController(
     private fun reprepareKernel(positionMs: Long, startPaused: Boolean = false) {
         preloadedUrl = null
         preloadedReady = false
-        resumePausedAfterPrepare = startPaused
+        playWhenReady = !startPaused
+        _uiState.update { it.copy(hasVideoFrame = false) }
         kernel.release()
         kernel = PlayerKernelFactory.create(kernel.type, appContext)
         kernel.listener = this
@@ -306,9 +310,11 @@ class HanimePlayerController(
                 startPaused = startPaused,
             )
         )
+        surfaceSize?.let { kernel.onSurfaceSizeChanged(it.width, it.height) }
     }
 
     fun release() {
+        playWhenReady = false
         preloadedUrl = null
         preloadedReady = false
         pendingVideoUrls = null
@@ -317,10 +323,12 @@ class HanimePlayerController(
         kernel.release()
         currentSurface?.release()
         currentSurface = null
+        surfaceSize = null
         scope.cancel()
     }
 
     fun play() {
+        playWhenReady = true
         requestAudioFocus()
         if (_uiState.value.state == PlayerState.COMPLETED) {
             if (kernel.type == KernelType.MpvPlayer) {
@@ -335,6 +343,7 @@ class HanimePlayerController(
     }
 
     fun pause() {
+        playWhenReady = false
         kernel.pause()
         _uiState.update { it.copy(state = PlayerState.PAUSED) }
     }
@@ -386,6 +395,7 @@ class HanimePlayerController(
     }
 
     private var currentSurface: Surface? = null
+    private var surfaceSize: Size? = null
 
     fun attachSurfaceTexture(surfaceTexture: SurfaceTexture) {
         currentSurface?.release()
@@ -394,34 +404,31 @@ class HanimePlayerController(
     }
 
     fun onSurfaceSizeChanged(width: Int, height: Int) {
+        if (width <= 0 || height <= 0) return
+        surfaceSize = Size(width, height)
         kernel.onSurfaceSizeChanged(width, height)
+    }
+
+    override fun onVideoFrameReady() {
+        _uiState.update { if (it.hasVideoFrame) it else it.copy(hasVideoFrame = true) }
     }
 
     override fun onPreparing() = Unit
 
     override fun onPrepared() {
         if (preloadedUrl != null) {
-            resumePausedAfterPrepare = false
             preloadedReady = true
             onPreloadReady()
             return
         }
-        if (resumePausedAfterPrepare) {
-            resumePausedAfterPrepare = false
-            if (!kernel.isPlaying) {
-                _uiState.update {
-                    if (it.state == PlayerState.PREPARING || it.state == PlayerState.BUFFERING) {
-                        it.copy(state = PlayerState.PAUSED)
-                    } else {
-                        it
-                    }
-                }
-                _progress.value = PlayerProgress(
-                    positionMs = kernel.currentPositionMs,
-                    durationMs = kernel.durationMs.takeIf { it > 0 } ?: _progress.value.durationMs,
-                    bufferedPercent = _progress.value.bufferedPercent,
-                )
-            }
+        val state = _uiState.value.state
+        if (!playWhenReady && (state == PlayerState.PREPARING || state == PlayerState.BUFFERING)) {
+            _uiState.update { it.copy(state = PlayerState.PAUSED) }
+            _progress.value = PlayerProgress(
+                positionMs = kernel.currentPositionMs,
+                durationMs = kernel.durationMs.takeIf { it > 0 } ?: _progress.value.durationMs,
+                bufferedPercent = _progress.value.bufferedPercent,
+            )
         }
     }
 
@@ -466,12 +473,14 @@ class HanimePlayerController(
     }
 
     override fun onBuffering() {
+        if (!playWhenReady) return
         _uiState.update { state ->
             if (state.state in BUFFERING_STATES) state.copy(state = PlayerState.BUFFERING) else state
         }
     }
 
     override fun onPlaying() {
+        if (!playWhenReady) return
         maybeRestoreWatchProgress()
         _uiState.update { it.copy(state = PlayerState.PLAYING) }
         startTicker()
@@ -609,5 +618,4 @@ private val BUFFERING_STATES = setOf(
     PlayerState.PREPARING,
     PlayerState.BUFFERING,
     PlayerState.PLAYING,
-    PlayerState.PAUSED,
 )

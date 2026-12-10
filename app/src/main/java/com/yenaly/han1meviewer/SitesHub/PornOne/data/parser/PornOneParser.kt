@@ -29,6 +29,17 @@ object PornOneParser {
     private fun nextUrl(doc: Document): String? =
         doc.selectFirst("link[rel=next]")?.absUrl("href")?.takeIf { it.isNotBlank() }
 
+    /** Pornstar listings have no rel=next, only numbered links such as /pornstars/2/. */
+    private fun numberedNextUrl(doc: Document, pageUrl: String): String? {
+        val current = pathOf(pageUrl).trimEnd('/')
+        val page = current.substringAfterLast('/').toIntOrNull()
+        val base = if (page == null) current else current.substringBeforeLast('/')
+        val wanted = "$base/${(page ?: 1) + 1}"
+        return doc.select("a[href]")
+            .map { it.absUrl("href") }
+            .firstOrNull { pathOf(it).trimEnd('/') == wanted }
+    }
+
     private fun pathOf(url: String): String =
         runCatching { java.net.URI(url).path }.getOrNull().orEmpty()
 
@@ -53,7 +64,10 @@ object PornOneParser {
         if (title.isBlank()) return null
         return HanimeInfo(
             title = title,
-            coverUrl = link.selectFirst("img.thumbimg")?.absUrl("src").orEmpty(),
+            // Only the first cards set src; the rest are lazy and keep the thumbnail in data-src.
+            coverUrl = link.selectFirst("img.thumbimg")
+                ?.let { it.absUrl("data-src").ifBlank { it.absUrl("src") } }
+                .orEmpty(),
             videoCode = code,
             duration = link.selectFirst(".durlabel")?.text()?.trim()?.ifBlank { null },
             views = link.selectFirst(".author .text-right")?.text()?.trim()?.ifBlank { null },
@@ -62,7 +76,11 @@ object PornOneParser {
         )
     }
 
-    fun parseEntityPage(html: String, kind: PornOneConstants.EntityKind): PornOneEntityPage {
+    fun parseEntityPage(
+        html: String,
+        kind: PornOneConstants.EntityKind,
+        pageUrl: String,
+    ): PornOneEntityPage {
         val doc = parse(html)
         val selector = when (kind) {
             PornOneConstants.EntityKind.MODELS -> "a[href*=-porn-videos-]:has(img)"
@@ -78,7 +96,7 @@ object PornOneParser {
             if (title.isBlank()) return@mapNotNull null
             PornOneEntity(title = title, coverUrl = a.imageUrl(), path = path, kind = kind)
         }
-        return PornOneEntityPage(items.distinctBy { it.path }, nextUrl(doc))
+        return PornOneEntityPage(items.distinctBy { it.path }, nextUrl(doc) ?: numberedNextUrl(doc, pageUrl))
     }
 
     private fun isoDurationSeconds(value: String?): Long {

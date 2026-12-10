@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video
 
+import com.yenaly.han1meviewer.ui.component.forwardPlaceholderScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -160,7 +161,9 @@ fun RenderVideoRelatedContent(
         when {
             video == null && videoState is VideoLoadingState.Loading -> {
                 Box(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .forwardPlaceholderScroll(LocalVideoHeaderScrollConnection.current != null),
                     contentAlignment = Alignment.Center,
                 ) {
                     LoadingContent()
@@ -169,7 +172,9 @@ fun RenderVideoRelatedContent(
 
             relatedVideos.isEmpty() -> {
                 Box(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .forwardPlaceholderScroll(LocalVideoHeaderScrollConnection.current != null),
                     contentAlignment = Alignment.Center,
                 ) {
                     EmptyContent(hint = stringResource(R.string.here_is_empty))
@@ -341,6 +346,7 @@ fun RenderVideoCommentContent(
         val sharedReportFlow = remember(reportMessages) { reportMessages.asSharedFlow() }
         CommentScreen(
             commentsFlow = viewModel.videoCommentFlow,
+            headerScrollConnection = LocalVideoHeaderScrollConnection.current,
             commentStateFlow = viewModel.videoCommentStateFlow,
             reportMessageFlow = sharedReportFlow,
             currentSortType = viewModel.currentSortType,

@@ -1,5 +1,8 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video
 
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import com.yenaly.han1meviewer.ui.component.forwardPlaceholderScroll
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -100,6 +103,7 @@ fun CommentScreen(
     initialFirstVisibleItemIndex: Int = 0,
     initialFirstVisibleItemScrollOffset: Int = 0,
     onCommentScrollChange: (Int, Int) -> Unit = { _, _ -> },
+    headerScrollConnection: NestedScrollConnection? = null,
 ) {
     val comments by commentsFlow.collectAsStateWithLifecycle()
     val state by commentStateFlow.collectAsStateWithLifecycle()
@@ -257,6 +261,12 @@ fun CommentScreen(
                 fun BoxScope.ListBody() {
                     val loadError = state is WebsiteState.Error && sortedComments.isEmpty()
                     PageContent(
+                        modifier = if (headerScrollConnection != null) {
+                            Modifier
+                                .fillMaxSize()
+                                .nestedScroll(headerScrollConnection)
+                                .forwardPlaceholderScroll(sortedComments.isEmpty())
+                        } else Modifier,
                         isLoading = false,
                         isError = loadError,
                         isEmpty = sortedComments.isEmpty(),

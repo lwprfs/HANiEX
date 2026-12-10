@@ -1,5 +1,8 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video
 
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.animation.core.animateIntAsState
 import com.yenaly.han1meviewer.util.applicationContext
 import com.yenaly.han1meviewer.util.PlayerOrientation
 import android.app.PendingIntent
@@ -717,14 +720,15 @@ fun VideoRouteHostScreen(
     }
 
     @Composable
-    fun PlayerSlot(modifier: Modifier, fullscreen: Boolean) {
+    fun PlayerSlot(modifier: Modifier, fullscreen: Boolean, maxRenderSize: IntSize? = null) {
         HanimeVideoPlayer(
             controller = controller,
-            playerSurface = playerSurface,
+            playerSurface = { surfaceModifier -> playerSurface(surfaceModifier, maxRenderSize) },
             isFullscreen = fullscreen,
             keyframeEntity = keyframeEntity,
-            modifier = modifier
-                .onGloballyPositioned { playerWindowBounds = it.boundsInRoot() },
+            modifier = if (fullscreen) modifier else modifier.onGloballyPositioned {
+                playerWindowBounds = it.boundsInRoot()
+            },
             videoInfoLoading = videoInfoLoading,
             onBack = {
                 if (fullscreen) exitFullscreen()
@@ -870,7 +874,15 @@ fun VideoRouteHostScreen(
     LaunchedEffect(playbackActive) {
         if (!playbackActive) miniDismissed = false
     }
-    val miniVisible = pinEnabled && playbackActive && headerCollapseRatio >= 0.999f &&
+    val windowSize = LocalWindowInfo.current.containerSize
+    val pinPortraitVideo = configuration.orientation == Configuration.ORIENTATION_PORTRAIT &&
+            videoRatio > 0f && videoRatio < 1f
+    val collapsedPlayerHeightPx by animateIntAsState(
+        targetValue = if (pinPortraitVideo) minOf(appScreenWidth * 9 / 16, playerHeightPx) else 0,
+        animationSpec = tween(durationMillis = 180),
+        label = "collapsedPlayerHeight",
+    )
+    val miniVisible = !pinPortraitVideo && pinEnabled && playbackActive && headerCollapseRatio >= 0.999f &&
             !miniDismissed && !showSplitLayout && !isFullscreen && !isInPipMode &&
             !showFullscreenOverlay
 
@@ -883,14 +895,16 @@ fun VideoRouteHostScreen(
                         .fillMaxSize()
                         .background(Color.Black),
                 ) {
-                    playerSurface(Modifier.fillMaxSize())
+                    playerSurface(Modifier.fillMaxSize(), null)
                 }
             }
 
             !showSplitLayout -> {
                 VideoCollapsingHeader(
                     headerHeightPx = playerHeightPx,
-                    scrollEnabled = pinEnabled || !playbackActive,
+                    collapsedHeightPx = collapsedPlayerHeightPx,
+                    allowHideCompactHeader = pinPortraitVideo && !playbackActive,
+                    scrollEnabled = pinPortraitVideo || pinEnabled || !playbackActive,
                     initialCollapsed = !viewModel.isAppBarExpanded(route.videoCode),
                     onCollapseRatioChange = { ratio ->
                         headerCollapseRatio = ratio
@@ -909,7 +923,11 @@ fun VideoRouteHostScreen(
 
                             Box(modifier = Modifier.fillMaxSize().background(Color.Black))
                         } else {
-                            PlayerSlot(modifier = Modifier.fillMaxSize(), fullscreen = false)
+                            PlayerSlot(
+                                modifier = Modifier.fillMaxSize(),
+                                fullscreen = false,
+                                maxRenderSize = IntSize(windowSize.width, (windowSize.height * 0.6f).roundToInt()),
+                            )
                         }
                     },
                     content = {
@@ -1093,7 +1111,7 @@ fun VideoRouteHostScreen(
                     .clip(RoundedCornerShape(8.dp))
                     .background(Color.Black),
             ) {
-                playerSurface(Modifier.fillMaxSize())
+                playerSurface(Modifier.fillMaxSize(), null)
                 Box(
                     modifier = Modifier
                         .align(Alignment.TopEnd)

@@ -32,7 +32,7 @@ class PornOneRepo @Inject constructor(
 
     suspend fun entities(url: String, kind: PornOneConstants.EntityKind): Result<PornOneEntityPage> =
         runCatching {
-            withContext(Dispatchers.Default) { PornOneParser.parseEntityPage(fetchHtml(url), kind) }
+            withContext(Dispatchers.Default) { PornOneParser.parseEntityPage(fetchHtml(url), kind, url) }
         }
 
     suspend fun detail(code: String): Result<PornOneDetail> = runCatching {

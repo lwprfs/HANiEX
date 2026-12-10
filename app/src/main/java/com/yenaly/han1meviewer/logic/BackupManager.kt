@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.logic
 
+import androidx.room.withTransaction
 import com.yenaly.han1meviewer.di.ServicesEntryPoint
 import com.yenaly.han1meviewer.util.applicationContext
 import javax.inject.Inject
@@ -308,30 +309,34 @@ class BackupManager @Inject constructor(
         val backup = decode(context, uri)
 
         backup.hKeyframes?.takeIf { Section.KEYFRAMES in sections }?.let { hKeyframes ->
-            miscellanyDatabase.get().hKeyframeDao.apply {
-                deleteAll()
-                insertAll(hKeyframes)
+            val db = miscellanyDatabase.get()
+            db.withTransaction {
+                db.hKeyframeDao.deleteAll()
+                db.hKeyframeDao.insertAll(hKeyframes)
             }
         }
 
-        backup.checkInRecords?.takeIf { Section.CHECK_IN in sections }?.let { checkInRecords ->
-            checkInRecordDatabase.get().checkInDao().apply {
-                deleteAll()
-                insertAll(checkInRecords.map { it.normalizeSideDishes() })
-            }
-        }
-
-        backup.sideDishes?.takeIf { Section.CHECK_IN in sections }?.let { sideDishes ->
-            checkInRecordDatabase.get().sideDishDao().apply {
-                deleteAll()
-                insertAll(sideDishes)
+        val checkInRecords = backup.checkInRecords?.takeIf { Section.CHECK_IN in sections }
+        val sideDishes = backup.sideDishes?.takeIf { Section.CHECK_IN in sections }
+        if (checkInRecords != null || sideDishes != null) {
+            val db = checkInRecordDatabase.get()
+            db.withTransaction {
+                checkInRecords?.let { records ->
+                    db.checkInDao().deleteAll()
+                    db.checkInDao().insertAll(records.map { it.normalizeSideDishes() })
+                }
+                sideDishes?.let { dishes ->
+                    db.sideDishDao().deleteAll()
+                    db.sideDishDao().insertAll(dishes)
+                }
             }
         }
 
         backup.watchHistories?.takeIf { Section.HANIME_HISTORY in sections }?.let { watchHistories ->
-            historyDatabase.get().watchHistory.apply {
-                deleteAll()
-                insertAll(watchHistories)
+            val db = historyDatabase.get()
+            db.withTransaction {
+                db.watchHistory.deleteAll()
+                db.watchHistory.insertAll(watchHistories)
             }
         }
 
@@ -356,45 +361,61 @@ class BackupManager @Inject constructor(
                 crossRef.videoId in downloadIds && crossRef.categoryId in categoryIds
             }
 
-            downloadDatabase.get().apply {
-                downloadCategoryDao.deleteAllCrossRefs()
-                hanimeDownloadDao.deleteAll()
-                downloadCategoryDao.deleteAllCategories()
-                downloadGroupDao.deleteAll()
-                downloadGroupDao.insertAll(downloadGroups)
-                downloadGroupDao.insertDefaultGroup()
-                downloadCategoryDao.insertAllCategories(downloadCategories)
-                hanimeDownloadDao.insertAll(downloads)
-                downloadCategoryDao.insertAllCrossRefs(crossRefs)
+            val db = downloadDatabase.get()
+            db.withTransaction {
+                    db.downloadCategoryDao.deleteAllCrossRefs()
+                    db.hanimeDownloadDao.deleteAll()
+                    db.downloadCategoryDao.deleteAllCategories()
+                    db.downloadGroupDao.deleteAll()
+                    db.downloadGroupDao.insertAll(downloadGroups)
+                    db.downloadGroupDao.insertDefaultGroup()
+                    db.downloadCategoryDao.insertAllCategories(downloadCategories)
+                    db.hanimeDownloadDao.insertAll(downloads)
+                    db.downloadCategoryDao.insertAllCrossRefs(crossRefs)
             }
         }
 
         backup.missAvHistories?.takeIf { Section.MISSAV_HISTORY in sections }?.let {
-            missAvDatabase.get().missAvHistoryDao().apply {
-                deleteAll(); insertAll(it)
+            val db = missAvDatabase.get()
+            db.withTransaction {
+                db.missAvHistoryDao().apply {
+                    deleteAll(); insertAll(it)
+                }
             }
         }
         backup.hentaiMamaHistories?.takeIf { Section.HENTAIMAMA_HISTORY in sections }?.let {
-            hentaiMamaDatabase.get().historyDao().apply {
-                deleteAll(); insertAll(it)
+            val db = hentaiMamaDatabase.get()
+            db.withTransaction {
+                db.historyDao().apply {
+                    deleteAll(); insertAll(it)
+                }
             }
         }
         backup.onAirHistories?.takeIf { Section.ONAIR_HISTORY in sections }?.let {
-            onAirDatabase.get().onAirHistoryDao().apply {
-                deleteAll(); insertAll(it)
+            val db = onAirDatabase.get()
+            db.withTransaction {
+                db.onAirHistoryDao().apply {
+                    deleteAll(); insertAll(it)
+                }
             }
         }
         backup.strawberryHistories?.takeIf { Section.STRAWBERRY_HISTORY in sections }?.let {
-            strawberryDatabase.get().strawberryHistoryDao().apply {
-                deleteAll(); insertAll(it)
+            val db = strawberryDatabase.get()
+            db.withTransaction {
+                db.strawberryHistoryDao().apply {
+                    deleteAll(); insertAll(it)
+                }
             }
         }
         backup.strawberryCookies?.takeIf { Section.COOKIES_STRAWBERRY in sections }?.let {
             strawberryCookieManager.get().saveCookies(it)
         }
         backup.fapFolderHistories?.takeIf { Section.FAPFOLDER_HISTORY in sections }?.let {
-            fapFolderDatabase.get().fapFolderHistoryDao().apply {
-                deleteAll(); insertAll(it)
+            val db = fapFolderDatabase.get()
+            db.withTransaction {
+                db.fapFolderHistoryDao().apply {
+                    deleteAll(); insertAll(it)
+                }
             }
         }
 

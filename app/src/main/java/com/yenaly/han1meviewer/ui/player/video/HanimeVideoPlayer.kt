@@ -342,25 +342,30 @@ fun HanimeVideoPlayer(
                 .then(if (zoomEnabled) Modifier.pinchZoomLayer(zoomState) else Modifier),
             contentAlignment = Alignment.Center,
         ) {
-            playerSurface(
-                if (videoRatio > 0f) {
-                    Modifier.aspectRatio(videoRatio, matchHeightConstraintsFirst = videoRatio < 1f)
-                } else {
-                    Modifier.fillMaxSize()
+            val frameModifier = if (videoRatio > 0f) {
+                Modifier.aspectRatio(videoRatio, matchHeightConstraintsFirst = videoRatio < 1f)
+            } else {
+                Modifier.fillMaxSize()
+            }
+            val showPoster = when (uiState.state) {
+                PlayerState.IDLE -> !(videoRatio > 0f && videoRatio < 1f && uiState.hasVideoFrame)
+                PlayerState.PREPARING, PlayerState.BUFFERING -> !uiState.hasVideoFrame
+                PlayerState.ERROR -> true
+                else -> false
+            }
+            Box(modifier = frameModifier) {
+                playerSurface(Modifier.matchParentSize())
+                if (showPoster) {
+                    AsyncImage(
+                        model = uiState.posterUrl,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .matchParentSize()
+                            .background(Color.Black),
+                        contentScale = ContentScale.Fit,
+                    )
                 }
-            )
-        }
-
-        if (uiState.state == PlayerState.IDLE ||
-            uiState.state == PlayerState.PREPARING ||
-            uiState.state == PlayerState.ERROR
-        ) {
-            AsyncImage(
-                model = uiState.posterUrl,
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop,
-            )
+            }
         }
 
         AnimatedVisibility(

@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.video
 
+import com.yenaly.han1meviewer.ui.component.forwardPlaceholderScroll
 import com.yenaly.han1meviewer.ui.component.text.NoNewlineTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import com.yenaly.han1meviewer.ui.component.text.rejectOverLengthTransformation
@@ -191,6 +192,10 @@ fun VideoIntroductionScreen(
         modifier = Modifier
             .fillMaxSize()
             .widthIn(max = maxScreenWidth)
+            .forwardPlaceholderScroll(
+                video == null && state !is VideoLoadingState.Success &&
+                        LocalVideoHeaderScrollConnection.current != null
+            )
     ) {
         val currentVideo = video ?: (state as? VideoLoadingState.Success)?.info
         val loadingHint = rememberRandomLoadingHint()

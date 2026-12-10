@@ -164,6 +164,7 @@ class ExoPlayerKernel(
         }
 
         override fun onRenderedFirstFrame() {
+            mainHandler.post { listener?.onVideoFrameReady() }
             if (firstFrameMs == 0L) {
                 firstFrameMs = SystemClock.elapsedRealtime() - prepareStartMs
                 Log.i(TAG, "time to first frame=${firstFrameMs}ms")

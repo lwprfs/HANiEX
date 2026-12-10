@@ -15,15 +15,15 @@ import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class PornOneCloudflareActivity : BaseCloudflareActivity() {
-    override val tag = "XXXCloudflareActivity"
+    override val tag = "PornOneCloudflareActivity"
     override val cookieStore: CloudflareCookieStore get() = PornOneCloudflareCookieManager.get()
 }
 
 @Singleton
 class PornOneCloudflareCookieManager @Inject constructor() : CloudflareCookieStore(
-    tag = "XXXCloudflareCookie",
-    cookiePrefix = "xxx_cf_cookie",
-    expiryPrefix = "xxx_cf_expiry",
+    tag = "PornOneCloudflareCookie",
+    cookiePrefix = "pornone_cf_cookie",
+    expiryPrefix = "pornone_cf_expiry",
 ) {
 
     companion object {
@@ -35,7 +35,7 @@ class PornOneCloudflareInterceptor(
     context: Context,
 ) : CloudflareChallengeInterceptor(
     context = context,
-    tag = "XXXCloudflareInterceptor",
+    tag = "PornOneCloudflareInterceptor",
     cookieStore = PornOneCloudflareCookieManager.get(),
     manager = PornOneCloudflareManager.get(),
     hostnames = { PornOneConstants.HOSTNAME },
@@ -46,7 +46,7 @@ class PornOneCloudflareInterceptor(
 class PornOneCloudflareManager @Inject constructor(
     cookieStore: PornOneCloudflareCookieManager,
 ) : CloudflareVerificationManager(
-    tag = "XXXCloudflareManager",
+    tag = "PornOneCloudflareManager",
     cookieStore = cookieStore,
     activityClass = PornOneCloudflareActivity::class.java,
     baseUrl = { PornOneConstants.BASE_URL },

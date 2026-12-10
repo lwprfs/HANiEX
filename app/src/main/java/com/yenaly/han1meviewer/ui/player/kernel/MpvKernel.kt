@@ -76,9 +76,10 @@ class MpvKernel(
 
     private val mainHandler = Handler(Looper.getMainLooper())
 
-    private var pendingSurface: Surface? = null
 
     private var currentSurface: Surface? = null
+    @Volatile
+    private var requestedSurfaceSize: String? = null
 
     private var pendingPath: String? = null
     private var pendingRequest: MediaRequest? = null
@@ -373,6 +374,7 @@ class MpvKernel(
 
     override fun prepare(request: MediaRequest) {
         claimMpvOwnership()
+        currentSurface?.let { MPVLib.attachSurface(it) }
         init()
         if (request.url.isEmpty()) {
             Log.e(TAG, "视频链接为空")
@@ -443,6 +445,7 @@ class MpvKernel(
 
     override fun setSurface(surface: Surface?) {
         currentSurface = surface
+        if (myGeneration == 0L || myGeneration != mpvGeneration.get()) return
         if (surface != null) {
             MPVLib.attachSurface(surface)
 
@@ -459,10 +462,15 @@ class MpvKernel(
     }
 
     override fun onSurfaceSizeChanged(width: Int, height: Int) {
-        Log.d(TAG, "onSurfaceSizeChanged ${width}x$height")
-
+        val generation = myGeneration
+        if (generation == 0L || generation != mpvGeneration.get() || width <= 0 || height <= 0) return
+        val size = "${width}x$height"
+        if (requestedSurfaceSize == size) return
+        requestedSurfaceSize = size
         mpvControlThread.execute {
-            MPVLib.setPropertyString("android-surface-size", "${width}x$height")
+            if (generation == mpvGeneration.get() && requestedSurfaceSize == size) {
+                MPVLib.setPropertyString("android-surface-size", size)
+            }
         }
     }
 
@@ -493,6 +501,7 @@ class MpvKernel(
     }
 
     override fun release() {
+        requestedSurfaceSize = null
         PlaybackPriority.onStopped()
         stopStallWatchdog()
         cancelPrepareTimeout()
@@ -515,7 +524,7 @@ class MpvKernel(
         }
         mainHandler.postDelayed({ releaseCurrentPfd("mpv-release") }, 200)
         currentSurface = null
-        pendingSurface = null
+        myGeneration = 0L
         pendingPath = null
         pendingRequest = null
         listener = null
@@ -601,6 +610,7 @@ class MpvKernel(
                     }
 
                     MPVLib.mpvEventId.MPV_EVENT_PLAYBACK_RESTART -> {
+                        if (fileActive) listener?.onVideoFrameReady()
 
                         if (corePaused) {
                             listener?.onPrepared()
