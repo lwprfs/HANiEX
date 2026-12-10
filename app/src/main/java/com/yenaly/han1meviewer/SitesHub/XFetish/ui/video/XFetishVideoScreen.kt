@@ -144,7 +144,7 @@ private tailrec fun Context.findHostActivity(): Activity? = when (this) {
 
 private fun buildXFetishMediaSource(context: Context, url: String, referer: String): MediaSource {
     val base = referer.ifBlank { XFetishNetwork.get().baseUrl + "/" }
-    val http = OkHttpDataSource.Factory(XFetishNetwork.get().sharedOkHttpClient)
+    val http = OkHttpDataSource.Factory(XFetishNetwork.get().mediaClient)
         .setDefaultRequestProperties(hashMapOf("Referer" to base))
     val dsFactory = DefaultDataSource.Factory(context, http)
     val mediaItem = MediaItem.Builder().setUri(url).build()
@@ -175,6 +175,7 @@ fun XFetishVideoScreen(
     val playerState by viewModel.playerState.collectAsStateWithLifecycle()
     val streamState by viewModel.streamState.collectAsStateWithLifecycle()
     val referer by viewModel.referer.collectAsStateWithLifecycle()
+    val streamNonce by viewModel.streamNonce.collectAsStateWithLifecycle()
 
     var pendingResume by remember { mutableLongStateOf(0L) }
     var subtitleCues by remember { mutableStateOf<List<SubtitleCue>>(emptyList()) }
@@ -266,11 +267,26 @@ fun XFetishVideoScreen(
         }
     }
 
-    LaunchedEffect(playerState.url) {
+    // A bad HTTP status usually means the tokenised link/cookies went stale: refresh them once.
+    DisposableEffect(exoPlayer.value) {
+        val exo = exoPlayer.value
+        val listener = object : androidx.media3.common.Player.Listener {
+            override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                if (error.errorCode ==
+                    androidx.media3.common.PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS
+                ) viewModel.refreshStreamOnce()
+            }
+        }
+        exo?.addListener(listener)
+        onDispose { exo?.removeListener(listener) }
+    }
+
+    LaunchedEffect(playerState.url, streamNonce) {
         val url = playerState.url
         if (!playerState.isReady || url.isBlank()) return@LaunchedEffect
         val existing = exoPlayer.value
-        if (existing != null && currentMediaUrl.value == url) return@LaunchedEffect
+        val mediaKey = "$url#$streamNonce"
+        if (existing != null && currentMediaUrl.value == mediaKey) return@LaunchedEffect
 
         if (existing == null) {
             val player = createSitePlayer(context)
@@ -278,7 +294,7 @@ fun XFetishVideoScreen(
             player.prepare()
             player.setPlaybackSpeed(playerState.speed)
             exoPlayer.value = player
-            currentMediaUrl.value = url
+            currentMediaUrl.value = mediaKey
         } else {
             val wasPlaying = existing.playWhenReady
             val pos = existing.currentPosition
@@ -286,7 +302,7 @@ fun XFetishVideoScreen(
             existing.prepare()
             existing.seekTo(pos)
             existing.playWhenReady = wasPlaying
-            currentMediaUrl.value = url
+            currentMediaUrl.value = mediaKey
         }
     }
 

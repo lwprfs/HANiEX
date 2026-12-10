@@ -161,6 +161,11 @@
             android:theme="@style/Theme.Hanime"
             android:exported="false"
             android:launchMode="singleTask"/>
+        <activity
+            android:name=".SitesHub.PornOne.cloudflare.PornOneCloudflareActivity"
+            android:theme="@style/Theme.Hanime"
+            android:exported="false"
+            android:launchMode="singleTask"/>
 
         <activity
             android:name=".SitesHub.CosplayPornTube.cloudflare.CosplayPornTubeCloudflareActivity"
@@ -518,6 +523,9 @@
                 <!-- XXXTube -->
                 <data android:host="x-x-x.tube" />
                 <data android:host="*.x-x-x.tube" />
+                <!-- PornOne -->
+                <data android:host="pornone.com" />
+                <data android:host="*.pornone.com" />
                 <!-- CosplayPornTube -->
                 <data android:host="cosplayporntube.com" />
                 <data android:host="*.cosplayporntube.com" />

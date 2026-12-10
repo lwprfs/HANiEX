@@ -114,6 +114,7 @@ interface SiteObjectsEntryPoint {
     fun xHamsterRepo(): com.yenaly.han1meviewer.SitesHub.XHamster.data.remote.XHamsterRepo
     fun xHamsterUserRepo(): com.yenaly.han1meviewer.SitesHub.XHamster.data.remote.XHamsterUserRepo
     fun xXXTubeRepo(): com.yenaly.han1meviewer.SitesHub.XXXTube.data.remote.XXXTubeRepo
+    fun pornOneRepo(): com.yenaly.han1meviewer.SitesHub.PornOne.data.remote.PornOneRepo
     fun cosplayPornTubeRepo(): com.yenaly.han1meviewer.SitesHub.CosplayPornTube.data.remote.CosplayPornTubeRepo
     fun balbumsRepo(): com.yenaly.han1meviewer.SitesHub.Balbums.data.remote.BalbumsRepo
     fun xfetishRepo(): com.yenaly.han1meviewer.SitesHub.XFetish.data.remote.XFetishRepo

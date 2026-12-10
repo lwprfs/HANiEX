@@ -21,7 +21,15 @@ open class SiteCookieJar(
         val host = url.host
         val now = System.currentTimeMillis()
         val local = synchronized(store) {
-            store[host]?.values?.filter { it.expiresAt > now }.orEmpty()
+            val own = store[host]?.values?.filter { it.expiresAt > now }.orEmpty()
+            // Domain cookies (Domain=example.com) must also reach sibling sub-domains such as
+            // st9.example.com, like in a browser; they were stored under the host that set them.
+            val shared = store.entries.asSequence()
+                .filter { it.key != host }
+                .flatMap { it.value.values.asSequence() }
+                .filter { it.expiresAt > now && !it.hostOnly && it.matches(url) }
+                .toList()
+            own + shared
         }
         val cf = cloudflare?.getOkHttpCookies(host).orEmpty()
         return (local + cf).distinctBy { it.name to it.domain }

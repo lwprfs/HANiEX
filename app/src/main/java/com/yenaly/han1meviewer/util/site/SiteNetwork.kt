@@ -100,6 +100,12 @@ open class SiteNetwork<S : Any>(
     private fun cookieJar(): SiteCookieJar =
         _cookieJar ?: SiteCookieJar(cookieKey, cloudflareCookies).also { _cookieJar = it }
 
+    /** Cookies the site's jar would send for [url] (including Cloudflare clearance). */
+    fun cookiesFor(url: okhttp3.HttpUrl): List<okhttp3.Cookie> {
+        ensure()
+        return cookieJar().loadForRequest(url)
+    }
+
     fun rememberStreamReferer(slug: String, referer: String) {
         if (slug.isNotBlank() && referer.isNotBlank()) streamReferers[slug] = referer
     }

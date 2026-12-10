@@ -54,6 +54,12 @@ class XFetishVideoViewModel @Inject constructor(
     private val _referer = MutableStateFlow("")
     val referer: StateFlow<String> = _referer.asStateFlow()
 
+    private val _streamNonce = MutableStateFlow(0)
+    /** Bumped when the stream link was refreshed, so the player rebuilds even for an equal URL. */
+    val streamNonce: StateFlow<Int> = _streamNonce.asStateFlow()
+
+    private var autoRefreshes = 0
+
     private var currentSources: List<XFetishSource> = emptyList()
 
     private var currentCode: String = ""
@@ -62,6 +68,7 @@ class XFetishVideoViewModel @Inject constructor(
     fun load(code: String, force: Boolean = false) {
         if (!force && currentCode == code && _detailState.value is XFetishDetailState.Success) return
         currentCode = code
+        autoRefreshes = 0
         loadJob?.cancel()
         _detailState.value = XFetishDetailState.Loading
         _streamState.value = XFetishStreamState.Idle
@@ -108,6 +115,36 @@ class XFetishVideoViewModel @Inject constructor(
     }
 
     fun retry() = load(currentCode, force = true)
+
+    /**
+     * The stream link carries a short-lived, IP-bound token and the matching cookies are issued
+     * with the page. On a bad HTTP status, fetch the page once more for a fresh pair and rebuild
+     * the player at the same position. Done at most once per loaded video.
+     */
+    fun refreshStreamOnce(): Boolean {
+        if (autoRefreshes >= 1 || currentCode.isBlank()) return false
+        autoRefreshes++
+        val quality = _playerState.value.quality
+        viewModelScope.launch {
+            xfetishRepo.get().detail(currentCode)
+                .onSuccess { detail ->
+                    val chosen = detail.sources.firstOrNull { it.label == quality } ?: pick(detail.sources)
+                    if (chosen == null) return@onSuccess
+                    currentSources = detail.sources
+                    _referer.value = chosen.referer
+                    _playerState.update {
+                        it.copy(
+                            url = chosen.url,
+                            quality = chosen.label,
+                            qualityOptions = detail.sources.associate { s -> s.label to s.url },
+                        )
+                    }
+                    _streamNonce.value = _streamNonce.value + 1
+                }
+                .onFailure { Log.e(TAG, "stream refresh failed", it) }
+        }
+        return true
+    }
 
     fun setQuality(quality: String) {
         val url = _playerState.value.qualityOptions[quality] ?: return

@@ -25,6 +25,7 @@ import com.yenaly.han1meviewer.SitesHub.Thotvid.common.ThotvidImageLoader
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.common.WumaobiImageLoader
 import com.yenaly.han1meviewer.SitesHub.XHamster.common.XHamsterImageLoader
 import com.yenaly.han1meviewer.SitesHub.XXXTube.common.XXXTubeImageLoader
+import com.yenaly.han1meviewer.SitesHub.PornOne.common.PornOneImageLoader
 import com.yenaly.han1meviewer.SitesHub.Balbums.common.BalbumsImageLoader
 import com.yenaly.han1meviewer.SitesHub.XFetish.common.XFetishImageLoader
 import com.yenaly.han1meviewer.SitesHub.CandidShiny.common.CandidShinyImageLoader
@@ -61,6 +62,7 @@ interface SiteImageLoaderEntryPoint {
     fun wumaobiImageLoader(): WumaobiImageLoader
     fun xHamsterImageLoader(): XHamsterImageLoader
     fun xXXTubeImageLoader(): XXXTubeImageLoader
+    fun pornOneImageLoader(): PornOneImageLoader
     fun cosplayPornTubeImageLoader(): CosplayPornTubeImageLoader
     fun balbumsImageLoader(): BalbumsImageLoader
     fun xfetishImageLoader(): XFetishImageLoader

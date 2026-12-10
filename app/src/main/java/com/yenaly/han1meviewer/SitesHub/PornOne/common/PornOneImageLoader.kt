@@ -1,0 +1,107 @@
+package com.yenaly.han1meviewer.SitesHub.PornOne.common
+
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.yenaly.han1meviewer.di.SiteImageLoaderEntryPoint
+import com.yenaly.han1meviewer.util.applicationContext
+
+import com.yenaly.han1meviewer.ui.component.ImageHttp
+import android.content.Context
+import android.util.Log
+import coil3.ImageLoader
+import coil3.disk.DiskCache
+import coil3.network.okhttp.OkHttpNetworkFetcherFactory
+import coil3.request.crossfade
+import com.yenaly.han1meviewer.SitesHub.PornOne.cloudflare.PornOneCloudflareCookieManager
+import com.yenaly.han1meviewer.SitesHub.PornOne.cloudflare.PornOneCloudflareInterceptor
+import com.yenaly.han1meviewer.SitesHub.PornOne.data.remote.PornOneNetwork
+import com.yenaly.han1meviewer.USER_AGENT
+import okhttp3.Call
+import okhttp3.CookieJar
+import okhttp3.Interceptor
+import okhttp3.OkHttpClient
+import okio.Path.Companion.toOkioPath
+import java.util.concurrent.TimeUnit
+
+@Singleton
+class PornOneImageLoader @Inject constructor(
+    private val pornOneCloudflareCookieManager: PornOneCloudflareCookieManager,
+    private val pornOneNetwork: PornOneNetwork,
+) {
+
+    private fun isPornOneHost(host: String): Boolean =
+        PornOneConstants.HOSTNAME.any { host == it || host.endsWith(".$it") }
+
+    private val pornOneInterceptor = Interceptor { chain ->
+        val builder = chain.request().newBuilder()
+            .header("Referer", "${PornOneConstants.BASE_URL}/")
+            .header("User-Agent", USER_AGENT)
+            .header("Accept", "image/webp,image/apng,image/jpeg,image/png,*/*;q=0.8")
+        val clearance = PornOneConstants.HOSTNAME.firstNotNullOfOrNull {
+            pornOneCloudflareCookieManager.getCloudflareCookie(it)
+        }
+        if (clearance != null) builder.header("Cookie", "cf_clearance=$clearance")
+        val request = builder.build()
+        val response = chain.proceed(request)
+        if (!response.isSuccessful) {
+            Log.w(TAG, "HTTP ${response.code} for ${request.url.host} (clearance cookie sent: ${clearance != null})")
+        }
+        response
+    }
+
+    private val pornOneClient: OkHttpClient by lazy {
+        val builder = pornOneNetwork.sharedOkHttpClient.newBuilder()
+            .connectTimeout(20, TimeUnit.SECONDS)
+            .dispatcher(ImageHttp.dispatcher())
+            .readTimeout(30, TimeUnit.SECONDS)
+
+            .cookieJar(CookieJar.NO_COOKIES)
+
+        builder.interceptors().removeAll { it is PornOneCloudflareInterceptor }
+        builder.addInterceptor(pornOneInterceptor).build()
+    }
+
+    private val otherClient: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .connectTimeout(20, TimeUnit.SECONDS)
+            .dispatcher(ImageHttp.dispatcher())
+            .readTimeout(30, TimeUnit.SECONDS)
+            .build()
+    }
+
+    private val callFactory = Call.Factory { request ->
+        val client = if (isPornOneHost(request.url.host)) pornOneClient else otherClient
+        client.newCall(request)
+    }
+
+    @Volatile
+    private var instance: ImageLoader? = null
+
+    fun get(context: Context): ImageLoader =
+        instance ?: synchronized(this) {
+            instance ?: build(context.applicationContext, "pornone_image_cache").also { instance = it }
+        }
+
+    private fun build(context: Context, cacheDirName: String): ImageLoader {
+        val builder = ImageLoader.Builder(context)
+            .components {
+                add(OkHttpNetworkFetcherFactory(callFactory = { callFactory }))
+            }
+            .crossfade(true)
+        builder.diskCache(
+            DiskCache.Builder()
+                .directory(context.cacheDir.resolve(cacheDirName).toOkioPath())
+                .maxSizeBytes(256L * 1024 * 1024)
+                .build()
+        )
+        return builder.build()
+    }
+
+    companion object {
+        private const val TAG = "PornOneImage"
+        private fun bridge(): PornOneImageLoader =
+            SiteImageLoaderEntryPoint.get(applicationContext).pornOneImageLoader()
+
+        fun get(context: Context): ImageLoader = bridge().get(context)
+    }
+}

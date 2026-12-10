@@ -200,7 +200,8 @@ object XFetishParser {
             .ifBlank { doc.selectFirst("h1.title")?.text().orEmpty().replace(TRAILING_VIDEO_WORD, "").trim() }
         if (title.isBlank()) return null
 
-        val referer = XFetishConstants.BASE_URL + "/"
+        // The browser sends the video page itself as Referer for the stream request (see HAR).
+        val referer = XFetishConstants.videoUrl(code)
         val sources = playerSources(doc, referer)
 
         val cover = doc.selectFirst("meta[property=og:image]")?.absUrl("content").orEmpty()
