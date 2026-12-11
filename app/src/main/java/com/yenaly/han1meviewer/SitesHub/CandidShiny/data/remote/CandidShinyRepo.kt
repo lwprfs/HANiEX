@@ -12,6 +12,7 @@ import com.yenaly.han1meviewer.SitesHub.CandidShiny.data.parser.CandidShinyParse
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
 import dagger.Lazy
 import android.util.Log
@@ -91,28 +92,56 @@ class CandidShinyRepo @Inject constructor(
         return CandidShinyConstants.HOSTNAME.any { host == it || host.endsWith(".$it") }
     }
 
+    /** Embed id inside a redirect target, also when the url is passed percent-encoded as a query value. */
+    private fun embedIdIn(url: String): String? {
+        CandidShinyConstants.streamIdOf(url)?.let { return it }
+        var text = url
+        repeat(2) {
+            text = runCatching { java.net.URLDecoder.decode(text, "UTF-8") }.getOrDefault(text)
+            CandidShinyConstants.streamIdOf(text)?.let { return it }
+        }
+        return null
+    }
+
+    /** `host` + query parameter names only (no values), safe to log. */
+    private fun describeHop(url: String): String {
+        val u = url.toHttpUrlOrNull() ?: return url.logHost()
+        return u.host + (if (u.querySize > 0) " ?" + u.queryParameterNames.joinToString(",") else "")
+    }
+
+    private fun Request.Builder.browserNavigation(referer: String, sameSite: Boolean): Request.Builder =
+        header("Referer", referer)
+            .header("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8")
+            .header("Accept-Language", "en-US,en;q=0.9")
+            .header("Upgrade-Insecure-Requests", "1")
+            .header("Sec-Fetch-Dest", "document")
+            .header("Sec-Fetch-Mode", "navigate")
+            .header("Sec-Fetch-Site", if (sameSite) "same-origin" else "cross-site")
+            .header("Sec-Fetch-User", "?1")
+
     /**
-     * Loads a video page (`/shorts-bP_1`, `/spycam-lH8L`, ...). The site answers with a redirect to
-     * `https://streamcash.to/embed/{id}`, and that id is all the stream needs. The redirect is
-     * followed by hand: as soon as a hop points at the embed host (or carries a streamcash id) the
-     * chain stops and the embed page is **not** downloaded here (streamcash is behind Cloudflare,
-     * and the resolver treats a failed embed fetch as non-fatal). A hop to any other foreign host
-     * (google.com = bot gate) is never followed; it is retried once, then reported as an error.
+     * Loads a video page (`/shorts-bP_1`, `/spycam-lH8L`, ...). The site answers with a redirect
+     * chain that ends at `https://streamcash.to/embed/{id}` (an ad/traffic-filter host such as
+     * progress-tm.com can sit in between and sends clients that do not look like a browser to
+     * google.com). The chain is followed by hand with browser-like navigation headers, and it stops
+     * as soon as a hop carries a streamcash id: the embed page itself is **not** downloaded here
+     * (streamcash is behind Cloudflare; the resolver treats a failed embed fetch as non-fatal).
      */
     private suspend fun fetchDetailPage(code: String): Pair<String, String> = withContext(Dispatchers.IO) {
         val url = CandidShinyConstants.videoUrl(code)
         val cat = CandidShinyConstants.categoryOf(code)
         val listUrl = CandidShinyConstants.BASE_URL + if (cat.isEmpty()) "/" else "/$cat/"
         val client = candidShinyNetwork.get().noRedirectClient
-        var lastHost = ""
+        var chain = ""
         repeat(2) { attempt ->
             logImpression(code, listUrl)
             if (attempt > 0) kotlinx.coroutines.delay(1_500)
             var current = url
             var referer = listUrl
+            val hops = StringBuilder()
             for (hop in 0 until MAX_REDIRECTS) {
-                val request = Request.Builder().url(current).header("Referer", referer)
-                    .header("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
+                val request = Request.Builder().url(current)
+                    .browserNavigation(referer, isSiteHost(current) && isSiteHost(referer))
                     .build()
                 val next: String? = client.newCall(request).execute().use { response ->
                     val location = response.header("Location")
@@ -121,23 +150,31 @@ class CandidShinyRepo @Inject constructor(
                             ?: throw IOException("Bad redirect")
                     }
                     if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
-                    return@withContext response.body.string() to current
+                    val body = response.body.string()
+                    // Landed on a real page: only accept it on the site itself (or an embed page).
+                    if (isSiteHost(current) || embedIdIn(current) != null) {
+                        return@withContext body to current
+                    }
+                    hops.append(" -> ${describeHop(current)} (HTTP 200)")
+                    null
                 }
                 if (next == null) break
-                if (CandidShinyConstants.streamIdOf(next) != null) {
-                    Log.i(TAG, "detail: redirected to embed ${next.logHost()}")
-                    return@withContext "" to next
+                hops.append(if (hops.isEmpty()) describeHop(next) else " -> ${describeHop(next)}")
+                val embedId = embedIdIn(next)
+                if (embedId != null) {
+                    val embed = CandidShinyConstants.embedUrl(embedId)
+                    Log.i(TAG, "detail: embed found via ${hops}")
+                    return@withContext "" to embed
                 }
-                if (!isSiteHost(next)) {
-                    lastHost = next.logHost()
-                    Log.w(TAG, "detail: bounced to foreign host $lastHost (attempt ${attempt + 1})")
-                    break
+                referer = if (isSiteHost(next)) current else current.substringBefore('?').let {
+                    it.toHttpUrlOrNull()?.let { u -> "${u.scheme}://${u.host}/" } ?: it
                 }
-                referer = current
                 current = next
             }
+            chain = hops.toString()
+            Log.w(TAG, "detail: no embed (attempt ${attempt + 1}): $chain")
         }
-        throw IOException("Site blocked the request (redirected to ${lastHost.ifBlank { "unknown" }})")
+        throw IOException("Site blocked the request:$chain")
     }
 
     suspend fun detail(code: String): Result<CandidShinyDetail> = runCatching {
