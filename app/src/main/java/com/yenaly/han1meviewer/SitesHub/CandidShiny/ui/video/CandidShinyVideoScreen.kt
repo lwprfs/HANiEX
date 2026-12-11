@@ -44,6 +44,8 @@ import android.content.pm.ActivityInfo
 import android.os.Build
 import android.util.Log
 import android.view.WindowManager
+import android.webkit.CookieManager
+import android.webkit.WebSettings
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -131,6 +133,7 @@ import com.yenaly.han1meviewer.logic.model.HanimeInfo
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.ui.component.player.createSitePlayer
 import com.yenaly.han1meviewer.util.ignoreErrors
+import okhttp3.Interceptor
 
 private const val PLAYER_TAG = "CandidShinyPlayer"
 private const val RESUME_THRESHOLD_MS = 5_000L
@@ -145,9 +148,36 @@ private tailrec fun Context.findHostActivity(): Activity? = when (this) {
 }
 
 private fun buildCandidShinyMediaSource(context: Context, url: String, referer: String): MediaSource {
-    val base = referer.ifBlank { CandidShinyNetwork.get().baseUrl + "/" }
-    val http = OkHttpDataSource.Factory(CandidShinyNetwork.get().sharedOkHttpClient)
-        .setDefaultRequestProperties(hashMapOf("Referer" to base))
+    val base = referer.ifBlank { CandidShinyConstants.STREAM_REFERER }
+    val userAgent = runCatching { WebSettings.getDefaultUserAgent(context) }
+        .getOrDefault("Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 Chrome/ Mobile Safari/537.36")
+
+    // Streamcash uses a CDN host separate from its embed host. Read only cookies that
+    // Android WebView has for that exact CDN URL; never forward site cookies to it.
+    val client = CandidShinyNetwork.get().sharedOkHttpClient.newBuilder()
+        .addInterceptor(Interceptor { chain ->
+            val request = chain.request()
+            val builder = request.newBuilder()
+                .header("User-Agent", userAgent)
+                .header("Accept", "*/*")
+            if (request.url.host.equals("cdn.streamcash.to", ignoreCase = true)) {
+                val webViewCookies = runCatching {
+                    CookieManager.getInstance().getCookie(request.url.toString())
+                }.getOrNull()
+                if (!webViewCookies.isNullOrBlank() && request.header("Cookie").isNullOrBlank()) {
+                    builder.header("Cookie", webViewCookies)
+                }
+            }
+            val response = chain.proceed(builder.build())
+            Log.d(PLAYER_TAG, "Stream HTTP ${response.code} ${request.url.host}${request.url.encodedPath}")
+            response
+        })
+        .build()
+
+    val http = OkHttpDataSource.Factory(client)
+        .setDefaultRequestProperties(
+            hashMapOf("Referer" to base, "User-Agent" to userAgent, "Accept" to "*/*")
+        )
     val dsFactory = DefaultDataSource.Factory(context, http)
     val mediaItem = MediaItem.Builder().setUri(url).build()
     return if (url.substringBefore('?').contains(".m3u8", ignoreCase = true)) {
@@ -276,6 +306,17 @@ fun CandidShinyVideoScreen(
 
         if (existing == null) {
             val player = createSitePlayer(context)
+            player.addListener(object : Player.Listener {
+                override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                    Log.e(PLAYER_TAG, "Playback failed: code=${error.errorCode}, name=${error.errorCodeName}, message=${error.message}", error)
+                    var cause = error.cause
+                    var depth = 0
+                    while (cause != null && depth++ < 5) {
+                        Log.e(PLAYER_TAG, "Playback cause[$depth]: ${cause.javaClass.simpleName}: ${cause.message}")
+                        cause = cause.cause
+                    }
+                }
+            })
             player.setMediaSource(buildCandidShinyMediaSource(context, url, referer))
             player.prepare()
             player.setPlaybackSpeed(playerState.speed)
