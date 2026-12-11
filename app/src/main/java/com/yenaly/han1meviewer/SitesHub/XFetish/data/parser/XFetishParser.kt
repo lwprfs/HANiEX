@@ -14,10 +14,6 @@ import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 
-/**
- * x-fetish.tube runs KVS (Kernel Video Sharing). Cards are `div.thumb.thumb--videos|models|albums`,
- * the player config is the `kt_player` flashvars object with a plain (non-obfuscated) `video_url`.
- */
 object XFetishParser {
 
     private val VIDEO_URL = Regex("""video_url\s*:\s*['"]([^'"]+)['"]""")
@@ -33,13 +29,11 @@ object XFetishParser {
     private fun pathOf(url: String): String =
         runCatching { java.net.URI(url).path }.getOrNull().orEmpty()
 
-    /** KVS pagination: the `li.active` entry is the current page, the next `li` holds the next link. */
     private fun nextUrl(doc: Document): String? {
         val pager = doc.selectFirst("div.pagination") ?: return null
         val active = pager.selectFirst("li.active") ?: return null
         val next = active.nextElementSibling()?.selectFirst("a[href]") ?: return null
         val href = next.absUrl("href").takeIf { it.isNotBlank() } ?: return null
-        // Last page: KVS renders a disabled arrow without href, or points the arrow back to the current page.
         return href.takeUnless { next.hasClass("disabled") }
     }
 
@@ -57,7 +51,6 @@ object XFetishParser {
             .ifBlank { selectFirst(".thumb-spot__title")?.text().orEmpty().trim() }
             .ifBlank { selectFirst("img")?.attr("alt").orEmpty().trim() }
 
-    /** `.thumb-spot__data li` entries as (icon class -> text). */
     private fun Element.dataByIcon(): Map<String, String> =
         select(".thumb-spot__data li").associate { li ->
             (li.selectFirst("i")?.className().orEmpty()) to li.text().trim()
@@ -143,14 +136,12 @@ object XFetishParser {
         return ""
     }
 
-    /** The flashvars object is the script chunk that carries `license_code`. */
     private fun playerSources(doc: Document, referer: String): List<XFetishSource> {
         val script = doc.select("script").map { it.data() }.firstOrNull { FLASHVARS_CHUNK.containsMatchIn(it) && "video_url" in it }
             ?: return emptyList()
         val out = mutableListOf<XFetishSource>()
         val mainText = VIDEO_URL_TEXT.find(script)?.groupValues?.get(1)
         VIDEO_URL.find(script)?.groupValues?.get(1)?.let { raw ->
-            // Obfuscated `function/0/...` values need the player's license algorithm and are not supported.
             if (!raw.startsWith("function/")) out += source(raw, mainText, referer)
         }
         val altTexts = VIDEO_ALT_TEXT.findAll(script).associate { it.groupValues[1] to it.groupValues[2] }
@@ -161,7 +152,6 @@ object XFetishParser {
         return out.distinctBy { it.url }.let { list ->
             val seen = mutableSetOf<String>()
             list.map { s ->
-                // Keep labels unique: the player's quality map is keyed by label.
                 var label = s.label
                 var n = 2
                 while (!seen.add(label)) label = "${s.label} #${n++}"
@@ -200,7 +190,6 @@ object XFetishParser {
             .ifBlank { doc.selectFirst("h1.title")?.text().orEmpty().replace(TRAILING_VIDEO_WORD, "").trim() }
         if (title.isBlank()) return null
 
-        // The browser sends the video page itself as Referer for the stream request (see HAR).
         val referer = XFetishConstants.videoUrl(code)
         val sources = playerSources(doc, referer)
 
@@ -229,8 +218,6 @@ object XFetishParser {
             related = related,
         )
     }
-
-    // ---- albums ----
 
     private fun photoLinks(doc: Document): List<Pair<String, String>> =
         doc.select("a.grid-item").mapNotNull { a ->

@@ -26,7 +26,6 @@ class CandidShinyRepo @Inject constructor(
 
     private suspend fun fetchHtml(url: String): String = fetchPage(url).first
 
-    /** Body plus the url the request ended on (after redirects). */
     private suspend fun fetchPage(url: String): Pair<String, String> = withContext(Dispatchers.IO) {
         val response = candidShinyNetwork.get().service.get(url)
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
@@ -40,10 +39,6 @@ class CandidShinyRepo @Inject constructor(
         }
     }
 
-    /**
-     * `POST /search` with `search=<query>`. Only the first result page is known to exist:
-     * the page-2 URL format was never captured, so later pages return an empty page.
-     */
     suspend fun search(query: String, page: Int): Result<CandidShinyListPage> = runCatching {
         if (page > 1) return@runCatching CandidShinyListPage(emptyList(), false)
         val html = withContext(Dispatchers.IO) {
@@ -55,7 +50,6 @@ class CandidShinyRepo @Inject constructor(
         withContext(Dispatchers.Default) { CandidShinyParser.parseListPage(html) }
     }
 
-    /** Home (`/`) shows the 54 category cards with covers; `/categories/` is the plain fallback. */
     suspend fun categories(): Result<List<CandidShinyCategory>> = runCatching {
         withContext(Dispatchers.Default) {
             val fromHome = CandidShinyParser.parseCategories(fetchHtml(CandidShinyConstants.HOME_URL))
@@ -65,12 +59,6 @@ class CandidShinyRepo @Inject constructor(
         }
     }
 
-    /**
-     * The site's own JS (`main_np.js`) POSTs every thumbnail it shows to `/l.php`
-     * (`i[0]=<tn>`), and the browser always opens a video from that list page. A request that
-     * never "saw" the thumbnail and has no list-page Referer is treated as a bot and bounced to
-     * google.com, so the impression is replayed first. Best effort: failures are ignored.
-     */
     private fun logImpression(code: String, listUrl: String) {
         val id = CandidShinyConstants.idOf(code).ifBlank { return }
         runCatching {
@@ -92,7 +80,6 @@ class CandidShinyRepo @Inject constructor(
         return CandidShinyConstants.HOSTNAME.any { host == it || host.endsWith(".$it") }
     }
 
-    /** Embed id inside a redirect target, also when the url is passed percent-encoded as a query value. */
     private fun embedIdIn(url: String): String? {
         CandidShinyConstants.streamIdOf(url)?.let { return it }
         var text = url
@@ -103,7 +90,6 @@ class CandidShinyRepo @Inject constructor(
         return null
     }
 
-    /** `host` + query parameter names only (no values), safe to log. */
     private fun describeHop(url: String): String {
         val u = url.toHttpUrlOrNull() ?: return url.logHost()
         return u.host + (if (u.querySize > 0) " ?" + u.queryParameterNames.joinToString(",") else "")
@@ -119,14 +105,6 @@ class CandidShinyRepo @Inject constructor(
             .header("Sec-Fetch-Site", if (sameSite) "same-origin" else "cross-site")
             .header("Sec-Fetch-User", "?1")
 
-    /**
-     * Loads a video page (`/shorts-bP_1`, `/spycam-lH8L`, ...). The site answers with a redirect
-     * chain that ends at `https://streamcash.to/embed/{id}` (an ad/traffic-filter host such as
-     * progress-tm.com can sit in between and sends clients that do not look like a browser to
-     * google.com). The chain is followed by hand with browser-like navigation headers, and it stops
-     * as soon as a hop carries a streamcash id: the embed page itself is **not** downloaded here
-     * (streamcash is behind Cloudflare; the resolver treats a failed embed fetch as non-fatal).
-     */
     private suspend fun fetchDetailPage(code: String): Pair<String, String> = withContext(Dispatchers.IO) {
         val url = CandidShinyConstants.videoUrl(code)
         val cat = CandidShinyConstants.categoryOf(code)
@@ -151,7 +129,6 @@ class CandidShinyRepo @Inject constructor(
                     }
                     if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
                     val body = response.body.string()
-                    // Landed on a real page: only accept it on the site itself (or an embed page).
                     if (isSiteHost(current) || embedIdIn(current) != null) {
                         return@withContext body to current
                     }

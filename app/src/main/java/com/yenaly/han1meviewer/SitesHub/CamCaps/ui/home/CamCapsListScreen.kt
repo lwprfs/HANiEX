@@ -33,7 +33,6 @@ fun CamCapsListScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var sortKey by rememberSaveable { mutableStateOf(CamCapsConstants.ORDERS.first().key) }
-    // /best/, /new/, /shorts/ are aggregate lists without a "latest" variant.
     val sorted = path.trim('/') !in CamCapsConstants.SECTIONS.map { it.path.trim('/') }
     val sort = if (sorted) CamCapsConstants.ORDERS.first { it.key == sortKey }
     else CamCapsConstants.ORDERS.first()

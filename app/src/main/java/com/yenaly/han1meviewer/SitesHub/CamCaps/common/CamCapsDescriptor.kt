@@ -94,8 +94,6 @@ object CamCapsDescriptor {
         )
             },
             deepLink = { r ->
-                // `/video/{id}/{slug}` and `/search/videos/{query}` only; categories, tags, users,
-                // login and everything else give null.
                 val segs = r.segments
                 when {
                     segs.size in 2..3 && segs[0] == "video" ->

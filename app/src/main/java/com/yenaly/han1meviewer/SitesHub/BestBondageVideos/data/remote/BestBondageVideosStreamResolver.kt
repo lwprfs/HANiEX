@@ -11,14 +11,6 @@ import org.json.JSONObject
 import org.jsoup.Jsoup
 import dagger.Lazy
 
-/**
- * Turns the page's player embed into playable streams.
- *
- * The site embeds a VOE player. VOE answers with a tiny redirect page and then with a player page
- * that carries the stream inside an obfuscated JSON blob. The HLS segments are only served with the
- * Referer/Origin of that final player page, so the origin of the page we land on is returned as the
- * source referer. Embeds that are not VOE fall back to scanning for direct media links.
- */
 @Singleton
 class BestBondageVideosStreamResolver @Inject constructor(
     private val bestBondageVideosNetwork: Lazy<BestBondageVideosNetwork>,
@@ -81,8 +73,6 @@ class BestBondageVideosStreamResolver @Inject constructor(
         return generic(embedUrl, pageUrl)
     }
 
-    // VOE
-
     private fun voe(embedUrl: String, pageUrl: String): List<BestBondageVideosSource> {
         var page = fetch(embedUrl.substringBefore('#'), pageUrl, originOf(pageUrl).trimEnd('/'))
             ?: return emptyList()
@@ -130,7 +120,6 @@ class BestBondageVideosStreamResolver @Inject constructor(
         return JSONObject(s)
     }
 
-    /** Splits an HLS master playlist into one source per quality, best first, plus an Auto entry. */
     private fun expandHls(master: BestBondageVideosSource): List<BestBondageVideosSource> {
         val single = listOf(master)
         if (!master.url.substringBefore('?').contains(".m3u8", ignoreCase = true)) return single
@@ -164,8 +153,6 @@ class BestBondageVideosStreamResolver @Inject constructor(
             if (unique.size == 1) single else unique + master.copy(label = "Auto")
         }.onFailure { Log.w(TAG, "expandHls failed, using master", it) }.getOrDefault(single)
     }
-
-    // Generic embed
 
     private fun generic(embedUrl: String, pageUrl: String): List<BestBondageVideosSource> {
         val page = fetch(embedUrl, pageUrl) ?: return emptyList()

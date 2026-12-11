@@ -27,14 +27,12 @@ object BestBondageVideosParser {
         return ""
     }
 
-    /** `24:41` / `1:02:03` to seconds. */
     internal fun clockToSeconds(text: String): Long {
         val parts = text.trim().split(':').mapNotNull { it.trim().toLongOrNull() }
         if (parts.isEmpty() || parts.size > 3) return 0L
         return parts.fold(0L) { acc, v -> acc * 60 + v }
     }
 
-    /** schema.org `P0DT0H39M59S` to seconds. */
     internal fun isoToSeconds(text: String): Long {
         val m = ISO_DURATION.matchEntire(text.trim()) ?: return 0L
         val (d, h, min, s) = m.destructured

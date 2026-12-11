@@ -24,7 +24,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlin.time.Duration.Companion.days
 import kotlin.time.ExperimentalTime
 
-/** How the site switcher sheet lays out its sites. GRID is the original paged grid (default). */
 enum class SiteSwitchLayout { GRID, LIST }
 
 enum class SiteType {

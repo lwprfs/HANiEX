@@ -11,12 +11,6 @@ import okhttp3.Request
 import org.json.JSONObject
 import dagger.Lazy
 
-/**
- * Resolves `https://streamcash.to/embed/{id}`: the page holds
- * `window.__PCr='<base64 json>'`; the JSON `src` is a plain, unsigned HLS url
- * (`https://cdn.streamcash.to/videos/{id}/index.m3u8`). The embed is parsed over HTTP only
- * (never loaded in a WebView) so its ad / pop-under hooks (`rz`, `rzs`, `wc`, `nf`) stay inert.
- */
 @Singleton
 class CandidShinyStreamResolver @Inject constructor(
     private val candidShinyNetwork: Lazy<CandidShinyNetwork>,
@@ -29,7 +23,6 @@ class CandidShinyStreamResolver @Inject constructor(
     )
     private val HEIGHT_REGEX = Regex("""(\d{3,4})\s*p""", RegexOption.IGNORE_CASE)
 
-    /** Ad / tracker hosts the resolver must never pick (report section 1). */
     private val IGNORED_HOSTS = listOf(
         "acscdn.com", "magsrv.com", "pemsrv.com", "carwheelcn.com", "nresystems.com",
         "show-sb.com", "cloudpiko.com", "bkcdn.net", "auctionr.org", "g2288.com", "u5s5.com",
@@ -68,7 +61,6 @@ class CandidShinyStreamResolver @Inject constructor(
             .header("Referer", pageUrl)
             .header("Accept", "text/html,application/xhtml+xml,*/*;q=0.8")
             .build()
-        // A failed embed fetch is not fatal: the HLS url can still be built from the video id.
         val html = runCatching {
             candidShinyNetwork.get().sharedOkHttpClient.newCall(request).execute().use { resp ->
                 if (!resp.isSuccessful) {

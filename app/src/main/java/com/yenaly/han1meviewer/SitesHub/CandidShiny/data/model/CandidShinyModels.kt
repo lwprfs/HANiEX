@@ -13,7 +13,6 @@ data class CandidShinyLink(val title: String, val url: String) {
         get() = runCatching { java.net.URI(url).path }.getOrNull().orEmpty().ifBlank { url }
 }
 
-/** One category card (name, `/slug/` path, video count, cover). */
 data class CandidShinyCategory(
     val name: String,
     val path: String,

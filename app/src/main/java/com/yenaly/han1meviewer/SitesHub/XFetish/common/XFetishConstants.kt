@@ -13,16 +13,11 @@ object XFetishConstants {
 
     data class Section(val key: String, val title: String, val path: String)
 
-    /** Home chips. `/video/` is the site's own "Videos" menu entry, `/free/?by=duration` its "Longest" button. */
     val SECTIONS: List<Section> = listOf(
         Section("latest", "Latest", "/video/"),
         Section("longest", "Longest", "/free/?by=duration"),
     )
 
-    /**
-     * Index pages that list entities. Models open a video list, albums open the gallery screen.
-     * `itemRegex` is matched against the card link path.
-     */
     enum class EntityKind(val key: String, val listPath: String, val itemRegex: Regex) {
         MODELS("models", "/models/", Regex("""^/models/([^/?#]+)/?$""")),
         ALBUMS("albums", "/albums/", Regex("""^/albums/(\d+)/([^/?#]+)/?$"""));
@@ -44,14 +39,11 @@ object XFetishConstants {
         return if (clean.endsWith("/")) clean else "$clean/"
     }
 
-    /** Verified search form: `GET /search/?q=<query>`. */
     fun searchUrl(query: String, @Suppress("UNUSED_PARAMETER") type: SearchType = SearchType.VIDEOS): String {
         val encoded = java.net.URLEncoder.encode(query.trim(), "UTF-8")
         return "$BASE_URL/search/?q=$encoded"
     }
 
-    // A video code is "<id>-<slug>" (e.g. 767837-veronica-obando-pretty-feet...), the page is /video/<id>/<slug>/.
-    // An album code uses the same shape and maps to /albums/<id>/<slug>/.
     private val CODE_REGEX = Regex("""^(\d+)-([A-Za-z0-9._~%-]+)$""")
     private val VIDEO_PATH = Regex("""^/video/(\d+)/([^/?#]+)/?$""")
     private val ALBUM_PATH = Regex("""^/albums/(\d+)/([^/?#]+)/?$""")

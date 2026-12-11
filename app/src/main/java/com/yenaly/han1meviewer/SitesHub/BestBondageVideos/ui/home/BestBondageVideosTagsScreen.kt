@@ -19,7 +19,6 @@ import com.yenaly.han1meviewer.SitesHub.BestBondageVideos.common.BestBondageVide
 import com.yenaly.han1meviewer.ui.component.SiteBackButton
 import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
 
-/** Index of the tags the site publishes on its /tags/ page. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BestBondageVideosTagsScreen(

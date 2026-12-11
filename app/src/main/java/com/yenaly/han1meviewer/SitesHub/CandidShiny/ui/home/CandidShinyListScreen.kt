@@ -33,7 +33,6 @@ fun CandidShinyListScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var sortKey by rememberSaveable { mutableStateOf(CandidShinyConstants.ORDERS.first().key) }
-    // /best/, /new/, /shorts/ are aggregate lists without a "latest" variant.
     val sorted = path.trim('/') !in CandidShinyConstants.SECTIONS.map { it.path.trim('/') }
     val sort = if (sorted) CandidShinyConstants.ORDERS.first { it.key == sortKey }
     else CandidShinyConstants.ORDERS.first()

@@ -21,7 +21,6 @@ object PornOneConstants {
         Section("sister-week", "Sister This Week", "/sister/week/"),
     )
 
-    /** Filter suffixes a category listing accepts. */
     val ORDERS: List<Section> = listOf(
         Section("all", "All", ""),
         Section("today", "Today", "today/"),
@@ -55,7 +54,6 @@ object PornOneConstants {
         if (pathOrUrl.startsWith("http://") || pathOrUrl.startsWith("https://")) pathOrUrl
         else BASE_URL + (if (pathOrUrl.startsWith("/")) pathOrUrl else "/$pathOrUrl")
 
-    /** Category slug of a category listing path (with or without a filter), else null. */
     fun categoryOf(path: String): String? =
         CATEGORY_PATH.find(path)?.groupValues?.get(1)?.takeIf { it !in RESERVED }
 
@@ -65,7 +63,6 @@ object PornOneConstants {
     fun searchUrl(query: String): String =
         "$BASE_URL/search?q=" + java.net.URLEncoder.encode(query.trim(), "UTF-8")
 
-    /** Video code is "id_tag_slug": the page URL needs all three parts. */
     fun codeFromPath(path: String): String? {
         val clean = path.substringBefore('?').substringBefore('#')
         val (tag, slug, id) = VIDEO_PATH.find(clean)?.destructured ?: return null

@@ -13,7 +13,6 @@ data class CamCapsLink(val title: String, val url: String) {
         get() = runCatching { java.net.URI(url).path }.getOrNull().orEmpty().ifBlank { url }
 }
 
-/** One category card (name, `/videos/<slug>` path, video count, cover). */
 data class CamCapsCategory(
     val name: String,
     val path: String,

@@ -55,7 +55,6 @@ class XFetishVideoViewModel @Inject constructor(
     val referer: StateFlow<String> = _referer.asStateFlow()
 
     private val _streamNonce = MutableStateFlow(0)
-    /** Bumped when the stream link was refreshed, so the player rebuilds even for an equal URL. */
     val streamNonce: StateFlow<Int> = _streamNonce.asStateFlow()
 
     private var autoRefreshes = 0
@@ -116,11 +115,6 @@ class XFetishVideoViewModel @Inject constructor(
 
     fun retry() = load(currentCode, force = true)
 
-    /**
-     * The stream link carries a short-lived, IP-bound token and the matching cookies are issued
-     * with the page. On a bad HTTP status, fetch the page once more for a fresh pair and rebuild
-     * the player at the same position. Done at most once per loaded video.
-     */
     fun refreshStreamOnce(): Boolean {
         if (autoRefreshes >= 1 || currentCode.isBlank()) return false
         autoRefreshes++

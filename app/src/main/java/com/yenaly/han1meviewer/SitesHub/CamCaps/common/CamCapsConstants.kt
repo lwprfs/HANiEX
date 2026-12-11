@@ -11,25 +11,18 @@ object CamCapsConstants {
             listOf("camcaps.tv"),
         )
 
-    /** Player host (XFileSharing-style embed + HLS). Never a first-party host. */
     const val EMBED_HOST = "nowplay.to"
 
-    /** HLS master/segments were requested with `Referer: https://nowplay.to/` + `Origin: https://nowplay.to`. */
     const val STREAM_REFERER = "https://nowplay.to/"
 
     data class Section(val key: String, val title: String, val path: String)
 
-    /**
-     * Home chips. `/` is a one-page mixed block page (no pagination); the other two are
-     * paged lists (`?page=N`). `/videos/0dayporn` is what the home page links as "All Videos".
-     */
     val SECTIONS: List<Section> = listOf(
         Section("home", "Home", "/"),
         Section("hd", "HD Videos", "/videos/0dayporn"),
         Section("fans", "Fans", "/search/videos/onlyfans"),
     )
 
-    /** Sort tabs: `?o=mr|mv|tr` and `?type=featured` (query appended to the list path). */
     val ORDERS: List<Section> = listOf(
         Section("all", "All", ""),
         Section("new", "New", "?o=mr"),
@@ -43,7 +36,6 @@ object CamCapsConstants {
         "media", "templates", "images", "embed", "captcha", "logout", "cdn-cgi",
     )
 
-    /** `/video/{numericId}/{slug}`: the numeric id is the unique code. */
     private val VIDEO_PATH_REGEX = Regex("""^/video/(\d+)(?:/([A-Za-z0-9._~%-]+))?/?$""")
 
     private val EMBED_ID_REGEX = Regex(
@@ -51,10 +43,6 @@ object CamCapsConstants {
         RegexOption.IGNORE_CASE,
     )
 
-    /**
-     * `path` may already hold a query (`/videos/anal?o=mv`). Page 1 is the path itself,
-     * page N appends `page=N` with `?` or `&`.
-     */
     fun pagedUrl(path: String, page: Int): String {
         val clean = path.trim().let { if (it.startsWith("/")) it else "/$it" }
         val base = if (clean.startsWith("http")) clean else BASE_URL + clean
@@ -63,7 +51,6 @@ object CamCapsConstants {
         return "$base${sep}page=$page"
     }
 
-    /** `GET /search/videos/<query>` (the POST form redirects here). Query is path-encoded. */
     fun searchPath(query: String): String =
         "/search/videos/" + java.net.URLEncoder.encode(query.trim(), "UTF-8").replace("+", "%20")
 
@@ -80,7 +67,6 @@ object CamCapsConstants {
             part.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
         }
 
-    /** Numeric id of `/video/364332/some-slug` or null. */
     fun codeFromPath(path: String): String? {
         val clean = path.substringBefore('?').substringBefore('#')
         val m = VIDEO_PATH_REGEX.matchEntire(clean) ?: return null
@@ -107,7 +93,6 @@ object CamCapsConstants {
         return codeFromUrl(text)
     }
 
-    /** id -> slug seen on cards / deep links (the slug is cosmetic but kept for the detail url). */
     private val slugs = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     fun rememberSlug(code: String, slug: String?) {
@@ -116,10 +101,6 @@ object CamCapsConstants {
         slugs[code] = slug
     }
 
-    /**
-     * Detail url from a code. Uses the slug remembered from a card / link when known; without
-     * it `/video/{id}` is requested (UNVERIFIED that the server accepts a slug-less url).
-     */
     fun videoUrl(code: String): String {
         val slug = slugs[code]
         return if (slug.isNullOrBlank()) "$BASE_URL/video/$code" else "$BASE_URL/video/$code/$slug"
@@ -129,7 +110,6 @@ object CamCapsConstants {
 
     fun embedUrl(id: String): String = "https://$EMBED_HOST/emb$id"
 
-    /** Embed urls (`https://nowplay.to/emb<code>`) found in page HTML, also JSON/percent escaped. */
     fun findEmbedUrls(html: String): List<String> {
         val text = html.replace("\\/", "/")
             .replace("%3A", ":", ignoreCase = true)
@@ -140,7 +120,6 @@ object CamCapsConstants {
             .toList()
     }
 
-    /** `1.2K views` -> `1.2K`; `187 views` -> `187`. */
     fun cleanViews(text: String): String =
         text.replace("views", "", ignoreCase = true).replace("view", "", ignoreCase = true).trim()
 

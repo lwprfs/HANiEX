@@ -76,10 +76,6 @@ private class PornOneShortsSource(
         )
 }
 
-/**
- * Shorts feed. The paging endpoint (/ajax/shorts.php) is unknown, so more items come from
- * loading /shorts/ again and keeping the ones not seen yet.
- */
 @Composable
 fun PornOneShortsScreen(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()

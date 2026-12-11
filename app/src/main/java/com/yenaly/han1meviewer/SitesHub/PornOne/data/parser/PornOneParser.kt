@@ -29,7 +29,6 @@ object PornOneParser {
     private fun nextUrl(doc: Document): String? =
         doc.selectFirst("link[rel=next]")?.absUrl("href")?.takeIf { it.isNotBlank() }
 
-    /** Pornstar listings have no rel=next, only numbered links such as /pornstars/2/. */
     private fun numberedNextUrl(doc: Document, pageUrl: String): String? {
         val current = pathOf(pageUrl).trimEnd('/')
         val page = current.substringAfterLast('/').toIntOrNull()
@@ -45,7 +44,6 @@ object PornOneParser {
 
     private fun Element.imageUrl(): String {
         val img = selectFirst("img") ?: return ""
-        // Lazy images keep a spinner in src and the real picture in data-src.
         return img.absUrl("data-src").ifBlank { img.absUrl("src") }
     }
 
@@ -64,7 +62,6 @@ object PornOneParser {
         if (title.isBlank()) return null
         return HanimeInfo(
             title = title,
-            // Only the first cards set src; the rest are lazy and keep the thumbnail in data-src.
             coverUrl = link.selectFirst("img.thumbimg")
                 ?.let { it.absUrl("data-src").ifBlank { it.absUrl("src") } }
                 .orEmpty(),
@@ -147,7 +144,6 @@ object PornOneParser {
             .filter { it.title.isNotBlank() }
             .distinctBy { it.url }
 
-        // Category links in the tag list read "Anal," so the comma marks their container.
         val categoryBoxes = doc.select("a[href]")
             .filter { it.text().trim().endsWith(",") && PornOneConstants.categoryOf(pathOf(it.absUrl("href"))) != null }
             .mapNotNull { it.parent() }
@@ -185,7 +181,6 @@ object PornOneParser {
         )
     }
 
-    /** Cuts the JSON array starting at [start], skipping brackets that sit inside strings. */
     private fun arrayAt(text: String, start: Int): String? {
         var depth = 0
         var inString = false

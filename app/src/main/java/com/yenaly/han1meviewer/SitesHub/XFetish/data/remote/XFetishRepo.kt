@@ -47,10 +47,6 @@ class XFetishRepo @Inject constructor(
         parsed
     }
 
-    /**
-     * Album page plus the "Show more" request: the first page only holds a handful of photos, the
-     * async block returns the rest in one response (`data-from` is the next chunk index).
-     */
     suspend fun album(code: String): Result<XFetishAlbum> = runCatching {
         withContext(Dispatchers.Default) {
             val html = fetchHtml(XFetishConstants.albumUrl(code))

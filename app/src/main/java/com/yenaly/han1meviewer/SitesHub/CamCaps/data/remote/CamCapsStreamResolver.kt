@@ -11,17 +11,6 @@ import dagger.Lazy
 import kotlinx.coroutines.runBlocking
 import okhttp3.Request
 
-/**
- * Resolves `https://nowplay.to/emb{code}` (XFileSharing-style JW Player 8 embed).
- *
- * VERIFIED in the HARs: the HLS master is
- * `https://<node>.nowplay.to/hls2/01/00000/{code}_n/master.m3u8?t=..&s=..&e=43200&v=..&i=0.0&sp=0`
- * (signed query, 12 h), and playlist/segment requests carry `Referer: https://nowplay.to/` plus
- * `Origin: https://nowplay.to`.
- * UNKNOWN: the embed HTML itself was never captured (status 0). So the url is looked for in this
- * order: plain regex on the HTML, p.a.c.k.e.r unpacked script, then a hidden WebView that only
- * records the first `.m3u8` request ([CamCapsWebSniffer]).
- */
 @Singleton
 class CamCapsStreamResolver @Inject constructor(
     private val camCapsNetwork: Lazy<CamCapsNetwork>,
@@ -40,7 +29,6 @@ class CamCapsStreamResolver @Inject constructor(
     private val FILE_REGEX = Regex("""(?:file|src|source)\s*[:=]\s*["']([^"']+\.(?:m3u8|mp4)[^"']*)["']""")
     private val RESOLUTION_REGEX = Regex("""RESOLUTION=(\d+)x(\d+)""")
 
-    /** Ad / tracker hosts the resolver must never pick (report section 7). */
     private val IGNORED_HOSTS = listOf(
         "a-ads.com", "driverhugoverblown.com", "yamaexchange.com", "acscdn.com", "raw-name.pro",
         "dtscout.com", "dtscdn.com", "attentivedetail.com", "usrpubtrck.com", "ozlinedsp.com",
@@ -107,7 +95,6 @@ class CamCapsStreamResolver @Inject constructor(
         var referer = CamCapsConstants.STREAM_REFERER
 
         if (url == null) {
-            // Embed HTML not readable over HTTP: record the first playlist request of a hidden player.
             val sniffed = runBlocking {
                 camCapsWebSniffer.get().sniff(embedUrl, pageUrl) { s ->
                     !isIgnored(s.url) && fetch(s.url, CamCapsConstants.STREAM_REFERER, "https://${CamCapsConstants.EMBED_HOST}") != null
@@ -122,7 +109,6 @@ class CamCapsStreamResolver @Inject constructor(
         return expandHls(master, referer)
     }
 
-    /** Master -> one source per variant (+ `Auto` master). A non-master or unreadable url stays single. */
     private fun expandHls(master: String, referer: String): List<CamCapsSource> {
         val single = listOf(CamCapsSource("Auto", master, 0, referer))
         if (!master.substringBefore('?').contains(".m3u8", ignoreCase = true)) return single

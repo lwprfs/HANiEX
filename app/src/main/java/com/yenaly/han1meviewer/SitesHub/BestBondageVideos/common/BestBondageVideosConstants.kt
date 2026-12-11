@@ -13,7 +13,6 @@ object BestBondageVideosConstants {
 
     data class Section(val key: String, val title: String, val path: String)
 
-    /** Home chips: the front page plus the two categories from the site menu. */
     val SECTIONS: List<Section> = listOf(
         Section("latest", "Latest", "/"),
         Section("bondage", "Bondage", "/category/bondage"),
@@ -24,7 +23,6 @@ object BestBondageVideosConstants {
         val path: String get() = "/tag/$slug"
     }
 
-    /** Tags published on the site's own /tags/ page. */
     val TAGS: List<Tag> = listOf(
         Tag("anal-hook", "Anal Hook"),
         Tag("armbinder", "Armbinder"),
@@ -130,7 +128,6 @@ object BestBondageVideosConstants {
         return if (page <= 1) "$BASE_URL/?s=$q" else "$BASE_URL/page/$page/?s=$q"
     }
 
-    /** A video page is a single-segment slug (`/<slug>/`); categories, tags and pages are not. */
     fun codeFromUrl(url: String): String? {
         val path = runCatching { java.net.URI(url).path }.getOrNull().orEmpty()
         val segments = path.split('/').filter { it.isNotBlank() }

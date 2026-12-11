@@ -12,7 +12,6 @@ interface CandidShinyService {
     @GET
     suspend fun get(@Url url: String): Response<ResponseBody>
 
-    /** `POST /search`, form field `search` (from the site's search form markup). */
     @FormUrlEncoded
     @POST
     suspend fun search(

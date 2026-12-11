@@ -76,7 +76,6 @@ class MpvKernel(
 
     private val mainHandler = Handler(Looper.getMainLooper())
 
-
     private var currentSurface: Surface? = null
     @Volatile
     private var requestedSurfaceSize: String? = null

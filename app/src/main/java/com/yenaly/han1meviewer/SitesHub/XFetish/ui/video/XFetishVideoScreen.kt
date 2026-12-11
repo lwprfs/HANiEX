@@ -267,7 +267,6 @@ fun XFetishVideoScreen(
         }
     }
 
-    // A bad HTTP status usually means the tokenised link/cookies went stale: refresh them once.
     DisposableEffect(exoPlayer.value) {
         val exo = exoPlayer.value
         val listener = object : androidx.media3.common.Player.Listener {

@@ -27,7 +27,6 @@ class CamCapsRepo @Inject constructor(
     }
 
     suspend fun listing(path: String, page: Int): Result<CamCapsListPage> = runCatching {
-        // `/` is one block page with no pagination.
         if (path.trim() == "/" && page > 1) return@runCatching CamCapsListPage(emptyList(), false)
         withContext(Dispatchers.Default) {
             val parsed = CamCapsParser.parseListPage(fetchHtml(CamCapsConstants.pagedUrl(path, page)))
@@ -35,7 +34,6 @@ class CamCapsRepo @Inject constructor(
         }
     }
 
-    /** `GET /search/videos/<query>` (the site's POST form redirects to it); `?page=N` for paging. */
     suspend fun search(query: String, page: Int, order: String = ""): Result<CamCapsListPage> = runCatching {
         val path = CamCapsConstants.searchPath(query) + order
         withContext(Dispatchers.Default) {

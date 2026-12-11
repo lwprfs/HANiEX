@@ -16,7 +16,6 @@ object CandidShinyParser {
         Regex("""\s*[-–|]\s*candid\s*shiny.*$""", RegexOption.IGNORE_CASE)
     private val COUNT_SUFFIX = Regex(""":\s*[\d,.]+\s*videos?\s*$""", RegexOption.IGNORE_CASE)
 
-    /** Next arrow `<a>` with a non-empty href (verified on page 1; last page is unverified). */
     private fun hasNext(doc: Document): Boolean =
         doc.select("ul.paginator a:has(i.icon-angle-right)").any { it.attr("href").isNotBlank() }
 
@@ -31,7 +30,6 @@ object CandidShinyParser {
     private fun parseCards(root: Element): List<HanimeInfo> =
         root.select("div.thumbs > div.th").mapNotNull(::parseCard).distinctBy { it.videoCode }
 
-    /** A video card: `div.th > div.th-image > a[href=/{cat}-{ID4}] > img.lazy[data-tn]`. */
     internal fun parseCard(el: Element): HanimeInfo? {
         val link = el.selectFirst("div.th-image a[href]") ?: el.selectFirst("a[href]") ?: return null
         val code = CandidShinyConstants.codeFromUrl(link.absUrl("href")) ?: return null
@@ -45,11 +43,6 @@ object CandidShinyParser {
         )
     }
 
-    /**
-     * Category cards. Home (`/`) shows 54 cards with cover + count
-     * (`a.th-title`, `span.th-videos`); `/categories/` is a plain alphabetical list
-     * (`ul.categories li:not(.categories-letter) > a`) without covers.
-     */
     fun parseCategories(html: String): List<CandidShinyCategory> {
         val doc = Jsoup.parse(html, CandidShinyConstants.BASE_URL)
         val fromCards = doc.select("div.thumbs > div.th").mapNotNull { el ->
@@ -83,7 +76,6 @@ object CandidShinyParser {
         }.distinctBy { it.path }
     }
 
-    /** `https://candidshiny.com/spycam/` -> `/spycam/`; anything else -> null. */
     private fun categoryPathOf(url: String): String? {
         val path = runCatching { java.net.URI(url).path }.getOrNull().orEmpty()
         val seg = path.trim('/')
@@ -91,21 +83,11 @@ object CandidShinyParser {
         return CandidShinyConstants.categoryPath(seg)
     }
 
-    /**
-     * Tolerant on purpose. A video page (`/{cat}-{ID4}`) redirects to the streamcash embed, so
-     * [html] is usually the embed page and [finalUrl] the embed url; otherwise every
-     * `streamcash.to/embed/{id}` link in the HTML (iframe, inline JS, JSON) is collected.
-     * Title/related are best effort.
-     */
     fun parseDetail(html: String, code: String, finalUrl: String = ""): CandidShinyDetail? {
-        // A blank page is fine when the redirect target already carries the streamcash id: the
-        // resolver builds the stream from the id alone.
         if (html.isBlank() && CandidShinyConstants.streamIdOf(finalUrl) == null) return null
         val doc = Jsoup.parse(html, CandidShinyConstants.BASE_URL)
 
         val embeds = LinkedHashSet<String>()
-        // The video page redirects to `https://streamcash.to/embed/{id}`: the URL the request
-        // ended on is the most reliable source of the id.
         CandidShinyConstants.streamIdOf(finalUrl)?.let { embeds.add(CandidShinyConstants.embedUrl(it)) }
         embeds.addAll(CandidShinyConstants.findEmbedUrls(html))
         doc.select("iframe[src]").forEach { f ->

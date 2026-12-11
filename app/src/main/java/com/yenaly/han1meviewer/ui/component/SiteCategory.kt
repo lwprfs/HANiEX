@@ -27,13 +27,6 @@ import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
 
-/**
- * Site categories, in display order.
- *
- * Built-in sites (Hanime / Javchu) are listed here directly; every SitesHub site declares its
- * category in its own `*Descriptor.kt`. The `sites` list also controls ordering inside a
- * category: listed sites come first, everything else follows alphabetically.
- */
 enum class SiteCategory(
     @StringRes val titleRes: Int,
     @DrawableRes val badgeRes: Int,
@@ -49,7 +42,6 @@ enum class SiteCategory(
         listOf(SiteType.JAVCHU, SiteType.MISSAV),
     ),
 
-    /** General tube sites (title: "Tube Sites"). */
     VIDEO_PLATFORM(
         R.string.site_category_video, R.drawable.badge_site_category_video, Color(0xFF1E88E5),
         listOf(SiteType.XHAMSTER),
@@ -71,7 +63,6 @@ enum class SiteCategory(
         emptyList(),
     ),
 
-    /** Photo albums / galleries (title: "Photo Albums"). */
     GALLERY_COSPLAY(
         R.string.site_category_gallery, R.drawable.badge_site_category_gallery, Color(0xFFFB8C00),
         emptyList(),
@@ -169,7 +160,6 @@ fun SiteCategoryHeader(
     }
 }
 
-/** Small coloured pill naming a site's category (used on site tiles / rows). */
 @Composable
 fun SiteCategoryTag(category: SiteCategory, modifier: Modifier = Modifier) {
     Surface(
@@ -189,9 +179,6 @@ fun SiteCategoryTag(category: SiteCategory, modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * Filter / jump chip for a category. [category] == null means "All".
- */
 @Composable
 fun SiteCategoryChip(
     category: SiteCategory?,

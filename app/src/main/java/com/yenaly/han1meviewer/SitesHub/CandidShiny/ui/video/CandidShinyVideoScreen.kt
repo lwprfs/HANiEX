@@ -152,8 +152,6 @@ private fun buildCandidShinyMediaSource(context: Context, url: String, referer: 
     val userAgent = runCatching { WebSettings.getDefaultUserAgent(context) }
         .getOrDefault("Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 Chrome/ Mobile Safari/537.36")
 
-    // Streamcash uses a CDN host separate from its embed host. Read only cookies that
-    // Android WebView has for that exact CDN URL; never forward site cookies to it.
     val client = CandidShinyNetwork.get().sharedOkHttpClient.newBuilder()
         .addInterceptor(Interceptor { chain ->
             val request = chain.request()

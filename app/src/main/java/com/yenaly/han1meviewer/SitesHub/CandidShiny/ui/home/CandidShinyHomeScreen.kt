@@ -45,7 +45,7 @@ fun CandidShinyHomeScreen(
     var filterKey by rememberSaveable { mutableStateOf("") }
     val section = sections.firstOrNull { it.key == sectionKey } ?: sections.first()
 
-    val filters = emptyList<CandidShinyConstants.Section>() // /best/, /new/, /shorts/ have no sort tabs
+    val filters = emptyList<CandidShinyConstants.Section>()
     val filter = filters.firstOrNull { it.key == filterKey } ?: filters.firstOrNull()
 
     LaunchedEffect(section.key, filter?.key) {

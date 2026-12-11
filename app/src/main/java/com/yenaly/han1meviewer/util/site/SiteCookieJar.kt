@@ -22,8 +22,6 @@ open class SiteCookieJar(
         val now = System.currentTimeMillis()
         val local = synchronized(store) {
             val own = store[host]?.values?.filter { it.expiresAt > now }.orEmpty()
-            // Domain cookies (Domain=example.com) must also reach sibling sub-domains such as
-            // st9.example.com, like in a browser; they were stored under the host that set them.
             val shared = store.entries.asSequence()
                 .filter { it.key != host }
                 .flatMap { it.value.values.asSequence() }

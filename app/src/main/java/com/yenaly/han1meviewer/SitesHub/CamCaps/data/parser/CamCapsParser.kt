@@ -15,16 +15,11 @@ object CamCapsParser {
     private val SITE_TITLE_SUFFIX =
         Regex("""\s*[-–|]\s*cam\s*caps(\.tv)?.*$""", RegexOption.IGNORE_CASE)
 
-    /** The listing pages show U+FFFD where the apostrophe was (`Hottie\uFFFDs`). */
     private val BROKEN_APOSTROPHE = Regex("""(?<=\p{L})\uFFFD(?=\p{L})""")
 
     private fun clean(text: String): String =
         text.replace(BROKEN_APOSTROPHE, "\u2019").trim()
 
-    /**
-     * `nav.pages a.next` with a real href. The last page is UNVERIFIED (never captured), so a
-     * `javascript:` / empty href counts as "no next".
-     */
     private fun hasNext(doc: Document): Boolean =
         doc.select("nav.pages a.next").any {
             val href = it.attr("href").trim()
@@ -39,7 +34,6 @@ object CamCapsParser {
     private fun parseCards(root: Element): List<HanimeInfo> =
         root.select("article.thumb:not(.thumb-2)").mapNotNull(::parseCard).distinctBy { it.videoCode }
 
-    /** `article.thumb > div.inner > a[href=/video/{id}/{slug}] > figure > img + h3`, then `.info`. */
     internal fun parseCard(el: Element): HanimeInfo? {
         val link = el.selectFirst("div.inner > a[href]") ?: el.selectFirst("a[href]") ?: return null
         val code = CamCapsConstants.codeFromUrl(link.absUrl("href")) ?: return null
@@ -63,7 +57,6 @@ object CamCapsParser {
         )
     }
 
-    /** `/categories`: `article.thumb.thumb-2` cards, `a[href=/videos/{slug}]`, count in `.videos-icon`. */
     fun parseCategories(html: String): List<CamCapsCategory> {
         val doc = Jsoup.parse(html, CamCapsConstants.BASE_URL)
         return doc.select("article.thumb.thumb-2").mapNotNull { el ->
@@ -82,7 +75,6 @@ object CamCapsParser {
         }.distinctBy { it.path }
     }
 
-    /** `https://camcaps.tv/videos/anal` -> `/videos/anal`; anything else -> null. */
     private fun categoryPathOf(url: String): String? {
         val path = runCatching { java.net.URI(url).path }.getOrNull().orEmpty().trim('/')
         val parts = path.split('/')

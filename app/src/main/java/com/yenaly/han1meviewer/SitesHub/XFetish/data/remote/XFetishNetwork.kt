@@ -28,11 +28,6 @@ class XFetishNetwork @Inject constructor(
     @Volatile
     private var mediaCache: Pair<OkHttpClient, OkHttpClient>? = null
 
-    /**
-     * Client for the player. The `get_file` link answers with a redirect to `stN.` / `storageN.`
-     * sub-domains (`remote_control.php?...&acctoken=`). The browser's cookies (`kt_acctoken`,
-     * `kt_qparams`, `PHPSESSID`) and the Referer must travel on every hop, not only the first.
-     */
     val mediaClient: OkHttpClient
         get() {
             val base = streamClient
@@ -65,11 +60,9 @@ class XFetishNetwork @Inject constructor(
             }
             val siteCookies = cookiesFor(site)
             if (host != site.host) {
-                // Host-only cookies of the main site: forward the ones the stream servers expect.
                 siteCookies.filter { it.name == "PHPSESSID" || it.name.startsWith("kt_") }
                     .forEach { merged.putIfAbsent(it.name, it.value) }
             }
-            // Cookies the site's JavaScript sets in a browser; the app never runs that script.
             merged.putIfAbsent("kt_tcookie", "1")
             merged.putIfAbsent("kt_is_visited", "1")
             val m = VIDEO_PAGE.find(referer.toHttpUrlOrNull()?.encodedPath.orEmpty())

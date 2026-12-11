@@ -18,7 +18,6 @@ data class XFetishEntity(
     val listingPath: String
         get() = XFetishConstants.listingPathFor(path)
 
-    /** Album code ("<id>-<slug>") for album cards, null for models. */
     val albumCode: String?
         get() = if (kind == XFetishConstants.EntityKind.ALBUMS) XFetishConstants.albumCodeFromPath(path) else null
 }
@@ -72,7 +71,6 @@ data class XFetishAlbum(
     val models: List<XFetishLink>,
     val tags: List<XFetishLink>,
     val related: List<XFetishEntity>,
-    /** Next `from` value for the "Show more" request, or null when everything is loaded. */
     val moreFrom: Int?,
 )
 

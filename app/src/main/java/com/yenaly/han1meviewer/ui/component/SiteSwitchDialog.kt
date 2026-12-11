@@ -122,7 +122,6 @@ private const val SitesPerPage = 6
 private val TileHeight = 112.dp
 private val TileGap = 10.dp
 
-/** Grid filter: null = all sites, otherwise a single category. */
 private typealias CategoryFilter = SiteCategory?
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -144,7 +143,6 @@ fun SiteSwitchDialog(
 
     val visible = options.filter { it.siteType == currentSite || it.siteType !in disabled }
     val groups = groupSitesByCategory(visible)
-    // Pinned first, then everything in category order.
     val categoryOrdered = groups.flatMap { it.options }
     val ordered = pinned.mapNotNull { p -> categoryOrdered.firstOrNull { it.siteType == p } } +
             categoryOrdered.filter { it.siteType !in pinned }
@@ -353,7 +351,6 @@ private fun CurrentSiteStrip(option: SiteSwitchOption, modifier: Modifier = Modi
     }
 }
 
-/** Horizontal row of category chips. [selected] null = "All". */
 @Composable
 private fun CategoryChipRow(
     groups: List<SiteCategoryGroup>,
@@ -393,8 +390,6 @@ private fun CategoryChipRow(
     }
 }
 
-// ───────────────────────────── Grid (default) ─────────────────────────────
-
 @Composable
 private fun GridSwitcher(
     ordered: List<SiteSwitchOption>,
@@ -406,7 +401,6 @@ private fun GridSwitcher(
     onLongClick: (SiteSwitchOption) -> Unit,
 ) {
     var selectedFilter by remember { mutableStateOf<CategoryFilter>(null) }
-    // If the selected category vanished (all its sites hidden), fall back to "All".
     val filter = selectedFilter?.takeIf { f -> groups.any { it.category == f } }
 
     CategoryChipRow(
@@ -534,8 +528,6 @@ private fun PageDots(count: Int, current: Int) {
     }
 }
 
-// ───────────────────────────── List (by category) ─────────────────────────────
-
 @Composable
 private fun ListSwitcher(
     groups: List<SiteCategoryGroup>,
@@ -551,7 +543,6 @@ private fun ListSwitcher(
     val total = groups.sumOf { it.options.size }
     val maxHeight = (LocalConfiguration.current.screenHeightDp * 0.62f).dp
 
-    // The chip of the section at the top of the list is highlighted while scrolling.
     val visibleCategory by remember(groups, pinnedOffset) {
         derivedStateOf {
             val idx = listState.firstVisibleItemIndex - pinnedOffset
@@ -748,8 +739,6 @@ private fun SiteListRow(
         }
     }
 }
-
-// ───────────────────────────── Shared pieces ─────────────────────────────
 
 @Composable
 private fun SiteMenuRow(icon: ImageVector, label: String, onClick: () -> Unit) {

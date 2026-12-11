@@ -50,8 +50,6 @@ fun fitVideoSurface(parent: ViewGroup, surface: View, state: VideoFitState) {
     if (aspect > 0f) {
         val parentIsWider = w.toFloat() / h > aspect
         if (state.stretched) {
-            // "Fill screen": scale uniformly until the video covers the whole parent and
-            // let the overflow be cropped. The original aspect ratio is never distorted.
             if (parentIsWider) {
                 targetH = Math.ceil((w / aspect).toDouble()).toInt()
             } else {

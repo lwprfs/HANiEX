@@ -95,7 +95,6 @@ object CandidShinyDescriptor {
         )
             },
             deepLink = { r ->
-                // Only `/{cat}-{ID4}` video pages; /categories/, /best/, /{cat}/archive give null.
                 CandidShinyConstants.codeFromUrl(r.url.toString())?.let { SiteDeepLinkTarget.Video(it) }
             },
             rebuildNetwork = { CandidShinyNetwork.get().rebuildNetwork() },

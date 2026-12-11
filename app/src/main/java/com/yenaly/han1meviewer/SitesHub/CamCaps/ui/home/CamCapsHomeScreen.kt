@@ -45,7 +45,6 @@ fun CamCapsHomeScreen(
     var filterKey by rememberSaveable { mutableStateOf("") }
     val section = sections.firstOrNull { it.key == sectionKey } ?: sections.first()
 
-    // `/` is one block page (no sort tabs); the paged lists take ?o=mr|mv|tr / ?type=featured.
     val filters = if (section.key == "home") emptyList() else CamCapsConstants.ORDERS
     val filter = filters.firstOrNull { it.key == filterKey } ?: filters.firstOrNull()
 

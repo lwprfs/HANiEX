@@ -199,10 +199,6 @@ fun SiteSwitchConfirmSetting() {
     )
 }
 
-/**
- * "Available sites": first shows only the categories (badge, logos preview, shown count);
- * tapping one opens that category's sites with their logos and on/off switches.
- */
 @Composable
 private fun SiteVisibilityDialog(
     disabled: Set<SiteType>,
@@ -357,7 +353,6 @@ private fun CategoryCard(
     }
 }
 
-/** Overlapping row of site logos (max 6, then "+n"). */
 @Composable
 private fun LogoStack(
     options: List<SiteSwitchOption>,
