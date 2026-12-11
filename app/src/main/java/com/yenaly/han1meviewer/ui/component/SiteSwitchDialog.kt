@@ -65,7 +65,22 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.material.icons.automirrored.filled.ViewList
+import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.key
+import androidx.compose.ui.platform.LocalConfiguration
 import com.yenaly.han1meviewer.Preferences
+import com.yenaly.han1meviewer.SiteSwitchLayout
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.ui.theme.SpacingLarge
@@ -104,8 +119,11 @@ private val BuiltInSiteSwitchOptions: List<SiteSwitchOption> = listOf(
 )
 
 private const val SitesPerPage = 6
-private val TileHeight = 108.dp
+private val TileHeight = 112.dp
 private val TileGap = 10.dp
+
+/** Grid filter: null = all sites, otherwise a single category. */
+private typealias CategoryFilter = SiteCategory?
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -119,20 +137,23 @@ fun SiteSwitchDialog(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var disabled by remember { mutableStateOf(Preferences.disabledSites) }
     var pinned by remember { mutableStateOf(Preferences.pinnedSites) }
+    var layout by remember { mutableStateOf(Preferences.siteSwitchLayout) }
     var menuFor by remember { mutableStateOf<SiteSwitchOption?>(null) }
-    val scope = rememberCoroutineScope()
+    var pinTick by remember { mutableStateOf(0) }
     val currentSiteMessage = stringResource(R.string.site_visibility_current_site)
 
     val visible = options.filter { it.siteType == currentSite || it.siteType !in disabled }
-    val ordered = pinned.mapNotNull { p -> visible.firstOrNull { it.siteType == p } } +
-            visible.filter { it.siteType !in pinned }
-    val pages = ordered.chunked(SitesPerPage)
-    val currentPage = (ordered.indexOfFirst { it.siteType == currentSite } / SitesPerPage)
-        .coerceIn(0, (pages.size - 1).coerceAtLeast(0))
-    val pagerState = rememberPagerState(
-        initialPage = currentPage,
-        pageCount = { pages.size.coerceAtLeast(1) },
-    )
+    val groups = groupSitesByCategory(visible)
+    // Pinned first, then everything in category order.
+    val categoryOrdered = groups.flatMap { it.options }
+    val ordered = pinned.mapNotNull { p -> categoryOrdered.firstOrNull { it.siteType == p } } +
+            categoryOrdered.filter { it.siteType !in pinned }
+    val currentOption = options.firstOrNull { it.siteType == currentSite }
+
+    val select: (SiteSwitchOption) -> Unit = { option ->
+        if (option.siteType != currentSite) onSiteSelected(option.siteType)
+        onDismiss()
+    }
 
     ModalBottomSheet(
         modifier = modifier,
@@ -145,129 +166,41 @@ fun SiteSwitchDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = SpacingLarge)
                 .padding(bottom = SpacingLarge),
             verticalArrangement = Arrangement.spacedBy(SpacingNormal),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(width = 4.dp, height = 22.dp)
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(
-                                    MaterialTheme.colorScheme.primary,
-                                    MaterialTheme.colorScheme.tertiary,
-                                )
-                            )
-                        ),
+            SwitcherHeader(
+                count = ordered.size,
+                layout = layout,
+                onToggleLayout = {
+                    val next = if (layout == SiteSwitchLayout.GRID) SiteSwitchLayout.LIST else SiteSwitchLayout.GRID
+                    Preferences.siteSwitchLayout = next
+                    layout = next
+                },
+                modifier = Modifier.padding(horizontal = SpacingLarge),
+            )
+            if (currentOption != null) {
+                CurrentSiteStrip(currentOption, Modifier.padding(horizontal = SpacingLarge))
+            }
+            when (layout) {
+                SiteSwitchLayout.GRID -> GridSwitcher(
+                    ordered = ordered,
+                    groups = groups,
+                    currentSite = currentSite,
+                    pinned = pinned,
+                    pinTick = pinTick,
+                    onSelect = select,
+                    onLongClick = { menuFor = it },
                 )
-                Spacer(Modifier.width(SpacingNormal))
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.site_switch_site),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Text(
-                        text = stringResource(R.string.site_switch_hold_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Surface(
-                    shape = RoundedCornerShape(999.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                ) {
-                    Text(
-                        text = "${ordered.size}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
-                    )
-                }
-            }
 
-            Box(modifier = Modifier.fillMaxWidth()) {
-                HorizontalPager(
-                    state = pagerState,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(TileHeight * 3 + TileGap * 2),
-                    pageSpacing = 12.dp,
-                ) { page ->
-                    val items = pages.getOrNull(page).orEmpty()
-                    Column(verticalArrangement = Arrangement.spacedBy(TileGap)) {
-                        for (row in 0 until 3) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(TileGap),
-                            ) {
-                                for (col in 0 until 2) {
-                                    val option = items.getOrNull(row * 2 + col)
-                                    if (option == null) {
-                                        Spacer(Modifier.weight(1f).height(TileHeight))
-                                    } else {
-                                        SiteTile(
-                                            option = option,
-                                            isCurrent = option.siteType == currentSite,
-                                            isPinned = option.siteType in pinned,
-                                            modifier = Modifier.weight(1f).height(TileHeight),
-                                            onClick = {
-                                                if (option.siteType == currentSite) {
-                                                    onDismiss()
-                                                } else {
-                                                    onSiteSelected(option.siteType)
-                                                    onDismiss()
-                                                }
-                                            },
-                                            onLongClick = { menuFor = option },
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                if (pagerState.currentPage < pages.lastIndex) {
-                    PageArrow(
-                        forward = true,
-                        modifier = Modifier.align(Alignment.CenterEnd),
-                        onClick = {
-                            scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
-                        },
-                    )
-                }
-                if (pagerState.currentPage > 0) {
-                    PageArrow(
-                        forward = false,
-                        modifier = Modifier.align(Alignment.CenterStart),
-                        onClick = {
-                            scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) }
-                        },
-                    )
-                }
-            }
-
-            if (pages.size > 1) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center,
-                ) {
-                    repeat(pages.size) { i ->
-                        Box(
-                            modifier = Modifier
-                                .padding(horizontal = 3.dp)
-                                .size(if (i == pagerState.currentPage) 18.dp else 6.dp, 6.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    if (i == pagerState.currentPage) MaterialTheme.colorScheme.primary
-                                    else MaterialTheme.colorScheme.outlineVariant
-                                ),
-                        )
-                    }
-                }
+                SiteSwitchLayout.LIST -> ListSwitcher(
+                    groups = groups,
+                    pinnedOptions = pinned.mapNotNull { p -> visible.firstOrNull { it.siteType == p } },
+                    currentSite = currentSite,
+                    pinned = pinned,
+                    onSelect = select,
+                    onLongClick = { menuFor = it },
+                )
             }
         }
     }
@@ -276,7 +209,16 @@ fun SiteSwitchDialog(
         val isPinned = option.siteType in pinned
         AlertDialog(
             onDismissRequest = { menuFor = null },
-            title = { Text(option.name) },
+            title = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    SiteOptionLogo(option, boxSize = 36.dp, logoSize = 28.dp)
+                    Spacer(Modifier.width(12.dp))
+                    Column {
+                        Text(option.name)
+                        SiteCategoryTag(option.category)
+                    }
+                }
+            },
             text = {
                 Column {
                     SiteMenuRow(
@@ -289,7 +231,7 @@ fun SiteSwitchDialog(
                             else Preferences.pinSite(option.siteType)
                             pinned = Preferences.pinnedSites
                             menuFor = null
-                            scope.launch { pagerState.scrollToPage(0) }
+                            pinTick++
                         },
                     )
                     SiteMenuRow(
@@ -315,6 +257,499 @@ fun SiteSwitchDialog(
         )
     }
 }
+
+@Composable
+private fun SwitcherHeader(
+    count: Int,
+    layout: SiteSwitchLayout,
+    onToggleLayout: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            modifier = Modifier
+                .size(width = 4.dp, height = 22.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            MaterialTheme.colorScheme.primary,
+                            MaterialTheme.colorScheme.tertiary,
+                        )
+                    )
+                ),
+        )
+        Spacer(Modifier.width(SpacingNormal))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.site_switch_site),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = stringResource(R.string.site_switch_hold_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Surface(
+            shape = RoundedCornerShape(999.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        ) {
+            Text(
+                text = "$count",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+            )
+        }
+        IconButton(onClick = onToggleLayout) {
+            Icon(
+                imageVector = if (layout == SiteSwitchLayout.GRID) Icons.AutoMirrored.Filled.ViewList
+                else Icons.Filled.GridView,
+                contentDescription = stringResource(R.string.site_switch_toggle_layout),
+            )
+        }
+    }
+}
+
+@Composable
+private fun CurrentSiteStrip(option: SiteSwitchOption, modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = option.category.color.copy(alpha = 0.10f),
+        border = BorderStroke(1.dp, option.category.color.copy(alpha = 0.35f)),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            SiteOptionLogo(option, boxSize = 34.dp, logoSize = 26.dp)
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.site_current_site),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = option.name,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            SiteCategoryBadge(option.category, size = 22.dp)
+            Text(
+                text = stringResource(option.category.titleRes),
+                style = MaterialTheme.typography.labelMedium,
+                color = option.category.color,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+/** Horizontal row of category chips. [selected] null = "All". */
+@Composable
+private fun CategoryChipRow(
+    groups: List<SiteCategoryGroup>,
+    totalCount: Int,
+    selected: CategoryFilter,
+    onSelect: (CategoryFilter) -> Unit,
+) {
+    val rowState = rememberLazyListState()
+    LaunchedEffect(selected) {
+        val idx = if (selected == null) 0 else groups.indexOfFirst { it.category == selected } + 1
+        if (idx >= 0) rowState.animateScrollToItem(idx.coerceAtLeast(0))
+    }
+    LazyRow(
+        state = rowState,
+        modifier = Modifier.fillMaxWidth(),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = SpacingLarge),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        item {
+            SiteCategoryChip(
+                category = null,
+                label = stringResource(R.string.site_switch_all),
+                count = totalCount,
+                selected = selected == null,
+                onClick = { onSelect(null) },
+            )
+        }
+        items(groups, key = { it.category.name }) { group ->
+            SiteCategoryChip(
+                category = group.category,
+                label = stringResource(group.category.titleRes),
+                count = group.options.size,
+                selected = selected == group.category,
+                onClick = { onSelect(group.category) },
+            )
+        }
+    }
+}
+
+// ───────────────────────────── Grid (default) ─────────────────────────────
+
+@Composable
+private fun GridSwitcher(
+    ordered: List<SiteSwitchOption>,
+    groups: List<SiteCategoryGroup>,
+    currentSite: SiteType,
+    pinned: List<SiteType>,
+    pinTick: Int,
+    onSelect: (SiteSwitchOption) -> Unit,
+    onLongClick: (SiteSwitchOption) -> Unit,
+) {
+    var selectedFilter by remember { mutableStateOf<CategoryFilter>(null) }
+    // If the selected category vanished (all its sites hidden), fall back to "All".
+    val filter = selectedFilter?.takeIf { f -> groups.any { it.category == f } }
+
+    CategoryChipRow(
+        groups = groups,
+        totalCount = ordered.size,
+        selected = filter,
+        onSelect = { selectedFilter = it },
+    )
+
+    val shown = if (filter == null) ordered else ordered.filter { it.category == filter }
+    val pages = shown.chunked(SitesPerPage)
+
+    key(filter) {
+        val startPage = (shown.indexOfFirst { it.siteType == currentSite }.coerceAtLeast(0) / SitesPerPage)
+            .coerceIn(0, (pages.size - 1).coerceAtLeast(0))
+        val pagerState = rememberPagerState(
+            initialPage = startPage,
+            pageCount = { pages.size.coerceAtLeast(1) },
+        )
+        LaunchedEffect(pinTick) { if (pinTick > 0) pagerState.scrollToPage(0) }
+
+        Column(
+            modifier = Modifier.padding(horizontal = SpacingLarge),
+            verticalArrangement = Arrangement.spacedBy(SpacingNormal),
+        ) {
+            GridPager(
+                pages = pages,
+                pagerState = pagerState,
+                currentSite = currentSite,
+                pinned = pinned,
+                showCategoryTag = filter == null,
+                onSelect = onSelect,
+                onLongClick = onLongClick,
+            )
+            if (pages.size > 1) PageDots(pages.size, pagerState.currentPage)
+        }
+    }
+}
+
+@Composable
+private fun GridPager(
+    pages: List<List<SiteSwitchOption>>,
+    pagerState: PagerState,
+    currentSite: SiteType,
+    pinned: List<SiteType>,
+    showCategoryTag: Boolean,
+    onSelect: (SiteSwitchOption) -> Unit,
+    onLongClick: (SiteSwitchOption) -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    Box(modifier = Modifier.fillMaxWidth()) {
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(TileHeight * 3 + TileGap * 2),
+            pageSpacing = 12.dp,
+        ) { page ->
+            val items = pages.getOrNull(page).orEmpty()
+            Column(verticalArrangement = Arrangement.spacedBy(TileGap)) {
+                for (row in 0 until 3) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(TileGap),
+                    ) {
+                        for (col in 0 until 2) {
+                            val option = items.getOrNull(row * 2 + col)
+                            if (option == null) {
+                                Spacer(Modifier.weight(1f).height(TileHeight))
+                            } else {
+                                SiteTile(
+                                    option = option,
+                                    isCurrent = option.siteType == currentSite,
+                                    isPinned = option.siteType in pinned,
+                                    showCategoryTag = showCategoryTag,
+                                    modifier = Modifier.weight(1f).height(TileHeight),
+                                    onClick = { onSelect(option) },
+                                    onLongClick = { onLongClick(option) },
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (pagerState.currentPage < pages.lastIndex) {
+            PageArrow(
+                forward = true,
+                modifier = Modifier.align(Alignment.CenterEnd),
+                onClick = {
+                    scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
+                },
+            )
+        }
+        if (pagerState.currentPage > 0) {
+            PageArrow(
+                forward = false,
+                modifier = Modifier.align(Alignment.CenterStart),
+                onClick = {
+                    scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) }
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun PageDots(count: Int, current: Int) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        repeat(count) { i ->
+            Box(
+                modifier = Modifier
+                    .padding(horizontal = 3.dp)
+                    .size(if (i == current) 18.dp else 6.dp, 6.dp)
+                    .clip(CircleShape)
+                    .background(
+                        if (i == current) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.outlineVariant
+                    ),
+            )
+        }
+    }
+}
+
+// ───────────────────────────── List (by category) ─────────────────────────────
+
+@Composable
+private fun ListSwitcher(
+    groups: List<SiteCategoryGroup>,
+    pinnedOptions: List<SiteSwitchOption>,
+    currentSite: SiteType,
+    pinned: List<SiteType>,
+    onSelect: (SiteSwitchOption) -> Unit,
+    onLongClick: (SiteSwitchOption) -> Unit,
+) {
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val pinnedOffset = if (pinnedOptions.isNotEmpty()) 1 else 0
+    val total = groups.sumOf { it.options.size }
+    val maxHeight = (LocalConfiguration.current.screenHeightDp * 0.62f).dp
+
+    // The chip of the section at the top of the list is highlighted while scrolling.
+    val visibleCategory by remember(groups, pinnedOffset) {
+        derivedStateOf {
+            val idx = listState.firstVisibleItemIndex - pinnedOffset
+            if (idx < 0 || (listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0)) null
+            else groups.getOrNull(idx)?.category
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        val idx = groups.indexOfFirst { g -> g.options.any { it.siteType == currentSite } }
+        if (idx > 0) listState.scrollToItem(idx + pinnedOffset)
+    }
+
+    CategoryChipRow(
+        groups = groups,
+        totalCount = total,
+        selected = visibleCategory,
+        onSelect = { category ->
+            scope.launch {
+                if (category == null) listState.animateScrollToItem(0)
+                else {
+                    val idx = groups.indexOfFirst { it.category == category }
+                    if (idx >= 0) listState.animateScrollToItem(idx + pinnedOffset)
+                }
+            }
+        },
+    )
+
+    LazyColumn(
+        state = listState,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(max = maxHeight),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = SpacingLarge),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        if (pinnedOptions.isNotEmpty()) {
+            item(key = "pinned") {
+                ListSection(
+                    header = {
+                        Box(
+                            modifier = Modifier
+                                .size(28.dp)
+                                .clip(RoundedCornerShape(9.dp))
+                                .background(MaterialTheme.colorScheme.primaryContainer),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                Icons.Filled.PushPin,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                    },
+                    title = stringResource(R.string.site_switch_pinned),
+                    count = pinnedOptions.size,
+                    options = pinnedOptions,
+                    currentSite = currentSite,
+                    pinned = pinned,
+                    showCategoryTag = true,
+                    onSelect = onSelect,
+                    onLongClick = onLongClick,
+                )
+            }
+        }
+        items(groups, key = { it.category.name }) { group ->
+            ListSection(
+                header = { SiteCategoryBadge(group.category, size = 28.dp) },
+                title = stringResource(group.category.titleRes),
+                count = group.options.size,
+                options = group.options,
+                currentSite = currentSite,
+                pinned = pinned,
+                showCategoryTag = false,
+                onSelect = onSelect,
+                onLongClick = onLongClick,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ListSection(
+    header: @Composable () -> Unit,
+    title: String,
+    count: Int,
+    options: List<SiteSwitchOption>,
+    currentSite: SiteType,
+    pinned: List<SiteType>,
+    showCategoryTag: Boolean,
+    onSelect: (SiteSwitchOption) -> Unit,
+    onLongClick: (SiteSwitchOption) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            header()
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = "$count",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.outline,
+            )
+        }
+        Surface(
+            shape = RoundedCornerShape(18.dp),
+            color = MaterialTheme.colorScheme.surfaceContainer,
+        ) {
+            Column {
+                options.forEachIndexed { i, option ->
+                    if (i > 0) {
+                        HorizontalDivider(
+                            modifier = Modifier.padding(start = 70.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                        )
+                    }
+                    SiteListRow(
+                        option = option,
+                        isCurrent = option.siteType == currentSite,
+                        isPinned = option.siteType in pinned,
+                        showCategoryTag = showCategoryTag,
+                        onClick = { onSelect(option) },
+                        onLongClick = { onLongClick(option) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun SiteListRow(
+    option: SiteSwitchOption,
+    isCurrent: Boolean,
+    isPinned: Boolean,
+    showCategoryTag: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .background(
+                if (isCurrent) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                else Color.Transparent
+            )
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        SiteOptionLogo(option, boxSize = 46.dp, logoSize = 36.dp)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = option.name,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = option.description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (showCategoryTag) SiteCategoryTag(option.category)
+        }
+        if (isPinned) {
+            Icon(
+                imageVector = Icons.Filled.PushPin,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(16.dp),
+            )
+        }
+        if (isCurrent) {
+            Icon(
+                imageVector = Icons.Filled.CheckCircle,
+                contentDescription = stringResource(R.string.site_current_site),
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+    }
+}
+
+// ───────────────────────────── Shared pieces ─────────────────────────────
 
 @Composable
 private fun SiteMenuRow(icon: ImageVector, label: String, onClick: () -> Unit) {
@@ -358,6 +793,7 @@ private fun SiteTile(
     option: SiteSwitchOption,
     isCurrent: Boolean,
     isPinned: Boolean,
+    showCategoryTag: Boolean,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -377,12 +813,12 @@ private fun SiteTile(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 8.dp, vertical = 10.dp),
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                SiteLogo(option, boxSize = 52.dp, logoSize = 40.dp)
-                Spacer(Modifier.height(6.dp))
+                SiteOptionLogo(option, boxSize = 48.dp, logoSize = 38.dp)
+                Spacer(Modifier.height(5.dp))
                 Text(
                     text = option.name,
                     style = MaterialTheme.typography.labelLarge,
@@ -391,6 +827,10 @@ private fun SiteTile(
                     overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.Center,
                 )
+                if (showCategoryTag) {
+                    Spacer(Modifier.height(3.dp))
+                    SiteCategoryTag(option.category)
+                }
             }
             if (isPinned) {
                 Icon(
@@ -419,11 +859,11 @@ private fun SiteTile(
 }
 
 @Composable
-private fun SiteLogo(option: SiteSwitchOption, boxSize: Dp, logoSize: Dp) {
+fun SiteOptionLogo(option: SiteSwitchOption, boxSize: Dp, logoSize: Dp) {
     Box(
         modifier = Modifier
             .size(boxSize)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(boxSize * 0.27f))
             .background(
                 if (option.logoRes != null) MaterialTheme.colorScheme.surfaceContainerHigh
                 else MaterialTheme.colorScheme.primaryContainer
@@ -436,7 +876,7 @@ private fun SiteLogo(option: SiteSwitchOption, boxSize: Dp, logoSize: Dp) {
                 contentDescription = option.name,
                 modifier = Modifier
                     .size(logoSize)
-                    .clip(RoundedCornerShape(8.dp)),
+                    .clip(RoundedCornerShape(logoSize * 0.2f)),
                 contentScale = ContentScale.Fit,
             )
         } else {

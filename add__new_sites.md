@@ -75,7 +75,7 @@ Skip every file listed in section 0 when the site has a `SiteDescriptor` (the de
 - `ui/activity/MainActivity.kt`: `FooNetwork.get().rebuildNetwork()` in rebuild `when` (+import)
 - `ui/component/SiteImageLoaders.kt`: `private val fooImageLoader: dagger.Lazy<FooImageLoader>` constructor parameter + `SiteType.FOO -> fooImageLoader.get().get(context)`
 - `ui/component/SiteSwitchDialog.kt`: `SiteSwitchOption(name, description=R.string.site_foo_description, siteType, logoRes, accentColor)`
-- `ui/component/SiteCategory.kt`: add `SiteType.FOO` to exactly one `SiteCategory.sites` list (section 4c). Drives the setup wizard "Choose websites" step and Settings > Available sites. A site missing from every list silently falls back to Video Platforms, so always add it.
+- `ui/component/SiteCategory.kt`: add `SiteType.FOO` to exactly one `SiteCategory.sites` list (section 4c). Drives the setup wizard "Choose websites" step and Settings > Available sites. A site missing from every list silently falls back to Tube Sites (VIDEO_PLATFORM), so always add it.
 - `ui/component/SiteChrome.kt`: logo mapping (end of file)
 - `ui/component/player/SitePlayerSettings.kt`: supported list + name `when`
 - `ui/screen/main/SiteDrawer.kt`: imports + `SiteType.FOO -> listOf(SiteDrawerSection(..))`
@@ -107,16 +107,20 @@ For the new site:
 
 ## 4c. Site categories (wizard + settings)
 Sites are grouped in the setup wizard websites step and in Settings > Available sites by `SiteCategory` (`ui/component/SiteCategory.kt`). Each category has a name (`R.string.site_category_*`), a colored badge vector (`res/drawable/badge_site_category_*.xml`) and an ordered `sites` list. The UI never needs per-site wiring: `groupSitesByCategory()` builds the groups from `DefaultSiteSwitchOptions`.
-| Category | Badge | Sites |
+| Category (display order) | Badge | Sites |
 |---|---|---|
 | ANIME_HENTAI | `badge_site_category_anime` | Hanime, HentaiMama |
 | JAV | `..._jav` | Javchu, MissAV, SupJav, JavMost, JavGuru, Wumaobi, JavDock |
-| ONION (Tor) | `..._onion` | OnAir, Strawberry |
+| VIDEO_PLATFORM ("Tube Sites") | `..._video` | XHamster, PornOne, XXXTube, FullVideos, FuckingSession, HornySimp, Thotvid, PerverZija |
+| AMATEUR_CAM | `..._amateur` | RouVideo, CamCaps, CandidShiny |
 | CREATOR | `..._creator` | Coomer, LeakGallery, FapFolder |
-| GALLERY_COSPLAY | `..._gallery` | Buondua, Blinkgirl, Cosplaytele, Coser, Cosplayboobs, Strawberry Fields |
+| FETISH | `..._fetish` | BestBondageVideos, X-Fetish |
+| COSPLAY | `..._cosplay` | Coser, Cosplaytele, Cosplayboobs, CosplayPornTube |
+| GALLERY_COSPLAY ("Photo Albums") | `..._gallery` | Buondua, Blinkgirl, Balbums, Strawberry Fields |
 | GIF_SHORTS | `..._gif` | RedGifs |
-| VIDEO_PLATFORM | `..._video` | RouVideo, XHamster, XXXTube, FullVideos, FuckingSession, HornySimp, Thotvid |
-With a `SiteDescriptor`, set `category = SiteCategory.<X>` in the descriptor instead of appending to `sites`; `SiteCategory.of()` falls back to it. For the new site: pick the category by content kind (anime/hentai, JAV, .onion, creator list, photo/cosplay albums, gif/shorts, general tube), append `SiteType.FOO` to that list (order = display order). Never edit another site's entry. If no category fits, add a `SiteCategory` entry (enum value + `site_category_<key>` string in all 4 locales + `badge_site_category_<key>.xml` vector, 24x24 viewport, rounded-rect background + white glyph in a scaled group, lowercase/underscore name) instead of forcing the site into a wrong group.
+| ONION (Tor) | `..._onion` | OnAir, Strawberry |
+Each category also has a `color` (chips/tags in the site switcher). The switcher has two layouts (`Preferences.siteSwitchLayout`: GRID default, LIST grouped by category), both with category chips on top; Settings > Available sites shows categories first, then the sites of the tapped category.
+With a `SiteDescriptor`, set `category = SiteCategory.<X>` in the descriptor instead of appending to `sites`; `SiteCategory.of()` falls back to it. For the new site: pick the category by content kind (anime/hentai, JAV, general tube, amateur/webcam, creator/leaks, fetish, cosplay, photo albums, gif/shorts, .onion), append `SiteType.FOO` to that list (order = display order). Never edit another site's entry. If no category fits, add a `SiteCategory` entry (enum value + `site_category_<key>` string in all 4 locales + `badge_site_category_<key>.xml` vector, 24x24 viewport, rounded-rect background + white glyph in a scaled group, lowercase/underscore name) instead of forcing the site into a wrong group.
 
 ## 5. Nav3 host
 `FooNavHost(activity, navigator, navigationState, onDestinationChanged, modifier)`: `entryProvider<NavKey>{ screen<FooXRoute>{ key -> .. } }`, `siteHubEntries(navigator, SiteType.FOO){ fooHubConfig(navigator, activity) }`, `globalSettingsEntries(activity, navigator, homeFallback = SiteProfileRoute)` (this also registers `UpdateSettingsRoute`, which the profile's Update status card opens), render `SiteNavDisplay(navigator, navigationState, entryProvider, modifier)`. Routes: Home, Video(videoCode, resumePosition), Search(query), History, Settings (+ kind-specific). `navigator.navigateSafely/goBack/replaceTop/goHome/navigateSingleTop`. Tabs get own stacks via `rememberSiteNavigationState(site)`. Gate screens (OnAir, FapFolder) render from the Home entry and set `SiteChromeVisibility.navigationSuiteSuppressed` while up.

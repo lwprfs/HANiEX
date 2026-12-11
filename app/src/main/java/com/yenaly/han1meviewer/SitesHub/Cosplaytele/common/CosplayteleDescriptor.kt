@@ -26,7 +26,7 @@ object CosplayteleDescriptor {
     val descriptor = SiteDescriptor(
         siteType = SiteType.COSPLAYTELE,
         displayName = "Cosplaytele",
-        category = SiteCategory.GALLERY_COSPLAY,
+        category = SiteCategory.COSPLAY,
         logoRes = R.drawable.s_switch_cosplaytele,
         descriptionRes = R.string.site_cosplaytele_description,
         accentColor = Color(0xFFE91E63),

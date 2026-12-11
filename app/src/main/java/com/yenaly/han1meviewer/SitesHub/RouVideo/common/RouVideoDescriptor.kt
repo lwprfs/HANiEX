@@ -28,7 +28,7 @@ object RouVideoDescriptor {
         siteType = SiteType.ROUVIDEO,
         catalogKey = "rou_video",
         displayName = applicationContext.getString(R.string.site_rouvideo_name),
-        category = SiteCategory.VIDEO_PLATFORM,
+        category = SiteCategory.AMATEUR_CAM,
         logoRes = R.drawable.s_switch_rouvideo,
         descriptionRes = R.string.site_rouvideo_description,
         accentColor = Color(0xFFE53935),

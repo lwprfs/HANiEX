@@ -27,7 +27,7 @@ object CamCapsDescriptor {
     val descriptor = SiteDescriptor(
         siteType = SiteType.CAMCAPS,
         displayName = "CamCaps",
-        category = SiteCategory.VIDEO_PLATFORM,
+        category = SiteCategory.AMATEUR_CAM,
         logoRes = R.drawable.s_switch_camcaps,
         descriptionRes = R.string.site_camcaps_description,
         accentColor = Color(0xFF8D61D7),

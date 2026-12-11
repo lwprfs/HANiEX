@@ -27,7 +27,7 @@ object XFetishDescriptor {
     val descriptor = SiteDescriptor(
         siteType = SiteType.XFETISH,
         displayName = "X-Fetish",
-        category = SiteCategory.VIDEO_PLATFORM,
+        category = SiteCategory.FETISH,
         logoRes = R.drawable.s_switch_xfetish,
         descriptionRes = R.string.site_xfetish_description,
         accentColor = Color(0xFFDC0000),

@@ -153,6 +153,7 @@ internal fun AnimatedLazyListScope.appearanceSettings(
         }
 
         item { SiteVisibilitySettings() }
+        item { SiteSwitchLayoutSetting() }
         item { SiteSwitchConfirmSetting() }
 }
 

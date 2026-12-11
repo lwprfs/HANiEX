@@ -26,7 +26,7 @@ object CoserDescriptor {
     val descriptor = SiteDescriptor(
         siteType = SiteType.COSER,
         displayName = "Coser",
-        category = SiteCategory.GALLERY_COSPLAY,
+        category = SiteCategory.COSPLAY,
         logoRes = R.drawable.s_switch_coser,
         descriptionRes = R.string.site_coser_description,
         accentColor = Color(0xFF7C4DFF),

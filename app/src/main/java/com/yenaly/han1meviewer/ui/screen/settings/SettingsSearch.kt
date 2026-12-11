@@ -70,6 +70,7 @@ internal val SettingsSearchIndex: List<SettingsSearchEntry> = listOf(
     SettingsSearchEntry(SettingsCategory.Appearance, R.string.show_exit_confirm, R.string.show_exit_confirm_summary),
     SettingsSearchEntry(SettingsCategory.Appearance, R.string.disable_predictive_back_title, R.string.disable_predictive_back_summary),
     SettingsSearchEntry(SettingsCategory.Appearance, R.string.site_visibility_title, R.string.site_visibility_summary),
+    SettingsSearchEntry(SettingsCategory.Appearance, R.string.site_switch_layout_title, R.string.site_switch_layout_summary),
     SettingsSearchEntry(SettingsCategory.Appearance, R.string.site_switch_confirm_title, R.string.site_switch_confirm_summary),
 
     SettingsSearchEntry(SettingsCategory.Playback, R.string.allow_pip_title, R.string.allow_pip_disc),

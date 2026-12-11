@@ -98,7 +98,9 @@ object CandidShinyParser {
      * Title/related are best effort.
      */
     fun parseDetail(html: String, code: String, finalUrl: String = ""): CandidShinyDetail? {
-        if (html.isBlank()) return null
+        // A blank page is fine when the redirect target already carries the streamcash id: the
+        // resolver builds the stream from the id alone.
+        if (html.isBlank() && CandidShinyConstants.streamIdOf(finalUrl) == null) return null
         val doc = Jsoup.parse(html, CandidShinyConstants.BASE_URL)
 
         val embeds = LinkedHashSet<String>()

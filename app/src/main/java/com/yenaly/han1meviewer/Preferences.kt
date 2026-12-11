@@ -24,6 +24,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlin.time.Duration.Companion.days
 import kotlin.time.ExperimentalTime
 
+/** How the site switcher sheet lays out its sites. GRID is the original paged grid (default). */
+enum class SiteSwitchLayout { GRID, LIST }
+
 enum class SiteType {
     HANIME, MISSAV, HENTAIMAMA, JAVCHU, ONAIR, FAPFOLDER, SUPJAV, ROUVIDEO, XHAMSTER, BUONDUA, COSPLAYTELE, COSER, FULLVIDEOS, FUCKINGSESSION, REDGIFS, WUMAOBI, XXXTUBE, COOMER, LEAKGALLERY, STRAWBERRY, STRAWBERRYFIELDS, COSPLAYBOOBS, BLINKGIRL, HORNYSIMP, THOTVID, JAVMOST, PERVERZIJA, JAVDOCK, JAVGURU, COSPLAYPORNTUBE, BALBUMS, BESTBONDAGEVIDEOS, XFETISH, CANDIDSHINY, PORNONE, CAMCAPS
 }
@@ -126,6 +129,12 @@ class Preferences @Inject constructor(
     var confirmSiteSwitch: Boolean
         get() = preferenceSp.getBoolean(CONFIRM_SITE_SWITCH, true)
         set(value) = preferenceSp.edit { putBoolean(CONFIRM_SITE_SWITCH, value) }
+
+    var siteSwitchLayout: SiteSwitchLayout
+        get() = preferenceSp.getString(SITE_SWITCH_LAYOUT, null)
+            ?.let { name -> SiteSwitchLayout.entries.firstOrNull { it.name == name } }
+            ?: SiteSwitchLayout.GRID
+        set(value) = preferenceSp.edit { putString(SITE_SWITCH_LAYOUT, value.name) }
 
     fun isSiteEnabled(site: SiteType): Boolean = site !in disabledSites
 
@@ -637,6 +646,7 @@ class Preferences @Inject constructor(
         private const val DISABLED_SITES = "disabled_sites"
         private const val CONFIRM_SITE_SWITCH = "confirm_site_switch"
         private const val PINNED_SITES = "pinned_sites"
+        private const val SITE_SWITCH_LAYOUT = "site_switch_layout"
 
         fun get(): Preferences = CoreEntryPoint.get(applicationContext).preferences()
 
@@ -707,6 +717,10 @@ class Preferences @Inject constructor(
         var confirmSiteSwitch: Boolean
             get() = get().confirmSiteSwitch
             set(value) { get().confirmSiteSwitch = value }
+
+        var siteSwitchLayout: SiteSwitchLayout
+            get() = get().siteSwitchLayout
+            set(value) { get().siteSwitchLayout = value }
 
         fun isSiteEnabled(site: SiteType): Boolean = get().isSiteEnabled(site)
 

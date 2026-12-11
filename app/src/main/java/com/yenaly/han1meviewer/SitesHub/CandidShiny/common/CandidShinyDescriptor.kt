@@ -27,7 +27,7 @@ object CandidShinyDescriptor {
     val descriptor = SiteDescriptor(
         siteType = SiteType.CANDIDSHINY,
         displayName = "CandidShiny",
-        category = SiteCategory.VIDEO_PLATFORM,
+        category = SiteCategory.AMATEUR_CAM,
         logoRes = R.drawable.s_switch_candishiny,
         descriptionRes = R.string.site_candidshiny_description,
         accentColor = Color(0xFFFB9C0E),

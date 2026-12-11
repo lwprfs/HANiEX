@@ -27,7 +27,7 @@ object BestBondageVideosDescriptor {
     val descriptor = SiteDescriptor(
         siteType = SiteType.BESTBONDAGEVIDEOS,
         displayName = "BestBondageVideos",
-        category = SiteCategory.VIDEO_PLATFORM,
+        category = SiteCategory.FETISH,
         logoRes = R.drawable.s_switch_bestbondagevideos,
         descriptionRes = R.string.site_bestbondagevideos_description,
         accentColor = Color(0xFFB71C1C),

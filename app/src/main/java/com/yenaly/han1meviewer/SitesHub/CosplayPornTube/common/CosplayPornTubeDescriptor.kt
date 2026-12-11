@@ -26,7 +26,7 @@ object CosplayPornTubeDescriptor {
     val descriptor = SiteDescriptor(
         siteType = SiteType.COSPLAYPORNTUBE,
         displayName = "CosplayPornTube",
-        category = SiteCategory.VIDEO_PLATFORM,
+        category = SiteCategory.COSPLAY,
         logoRes = R.drawable.s_switch_cosplayporntube,
         descriptionRes = R.string.site_cosplayporntube_description,
         accentColor = Color(0xFFEC407A),
