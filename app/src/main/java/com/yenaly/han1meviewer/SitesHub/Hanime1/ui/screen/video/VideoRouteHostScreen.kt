@@ -336,15 +336,19 @@ fun VideoRouteHostScreen(
         val builder = PictureInPictureParams.Builder()
             .setAspectRatio(pipAspectRatio())
             .setActions(emptyList())
-        if (includeSourceHint && playerWindowBounds.width > 0) {
-            builder.setSourceRectHint(
+        if (includeSourceHint && !isFullscreen && playerWindowBounds.width > 0) {
+            val decor = activity.window.decorView
+            val ratio = pipAspectRatio().let { it.numerator.toFloat() / it.denominator }
+            PipSupport.instance().fitSourceRectHint(
                 android.graphics.Rect(
                     playerWindowBounds.left.roundToInt(),
                     playerWindowBounds.top.roundToInt(),
                     playerWindowBounds.right.roundToInt(),
                     playerWindowBounds.bottom.roundToInt(),
                 ),
-            )
+                ratio,
+                android.graphics.Rect(0, 0, decor.width, decor.height),
+            )?.let { builder.setSourceRectHint(it) }
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             builder.setAutoEnterEnabled(eligible && pipAllowed)
@@ -359,6 +363,7 @@ fun VideoRouteHostScreen(
         isFullscreen,
         pipAllowed,
         isInPipMode,
+        playerWindowBounds,
     ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !isInPipMode) {
             ignoreErrors { activity.setPictureInPictureParams(buildPipParams(true, pipEligible)) }

@@ -7,6 +7,7 @@ import com.yenaly.han1meviewer.util.applicationContext
 import android.app.Activity
 import android.app.AppOpsManager
 import android.app.PictureInPictureParams
+import android.graphics.Rect
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
@@ -119,6 +120,28 @@ class PipSupport @Inject constructor() {
             builder.setAutoEnterEnabled(autoEnter)
         }
         return builder.build()
+    }
+
+    /**
+     * Source rect hint that matches [aspect] exactly. A hint whose ratio differs from the PiP
+     * aspect ratio (letterboxed, partially scrolled off-screen or stale bounds) makes the system
+     * crop the PiP window, so the bounds are clipped to the window and shrunk to the video ratio.
+     */
+    fun fitSourceRectHint(bounds: Rect, aspect: Float, window: Rect): Rect? {
+        val clipped = Rect(bounds)
+        if (!clipped.intersect(window) || clipped.width() <= 0 || clipped.height() <= 0) return null
+        val ratio = aspect.coerceIn(0.42f, 2.38f)
+        var w = clipped.width()
+        var h = clipped.height()
+        if (w.toFloat() / h > ratio) {
+            w = (h * ratio).roundToInt()
+        } else {
+            h = (w / ratio).roundToInt()
+        }
+        if (w <= 0 || h <= 0) return null
+        val left = clipped.left + (clipped.width() - w) / 2
+        val top = clipped.top + (clipped.height() - h) / 2
+        return Rect(left, top, left + w, top + h)
     }
 
     fun enter(activity: Activity, aspect: Float): Boolean = try {
