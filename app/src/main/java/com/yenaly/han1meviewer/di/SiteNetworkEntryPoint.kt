@@ -48,6 +48,9 @@ import com.yenaly.han1meviewer.SitesHub.XFetish.data.remote.XFetishNetwork
 import com.yenaly.han1meviewer.SitesHub.CandidShiny.cloudflare.CandidShinyCloudflareCookieManager
 import com.yenaly.han1meviewer.SitesHub.CandidShiny.cloudflare.CandidShinyCloudflareManager
 import com.yenaly.han1meviewer.SitesHub.CandidShiny.data.remote.CandidShinyNetwork
+import com.yenaly.han1meviewer.SitesHub.CamCaps.cloudflare.CamCapsCloudflareCookieManager
+import com.yenaly.han1meviewer.SitesHub.CamCaps.cloudflare.CamCapsCloudflareManager
+import com.yenaly.han1meviewer.SitesHub.CamCaps.data.remote.CamCapsNetwork
 import com.yenaly.han1meviewer.SitesHub.CosplayPornTube.cloudflare.CosplayPornTubeCloudflareCookieManager
 import com.yenaly.han1meviewer.SitesHub.XXXTube.data.remote.XXXTubeNetwork
 import com.yenaly.han1meviewer.SitesHub.PornOne.data.remote.PornOneNetwork
@@ -133,12 +136,14 @@ interface SiteNetworkEntryPoint {
     fun balbumsCloudflareCookieManager(): BalbumsCloudflareCookieManager
     fun xfetishCloudflareCookieManager(): XFetishCloudflareCookieManager
     fun candidShinyCloudflareCookieManager(): CandidShinyCloudflareCookieManager
+    fun camCapsCloudflareCookieManager(): CamCapsCloudflareCookieManager
     fun xXXTubeNetwork(): XXXTubeNetwork
     fun pornOneNetwork(): PornOneNetwork
     fun cosplayPornTubeNetwork(): CosplayPornTubeNetwork
     fun balbumsNetwork(): BalbumsNetwork
     fun xfetishNetwork(): XFetishNetwork
     fun candidShinyNetwork(): CandidShinyNetwork
+    fun camCapsNetwork(): CamCapsNetwork
     fun blinkgirlCloudflareManager(): BlinkgirlCloudflareManager
     fun buonduaCloudflareManager(): BuonduaCloudflareManager
     fun coserCloudflareManager(): CoserCloudflareManager
@@ -164,6 +169,7 @@ interface SiteNetworkEntryPoint {
     fun balbumsCloudflareManager(): BalbumsCloudflareManager
     fun xfetishCloudflareManager(): XFetishCloudflareManager
     fun candidShinyCloudflareManager(): CandidShinyCloudflareManager
+    fun camCapsCloudflareManager(): CamCapsCloudflareManager
     fun onAirNetwork(): OnAirNetwork
     fun strawberryNetwork(): StrawberryNetwork
     fun fapFolderNetwork(): FapFolderNetwork

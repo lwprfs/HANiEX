@@ -25,7 +25,7 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.ExperimentalTime
 
 enum class SiteType {
-    HANIME, MISSAV, HENTAIMAMA, JAVCHU, ONAIR, FAPFOLDER, SUPJAV, ROUVIDEO, XHAMSTER, BUONDUA, COSPLAYTELE, COSER, FULLVIDEOS, FUCKINGSESSION, REDGIFS, WUMAOBI, XXXTUBE, COOMER, LEAKGALLERY, STRAWBERRY, STRAWBERRYFIELDS, COSPLAYBOOBS, BLINKGIRL, HORNYSIMP, THOTVID, JAVMOST, PERVERZIJA, JAVDOCK, JAVGURU, COSPLAYPORNTUBE, BALBUMS, BESTBONDAGEVIDEOS, XFETISH, CANDIDSHINY, PORNONE
+    HANIME, MISSAV, HENTAIMAMA, JAVCHU, ONAIR, FAPFOLDER, SUPJAV, ROUVIDEO, XHAMSTER, BUONDUA, COSPLAYTELE, COSER, FULLVIDEOS, FUCKINGSESSION, REDGIFS, WUMAOBI, XXXTUBE, COOMER, LEAKGALLERY, STRAWBERRY, STRAWBERRYFIELDS, COSPLAYBOOBS, BLINKGIRL, HORNYSIMP, THOTVID, JAVMOST, PERVERZIJA, JAVDOCK, JAVGURU, COSPLAYPORNTUBE, BALBUMS, BESTBONDAGEVIDEOS, XFETISH, CANDIDSHINY, PORNONE, CAMCAPS
 }
 
 object MissAvConstants {
@@ -259,6 +259,9 @@ class Preferences @Inject constructor(
 
     val candidShinyBaseUrl: String
         get() = SiteNetworkPrefs.baseUrl(SiteType.CANDIDSHINY)
+
+    val camCapsBaseUrl: String
+        get() = SiteNetworkPrefs.baseUrl(SiteType.CAMCAPS)
 
     val thotvidBaseUrl: String
         get() = SiteNetworkPrefs.baseUrl(SiteType.THOTVID)
@@ -817,6 +820,9 @@ class Preferences @Inject constructor(
 
         val candidShinyBaseUrl: String
             get() = get().candidShinyBaseUrl
+
+        val camCapsBaseUrl: String
+            get() = get().camCapsBaseUrl
 
         val thotvidBaseUrl: String
             get() = get().thotvidBaseUrl
