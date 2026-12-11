@@ -13,6 +13,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import dagger.Lazy
+import android.util.Log
+import com.yenaly.han1meviewer.util.logHost
 
 @Singleton
 class CandidShinyRepo @Inject constructor(
@@ -20,10 +22,14 @@ class CandidShinyRepo @Inject constructor(
     private val candidShinyStreamResolver: Lazy<CandidShinyStreamResolver>,
 ) {
 
-    private suspend fun fetchHtml(url: String): String = withContext(Dispatchers.IO) {
+    private suspend fun fetchHtml(url: String): String = fetchPage(url).first
+
+    /** Body plus the url the request ended on (after redirects). */
+    private suspend fun fetchPage(url: String): Pair<String, String> = withContext(Dispatchers.IO) {
         val response = candidShinyNetwork.get().service.get(url)
         if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
-        response.body()?.string().orEmpty()
+        val finalUrl = response.raw().request.url.toString()
+        (response.body()?.string().orEmpty()) to finalUrl
     }
 
     suspend fun listing(path: String, page: Int): Result<CandidShinyListPage> = runCatching {
@@ -58,14 +64,16 @@ class CandidShinyRepo @Inject constructor(
     }
 
     suspend fun detail(code: String): Result<CandidShinyDetail> = runCatching {
+        val (html, finalUrl) = fetchPage(CandidShinyConstants.videoUrl(code))
         val parsed = withContext(Dispatchers.Default) {
-            val html = fetchHtml(CandidShinyConstants.videoUrl(code))
-            CandidShinyParser.parseDetail(html, code)
+            CandidShinyParser.parseDetail(html, code, finalUrl)
                 ?: throw IOException("Could not read video page")
         }
+        Log.i(TAG, "detail: final=${finalUrl.logHost()} embeds=${parsed.embeds.size}")
         val sources = withContext(Dispatchers.IO) {
             candidShinyStreamResolver.get().resolve(parsed.embeds, parsed.pageUrl)
         }
+        Log.i(TAG, "detail: sources=${sources.size}")
         sources.firstOrNull()?.referer?.takeIf { it.isNotBlank() }?.let {
             candidShinyNetwork.get().rememberStreamReferer(code, it)
         }
@@ -73,6 +81,8 @@ class CandidShinyRepo @Inject constructor(
     }
 
     companion object {
+        private const val TAG = "CandidShinyRepo"
+
         fun instance(): CandidShinyRepo = SiteObjectsEntryPoint.get(applicationContext).candidShinyRepo()
     }
 }

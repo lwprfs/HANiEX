@@ -92,14 +92,19 @@ object CandidShinyParser {
     }
 
     /**
-     * The detail page was never captured, so this is tolerant: every `streamcash.to/embed/{id}`
-     * link in the HTML (iframe, inline JS, JSON) is collected; title/related are best effort.
+     * Tolerant on purpose. A video page (`/{cat}-{ID4}`) redirects to the streamcash embed, so
+     * [html] is usually the embed page and [finalUrl] the embed url; otherwise every
+     * `streamcash.to/embed/{id}` link in the HTML (iframe, inline JS, JSON) is collected.
+     * Title/related are best effort.
      */
-    fun parseDetail(html: String, code: String): CandidShinyDetail? {
+    fun parseDetail(html: String, code: String, finalUrl: String = ""): CandidShinyDetail? {
         if (html.isBlank()) return null
         val doc = Jsoup.parse(html, CandidShinyConstants.BASE_URL)
 
         val embeds = LinkedHashSet<String>()
+        // The video page redirects to `https://streamcash.to/embed/{id}`: the URL the request
+        // ended on is the most reliable source of the id.
+        CandidShinyConstants.streamIdOf(finalUrl)?.let { embeds.add(CandidShinyConstants.embedUrl(it)) }
         embeds.addAll(CandidShinyConstants.findEmbedUrls(html))
         doc.select("iframe[src]").forEach { f ->
             val src = f.absUrl("src")

@@ -49,6 +49,20 @@ object CandidShinyConstants {
     )
 
     /**
+     * The embed page itself never repeats its own url, but it declares the id:
+     * `<script>window.__videoId="hN6yqI4wZ8";</script>` and the poster
+     * `poster="/uploads/thumbnails/hN6yqI4wZ8.jpg"` (relative, so [STREAM_ID_REGEX] misses it).
+     * A candidshiny video page redirects straight to that embed, so this is what the app sees.
+     */
+    private val EMBED_VIDEO_ID_REGEX = Regex(
+        """window\.__videoId\s*=\s*["']([A-Za-z0-9_-]+)["']""",
+    )
+    private val EMBED_POSTER_REGEX = Regex(
+        """["'(]/uploads/thumbnails/([A-Za-z0-9_-]+)\.(?:jpe?g|png|webp)""",
+        RegexOption.IGNORE_CASE,
+    )
+
+    /**
      * `/spycam/` -> page 1 `/spycam/`, page N `/spycam/N` (no trailing slash).
      * `/spycam/archive` -> page 1 `/spycam/archive`, page N `/spycam/archive/N`.
      */
@@ -140,9 +154,13 @@ object CandidShinyConstants {
         val text = html.replace("\\/", "/")
             .replace("%3A", ":", ignoreCase = true)
             .replace("%2F", "/", ignoreCase = true)
-        return STREAM_ID_REGEX.findAll(text)
-            .map { embedUrl(it.groupValues[1]) }
-            .distinct()
-            .toList()
+        val ids = LinkedHashSet<String>()
+        STREAM_ID_REGEX.findAll(text).forEach { ids.add(it.groupValues[1]) }
+        // The page is the embed itself (redirect target): take the id it declares.
+        EMBED_VIDEO_ID_REGEX.findAll(text).forEach { ids.add(it.groupValues[1]) }
+        if (ids.isEmpty()) {
+            EMBED_POSTER_REGEX.findAll(text).forEach { ids.add(it.groupValues[1]) }
+        }
+        return ids.map(::embedUrl)
     }
 }
