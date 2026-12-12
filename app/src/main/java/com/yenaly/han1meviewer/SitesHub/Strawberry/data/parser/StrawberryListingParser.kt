@@ -74,8 +74,11 @@ object StrawberryListingParser {
         ".file_locked, .file_premium, .file_paid, .locked, .premium, .paid, " +
             "img[src*=locked], img[src*=diamond], img[src*=gold_tokens]"
 
+    // Current Strawberry cards use .files_cat_name for the category label (for
+    // example "Random"), not the video's title. Keep it out of title extraction.
     private val TITLE_SELECTORS = listOf(
-        ".files_cat_name", ".file_list_name", ".file_list_title", ".file_name", ".file_title",
+        ".file_list_name", ".file_list_title", ".file_name", ".file_title",
+        "[data-title]", "[title]",
     )
 
     private val VIEW_SELECTORS = listOf(".file_list_view", ".file_info_count", "[class*=view]")
@@ -89,22 +92,28 @@ object StrawberryListingParser {
 
     fun countLockedCards(doc: Document): Int = fileAnchors(doc).count(::isLockedCard)
 
-    private fun cardTitle(element: Element): String? {
+    private fun cardTitle(element: Element, videoId: String): String {
         for (selector in TITLE_SELECTORS) {
-            val text = element.selectFirst(selector)?.text()?.let(::cleanText)
-            if (!text.isNullOrBlank()) return text
+            val node = element.selectFirst(selector) ?: continue
+            val text = cleanText(
+                node.takeIf { it.hasAttr("data-title") }?.attr("data-title")
+                    ?: node.takeIf { it.hasAttr("title") }?.attr("title")
+                    ?: node.text()
+            )
+            if (text.isNotBlank()) return text
         }
         element.attr("title").let(::cleanText).takeIf { it.isNotBlank() }?.let { return it }
         element.select("img").firstNotNullOfOrNull {
             it.attr("alt").let(::cleanText).takeIf { alt -> alt.isNotBlank() }
         }?.let { return it }
         val clone = element.clone()
-        clone.select("img, script, style").remove()
+        // In the current site layout this node is only a category label, not a title.
+        clone.select("img, script, style, .files_cat_name, .file_list_format, .file_list_view, .file_list_new").remove()
         VIEW_SELECTORS.forEach { clone.select(it).remove() }
         val text = cleanText(clone.text())
             .replace(Regex("""(?i)\bNEW!?"""), " ")
             .let(::cleanText)
-        return text.takeIf { it.isNotBlank() }
+        return text.takeIf { it.isNotBlank() } ?: "Video #$videoId"
     }
 
     private fun imageUrl(img: Element?): String =
@@ -119,7 +128,7 @@ object StrawberryListingParser {
             runCatching {
                 val href = element.absUrl("href").takeIf { it.isNotBlank() } ?: return@runCatching null
                 val videoId = StrawberryHtmlUtils.extractVideoId(href) ?: return@runCatching null
-                val title = cardTitle(element) ?: return@runCatching null
+                val title = cardTitle(element, videoId)
                 val img = element.selectFirst("img.file_list_img_vid")
                     ?: element.selectFirst("img[class^=file_list_img]:not(.file_list_img_anim)")
                     ?: element.selectFirst("img:not(.file_list_img_anim)")

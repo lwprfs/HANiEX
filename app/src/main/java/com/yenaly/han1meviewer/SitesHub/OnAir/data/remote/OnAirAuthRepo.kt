@@ -26,6 +26,12 @@ class OnAirAuthRepo @Inject constructor(
         val honeypotName: String,
         val captchaImageUrl: String,
         val extraFields: Map<String, String> = emptyMap(),
+        val formAction: String = "",
+        val hiddenFields: Map<String, String> = emptyMap(),
+        val usernameField: String = "username",
+        val passwordField: String = "password",
+        val confirmField: String = "confirm",
+        val captchaField: String = "captcha_answer",
     )
 
     sealed interface AuthResult {
@@ -64,16 +70,14 @@ class OnAirAuthRepo @Inject constructor(
         captchaAnswer: String,
     ) = flow {
         try {
-            val body = FormBody.Builder()
-                .add("csrf_token", challenge.csrfToken)
-                .apply { if (challenge.honeypotName.isNotBlank()) add(challenge.honeypotName, "") }
-                .add("username", username)
-                .add("password", password)
-                .add("captcha_answer", captchaAnswer)
-                .build()
+            val body = buildAuthBody(challenge) {
+                add(challenge.usernameField, username)
+                add(challenge.passwordField, password)
+                add(challenge.captchaField, captchaAnswer)
+            }
 
             val request = Request.Builder()
-                .url(onAirNetwork.get().baseUrl.trimEnd('/') + "/login")
+                .url(challenge.formAction.ifBlank { onAirNetwork.get().baseUrl.trimEnd('/') + "/login" })
                 .post(body)
                 .build()
 
@@ -129,18 +133,16 @@ class OnAirAuthRepo @Inject constructor(
         refCode: String = "",
     ) = flow {
         try {
-            val body = FormBuilder()
-                .add("csrf_token", challenge.csrfToken)
-                .add("ref_code", refCode)
-                .apply { if (challenge.honeypotName.isNotBlank()) add(challenge.honeypotName, "") }
-                .add("username", username)
-                .add("password", password)
-                .add("confirm", confirm)
-                .add("captcha_answer", captchaAnswer)
-                .build()
+            val body = buildAuthBody(challenge) {
+                add(challenge.usernameField, username)
+                add(challenge.passwordField, password)
+                add(challenge.confirmField, confirm)
+                add(challenge.captchaField, captchaAnswer)
+                if ("ref_code" !in challenge.hiddenFields) add("ref_code", refCode)
+            }
 
             val request = Request.Builder()
-                .url(onAirNetwork.get().baseUrl.trimEnd('/') + "/register")
+                .url(challenge.formAction.ifBlank { onAirNetwork.get().baseUrl.trimEnd('/') + "/register" })
                 .post(body)
                 .build()
 
@@ -207,12 +209,24 @@ class OnAirAuthRepo @Inject constructor(
         return null
     }
 
-    fun captchaImageUrl(): String = onAirNetwork.get().baseUrl.trimEnd('/') + "/captcha.png"
+    fun captchaImageUrl(): String = onAirNetwork.get().baseUrl.trimEnd('/') + "/captcha.jpg"
 
-    private class FormBuilder {
-        private val inner = FormBody.Builder()
-        fun add(name: String, value: String) = apply { inner.add(name, value) }
-        fun build(): FormBody = inner.build()
+    private fun buildAuthBody(
+        challenge: CaptchaChallenge,
+        fields: FormBody.Builder.() -> Unit,
+    ): FormBody {
+        val builder = FormBody.Builder()
+        challenge.hiddenFields.forEach { (name, value) ->
+            if (name.isNotBlank()) builder.add(name, value)
+        }
+        if (challenge.csrfToken.isNotBlank() && "csrf_token" !in challenge.hiddenFields) {
+            builder.add("csrf_token", challenge.csrfToken)
+        }
+        if (challenge.honeypotName.isNotBlank() && challenge.honeypotName !in challenge.hiddenFields) {
+            builder.add(challenge.honeypotName, "")
+        }
+        builder.fields()
+        return builder.build()
     }
 
     private fun Response<ResponseBody>.checkedHtml(): String {
@@ -233,28 +247,79 @@ class OnAirAuthRepo @Inject constructor(
     }
 
     private fun parseCaptchaChallenge(html: String, kind: String): CaptchaChallenge {
-        val doc = Jsoup.parse(html, onAirNetwork.get().baseUrl)
-        val csrfToken = doc.selectFirst("form.stack-form input[name=csrf_token]")
-            ?.attr("value")
-            ?.takeIf { it.isNotBlank() }
-            ?: doc.selectFirst("input[name=csrf_token]")?.attr("value")
-                ?.takeIf { it.isNotBlank() }
-            ?: error("Missing csrf_token on /$kind")
+        val baseUrl = onAirNetwork.get().baseUrl
+        val doc = Jsoup.parse(html, baseUrl)
+        val form = doc.select("form").firstOrNull { candidate ->
+            candidate.selectFirst("input[type=password]") != null
+        } ?: doc.selectFirst("form") ?: error("Missing /$kind form")
 
-        val honeypot = doc.selectFirst("input[name^=hp_]")?.attr("name")
-            ?.takeIf { it.isNotBlank() }
-            ?: doc.selectFirst("input[name=company], input[name=website], input[name=url]")
-                ?.attr("name")
-                ?.takeIf { it.isNotBlank() }
-            ?: ""
+        val csrfInput = form.selectFirst("input[name*=csrf i]")
+            ?: doc.selectFirst("input[name*=csrf i]")
+        val csrfToken = csrfInput?.attr("value").orEmpty()
 
-        val refCode = doc.selectFirst("input[name=ref_code]")?.attr("value").orEmpty()
+        val hiddenFields = linkedMapOf<String, String>()
+        form.select("input[type=hidden][name]").forEach { input ->
+            val name = input.attr("name")
+            if (name.isNotBlank()) hiddenFields[name] = input.attr("value")
+        }
+        if (csrfToken.isNotBlank() && csrfInput?.attr("name").orEmpty() !in hiddenFields) {
+            csrfInput?.attr("name")?.takeIf { it.isNotBlank() }?.let { hiddenFields[it] = csrfToken }
+        }
+
+        val passwordInputs = form.select("input[type=password][name]")
+        val passwordField = passwordInputs.firstOrNull()?.attr("name")
+            ?.takeIf { it.isNotBlank() } ?: "password"
+        val confirmField = passwordInputs.getOrNull(1)?.attr("name")
+            ?.takeIf { it.isNotBlank() } ?: "confirm"
+
+        val usernameField = form.select("input[name]").firstOrNull { input ->
+            val type = input.attr("type").lowercase()
+            val name = input.attr("name").lowercase()
+            type in setOf("text", "email", "") &&
+                !name.contains("captcha") && !name.contains("code") &&
+                !name.contains("csrf") && !name.contains("ref") &&
+                !name.startsWith("hp_")
+        }?.attr("name")?.takeIf { it.isNotBlank() } ?: "username"
+
+        val captchaInput = form.select("input[name]").firstOrNull { input ->
+            val name = input.attr("name").lowercase()
+            val type = input.attr("type").lowercase()
+            type != "hidden" && (name.contains("captcha") || name.contains("verification") ||
+                name.contains("verify") || name.contains("answer") || name == "code")
+        }
+        val captchaField = captchaInput?.attr("name")?.takeIf { it.isNotBlank() } ?: "captcha_answer"
+
+        val honeypot = form.selectFirst("input[name^=hp_]")?.attr("name")
+            ?.takeIf { it.isNotBlank() }
+            ?: form.selectFirst("input[name=company], input[name=website], input[name=url]")
+                ?.attr("name")?.takeIf { it.isNotBlank() }.orEmpty()
+
+        val captchaImage = form.selectFirst(
+            "img[src*=captcha i], img[id*=captcha i], img[class*=captcha i], img[alt*=captcha i]"
+        ) ?: doc.selectFirst(
+            "img[src*=captcha i], img[id*=captcha i], img[class*=captcha i], img[alt*=captcha i]"
+        ) ?: form.selectFirst("img[src]")
+        val imageUrl = captchaImage?.let { image ->
+            image.absUrl("src").takeIf { it.isNotBlank() }
+        } ?: (baseUrl.trimEnd('/') + "/captcha.jpg")
+
+        val action = form.absUrl("action").ifBlank {
+            baseUrl.trimEnd('/') + if (kind == "register") "/register" else "/login"
+        }
+        val refCode = form.selectFirst("input[name=ref_code]")?.attr("value").orEmpty()
         val extra = if (kind == "register") mapOf("ref_code" to refCode) else emptyMap()
+
         return CaptchaChallenge(
             csrfToken = csrfToken,
             honeypotName = honeypot,
-            captchaImageUrl = onAirNetwork.get().baseUrl.trimEnd('/') + "/captcha.png",
+            captchaImageUrl = imageUrl,
             extraFields = extra,
+            formAction = action,
+            hiddenFields = hiddenFields,
+            usernameField = usernameField,
+            passwordField = passwordField,
+            confirmField = confirmField,
+            captchaField = captchaField,
         )
     }
 

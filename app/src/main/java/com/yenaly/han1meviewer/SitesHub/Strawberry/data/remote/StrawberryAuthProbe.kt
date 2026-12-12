@@ -48,14 +48,12 @@ class StrawberryAuthProbe @Inject constructor(
     )
 
     suspend fun probe(context: Context): StrawberryProbeResult = withContext(Dispatchers.IO) {
-        if (!strawberryCookieManager.get().hasCookies || !strawberryCookieManager.get().hasSessionCookie()) {
-            return@withContext StrawberryProbeResult(
-                ok = false,
-                failure = StrawberryProbeFailure.NoCookies,
-                userMessage = "Your Strawberry login cookies are missing or incomplete. Sign in again.",
-                suggestRelogin = true,
-            )
-        }
+        // Strawberry exposes public listings (including its explicit "Free category")
+        // without an account. Missing login cookies must not block public browsing.
+        // Keep track of whether a session was expected so we can still report a genuinely
+        // expired saved session when authenticated cookies exist but the site rejects them.
+        val hasSession = strawberryCookieManager.get().hasCookies &&
+            strawberryCookieManager.get().hasSessionCookie()
         try {
             val url = strawberryNetwork.get().baseUrl.trimEnd('/') + "/"
             val request = Request.Builder()
@@ -137,18 +135,15 @@ class StrawberryAuthProbe @Inject constructor(
                         suggestSwitchSite = true,
                     )
 
-                    !hasAuthMarker -> {
-
+                    hasSession && !hasAuthMarker -> {
+                        // The public homepage can be served even when a saved login has
+                        // expired. Drop the stale session, but do not block free browsing.
                         strawberryCookieManager.get().clearCookies()
-                        StrawberryProbeResult(
-                            ok = false,
-                            failure = StrawberryProbeFailure.SessionExpired,
-                            userMessage = "Strawberry no longer recognizes your session. Sign in again; your saved username and password will be filled in.",
-                            httpCode = code,
-                            suggestRelogin = true,
-                        )
+                        StrawberryProbeResult(ok = true)
                     }
 
+                    // A successful public homepage is sufficient to enter the site.
+                    // Login-only actions can still request authentication when used.
                     else -> StrawberryProbeResult(ok = true)
                 }
             }

@@ -27,42 +27,41 @@ object OnAirWatchParser {
 
     fun parseWatchPage(html: String, baseUrl: String): OnAirVideoDetail? {
         val doc = Jsoup.parse(html, baseUrl)
-        val titleElement = doc.selectFirst(
-            "h1.watch-title, h1.video-title, main h1, article h1, h1"
-        ) ?: doc.selectFirst("meta[property=og:title]")
-        val title = cleanText(
-            titleElement?.let { if (it.tagName() == "meta") it.attr("content") else it.text() }
-                ?: doc.title()
-        )
-        if (title.isBlank()) {
-            Log.w(TAG, "Watch page missing a usable title")
+        val titleElement = doc.selectFirst("h1.watch-title") ?: doc.selectFirst("main .w-main h1")
+        if (titleElement == null) {
+            Log.w(TAG, "Watch page title not found")
             return null
         }
+
+        val title = cleanText(titleElement.text())
         val videoId = extractVideoId(doc, baseUrl)
 
         val infoCard = doc.selectFirst("div.watch-info-card")
         val uploaderAnchor = infoCard?.selectFirst("a.watch-uploader-name")
+            ?: doc.selectFirst(".w-main p.meta a[href^=/user/]")
         val uploaderName = uploaderAnchor?.text()?.trim()?.takeIf { it.isNotBlank() }
         val uploaderUrl = uploaderAnchor?.absUrl("href")?.takeIf { it.isNotBlank() }
 
-        val statsText = infoCard?.selectFirst("span.watch-stats")?.text()?.trim().orEmpty()
-        val statsParts = statsText.split("·").map { it.trim() }
+        var statsText = (infoCard?.selectFirst("span.watch-stats")
+            ?: doc.selectFirst(".w-main p.meta"))?.text()?.trim().orEmpty()
+        uploaderName?.let { name ->
+            if (statsText.startsWith(name)) statsText = statsText.removePrefix(name).trim().trim('·', ' ')
+        }
+        val statsParts = statsText.split("·").map { it.trim() }.filter { it.isNotBlank() }
         val viewsRaw = statsParts.getOrNull(0)?.takeIf { it.isNotBlank() }
         val views = parseViews(viewsRaw)
         val duration = statsParts.getOrNull(1)?.takeIf { it.isNotBlank() }
         val fileSize = statsParts.getOrNull(2)?.takeIf { it.isNotBlank() }
 
         val favoriteButton = infoCard?.selectFirst("button#favorite-btn")
+            ?: doc.selectFirst(".w-main .actions form[action$=/favorite] button")
         val favoriteCount = favoriteButton
             ?.selectFirst("span#favorite-count")
             ?.text()?.let(::parseTrailingNumber)
         val isFavorited = favoriteButton?.attr("aria-pressed")?.equals("true", true) == true
 
         val tags = parseVideoTags(doc)
-        val qualityLinks = (
-            parseQualityLinks(doc, baseUrl) +
-                buildKnownQualityLinks(videoId, baseUrl)
-            ).distinctBy { it.quality }
+        val qualityLinks = parseQualityLinks(doc, baseUrl)
         val currentQuality = detectServedQuality(doc, baseUrl, qualityLinks)
         val qualityLinksByQuality = qualityLinks.associate { it.quality to it.url }
         val currentStream = parseCurrentStreamFromDoc(doc, baseUrl, currentQuality)
@@ -144,9 +143,14 @@ object OnAirWatchParser {
         baseUrl: String,
         quality: String,
     ): StreamResult? {
-        val videoEl = mainVideo(doc) ?: return null
+        val videoEl = doc.selectFirst("video#watch-video")
+            ?: doc.selectFirst("video#watch-video-fallback")
+            ?: doc.selectFirst("video#player")
+            ?: doc.selectFirst("video")
+            ?: return null
 
-        val hlsAttr = videoEl.attr("data-hls-src").takeIf { it.isNotBlank() }
+        val hlsAttr = (videoEl.attr("data-hls-src").takeIf { it.isNotBlank() }
+            ?: videoEl.attr("data-hls").takeIf { it.isNotBlank() })
 
         val sources = videoEl.select("source")
         for (source in sources) {
@@ -167,6 +171,22 @@ object OnAirWatchParser {
             }
         }
 
+        // The current site places the MP4 URL in a fallback anchor inside the video element.
+        val fallbackLinks = videoEl.select("a[href]") + doc.select(".w-main p.qual a[href], .w-main .qual a[href]")
+        for (anchor in fallbackLinks) {
+            val raw = anchor.attr("href").takeIf { it.isNotBlank() } ?: continue
+            val abs = resolveUrl(raw, baseUrl) ?: continue
+            val fromUrl = qualityOfStreamUrl(abs)
+            if (fromUrl == quality || (quality == "original" && fromUrl == null && abs.contains("/v/"))) {
+                return StreamResult(
+                    quality = quality,
+                    url = abs,
+                    mediaType = guessMime(abs),
+                    isHls = abs.contains(".m3u8", true),
+                )
+            }
+        }
+
         if (hlsAttr != null && quality == "original") {
             val abs = resolveUrl(hlsAttr, baseUrl) ?: return null
             return StreamResult(
@@ -183,11 +203,13 @@ object OnAirWatchParser {
     private fun mainVideo(doc: Document): Element? =
         doc.selectFirst("video#watch-video")
             ?: doc.selectFirst("video#watch-video-fallback")
+            ?: doc.selectFirst("video#player")
             ?: doc.selectFirst("video")
 
     fun parseHlsFromDoc(doc: Document, baseUrl: String): StreamResult? {
         val videoEl = mainVideo(doc) ?: return null
         val raw = videoEl.attr("data-hls-src").takeIf { it.isNotBlank() }
+            ?: videoEl.attr("data-hls").takeIf { it.isNotBlank() }
             ?: videoEl.select("source").firstNotNullOfOrNull { s ->
                 (s.attr("src").takeIf { it.isNotBlank() }
                     ?: s.attr("data-savepage-src").takeIf { it.isNotBlank() })
@@ -214,6 +236,12 @@ object OnAirWatchParser {
             val q = qualityOfStreamUrl(abs) ?: OnAirQuality.ORIGINAL
             out.putIfAbsent(q, abs)
         }
+        val fallbackLinks = videoEl.select("a[href]") + doc.select(".w-main .qual a[href]")
+        for (anchor in fallbackLinks) {
+            val abs = resolveUrl(anchor.attr("href"), baseUrl) ?: continue
+            val q = qualityOfStreamUrl(abs) ?: continue
+            out.putIfAbsent(q, abs)
+        }
         parseHlsFromDoc(doc, baseUrl)?.let { out[OnAirQuality.HLS] = it.url }
         return out
     }
@@ -227,6 +255,7 @@ object OnAirWatchParser {
 
         val videoEl = doc.selectFirst("video#watch-video")
             ?: doc.selectFirst("video#watch-video-fallback")
+            ?: doc.selectFirst("video#player")
             ?: doc.selectFirst("video")
         if (videoEl != null) {
             for (source in videoEl.select("source")) {
@@ -235,15 +264,20 @@ object OnAirWatchParser {
                     ?: continue
                 qualityOfStreamUrl(raw)?.let { return it }
             }
-            if (videoEl.attr("data-hls-src").isNotBlank()) return "original"
+            if (videoEl.attr("data-hls-src").isNotBlank() || videoEl.attr("data-hls").isNotBlank()) return "original"
         }
 
-        return extractQualityFromPageUrl(baseUrl) ?: DEFAULT_QUALITY
+        return extractQualityFromPageUrl(baseUrl)
+            ?: doc.selectFirst(".w-main .qual a[href*='?q=']")?.attr("href")
+                ?.let { Regex("""[?&]q=([^&]+)""").find(it)?.groupValues?.getOrNull(1) }
+            ?: DEFAULT_QUALITY
     }
 
     fun qualityOfStreamUrl(url: String): String? {
         val streamq = Regex("""/streamq/\d+/(\d+)""", RegexOption.IGNORE_CASE).find(url)
         if (streamq != null) return streamq.groupValues[1]
+        val direct = Regex("""/v/\d+/(\d+)\.(?:mp4|webm)(?:$|[?#])""", RegexOption.IGNORE_CASE).find(url)
+        if (direct != null) return direct.groupValues[1]
         if (url.contains("/hls/", ignoreCase = true) ||
             url.contains(".m3u8", ignoreCase = true) ||
             Regex("""/stream/[a-f0-9]{16,}""", RegexOption.IGNORE_CASE).containsMatchIn(url)
@@ -299,30 +333,43 @@ object OnAirWatchParser {
     }
 
     private fun parseVideoTags(doc: Document): List<OnAirVideoTag> {
-        return doc.select("ul#tag-list li.tag-pill").mapNotNull { element: Element ->
+        val legacy = doc.select("ul#tag-list li.tag-pill")
+        val modern = doc.select("#tags form.tagpill")
+        return (if (legacy.isNotEmpty()) legacy else modern).mapNotNull { element: Element ->
+            val action = element.attr("action")
             val id = element.id().removePrefix("tag-").takeIf { it.isNotBlank() }
+                ?: Regex("""/tag/(\d+)/vote""").find(action)?.groupValues?.getOrNull(1)
                 ?: return@mapNotNull null
-            val name = element.selectFirst("span.tag-name")?.text()?.let(::cleanText)
-                ?: return@mapNotNull null
-            val score = element.selectFirst("span.tag-score")
-                ?.text()?.toIntOrNull() ?: 0
+            val name = (element.selectFirst("span.tag-name") ?: element.selectFirst("a[href^=/tag/]") )
+                ?.text()?.let(::cleanText) ?: return@mapNotNull null
+            val score = (element.selectFirst("span.tag-score") ?: element.selectFirst("small"))
+                ?.text()?.let { Regex("""-?\d+""").find(it)?.value?.toIntOrNull() } ?: 0
             OnAirVideoTag(tagId = id, name = name, score = score)
         }
     }
 
     private fun parseQualityLinks(doc: Document, baseUrl: String): List<OnAirQualityLink> {
-        return doc.select("nav.quality-links a.quality-link").mapNotNull { anchor ->
+        val legacy = doc.select("nav.quality-links a.quality-link")
+        val modern = doc.select(".w-main .qual a[href]").filter { anchor ->
+            Regex("""[?&]q=([^&]+)""").containsMatchIn(anchor.attr("href")) &&
+                    !anchor.attr("href").contains("/download")
+        }
+        return (if (legacy.isNotEmpty()) legacy else modern).distinctBy { anchor ->
+            Regex("""[?&](?:quality|q)=([^&]+)""").find(anchor.attr("href"))?.groupValues?.getOrNull(1)
+                ?: qualityOfStreamUrl(anchor.attr("href"))
+        }.mapNotNull { anchor ->
             val href = anchor.absUrl("href").takeIf { it.isNotBlank() }
                 ?: resolveUrl(anchor.attr("href"), baseUrl)
                 ?: return@mapNotNull null
-            val quality = Regex("""[?&]quality=([^&]+)""")
+            val quality = Regex("""[?&](?:quality|q)=([^&]+)""")
                 .find(href)?.groupValues?.getOrNull(1)
+                ?: qualityOfStreamUrl(href)
                 ?: return@mapNotNull null
             val fullText = anchor.text().trim()
             val label = fullText.substringBefore('(').trim().ifBlank { quality }
             val sizeLabel = fullText.substringAfter('(', "").substringBefore(')').trim()
                 .takeIf { it.isNotBlank() }?.let { "($it)" }
-            val isActive = anchor.hasClass("is-active") ||
+            val isActive = anchor.hasClass("is-active") || anchor.hasClass("active") ||
                     anchor.attr("aria-current") == "page"
             OnAirQualityLink(
                 quality = quality,
@@ -334,44 +381,31 @@ object OnAirWatchParser {
         }
     }
 
-    /**
-     * The updated site exposes quality files through /hls/{id}/{quality}/index.m3u8
-     * and direct files through /v/{id}/{quality}.mp4. These are watch-page URLs,
-     * not media URLs; OnAirStreamFetcher resolves and validates the actual media route.
-     */
-    private fun buildKnownQualityLinks(videoId: String, baseUrl: String): List<OnAirQualityLink> {
-        if (videoId.isBlank()) return emptyList()
-        // Only advertise quality variants actually observed in the supplied
-        // request metadata. Do not invent unsupported watch-page query URLs.
-        return listOf("480", "240", "144").map { quality ->
-            OnAirQualityLink(
-                quality = quality,
-                label = "${quality}p",
-                url = baseUrl.trimEnd('/') + "/hls/$videoId/${quality}p/index.m3u8",
-                sizeLabel = null,
-                isActive = false,
-            )
-        }
-    }
-
     private fun parseRecommended(doc: Document, baseUrl: String): List<OnAirVideoCard> {
         val sidebar = doc.selectFirst("div.watch-sidebar-videos")
             ?: doc.selectFirst("div.sidebar-card.watch-sidebar-videos")
+            ?: doc.selectFirst("main .watch aside.side .grid")
             ?: return emptyList()
-        return sidebar.select("a.sidebar-item").mapNotNull { anchor ->
+        val anchors = sidebar.select("a.sidebar-item").ifEmpty { sidebar.select("article.card") }
+        return anchors.mapNotNull { item ->
+            val anchor = if (item.tagName() == "a") item else item.selectFirst("a.thumb[href], h3 a[href]") ?: return@mapNotNull null
             runCatching {
                 val href = anchor.absUrl("href").takeIf { it.isNotBlank() }
                     ?: return@runCatching null
                 val videoId = OnAirHtmlUtils.extractVideoId(href)
                     ?: return@runCatching null
-                val title = anchor.selectFirst("span.sidebar-title")?.text()?.let(::cleanText)
+                val title = (anchor.selectFirst("span.sidebar-title")
+                    ?: item.selectFirst("h3 a, h3"))?.text()?.let(::cleanText)
                     ?: return@runCatching null
-                val uploader = anchor.selectFirst("span.sidebar-uploader")?.text()
+                val uploader = (anchor.selectFirst("span.sidebar-uploader")
+                    ?: item.selectFirst("p.meta a[href^=/user/]"))?.text()
                     ?.trim()?.takeIf { it.isNotBlank() }
                 val thumb = anchor.selectFirst("span.sidebar-thumb-wrap img")
+                    ?: item.selectFirst("img")
                 val thumbUrl = thumb?.absUrl("src")?.takeIf { it.isNotBlank() } ?: ""
                 val preview = thumb?.attr("data-preview")?.takeIf { it.isNotBlank() }
-                val duration = anchor.selectFirst("span.thumb-duration-sm")?.text()?.trim()
+                val duration = (anchor.selectFirst("span.thumb-duration-sm")
+                    ?: item.selectFirst(".dur"))?.text()?.trim()
                 OnAirThumbCache.instance().put(videoId, thumbUrl)
                 OnAirVideoCard(
                     videoId = videoId,

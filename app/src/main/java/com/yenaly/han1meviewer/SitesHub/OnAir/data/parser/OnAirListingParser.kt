@@ -35,8 +35,9 @@ object OnAirListingParser {
         val totalMembers = statsSpans.getOrNull(2)
             ?.selectFirst(".stats-banner-value")?.text()?.toIntOrNull()
 
-        val announcement = doc.selectFirst(".announcement-banner-link")?.let { el ->
-            val title = el.selectFirst(".announcement-banner-title")?.text()?.trim()
+        val announcement = (doc.selectFirst(".announcement-banner-link")
+            ?: doc.selectFirst("main .pinned a[href*=/announcements]"))?.let { el ->
+            val title = (el.selectFirst(".announcement-banner-title") ?: el).text()?.trim()
             val href = el.absUrl("href").takeIf { it.isNotBlank() }
             if (title != null && href != null) {
                 OnAirAnnouncement(title = title, url = href)
@@ -59,7 +60,9 @@ object OnAirListingParser {
     }
 
     fun parseCurrentUsername(doc: Document): String? =
-        doc.selectFirst("summary.nav-username")
+        (doc.selectFirst("summary.nav-username")
+            ?: doc.selectFirst("nav.nav details.dd summary")
+            ?: doc.selectFirst("header .nav details summary"))
             ?.text()?.trim()?.takeIf { it.isNotBlank() }
 
     fun parseCurrentUsername(html: String): String? =
@@ -105,11 +108,37 @@ object OnAirListingParser {
     }
 
     fun parseVideoCards(doc: Document, baseUrl: String): List<OnAirVideoCard> {
-        return doc.select("div.video-grid a.video-card").mapNotNull { element ->
-            runCatching { parseVideoCard(element, baseUrl) }
-                .onFailure { Log.w(TAG, "Failed parsing card: ${it.message}") }
-                .getOrNull()
-        }
+        val legacy = doc.select("div.video-grid a.video-card")
+        val elements = if (legacy.isNotEmpty()) legacy else
+            doc.select("main .grid article.card")
+        return elements.mapNotNull { element ->
+            runCatching {
+                if (element.tagName() == "a") parseVideoCard(element, baseUrl)
+                else parseModernVideoCard(element, baseUrl)
+            }.onFailure { Log.w(TAG, "Failed parsing card: ${it.message}") }.getOrNull()
+        }.distinctBy { it.videoId }
+    }
+
+    private fun parseModernVideoCard(card: Element, baseUrl: String): OnAirVideoCard? {
+        val link = card.selectFirst("a.thumb[href], h3 a[href]") ?: return null
+        val href = link.absUrl("href").takeIf { it.isNotBlank() } ?: return null
+        val videoId = OnAirHtmlUtils.extractVideoId(href)
+            ?: OnAirHtmlUtils.extractVideoId(link.attr("href")) ?: return null
+        val title = (card.selectFirst("h3 a") ?: card.selectFirst("h3"))
+            ?.text()?.let(::cleanText)?.takeIf { it.isNotBlank() } ?: return null
+        val img = card.selectFirst("a.thumb img, img")
+        val thumbUrl = img?.absUrl("src")?.takeIf { it.isNotBlank() }
+            ?: img?.absUrl("data-src")?.takeIf { it.isNotBlank() }.orEmpty()
+        val preview = img?.attr("data-preview")?.takeIf { it.isNotBlank() }
+        val duration = card.selectFirst(".dur")?.text()?.trim()
+        val meta = card.selectFirst("p.meta")?.text()?.trim().orEmpty()
+        val uploader = card.selectFirst("p.meta a[href^=/user/]")?.text()?.trim()
+            ?.takeIf { it.isNotBlank() }
+        val viewsRaw = meta.split("·").map { it.trim() }
+            .firstOrNull { it != uploader && it.isNotBlank() }
+        val views = parseViews(viewsRaw)
+        OnAirThumbCache.instance().put(videoId, thumbUrl)
+        return OnAirVideoCard(videoId, title, thumbUrl, preview, duration, uploader, viewsRaw, views)
     }
 
     fun parseVideoCards(html: String, baseUrl: String): List<OnAirVideoCard> =
@@ -158,9 +187,10 @@ object OnAirListingParser {
     fun parsePaginator(doc: Document, baseUrl: String): OnAirPageInfo? {
         val pagination = doc.selectFirst("nav.pagination")
             ?: doc.selectFirst("nav[aria-label=Pagination]")
+            ?: doc.selectFirst("nav.pager")
             ?: return null
 
-        val jumpForm = pagination.selectFirst("form.page-jump")
+        val jumpForm = pagination.selectFirst("form.page-jump, form.pagejump")
         val jumpInput = jumpForm?.selectFirst("input[name=page]")
         val hiddenField = jumpForm?.selectFirst("input[name=field]")?.attr("value").orEmpty()
         val hiddenSort = jumpForm?.selectFirst("input[name=sort]")?.attr("value").orEmpty()
@@ -169,7 +199,11 @@ object OnAirListingParser {
         val statusRegex = Regex("""Page\s+(\d+)\s+of\s+(\d+)""", RegexOption.IGNORE_CASE)
 
         val currentFromInput = jumpInput?.attr("value")?.toIntOrNull()
+            ?: pagination.selectFirst(".cur")?.text()?.trim()?.toIntOrNull()
         val totalFromMax = jumpInput?.attr("max")?.toIntOrNull()
+            ?: pagination.select("a[href]").mapNotNull { anchor ->
+                Regex("""[?&]page=(\d+)""").find(anchor.attr("href"))?.groupValues?.getOrNull(1)?.toIntOrNull()
+            }.maxOrNull()
         val statusMatch = statusRegex.find(statusText)
         val currentFromStatus = statusMatch?.groupValues?.getOrNull(1)?.toIntOrNull()
         val totalFromStatus = statusMatch?.groupValues?.getOrNull(2)?.toIntOrNull()
@@ -177,20 +211,23 @@ object OnAirListingParser {
         val current = currentFromInput ?: currentFromStatus ?: 1
         val total = totalFromMax ?: totalFromStatus ?: 1
 
-        val anchors = pagination.select("a.page-link[href]")
+        val anchors = pagination.select("a.page-link[href], a[href]")
         val nextAnchor = anchors.firstOrNull {
-            it.text().contains("next", ignoreCase = true) ||
-                    it.text().contains("→", ignoreCase = true)
+            it.attr("rel").split(" ").any { rel -> rel.equals("next", true) } ||
+                    it.text().contains("next", ignoreCase = true) || it.text().contains("→", ignoreCase = true)
         }
         val prevAnchor = anchors.firstOrNull {
-            it.text().contains("prev", ignoreCase = true) ||
-                    it.text().contains("←", ignoreCase = true)
+            it.attr("rel").split(" ").any { rel -> rel.equals("prev", true) } ||
+                    it.text().contains("prev", ignoreCase = true) || it.text().contains("←", ignoreCase = true)
         }
 
         val nextUrl = nextAnchor?.absUrl("href")?.takeIf { it.isNotBlank() }
         val prevUrl = prevAnchor?.absUrl("href")?.takeIf { it.isNotBlank() }
 
         val jumpAction = jumpForm?.absUrl("action")?.takeIf { it.isNotBlank() }
+            ?: pagination.selectFirst("a[href]")?.let { anchor ->
+                runCatching { java.net.URI(anchor.absUrl("href")).resolve(".").toString() }.getOrNull()
+            }
         val lastUrl = if (jumpAction != null && total > 0) {
             val builder = jumpAction.toHttpUrlOrNull()?.newBuilder()
             if (builder != null) {
@@ -219,17 +256,22 @@ object OnAirListingParser {
     }
 
     fun parsePictureCards(doc: Document, baseUrl: String): List<OnAirPictureCard> {
-        return doc.select("div.picture-grid a.picture-card").mapNotNull { element ->
+        val elements = doc.select("div.picture-grid a.picture-card").ifEmpty {
+            doc.select("main .grid.pics a.pic[href]")
+        }
+        return elements.mapNotNull { element ->
             runCatching {
                 val href = element.absUrl("href").takeIf { it.isNotBlank() }
                     ?: return@runCatching null
                 val pictureId = OnAirHtmlUtils.extractVideoId(href)
                     ?: OnAirHtmlUtils.extractPathSegment(href)
                     ?: return@runCatching null
-                val title = element.selectFirst("span.video-title")?.text()?.let(::cleanText)
+                val img = element.selectFirst("span.thumb-wrap img, img")
+                val title = (element.selectFirst("span.video-title")?.text()
+                    ?: img?.attr("alt"))?.let(::cleanText)?.takeIf { it.isNotBlank() }
                     ?: return@runCatching null
-                val img = element.selectFirst("span.thumb-wrap img")
-                val thumbUrl = img?.absUrl("src")?.takeIf { it.isNotBlank() } ?: ""
+                val thumbUrl = img?.absUrl("src")?.takeIf { it.isNotBlank() }
+                    ?: img?.absUrl("data-src")?.takeIf { it.isNotBlank() } ?: ""
                 val meta = element.selectFirst("span.video-meta")?.text()?.trim().orEmpty()
                 val parts = meta.split("·").map { it.trim() }
                 val uploader = parts.getOrNull(0)?.takeIf { it.isNotBlank() }
@@ -248,24 +290,33 @@ object OnAirListingParser {
     }
 
     fun parseTagCloud(doc: Document): List<OnAirTag> {
-        return doc.select("div.tag-cloud a.tag-cloud-item").mapNotNull { element ->
+        val elements = doc.select("div.tag-cloud a.tag-cloud-item").ifEmpty {
+            doc.select("main .tagcloud a[href^=/tag/]")
+        }
+        return elements.mapNotNull { element ->
             val href = element.absUrl("href").takeIf { it.isNotBlank() } ?: return@mapNotNull null
-            val name = element.ownText().trim().takeIf { it.isNotBlank() }
-                ?: return@mapNotNull null
-            val count = element.selectFirst("span.tag-cloud-count")
-                ?.text()?.let(::parseTrailingLong)?.toInt()
+            val smallText = element.selectFirst("small")?.text().orEmpty()
+            val name = (element.ownText().trim().takeIf { it.isNotBlank() }
+                ?: element.text().removeSuffix(smallText).trim())
+                ?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val count = (element.selectFirst("span.tag-cloud-count")
+                ?: element.selectFirst("small"))?.text()?.let(::parseTrailingLong)?.toInt()
             OnAirTag(name = name, url = href, count = count)
         }
     }
 
     fun parseAnnouncementEntries(doc: Document): List<OnAirAnnouncementEntry> {
-        return doc.select("div.announcement-list article.announcement-card").map { card ->
-            val title = card.selectFirst("h2.announcement-card-title, h3.announcement-card-title")
+        val cards = doc.select("div.announcement-list article.announcement-card").ifEmpty {
+            doc.select("main.wrap > article.panel")
+        }
+        return cards.map { card ->
+            val title = card.selectFirst("h2.announcement-card-title, h3.announcement-card-title, h2")
                 ?.text()?.trim().orEmpty()
-            val pinned = card.selectFirst("span.announcement-pin") != null
-            val meta = card.selectFirst("p.video-meta")?.text()?.trim().orEmpty()
-            val author = meta.substringBefore("·").trim().takeIf { it.isNotBlank() }
-            val body = card.selectFirst("p.announcement-card-body")?.text()?.trim().orEmpty()
+            val pinned = card.selectFirst("span.announcement-pin, .pinned") != null
+            val meta = card.selectFirst("p.video-meta, p.meta")?.text()?.trim().orEmpty()
+            val author = card.selectFirst("p.meta a[href^=/user/]")?.text()?.trim()
+                ?.takeIf { it.isNotBlank() } ?: meta.substringBefore("·").trim().takeIf { it.isNotBlank() }
+            val body = card.selectFirst("p.announcement-card-body, p.desc")?.text()?.trim().orEmpty()
             OnAirAnnouncementEntry(
                 title = title,
                 author = author,

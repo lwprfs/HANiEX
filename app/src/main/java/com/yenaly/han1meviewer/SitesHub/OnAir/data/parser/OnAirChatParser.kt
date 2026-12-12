@@ -12,52 +12,55 @@ object OnAirChatParser {
 
     fun parseChatPage(html: String, baseUrl: String): OnAirChatPage? {
         val doc = Jsoup.parse(html, baseUrl)
-        val section = doc.selectFirst("section#chat-section") ?: run {
-            Log.w(TAG, "Chat section not found")
-            return null
-        }
+        val chatForm = doc.selectFirst("form#chat-form")
+            ?: doc.selectFirst("form.chatbox[action$=/chat/send]")
+            ?: doc.selectFirst("form[action$=/chat/send]")
+            ?: run {
+                Log.w(TAG, "Chat form not found")
+                return null
+            }
 
-        val csrfToken = section.selectFirst("form#chat-form input[name=csrf_token]")
-            ?.attr("value")
-            ?.takeIf { it.isNotBlank() }
-            ?: doc.selectFirst("form[action=\"/chat/send\"] input[name=csrf_token]")
-                ?.attr("value")
-                ?.takeIf { it.isNotBlank() }
+        val csrfToken = chatForm.selectFirst("input[name=csrf_token]")
+            ?.attr("value")?.takeIf { it.isNotBlank() }
+            ?: doc.selectFirst("input[name=csrf_token]")?.attr("value")?.takeIf { it.isNotBlank() }
             ?: run {
                 Log.w(TAG, "CSRF token not found on chat page")
                 return null
             }
 
-        val latestId = section.attr("data-latest-id").takeIf { it.isNotBlank() }
-        val onLastPage = section.attr("data-on-last-page")
-            .equals("true", ignoreCase = true)
-
         val messages = parseMessages(doc, baseUrl)
-        val formError = doc.selectFirst("p#chat-send-error")
+        val formError = doc.selectFirst("p#chat-send-error, .chat-error, .form-error")
             ?.text()?.trim()?.takeIf { it.isNotBlank() }
 
         return OnAirChatPage(
             messages = messages,
             csrfToken = csrfToken,
-            latestId = latestId,
-            onLastPage = onLastPage,
+            latestId = doc.selectFirst("[data-latest-id]")?.attr("data-latest-id")?.takeIf { it.isNotBlank() },
+            onLastPage = doc.selectFirst("[data-on-last-page]")?.attr("data-on-last-page")
+                ?.equals("true", ignoreCase = true) ?: true,
             formError = formError,
         )
     }
 
     fun parseMessages(doc: Document, baseUrl: String): List<OnAirChatMessage> {
-        return doc.select("div.comment-item.chat-message").mapNotNull { el ->
+        val legacy = doc.select("div.comment-item.chat-message")
+        val modern = doc.select("main ul.chat > li")
+        val elements = if (legacy.isNotEmpty()) legacy else modern
+        return elements.mapIndexedNotNull { index, el ->
             runCatching {
                 val rawId = el.id().removePrefix("chat-msg-").takeIf { it.isNotBlank() }
-                    ?: return@runCatching null
+                    ?: el.attr("data-id").takeIf { it.isNotBlank() }
+                    ?: (index + 1).toString()
                 val meta = el.selectFirst("p.comment-meta")
                 val authorAnchor = meta?.selectFirst("a[href^=/user/]")
+                    ?: el.selectFirst("a[href^=/user/]")
                 val author = authorAnchor?.text()?.trim()?.takeIf { it.isNotBlank() }
                 val authorUrl = authorAnchor?.absUrl("href")?.takeIf { it.isNotBlank() }
-                val tsEl = meta?.selectFirst("span.chat-timestamp")
+                val tsEl = meta?.selectFirst("span.chat-timestamp") ?: el.selectFirst("small")
                 val tsLabel = tsEl?.text()?.trim()?.takeIf { it.isNotBlank() }
                 val tsRaw = tsEl?.attr("data-ts")?.takeIf { it.isNotBlank() }
-                val body = el.selectFirst("p.comment-body")?.text()?.trim().orEmpty()
+                val body = (el.selectFirst("p.comment-body")?.text()
+                    ?: el.ownText()).trim()
                 if (body.isBlank()) return@runCatching null
                 OnAirChatMessage(
                     id = rawId,
