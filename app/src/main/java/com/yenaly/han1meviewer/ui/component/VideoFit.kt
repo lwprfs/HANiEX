@@ -29,9 +29,6 @@ fun Modifier.inlinePlayerSize(videoAspect: Float): Modifier {
     return layout { measurable, constraints ->
         val width = constraints.maxWidth
         val height = when {
-            // In PiP the player must use the whole PiP window (width AND height).
-            // The 60%-of-screen cap would otherwise shrink/crop it, because in PiP
-            // the "screen" is the PiP window itself.
             inPip && constraints.hasBoundedHeight -> constraints.maxHeight
             inPip -> (width / aspect).roundToInt()
             else -> minOf((width / aspect).roundToInt(), maxHeight.roundToPx())
@@ -42,7 +39,6 @@ fun Modifier.inlinePlayerSize(videoAspect: Float): Modifier {
 }
 
 class VideoFitState {
-    // Observable so the stretch button can appear/disappear once the real video size is known.
     var aspect by mutableFloatStateOf(0f)
     var stretched: Boolean = false
 
@@ -54,18 +50,11 @@ class VideoFitState {
     }
 }
 
-/** A video is "portrait" when it is taller than wide. Square and wider videos count as landscape. */
 fun isPortraitVideo(aspect: Float): Boolean = aspect > 0f && aspect < 1f
 
-/**
- * Stretch only makes sense when the video and the screen share the same orientation:
- * landscape video in landscape fullscreen, portrait video in portrait fullscreen.
- * A landscape video in portrait fullscreen (or the reverse) is never stretched.
- */
 fun isStretchApplicable(aspect: Float, screenPortrait: Boolean): Boolean =
     aspect > 0f && isPortraitVideo(aspect) == screenPortrait
 
-/** Whether the stretch control should be offered right now (fullscreen + matching orientation). */
 @Composable
 fun VideoFitState.canStretch(isFullscreen: Boolean): Boolean {
     val screenPortrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
@@ -79,11 +68,9 @@ fun fitVideoSurface(parent: ViewGroup, surface: View, state: VideoFitState) {
     var targetW = w
     var targetH = h
     val aspect = state.aspect
-    // Stretch never applies inside the PiP window, nor when the video and screen orientations differ.
     val stretched = state.stretched && !PipSupport.instance().inPip &&
         isStretchApplicable(aspect, screenPortrait = h > w)
     if (aspect > 0f && !stretched) {
-        // Normal "fit": keep the aspect ratio, letterbox/pillarbox the rest.
         val parentIsWider = w.toFloat() / h > aspect
         if (parentIsWider) {
             targetW = (h * aspect).toInt()
@@ -91,8 +78,6 @@ fun fitVideoSurface(parent: ViewGroup, surface: View, state: VideoFitState) {
             targetH = (w / aspect).toInt()
         }
     }
-    // When stretched the surface simply fills the whole container (target = w x h), so the picture is
-    // stretched to the screen edges instead of being zoomed in and cropped.
     val lp = (surface.layoutParams as? FrameLayout.LayoutParams)
         ?: FrameLayout.LayoutParams(targetW, targetH)
     if (lp.width != targetW || lp.height != targetH || lp.gravity != Gravity.CENTER) {

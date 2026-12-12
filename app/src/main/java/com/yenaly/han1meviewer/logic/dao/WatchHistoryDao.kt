@@ -52,14 +52,9 @@ abstract class WatchHistoryDao {
     @Query("UPDATE WatchHistoryEntity SET progress = :progress WHERE videoCode = :videoCode")
     abstract suspend fun updateProgress(videoCode: String, progress: Long)
 
-    /** 续链：只换封面地址，不动其它列（整行覆盖会用旧快照冲掉期间变化的进度 / 已看标记）。 */
     @Query("UPDATE WatchHistoryEntity SET coverUrl = :coverUrl WHERE videoCode = :videoCode")
     abstract suspend fun updateCoverUrl(videoCode: String, coverUrl: String): Int
 
-    /**
-     * 同一次观看被视为同一会话的最大间隔：影片页回到前台时 StateFlow 会重发 Success，
-     * 此间隔内的重复写入只刷新 [WatchHistoryEntity.watchDate]，不累加 [WatchHistoryEntity.watchCount]。
-     */
     private val watchSessionGapMs = 10 * 60 * 1000L
 
     @Transaction
@@ -73,7 +68,6 @@ abstract class WatchHistoryDao {
                 watched = dbEntity.watched || history.watched,
                 watchCount = if (sameSession) dbEntity.watchCount else dbEntity.watchCount + 1,
                 firstWatchDate = dbEntity.firstWatchDate ?: dbEntity.watchDate,
-                // 新值缺失时保留旧值，避免站点某次没解析到标签就把已有信息冲掉
                 tags = history.tags ?: dbEntity.tags,
                 genre = history.genre ?: dbEntity.genre,
                 artist = history.artist ?: dbEntity.artist,

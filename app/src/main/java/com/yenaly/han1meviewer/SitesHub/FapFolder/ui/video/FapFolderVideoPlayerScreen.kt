@@ -1157,7 +1157,6 @@ private fun formatSpeed(speed: Float): String =
     if (speed == speed.toInt().toFloat()) "${speed.toInt()}.0x"
     else "${speed}x"
 
-
 private tailrec fun android.content.Context.findHostActivityCompat(): Activity? = when (this) {
     is Activity -> this
     is android.content.ContextWrapper -> baseContext.findHostActivityCompat()

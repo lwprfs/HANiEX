@@ -26,10 +26,6 @@ class PlayerOrientation @Inject constructor() {
     @Volatile
     var userRotated = false
 
-    /**
-     * Orientation to request for fullscreen. "Landscape"/"Portrait" are forced; in "Auto" a portrait
-     * video (taller than wide) gets portrait fullscreen and everything else gets landscape.
-     */
     fun fullscreenRequest(): Int {
         val portrait = when (mode) {
             PORTRAIT -> true
@@ -40,11 +36,6 @@ class PlayerOrientation @Inject constructor() {
         else ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
     }
 
-    /**
-     * Switches the activity to the fullscreen orientation. Some devices ignore a sensor-based request
-     * (rotation lock, device lying flat, OEM quirks) and stay in portrait, so if the screen has not
-     * rotated shortly after we fall back to a hard lock.
-     */
     fun enterFullscreen(activity: Activity?) {
         if (activity == null) return
         val target = fullscreenRequest()

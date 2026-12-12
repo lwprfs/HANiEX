@@ -121,18 +121,12 @@ class OnAirStreamFetcher @Inject constructor(
                 return parsed
             }
 
-            // Updated OnAir media routes observed from request metadata:
-            // master HLS: /hls/{id}/master.m3u8
-            // quality HLS: /hls/{id}/{quality}/index.m3u8
-            // direct MP4: /v/{id}/{quality}.mp4
             val candidates = when (quality) {
                 OnAirQuality.HLS, OnAirQuality.ORIGINAL -> listOf(
                     "/hls/$videoId/master.m3u8",
                 )
                 else -> listOf(
-                    // The current site uses a quality directory such as /240p/.
                     "/hls/$videoId/${quality}p/index.m3u8",
-                    // The direct-file route omits the trailing p: /v/{id}/240.mp4.
                     "/v/$videoId/$quality.mp4",
                 )
             }

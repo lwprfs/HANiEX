@@ -63,11 +63,8 @@ class MissAvNetwork @Inject constructor(
                 val builder = original.newBuilder().removeHeader("X-Allow-Edge-Cache")
                 val host = original.url.host
                 val isSiteHost = MissAvConstants.MISSAV_HOSTNAME.any { host == it || host.endsWith(".$it") }
-                // Mirror requests must carry their own origin, API hosts (recombee) the main site's.
                 val siteOrigin = if (isSiteHost) "${original.url.scheme}://$host" else baseUrl.trimEnd('/')
                 val sameSiteGet = original.method == "GET" && isSiteHost
-                // Browsers don't send Origin on same-origin GET navigations; sending it (together
-                // with no-cache) makes page requests look like bot traffic and bypass the edge cache.
                 if (!sameSiteGet) builder.addHeader("Origin", siteOrigin)
                 builder.addHeader("Referer", "$siteOrigin/")
                 if (original.header("Accept") == null) {

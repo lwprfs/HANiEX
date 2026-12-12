@@ -17,7 +17,6 @@ interface SideDishDao {
     @Query("SELECT * FROM sidedishes")
     suspend fun getAll(): List<SideDishEntity>
 
-    /** 续链：只换封面地址。 */
     @Query("UPDATE sidedishes SET coverUrl = :coverUrl WHERE videoCode = :videoCode")
     suspend fun updateCoverUrl(videoCode: String, coverUrl: String)
 

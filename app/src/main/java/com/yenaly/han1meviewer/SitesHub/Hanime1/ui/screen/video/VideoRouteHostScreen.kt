@@ -467,7 +467,6 @@ fun VideoRouteHostScreen(
                             posterUrl = state.info.coverUrl,
                         )
                         if (!viewModel.fromDownload) {
-                            // 标签 / 类型 / 作者 / 时长随观看记录落库，供年度总结统计「年度标签」等
                             val version = state.info.currentVersion ?: state.info.versions.firstOrNull()
                             viewModel.insertWatchHistoryWithCover(
                                 WatchHistoryEntity(
@@ -907,9 +906,6 @@ fun VideoRouteHostScreen(
                         .background(Color.Black),
                     contentAlignment = Alignment.Center,
                 ) {
-                    // Size the surface to the video's real aspect ratio inside the PiP window
-                    // (which itself uses that ratio), so it fills the PiP window edge to edge
-                    // without being stretched or cropped.
                     val pipSurfaceModifier = if (videoRatio > 0f) {
                         Modifier.aspectRatio(videoRatio, matchHeightConstraintsFirst = videoRatio < 1f)
                     } else {

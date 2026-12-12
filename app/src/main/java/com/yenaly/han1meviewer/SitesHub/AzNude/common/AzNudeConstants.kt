@@ -11,10 +11,6 @@ object AzNudeConstants {
             listOf("aznude.com"),
         )
 
-    /**
-     * A browse section. [path] is either a paged prefix (the page url is `$path/{page}.html`)
-     * or a single page ending in `.html` (celeb / movie / playlist pages, no pager).
-     */
     data class Section(val key: String, val title: String, val path: String)
 
     val SECTIONS: List<Section> = listOf(
@@ -25,10 +21,8 @@ object AzNudeConstants {
         Section("playlists", "Playlists", "/browse/playlists/recent"),
     )
 
-    /** The site has no sort options on its list pages. */
     val ORDERS: List<Section> = emptyList()
 
-    /** Referer / Origin the CDN is always called with by the site itself. */
     val STREAM_REFERER: String
         get() = "$BASE_URL/"
 
@@ -41,11 +35,6 @@ object AzNudeConstants {
 
     private const val ENTITY_PREFIX = "@"
     private const val SEP = '~'
-
-    // ---- video codes -------------------------------------------------------------------
-    // A video page is /azncdn/{a}/{b}/{clip}.html or /mrskin/{a}/{b}/{clip}.html. The code is
-    // the path without the leading slash and ".html", with "/" replaced by "~" so it is safe
-    // as a route argument / file name.
 
     fun pathFromCode(code: String): String = "/" + code.replace(SEP, '/') + ".html"
 
@@ -74,14 +63,11 @@ object AzNudeConstants {
         return codeFromUrl(text)
     }
 
-    // ---- entity pages (celeb / movie / playlist / tag cards shown in grids) ---------------
-
     fun entityCode(path: String): String =
         ENTITY_PREFIX + path.trim('/').removeSuffix(".html").replace('/', SEP)
 
     fun isEntityCode(code: String): Boolean = code.startsWith(ENTITY_PREFIX)
 
-    /** Path usable with [pagedUrl]; single pages keep ".html". */
     fun entityPath(code: String): String {
         val raw = code.removePrefix(ENTITY_PREFIX).replace(SEP, '/')
         return if (raw.startsWith("tags/")) "/$raw" else "/$raw.html"

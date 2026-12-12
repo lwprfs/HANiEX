@@ -17,10 +17,6 @@ import com.yenaly.han1meviewer.ui.component.SitePullToRefresh
 import com.yenaly.han1meviewer.ui.component.SiteScrollToTopButton
 import com.yenaly.han1meviewer.ui.component.SiteTopAppBar
 
-/**
- * A paged list (`path` is a prefix, pages are `path/{n}.html`) or a single page
- * (celeb / movie / playlist, `path` ends with `.html`).
- */
 @Composable
 fun AzNudeListScreen(
     title: String,

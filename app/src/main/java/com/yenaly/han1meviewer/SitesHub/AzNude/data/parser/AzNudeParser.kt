@@ -35,10 +35,6 @@ object AzNudeParser {
             href.isNotEmpty() && !href.startsWith("javascript", ignoreCase = true)
         }
 
-    /**
-     * @param videosOnly entity pages (celeb / movie / playlist) also contain "recommended"
-     * vertical cards; only the video cards are wanted there.
-     */
     fun parseListPage(html: String, videosOnly: Boolean = false): AzNudeListPage {
         val doc = Jsoup.parse(html, AzNudeConstants.BASE_URL)
         if (isNotFound(doc)) return AzNudeListPage(emptyList(), false)
@@ -80,7 +76,6 @@ object AzNudeParser {
         )
     }
 
-    /** Celeb / movie cards. They open a page that lists videos, so they become entity items. */
     private fun parseVerticalCards(root: Element): List<HanimeInfo> =
         root.select("div.vertical-list__item").filter { !it.hasClass("exo-item") }.mapNotNull { el ->
             val a = el.selectFirst("a[href]") ?: return@mapNotNull null
@@ -101,7 +96,6 @@ object AzNudeParser {
             )
         }
 
-    /** Popular categories from the mega menu that is present on every page. */
     fun parseCategories(html: String): List<AzNudeCategory> {
         val doc = Jsoup.parse(html, AzNudeConstants.BASE_URL)
         return doc.select("a[href*=\"/tags/vids/\"]").mapNotNull { a ->
@@ -124,7 +118,6 @@ object AzNudeParser {
         return AzNudeLink(title, a.absUrl("href"))
     }
 
-    /** jwplayer `sources: [...]`: HLS first (adaptive), then MP4 LQ / HQ / HD. */
     fun parseSources(html: String, referer: String): List<AzNudeSource> {
         val text = html.replace("\\/", "/")
         val start = text.indexOf("sources")

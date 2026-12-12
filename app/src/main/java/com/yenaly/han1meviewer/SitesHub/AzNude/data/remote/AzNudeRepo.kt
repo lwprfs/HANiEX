@@ -31,7 +31,6 @@ class AzNudeRepo @Inject constructor(
 
     suspend fun listing(path: String, page: Int): Result<AzNudeListPage> = runCatching {
         val single = AzNudeConstants.isSinglePage(path)
-        // celeb / movie / playlist pages have everything inline and no pager
         if (single && page > 1) return@runCatching AzNudeListPage(emptyList(), false)
         withContext(Dispatchers.Default) {
             val html = fetchHtml(AzNudeConstants.pagedUrl(path, page))
@@ -39,10 +38,6 @@ class AzNudeRepo @Inject constructor(
         }
     }
 
-    /**
-     * The site's own search is Google CSE (JavaScript only), so there is no native result page.
-     * Search matches the static tag list; free text search is opened on the web by the UI.
-     */
     suspend fun search(query: String, page: Int): Result<AzNudeListPage> = runCatching {
         if (page > 1) return@runCatching AzNudeListPage(emptyList(), false)
         val words = query.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }

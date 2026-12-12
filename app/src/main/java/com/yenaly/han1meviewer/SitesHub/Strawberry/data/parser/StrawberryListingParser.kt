@@ -74,8 +74,6 @@ object StrawberryListingParser {
         ".file_locked, .file_premium, .file_paid, .locked, .premium, .paid, " +
             "img[src*=locked], img[src*=diamond], img[src*=gold_tokens]"
 
-    // Current Strawberry cards use .files_cat_name for the category label (for
-    // example "Random"), not the video's title. Keep it out of title extraction.
     private val TITLE_SELECTORS = listOf(
         ".file_list_name", ".file_list_title", ".file_name", ".file_title",
         "[data-title]", "[title]",
@@ -107,7 +105,6 @@ object StrawberryListingParser {
             it.attr("alt").let(::cleanText).takeIf { alt -> alt.isNotBlank() }
         }?.let { return it }
         val clone = element.clone()
-        // In the current site layout this node is only a category label, not a title.
         clone.select("img, script, style, .files_cat_name, .file_list_format, .file_list_view, .file_list_new").remove()
         VIEW_SELECTORS.forEach { clone.select(it).remove() }
         val text = cleanText(clone.text())

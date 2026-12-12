@@ -39,15 +39,9 @@ import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home.dailycheckin.getC
 import java.time.LocalDate
 import kotlin.math.max
 
-/** 单个柱 / 格的错开入场进度。 */
 private fun stagger(progress: Float, index: Int, step: Float = 0.05f, span: Float = 0.45f): Float =
     ((progress - index * step) / span).coerceIn(0f, 1f)
 
-// ---------------------------------------------------------------- 月度柱状图
-
-/**
- * 12 个月的柱状图。[dimAfter] 之后的月份（尚未到来的月份）以淡色显示。
- */
 @Composable
 fun MonthBarChart(
     values: IntArray,
@@ -83,7 +77,6 @@ fun MonthBarChart(
                 }
                 val radius = CornerRadius(barWidth / 3f, barWidth / 3f)
                 val x = index * (barWidth + gap)
-                // 淡色月份也画一条基线，保证 12 个位置都能看见
                 if (index > dimAfter) {
                     drawRoundRect(track.copy(alpha = 0.35f), Offset(x, size.height - minWidth), Size(barWidth, minWidth), radius)
                 }
@@ -105,8 +98,6 @@ fun MonthBarChart(
         }
     }
 }
-
-// ---------------------------------------------------------------- 完看率圆环
 
 @Composable
 fun RingChart(
@@ -158,11 +149,6 @@ fun RingChart(
     }
 }
 
-// ---------------------------------------------------------------- 24 小时热度条
-
-/**
- * 一行 24 格的热度条，颜色深浅代表该小时的记录数；高峰小时加一圈描边。
- */
 @Composable
 fun HourHeatStrip(
     hours: IntArray,
@@ -228,11 +214,6 @@ fun HourHeatStrip(
     }
 }
 
-// ---------------------------------------------------------------- 年度热力图
-
-/**
- * GitHub 风格的年度打卡热力图（列 = 周，行 = 周一到周日），按周从左到右点亮。
- */
 @Composable
 fun YearHeatmap(
     heatmap: Map<LocalDate, Int>,
@@ -259,7 +240,6 @@ fun YearHeatmap(
         val cellGap = 3.dp
         val cellSize = (maxWidth - labelWidth - cellGap * (weeks.size - 1)) / weeks.size
         Column {
-            // 月份标签行
             Row(modifier = Modifier.fillMaxWidth()) {
                 Spacer(modifier = Modifier.width(labelWidth))
                 Box(modifier = Modifier.weight(1f).height(16.dp)) {
@@ -276,7 +256,6 @@ fun YearHeatmap(
             Spacer(modifier = Modifier.height(4.dp))
             for (dayIndex in 0..6) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    // 只在隔行显示星期标签，避免拥挤
                     Text(
                         text = dayLabels[dayIndex].takeIf { dayIndex % 2 == 1 }.orEmpty(),
                         style = MaterialTheme.typography.labelSmall,

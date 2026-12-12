@@ -25,7 +25,6 @@ abstract class SearchHistoryDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     abstract suspend fun insert(history: SearchHistoryEntity)
 
-    /** 全量、一次性的普通搜索历史（年度总结统计用）。 */
     @Query("SELECT * FROM SearchHistoryEntity ORDER BY id DESC")
     abstract suspend fun loadAllOnce(): List<SearchHistoryEntity>
 
@@ -37,7 +36,6 @@ abstract class SearchHistoryDao {
 
     @Transaction
     open suspend fun insertOrUpdate(entity: SearchHistoryEntity) {
-        // 记录本次搜索时刻：年度总结按它筛选「今年的搜索词」
         val stamped = entity.copy(searchTime = System.currentTimeMillis())
         val dbEntity = find(entity.query)
         if (dbEntity != null) {
@@ -57,7 +55,6 @@ interface HanimeAdvancedSearchHistoryDao {
     @Query("SELECT * FROM HanimeAdvancedSearchHistory  ORDER BY createdAt DESC LIMIT :limit")
     fun loadHistories(limit: Int = 20): Flow<List<HanimeAdvancedSearchHistoryEntity>>
 
-    /** 全量、一次性的高级搜索历史（年度总结统计用）。 */
     @Query("SELECT * FROM HanimeAdvancedSearchHistory ORDER BY createdAt DESC")
     suspend fun getAllOnce(): List<HanimeAdvancedSearchHistoryEntity>
 

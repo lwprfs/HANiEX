@@ -86,7 +86,6 @@ class HanimeApplication : BaseApplication(), SingletonImageLoader.Factory, Confi
                                 .dns(HDns())
                                 .build()
                         },
-                        // 失败响应（410 等）不写盘，避免封面一次失败后永久加载不出
                         cacheStrategy = { NoFailureCacheStrategy },
                     )
                 )

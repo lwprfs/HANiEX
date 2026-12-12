@@ -39,7 +39,6 @@ fun LoadMoreFooter(
     textColor: Color = MaterialTheme.colorScheme.onSurface,
     loadedPage: Int? = null,
     isLoadingMore: Boolean = false,
-    /** 加载失败后点击页脚重试原请求；为 null 时失败提示不可点击。 */
     onRetry: (() -> Unit)? = null,
 ) {
     Box(

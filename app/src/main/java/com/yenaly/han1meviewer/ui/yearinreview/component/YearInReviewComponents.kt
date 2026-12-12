@@ -52,9 +52,6 @@ import com.yenaly.han1meviewer.ui.yearinreview.model.TagCount
 import com.yenaly.han1meviewer.util.TagLocalizer
 import kotlin.math.roundToInt
 
-// ---------------------------------------------------------------- 入场动画
-
-/** 系统动画时长缩放为 0（关闭动画）时跳过入场动效。 */
 @Composable
 fun rememberReducedMotion(): Boolean {
     val context = LocalContext.current
@@ -69,23 +66,17 @@ fun rememberReducedMotion(): Boolean {
     }
 }
 
-/**
- * 一页的入场进度。页面成为当前页时从 0 走到 1（线性），各元素通过 [at] 取错开后的进度；
- * 只有真正读取进度的子组件会在动画期间重组。
- */
 @Stable
 class RevealState internal constructor(
     private val anim: Animatable<Float, AnimationVector1D>,
     private val reduced: Boolean,
 ) {
-    /** 第 [index] 个元素（按 [step] 依次错开、每个持续 [span]）的入场进度 0..1。 */
     fun at(index: Int = 0, step: Float = 0.09f, span: Float = 0.45f): Float {
         if (reduced) return 1f
         val p = anim.value
         return ((p - index * step) / span).coerceIn(0f, 1f)
     }
 
-    /** 线性进度，供图表生长等需要连续驱动的场景。 */
     fun linear(delay: Float = 0f, span: Float = 1f): Float {
         if (reduced) return 1f
         return ((anim.value - delay) / span).coerceIn(0f, 1f)
@@ -106,10 +97,8 @@ fun rememberReveal(isCurrent: Boolean, durationMillis: Int = 1500): RevealState 
     return remember(anim, reduced) { RevealState(anim, reduced) }
 }
 
-/** 缓动后的入场进度（快进慢出）。 */
 fun eased(fraction: Float): Float = FastOutSlowInEasing.transform(fraction.coerceIn(0f, 1f))
 
-/** 按进度淡入、从下方滑入并轻微放大。 */
 fun Modifier.reveal(
     fraction: Float,
     slide: Dp = 20.dp,
@@ -123,7 +112,6 @@ fun Modifier.reveal(
     scaleY = s
 }
 
-/** 数字随进度滚动到目标值。 */
 @Composable
 fun CountUpText(
     target: Int,
@@ -144,7 +132,6 @@ fun CountUpText(
     )
 }
 
-/** 大号数字 + 单位。 */
 @Composable
 fun BigNumber(
     value: Int,
@@ -167,12 +154,6 @@ fun BigNumber(
     }
 }
 
-// ---------------------------------------------------------------- 页面骨架
-
-/**
- * 年度总结单页的统一骨架：可选插画 + kicker + 大标题 + 副标题 + 正文 + 脚注，
- * 所有元素按固定次序错开入场。正文可滚动，避免小屏 / 特大字号下被裁掉。
- */
 @Composable
 fun YearInReviewPageLayout(
     reveal: RevealState,
@@ -248,7 +229,6 @@ fun YearInReviewPageLayout(
     }
 }
 
-/** 页面顶部的小标签，例如「观影篇 · 总览」。 */
 @Composable
 fun Kicker(text: String, modifier: Modifier = Modifier) {
     Surface(
@@ -266,9 +246,6 @@ fun Kicker(text: String, modifier: Modifier = Modifier) {
     }
 }
 
-// ---------------------------------------------------------------- H-chan
-
-/** 圆角裁切的插画卡：素材是带场景背景的整图，用卡片呈现而不是抠图叠加。 */
 @Composable
 fun IllustrationCard(
     resId: Int,
@@ -286,7 +263,6 @@ fun IllustrationCard(
     )
 }
 
-/** H-chan 头像 + 对话气泡。 */
 @Composable
 fun HChanBubble(
     text: String,
@@ -322,9 +298,6 @@ fun HChanBubble(
     }
 }
 
-// ---------------------------------------------------------------- 数据块
-
-/** 「标签 + 数值」小方块。 */
 @Composable
 fun StatTile(
     label: String,
@@ -360,7 +333,6 @@ fun StatTile(
     }
 }
 
-/** 一组等分一行的统计方块。 */
 @Composable
 fun StatTileRow(
     items: List<Pair<String, String>>,
@@ -376,10 +348,8 @@ fun StatTileRow(
     }
 }
 
-/** TagLocalizer 为实例类（Hilt 单例），Composable 中无注入点，这里持有一个懒加载实例；映射按语言自行缓存。 */
 private val yearReviewTagLocalizer by lazy { TagLocalizer() }
 
-/** 带次数角标的标签胶囊。[localize] 为 true 时把站点原文（搜索键）映射为当前语言的显示名。 */
 @Composable
 fun CountChip(
     item: TagCount,
@@ -421,7 +391,6 @@ fun CountChip(
     }
 }
 
-/** 自动换行的标签胶囊组。 */
 @Composable
 fun CountChipFlow(
     items: List<TagCount>,
@@ -440,7 +409,6 @@ fun CountChipFlow(
     }
 }
 
-/** 分组小标题，例如「最爱的标签」。 */
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(
@@ -453,7 +421,6 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** 带装饰引号的文本卡片，用于贤者语录。 */
 @Composable
 fun QuoteCard(
     quote: String,
@@ -474,7 +441,6 @@ fun QuoteCard(
     }
 }
 
-/** 全页背景：主题表面色 + 中段一抹主题色光晕，延伸到系统栏之下。 */
 @Composable
 fun YearInReviewBackground(modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme

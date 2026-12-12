@@ -61,17 +61,12 @@ import com.yenaly.han1meviewer.ui.yearinreview.screen.reasonText
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.milliseconds
 
-/**
- * 海报的设计尺寸（dp）与导出密度：360×640 dp × 3 = 1080×1920 px。
- * 预览按可用宽度自适应缩放同一份内容，保证所见即所得。
- */
 object YearInReviewPosterSpec {
     const val WIDTH_DP = 360
     const val HEIGHT_DP = 640
     const val EXPORT_DENSITY = 3f
 }
 
-// 海报使用固定的深夜配色，不跟随应用主题，保证导出效果稳定
 private val PosterBgTop = Color(0xFF17153A)
 private val PosterBgMid = Color(0xFF3B1F55)
 private val PosterBgBottom = Color(0xFF6B2147)
@@ -80,17 +75,12 @@ private val PosterTextDim = Color(0xFFC4B5FD)
 private val PosterAccent = Color(0xFFF472B6)
 private val PosterGold = Color(0xFFFBBF24)
 
-/** 海报成绩单的一格。 */
 data class PosterStat(
     val label: String,
     val value: String,
     val unit: String,
 )
 
-/**
- * 海报上的 6 格成绩单：点开影片、冲了次数必有；其余按「有数据才上」从完看率、配菜、
- * 活跃高峰、关键帧、下载、相伴里依次补齐，避免出现一排 0。
- */
 @Composable
 fun posterStats(report: YearInReviewReport): List<PosterStat> {
     val mandatory = listOf(
@@ -135,7 +125,6 @@ fun posterStats(report: YearInReviewReport): List<PosterStat> {
 private const val POSTER_STAT_CELLS = 6
 private const val POSTER_TAG_LIMIT = 3
 
-/** 合并观影与打卡后的活跃峰值小时；没有记录时为 null。 */
 private fun YearInReviewReport.peakHourOrNull(): Int? {
     var peak = -1
     var best = 0
@@ -149,15 +138,6 @@ private fun YearInReviewReport.peakHourOrNull(): Int? {
     return peak.takeIf { it >= 0 }
 }
 
-/**
- * 海报正文。按 [YearInReviewPosterSpec] 的设计尺寸布局，由外层决定渲染密度。
- *
- * 结构：标题 → 称号 + 俏皮描述 → 其余命中称号做成的话题标签 → 6 格成绩单 → 「因为」一行
- * → 封面 → H-chan 气泡与页脚。
- *
- * @param covers 预加载好的封面位图（最多 6 张）；为空时显示占位块
- * @param userName 已登录时的用户名，出现在海报标题里；未登录为 null
- */
 @Composable
 fun YearInReviewPosterContent(
     report: YearInReviewReport,
@@ -232,7 +212,6 @@ fun YearInReviewPosterContent(
                 Text(text = persona.emoji, fontSize = 40.sp)
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
-                    // 标题字串自带 emoji，海报上已有大号 emoji，去掉避免重复
                     Text(
                         text = stringResource(persona.titleRes).removeTrailingEmoji(persona.emoji),
                         fontSize = 20.sp,
@@ -366,17 +345,12 @@ private fun PosterStatCell(stat: PosterStat, modifier: Modifier = Modifier) {
     }
 }
 
-
-// ---------------------------------------------------------------- 导出层
-
-/** 海报导出状态：持有正在底层渲染的 [GraphicsLayer]，并等待它完成首帧绘制。 */
 @Stable
 class PosterExportState {
     internal var layer: GraphicsLayer? = null
     var isAttached by mutableStateOf(false)
         internal set
 
-    /** 等待图层有尺寸后截取为软件位图；超时返回 null。 */
     suspend fun capture(): Bitmap? {
         val graphicsLayer = layer ?: return null
         val ready = withTimeoutOrNull(2_000L.milliseconds) {
@@ -387,19 +361,11 @@ class PosterExportState {
         } ?: return null
         if (!ready) return null
         return runCatching {
-            // toImageBitmap 得到的是硬件位图，保存 / 分享前转成软件位图
             graphicsLayer.toImageBitmap().asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false)
         }.getOrNull()
     }
 }
 
-/**
- * 在界面底层渲染一份全尺寸海报（被上层不透明背景盖住，用户看不到），
- * 内容每帧记录进 [state] 的图层，供 [PosterExportState.capture] 导出。
- *
- * 尺寸换算：先按**外层**密度把 1080×1920 px 换算成 requiredSize，保证图层像素尺寸与设备无关；
- * 再把内容放在密度 [YearInReviewPosterSpec.EXPORT_DENSITY] 下布局，使 360×640 dp 正好铺满。
- */
 @Composable
 fun PosterExportLayer(
     state: PosterExportState,
@@ -419,7 +385,6 @@ fun PosterExportLayer(
     }
     val [widthDp, heightDp] = posterSizeDp(YearInReviewPosterSpec.EXPORT_DENSITY)
     Box(
-        // 被背景完全盖住、仅供导出：从语义树里移除，避免读屏软件读到一份「看不见的海报」
         modifier = modifier
             .requiredSize(widthDp, heightDp)
             .clearAndSetSemantics { }
@@ -436,10 +401,6 @@ fun PosterExportLayer(
     }
 }
 
-/**
- * 预览：同一份海报内容，按可用宽度自适应缩放（铺满父布局宽度，保持 9:16），
- * 内部密度 = 可用像素宽度 / 设计宽度，因此文字与间距等比缩小。
- */
 @Composable
 fun YearInReviewPosterPreview(
     report: YearInReviewReport,
@@ -468,7 +429,6 @@ fun YearInReviewPosterPreview(
     }
 }
 
-/** 把「设计 dp × 目标密度」的像素尺寸换算回当前（外层）密度下的 dp。 */
 @Composable
 private fun posterSizeDp(targetDensity: Float): Pair<Dp, Dp> {
     val outer = LocalDensity.current

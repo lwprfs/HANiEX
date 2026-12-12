@@ -154,7 +154,6 @@ class DatabaseRepo @Inject constructor(
         suspend fun delete(entity: HKeyframeEntity) =
             hKeyframeDao.delete(entity)
 
-        /** 全量、一次性读取（年度总结统计用）。 */
         suspend fun getAll() = hKeyframeDao.getAll()
 
         suspend fun modifyKeyframe(
@@ -191,7 +190,6 @@ class DatabaseRepo @Inject constructor(
         suspend fun deleteByKeyword(query: String) =
             searchHistoryDao.deleteByKeyword(query)
 
-        /** 全量、一次性读取（年度总结统计用）。 */
         suspend fun getAllOnce() = searchHistoryDao.loadAllOnce()
 
     }
@@ -225,7 +223,6 @@ class DatabaseRepo @Inject constructor(
         fun getSearchHistories(limit: Int = 20) = dao.loadHistories(limit)
         suspend fun deleteHistory(id: Long) = dao.deleteHistory(id)
 
-        /** 全量、一次性读取（年度总结统计用）。 */
         suspend fun getAllOnce() = dao.getAllOnce()
 
     }
@@ -260,7 +257,6 @@ class DatabaseRepo @Inject constructor(
         suspend fun markWatched(videoCode: String) =
             watchHistoryDao.markWatched(videoCode)
 
-        /** 全量、一次性读取（年度总结统计用）。 */
         suspend fun getAll() = watchHistoryDao.getAll()
 
         suspend fun updateCoverUrl(videoCode: String, coverUrl: String) =
@@ -274,9 +270,6 @@ class DatabaseRepo @Inject constructor(
 
     }
 
-    /**
-     * 签到记录库（年度总结只读 + 封面续链）。写入仍走 [SiteCheckIn] 与各站点自己的页面。
-     */
     class CheckInRecordRepo(
         private val checkInDao: CheckInRecordDao,
         private val sideDishDao: SideDishDao,
@@ -334,10 +327,8 @@ class DatabaseRepo @Inject constructor(
         suspend fun updateCoverUri(id: Int, coverUri: String?) =
             hanimeDownloadDao.updateCoverUri(id, coverUri)
 
-        /** 全量、一次性读取（年度总结统计用）。 */
         suspend fun getAll() = hanimeDownloadDao.getAll()
 
-        /** 续链：只换远端封面地址。 */
         suspend fun updateCoverUrl(videoCode: String, coverUrl: String) =
             hanimeDownloadDao.updateCoverUrl(videoCode, coverUrl)
 

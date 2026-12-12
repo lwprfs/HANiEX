@@ -28,16 +28,6 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 
-/**
- * 年度总结的统计与称号判定。纯 Kotlin、无 Android 依赖，所有口径都集中在这里并配有单元测试。
- *
- * 口径说明：
- * - 「本年」以设备时区解释时间戳后落在 `year-01-01 .. year-12-31`；
- * - 观看历史每部影片一行，[WatchHistoryEntity.watchDate] 是最后一次打开时刻，因此「今年观看数」
- *   指最后打开时刻在本年的影片数；重看次数靠 v6 起累计的 [WatchHistoryEntity.watchCount]；
- * - 打卡记录按 `date` 字段（ISO 日期）筛选，时间分布取 `time` 的小时；
- * - 下载只把已完成任务的文件大小计入体积。
- */
 object YearInReviewCalculator {
 
     private const val HOARDER_MIN_DOWNLOADS = 30
@@ -56,7 +46,6 @@ object YearInReviewCalculator {
     private const val SEARCHER_MIN_SEARCHES = 30
     private const val SPRINT_FINISHER_MIN_DECEMBER_SHARE = 30
 
-    /** 配菜字串里的标题/代码分隔符，与打卡模块保持一致。 */
     private const val SIDE_DISH_SEPARATOR = "\u001E"
     private const val LEGACY_SIDE_DISH_SEPARATOR = "|"
 
@@ -126,8 +115,6 @@ object YearInReviewCalculator {
         )
     }
 
-    // ---------------------------------------------------------------- 观影
-
     private fun watchStats(
         input: YearInReviewInput,
         zone: ZoneId,
@@ -178,8 +165,6 @@ object YearInReviewCalculator {
             topGenres = topCounts(rows.asSequence().mapNotNull { it.genre?.takeIf(String::isNotBlank) }),
         )
     }
-
-    // ---------------------------------------------------------------- 打卡
 
     private fun checkInStats(
         input: YearInReviewInput,
@@ -249,7 +234,6 @@ object YearInReviewCalculator {
         )
     }
 
-    /** 解析一条配菜文本为 `标题 to 影片代码`；兼容 `\u001E` 与旧版 `|` 分隔。 */
     private fun parseSideDishItem(item: String): Pair<String, String>? {
         val trimmed = item.trim()
         if (trimmed.isEmpty()) return null
@@ -267,7 +251,6 @@ object YearInReviewCalculator {
             }
 
             else -> {
-                // 只有标题、没有代码的旧记录：依然算一道配菜，但无法跳转
                 title = trimmed
                 code = ""
             }
@@ -275,8 +258,6 @@ object YearInReviewCalculator {
         if (title.isBlank()) return null
         return title to code
     }
-
-    // ---------------------------------------------------------------- 搜索
 
     private fun searchStats(
         input: YearInReviewInput,
@@ -296,8 +277,6 @@ object YearInReviewCalculator {
             topQueries = topCounts(simple.asSequence().map { it.query }),
         )
     }
-
-    // ---------------------------------------------------------------- 下载
 
     private fun downloadStats(
         input: YearInReviewInput,
@@ -321,8 +300,6 @@ object YearInReviewCalculator {
         )
     }
 
-    // ---------------------------------------------------------------- 关键帧
-
     private fun keyframeStats(
         input: YearInReviewInput,
         inYear: (LocalDate) -> Boolean,
@@ -339,8 +316,6 @@ object YearInReviewCalculator {
             imported = rows.count { it.author != null },
         )
     }
-
-    // ---------------------------------------------------------------- 时段 / 称号
 
     private fun chronotype(watchHours: IntArray, checkInHours: IntArray): Chronotype {
         var peak = -1
@@ -371,10 +346,6 @@ object YearInReviewCalculator {
         else -> CheckInTier.LEGEND
     }
 
-    /**
-     * 按顺序逐条判定：首个命中为主称号，其余命中的作为话题标签（见 [PersonalityVerdict.tags]）。
-     * 规则越靠前越「稀有 / 有梗」，新增称号直接在对应位置插一行，并同步 [Personality] 枚举与四语言文案。
-     */
     private fun decidePersonality(
         watch: WatchStats,
         checkIn: CheckInStats,
@@ -453,7 +424,6 @@ object YearInReviewCalculator {
         return main.copy(tags = matched.drop(1).map { it.personality })
     }
 
-    /** 合并观影与打卡后的活跃峰值小时；没有任何记录时返回 -1。 */
     private fun peakHour(vararg hourArrays: IntArray): Int {
         var peak = -1
         var peakValue = 0
@@ -466,8 +436,6 @@ object YearInReviewCalculator {
         }
         return peak
     }
-
-    // ---------------------------------------------------------------- 工具
 
     private fun percent(part: Int, total: Int): Int =
         if (total <= 0) 0 else (part * 100 + total / 2) / total
@@ -487,6 +455,5 @@ object YearInReviewCalculator {
     private fun parseDate(text: String): LocalDate? =
         runCatching { LocalDate.parse(text, DateTimeFormatter.ISO_LOCAL_DATE) }.getOrNull()
 
-    /** 「HH:mm(:ss)」格式的小时；无法解析时为 null。 */
     private fun String.hourOrNull(): Int? = substringBefore(":").trim().toIntOrNull()?.takeIf { it in 0..23 }
 }

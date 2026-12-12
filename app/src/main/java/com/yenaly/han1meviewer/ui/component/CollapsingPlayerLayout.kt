@@ -240,7 +240,6 @@ fun CollapsingPlayerLayout(
 
         if (pip) {
 
-            // Give the player the entire PiP window so the video uses its full width and height.
             val pipPlayer = measurables[0].measure(Constraints.fixed(width, height))
             val zero = Constraints.fixed(0, 0)
             val pipScrim = measurables[1].measure(zero)

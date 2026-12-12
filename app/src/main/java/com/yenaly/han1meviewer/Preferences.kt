@@ -61,7 +61,6 @@ class Preferences @Inject constructor(
         get() = preferenceSp.getBoolean(USAGE_NOTICE_ACCEPTED, false)
         set(value) = preferenceSp.edit { putBoolean(USAGE_NOTICE_ACCEPTED, value) }
 
-    /** 年度总结启动引导最近一次弹出的日期（yyyy-MM-dd），每天最多提示一次。 */
     var yearReviewPromptDate: String
         get() = preferenceSp.getString(YEAR_REVIEW_PROMPT_DATE, "") ?: ""
         set(value) = preferenceSp.edit { putString(YEAR_REVIEW_PROMPT_DATE, value) }

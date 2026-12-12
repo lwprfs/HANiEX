@@ -21,12 +21,6 @@ import androidx.compose.ui.unit.dp
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.ui.component.ConfirmDialog
 
-/**
- * 进入应用时的年度总结引导弹窗（上线季内每天最多一次，没有「不再提示」）。
- *
- * @param year 引导查看的报告年份
- * @param userName 已登录时的用户名，会出现在标题里；未登录为 null
- */
 @Composable
 fun YearInReviewPromptDialog(
     visible: Boolean,

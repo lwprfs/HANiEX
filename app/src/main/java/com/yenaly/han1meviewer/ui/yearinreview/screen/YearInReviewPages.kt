@@ -80,14 +80,11 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlin.math.roundToInt
 
-// ---------------------------------------------------------------- 格式化工具
-
 @Composable
 fun formatBytes(bytes: Long): String = Formatter.formatShortFileSize(LocalContext.current, bytes)
 
 @Composable
 fun formatLongDate(date: LocalDate): String {
-    // 取自可观察的 Configuration，语言切换后随之更新（而非 Locale.getDefault()）
     val locale = LocalConfiguration.current.locales[0]
     return date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale))
 }
@@ -125,8 +122,6 @@ private fun peakHourOf(vararg arrays: IntArray): Int {
 }
 
 private fun percent(part: Int, total: Int): Int = if (total <= 0) 0 else (part * 100f / total).roundToInt()
-
-// ---------------------------------------------------------------- P0 封面
 
 @Composable
 fun CoverPage(
@@ -217,8 +212,6 @@ fun CoverPage(
     }
 }
 
-// ---------------------------------------------------------------- P1 相伴
-
 @Composable
 fun TogetherPage(report: YearInReviewReport, reveal: RevealState) {
     YearInReviewPageLayout(
@@ -261,8 +254,6 @@ fun TogetherPage(report: YearInReviewReport, reveal: RevealState) {
         )
     }
 }
-
-// ---------------------------------------------------------------- P2 观影总览
 
 @Composable
 fun WatchOverviewPage(report: YearInReviewReport, reveal: RevealState) {
@@ -313,8 +304,6 @@ fun WatchOverviewPage(report: YearInReviewReport, reveal: RevealState) {
         }
     }
 }
-
-// ---------------------------------------------------------------- P3 月度节奏
 
 @Composable
 fun MonthlyPage(report: YearInReviewReport, reveal: RevealState, today: LocalDate) {
@@ -374,8 +363,6 @@ fun MonthlyPage(report: YearInReviewReport, reveal: RevealState, today: LocalDat
         }
     }
 }
-
-// ---------------------------------------------------------------- P4 时段
 
 @Composable
 fun ChronoPage(report: YearInReviewReport, reveal: RevealState) {
@@ -453,8 +440,6 @@ fun ChronoPage(report: YearInReviewReport, reveal: RevealState) {
         }
     }
 }
-
-// ---------------------------------------------------------------- P5 口味
 
 @Composable
 fun TastePage(report: YearInReviewReport, reveal: RevealState, onOpenVideo: (String) -> Unit) {
@@ -550,8 +535,6 @@ fun TastePage(report: YearInReviewReport, reveal: RevealState, onOpenVideo: (Str
     }
 }
 
-// ---------------------------------------------------------------- P6 封面墙
-
 @Composable
 fun WallPage(report: YearInReviewReport, reveal: RevealState, onOpenVideo: (String) -> Unit) {
     val covers = report.watch.covers
@@ -582,8 +565,6 @@ fun WallPage(report: YearInReviewReport, reveal: RevealState, onOpenVideo: (Stri
         }
     }
 }
-
-// ---------------------------------------------------------------- P7 打卡战绩
 
 @Composable
 fun CheckInPage(report: YearInReviewReport, reveal: RevealState) {
@@ -641,8 +622,6 @@ fun CheckInPage(report: YearInReviewReport, reveal: RevealState) {
         }
     }
 }
-
-// ---------------------------------------------------------------- P9 配菜 / 语录
 
 @Composable
 fun DishPage(report: YearInReviewReport, reveal: RevealState, onOpenVideo: (String) -> Unit) {
@@ -721,8 +700,6 @@ fun DishPage(report: YearInReviewReport, reveal: RevealState, onOpenVideo: (Stri
     }
 }
 
-// ---------------------------------------------------------------- P10 搜索
-
 @Composable
 fun SearchPage(report: YearInReviewReport, reveal: RevealState) {
     val search = report.search
@@ -769,8 +746,6 @@ fun SearchPage(report: YearInReviewReport, reveal: RevealState) {
     }
 }
 
-// ---------------------------------------------------------------- P11 下载
-
 @Composable
 fun DownloadPage(report: YearInReviewReport, reveal: RevealState, onOpenVideo: (String) -> Unit) {
     val download = report.download
@@ -814,8 +789,6 @@ fun DownloadPage(report: YearInReviewReport, reveal: RevealState, onOpenVideo: (
         }
     }
 }
-
-// ---------------------------------------------------------------- P12 关键帧
 
 @Composable
 fun KeyframePage(report: YearInReviewReport, reveal: RevealState) {
@@ -867,8 +840,6 @@ fun KeyframePage(report: YearInReviewReport, reveal: RevealState) {
         }
     }
 }
-
-// ---------------------------------------------------------------- P13 称号
 
 @Composable
 fun personaDescription(report: YearInReviewReport, personality: Personality): String {
@@ -936,18 +907,12 @@ internal fun reasonText(reason: PersonalityReason): String = when (reason) {
     is PersonalityReason.DecemberShare -> stringResource(R.string.yr_reason_december, reason.pct)
 }
 
-/** 称号文字颜色：成就框的内容区是米白底，深色主题下不能用 onSurface（会是浅色）。 */
 private val AchievementTextColor = Color(0xFF2B211F)
 
-/**
- * 成就框内容区的位置。设计稿基准为 1280×1280，内容区矩形 (360, 820)–(1060, 1050)；
- * 这里统一换算成相对整图的比例，图片缩放后依然对齐。
- */
 private const val ACHIEVEMENT_AREA_LEFT = 360f / 1280f
 private const val ACHIEVEMENT_AREA_TOP = 820f / 1280f
 private const val ACHIEVEMENT_AREA_WIDTH = 700f / 1280f
 private const val ACHIEVEMENT_AREA_HEIGHT = 230f / 1280f
-
 
 @Composable
 fun PersonaPage(report: YearInReviewReport, reveal: RevealState, userName: String?) {
@@ -964,8 +929,6 @@ fun PersonaPage(report: YearInReviewReport, reveal: RevealState, userName: Strin
         titleStyle = MaterialTheme.typography.titleLarge,
         contentStartIndex = 3,
     ) { start ->
-        // 成就框居中放在标题与描述之间；称号写进框内的内容区（单行，字号按区域宽度自适应）。
-        // 内容区按设计稿比例用绝对偏移摆放，图片缩放后仍然对齐。
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -989,7 +952,6 @@ fun PersonaPage(report: YearInReviewReport, reveal: RevealState, userName: Strin
                 )
                 val density = LocalDensity.current
                 val areaWidthPx = remember(areaWidth, density) { with(density) { areaWidth.roundToPx() } }
-                // 单行自适应字号：从 22sp 逐级下调到 11sp，直到不超出内容区宽度
                 val textMeasurer = rememberTextMeasurer()
                 val fontSize = remember(title, areaWidthPx, textMeasurer) {
                     (22 downTo 11).firstOrNull { candidate ->

@@ -13,7 +13,6 @@ data class AzNudeLink(val title: String, val url: String) {
         get() = runCatching { java.net.URI(url).path }.getOrNull().orEmpty().ifBlank { url }
 }
 
-/** A tag from the site's mega menu. */
 data class AzNudeCategory(
     val name: String,
     val path: String,

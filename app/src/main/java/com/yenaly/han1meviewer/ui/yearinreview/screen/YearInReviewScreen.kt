@@ -100,11 +100,6 @@ import com.yenaly.han1meviewer.ui.yearinreview.poster.rememberPosterCovers
 import com.yenaly.han1meviewer.ui.yearinreview.viewmodel.YearInReviewViewModel
 import kotlinx.coroutines.launch
 
-/**
- * 年度总结页面：竖向翻页的沉浸式报告。
- *
- * 结构：最底层是一份被不透明背景盖住的全尺寸海报导出层，其上是背景、Pager 与顶部 chrome。
- */
 @Composable
 fun YearInReviewScreen(
     onBack: () -> Unit,
@@ -189,7 +184,6 @@ fun YearInReviewScreen(
         }
     }
 
-    // 封面加载失败（CDN 410 等）时由各封面组件回调到这里续链
     CompositionLocalProvider(LocalCoverLoadFailed provides viewModel::refreshCover) {
     Box(modifier = Modifier.fillMaxSize()) {
         if (report != null) {
@@ -228,8 +222,6 @@ fun YearInReviewScreen(
     }
     }
 }
-
-// ---------------------------------------------------------------- Pager
 
 @Composable
 private fun ReadyPager(
@@ -332,7 +324,6 @@ private fun ReadyPager(
             }
             if (pagerState.currentPage < pages.lastIndex) {
                 SwipeUpHint(
-                    // 封面页用「上滑开启」，其余页用「上滑继续」
                     text = stringResource(
                         if (pagerState.currentPage == 0) R.string.yr_swipe_up_hint else R.string.yr_swipe_next_hint,
                     ),
@@ -343,7 +334,6 @@ private fun ReadyPager(
     }
 }
 
-/** 顶部 chrome：左侧标题 + 分段进度条，右侧关闭。 */
 @Composable
 private fun YearInReviewChrome(
     current: Int,
@@ -396,7 +386,6 @@ private fun YearInReviewChrome(
     }
 }
 
-/** 底部「上滑继续」提示，箭头轻微上下浮动。 */
 @Composable
 private fun SwipeUpHint(text: String, modifier: Modifier = Modifier) {
     val transition = rememberInfiniteTransition(label = "swipe")
@@ -434,8 +423,6 @@ private fun SwipeUpHint(text: String, modifier: Modifier = Modifier) {
         }
     }
 }
-
-// ---------------------------------------------------------------- 空状态
 
 @Composable
 private fun YearInReviewEmptyScreen(
@@ -519,8 +506,6 @@ private fun YearInReviewEmptyScreen(
     }
 }
 
-// ---------------------------------------------------------------- 尾声 / 海报
-
 @Composable
 private fun FinalePage(
     report: YearInReviewReport,
@@ -549,7 +534,6 @@ private fun FinalePage(
             .padding(horizontal = 24.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        // 结尾插画是这一页的主角，给它更大的空间
         IllustrationCard(
             resId = R.drawable.yr_outro,
             modifier = Modifier
@@ -580,7 +564,6 @@ private fun FinalePage(
             textAlign = TextAlign.Center,
         )
         Spacer(modifier = Modifier.height(28.dp))
-        // 海报不再常驻页面，点「分享海报」才弹出
         Button(
             onClick = { posterVisible = true },
             modifier = Modifier
@@ -618,13 +601,6 @@ private fun FinalePage(
     }
 }
 
-/**
- * 点击「分享海报」后弹出的海报预览：可保存到相册或直接分享。
- *
- * 海报按宽度定高（9:16）。系统「显示大小 / 字体」调大时，对话框内边距与按钮会跟着变高，
- * 按宽度铺满会让整个对话框超出窗口；这里先按可用高度扣掉按钮区（随字体缩放估算）反推海报宽度，
- * 再与可用宽度取小，保证任何缩放设置下都装得下，内容超出时仍可滚动兜底。
- */
 @Composable
 private fun PosterDialog(
     report: YearInReviewReport,
@@ -642,7 +618,6 @@ private fun PosterDialog(
         BoxWithConstraints(modifier = Modifier.padding(horizontal = 20.dp)) {
             val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
             val dialogPadding = 32.dp
-            // 间距 14 + 按钮行 48 + 关闭 48，按字体缩放放大
             val chromeHeight = (14f + 96f * fontScale).dp
             val posterMaxHeight = (maxHeight - dialogPadding - chromeHeight)
                 .coerceAtLeast(160.dp * fontScale)

@@ -213,8 +213,6 @@ class MpvKernel(
     @Volatile
     private var fileActive = false
 
-    // Use the *display* size (pixel aspect ratio and rotation applied) so portrait / rotated /
-    // anamorphic videos fit the screen instead of being zoomed and cropped.
     override val videoWidth: Int
         get() = displaySize().first
 

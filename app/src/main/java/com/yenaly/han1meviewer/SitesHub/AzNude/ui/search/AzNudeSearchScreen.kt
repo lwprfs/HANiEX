@@ -107,8 +107,6 @@ fun AzNudeSearchScreen(
                     onOpenVideo = onNavigateToVideo,
                     onOpenEntity = onNavigateToEntity,
                     header = {
-                        // The site's own search is Google CSE (JavaScript), so free text
-                        // search is handed to the browser; the list below matches tags.
                         val context = LocalContext.current
                         Column {
                             Text(

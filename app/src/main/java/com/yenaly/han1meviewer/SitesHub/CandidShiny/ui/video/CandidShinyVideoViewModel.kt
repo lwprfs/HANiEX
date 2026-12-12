@@ -110,7 +110,6 @@ class CandidShinyVideoViewModel @Inject constructor(
 
     fun retry() = load(currentCode, force = true)
 
-    /** Called when the player itself fails, e.g. the video host answers 502 for the stream. */
     fun reportPlaybackError(host: String, httpCode: Int, detail: String) {
         val ctx = applicationContext
         val message = when {

@@ -99,7 +99,6 @@ fun AzNudeVideoGrid(
                     item(span = { GridItemSpan(maxLineSpan) }) { header() }
                 }
                 items(state.items, key = { it.videoCode }) { video ->
-                    // celeb / movie / playlist / tag cards open a list of videos, not a player
                     val isEntity = AzNudeConstants.isEntityCode(video.videoCode)
                     SiteVideoCard(
                         title = video.title,

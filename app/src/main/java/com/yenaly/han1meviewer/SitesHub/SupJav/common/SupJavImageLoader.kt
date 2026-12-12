@@ -133,7 +133,6 @@ class SupJavImageLoader @Inject constructor(
     private fun build(context: Context, cacheDirName: String?): ImageLoader {
         val builder = ImageLoader.Builder(context)
             .components {
-                // 失败响应（410 / 404 等）不写盘，避免一次失败后封面永久加载不出
                 add(
                     OkHttpNetworkFetcherFactory(
                         callFactory = { callFactory },

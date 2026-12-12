@@ -25,7 +25,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 
-/** 海报的保存与分享。 */
 object YearInReviewPosterSaver {
 
     private const val FILE_PREFIX = "HANi-YearInReview"
@@ -33,10 +32,6 @@ object YearInReviewPosterSaver {
 
     private fun fileName(year: Int) = "$FILE_PREFIX-$year.png"
 
-    /**
-     * 保存到系统相册的 Pictures/HANi。
-     * API 28 及以下需要调用方先取得 WRITE_EXTERNAL_STORAGE。
-     */
     suspend fun saveToGallery(context: Context, bitmap: Bitmap, year: Int): Boolean =
         withContext(Dispatchers.IO) {
             val resolver = context.contentResolver
@@ -67,7 +62,6 @@ object YearInReviewPosterSaver {
             written
         }
 
-    /** 写入应用缓存目录，返回可经 FileProvider 分享的 content:// 地址。 */
     suspend fun writeToCache(context: Context, bitmap: Bitmap, year: Int): Uri? =
         withContext(Dispatchers.IO) {
             val dir = File(context.cacheDir, "year_review").apply { mkdirs() }
@@ -91,10 +85,6 @@ object YearInReviewPosterSaver {
     )
 }
 
-/**
- * 预加载海报用的封面位图（最多 6 张）。
- * 用软件位图，这样能被GraphicsLayer 记录并在导出时读回。
- */
 @Composable
 fun rememberPosterCovers(
     covers: List<CoverRef>,
@@ -105,7 +95,6 @@ fun rememberPosterCovers(
     return produceState(initialValue = emptyList(), covers, onCoverFailed) {
         value = covers.take(6).mapNotNull { ref ->
             if (ref.coverUrl.isBlank()) return@mapNotNull null
-            // 与 RetryableImage 共用稳定缓存键：别处加载过的封面这里直接命中磁盘缓存
             val cacheKey = CoverUrls.stableCacheKey(ref.coverUrl)
             val result = runCatching {
                 val request = ImageRequest.Builder(context)

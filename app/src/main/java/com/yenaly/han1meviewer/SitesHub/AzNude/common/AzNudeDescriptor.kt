@@ -98,8 +98,6 @@ object AzNudeDescriptor {
             },
             deepLink = { r ->
                 val segs = r.segments
-                // Only video pages open in the app. Celeb / movie / list pages, the Google CSE
-                // search page, static pages and the cdn*.aznude.com media hosts return null.
                 when {
                     r.url.host.startsWith("cdn", ignoreCase = true) -> null
                     segs.size >= 3 && (segs[0] == "azncdn" || segs[0] == "mrskin") ->
@@ -131,7 +129,6 @@ headers = { code ->
 resolveStream = resolve@{ code ->
                 val detail = com.yenaly.han1meviewer.SitesHub.AzNude.data.remote.AzNudeRepo.instance()
                     .detail(code).getOrThrow()
-                // downloads use the HD / HQ / LQ mp4; the HLS master is only for streaming
                 val source = detail.sources.filter { !it.url.contains(".m3u8", ignoreCase = true) }
                     .maxByOrNull { it.height } ?: detail.sources.firstOrNull() ?: return@resolve null
                 SiteStream(source.url, source.label, detail.title, detail.coverUrl)

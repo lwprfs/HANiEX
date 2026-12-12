@@ -171,7 +171,6 @@ object OnAirWatchParser {
             }
         }
 
-        // The current site places the MP4 URL in a fallback anchor inside the video element.
         val fallbackLinks = videoEl.select("a[href]") + doc.select(".w-main p.qual a[href], .w-main .qual a[href]")
         for (anchor in fallbackLinks) {
             val raw = anchor.attr("href").takeIf { it.isNotBlank() } ?: continue

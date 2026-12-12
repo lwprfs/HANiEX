@@ -18,14 +18,12 @@ import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 
-/** The video host answered with an error (or could not be reached when [httpCode] is 0). */
 class CandidShinyHostException(
     val host: String,
     val httpCode: Int,
     val detail: String = "",
 ) : IOException("$host HTTP $httpCode $detail".trim())
 
-/** The video host was reached but nothing playable could be taken from it. */
 class CandidShinyUnsupportedHostException(
     val host: String,
     val detail: String = "",
@@ -33,7 +31,6 @@ class CandidShinyUnsupportedHostException(
 
 data class CandidShinyResolveResult(
     val sources: List<CandidShinySource>,
-    /** Human readable reason, empty when [sources] is not empty. */
     val error: String,
 )
 
@@ -105,8 +102,6 @@ class CandidShinyStreamResolver @Inject constructor(
             resolveExternal(embedUrl, pageUrl)
         }
 
-    // ---------------------------------------------------------------- streamcash (unchanged)
-
     private fun decodeConfig(html: String): JSONObject? {
         val raw = PCR_REGEX.find(html)?.groupValues?.get(1)?.replace(Regex("\\s"), "") ?: return null
         val bytes = runCatching { Base64.decode(raw, Base64.DEFAULT) }
@@ -161,8 +156,6 @@ class CandidShinyStreamResolver @Inject constructor(
             }
             CandidShinySource(label = label, url = url, height = height, referer = referer)
         }.distinctBy { it.label }.sortedByDescending { it.height }
-
-    // ------------------------------------------------------------------ other video hosts
 
     private fun originOf(url: String): String {
         val u = runCatching { java.net.URI(url) }.getOrNull() ?: return ""
@@ -226,10 +219,6 @@ class CandidShinyStreamResolver @Inject constructor(
         return toSources(urls.toList(), referer)
     }
 
-    /**
-     * Hosts built on the "Byse" player (bysevepoin.com and mirrors): the page is a script app and
-     * the playback info comes encrypted from /api/videos/{code}/embed/playback.
-     */
     private fun resolveByse(embedUrl: String, code: String, pageUrl: String): List<CandidShinySource> {
         val host = CandidShinyConstants.hostOf(embedUrl)
         val referer = originOf(embedUrl)
@@ -302,7 +291,6 @@ class CandidShinyStreamResolver @Inject constructor(
         return JSONObject(String(plain, Charsets.UTF_8))
     }
 
-    /** DoodStream style hosts: /pass_md5/ returns the url prefix, a random suffix and token follow. */
     private fun resolveDood(embedUrl: String, host: String, html: String): List<CandidShinySource>? {
         val pass = DOOD_PASS_REGEX.find(html)?.value ?: return null
         val token = DOOD_TOKEN_REGEX.find(html)?.groupValues?.get(1) ?: pass.substringAfterLast('/')
@@ -315,8 +303,6 @@ class CandidShinyStreamResolver @Inject constructor(
         Log.i(TAG, "dood style source on $host")
         return listOf(CandidShinySource(label = "Default", url = url, height = 0, referer = origin))
     }
-
-    // ------------------------------------------------------------- p.a.c.k.e.d javascript
 
     private fun unpackAll(html: String): List<String> =
         PACKED_REGEX.findAll(html).mapNotNull { m ->

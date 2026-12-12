@@ -48,7 +48,6 @@ fun RetryableImage(
     error: Painter,
     contentScale: ContentScale? = ContentScale.Fit,
     imageLoader: ImageLoader? = null,
-    /** 重试耗尽仍失败时回调一次（例如 CDN 返回 410），供调用方做续链等兜底。 */
     onLoadFailed: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
@@ -75,7 +74,6 @@ fun RetryableImage(
         onPauseOrDispose { }
     }
 
-    // 签名封面的缓存键只取路径：令牌刷新后仍能命中之前加载过的图；失败响应不入缓存（NoFailureCacheStrategy）
     val stableKey = remember(model) { CoverUrls.stableCacheKey(model as? String) }
     val request = remember(model, retryCount, reloadNonce, contentScale, fade, reduced) {
         ImageRequest.Builder(context)

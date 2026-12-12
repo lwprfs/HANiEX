@@ -341,11 +341,6 @@ class MissAvNetworkRepo @Inject constructor(
         }
     }.flowOn(Dispatchers.IO)
 
-    /**
-     * Loads the video page. Cloudflare answers 5xx (502 "origin overloaded", 520-524) when the
-     * origin hiccups; those are transient, so instead of failing straight away we retry and also
-     * try the other known mirrors of the site before giving up.
-     */
     private suspend fun fetchVideoPage(path: String): VideoLoadingState<MissAvVideoInfo> {
         val service = missAvNetwork.get().missAvService
         val response = service.getVideoDetail(path)

@@ -150,10 +150,6 @@ object CandidShinyConstants {
         return IGNORED_MEDIA_HOSTS.any { host.contains(it) }
     }
 
-    /**
-     * True for a link to a video host other than streamcash, e.g. `https://bysevepoin.com/e/abc123`
-     * or `https://playmogo.com/e/abc123`.
-     */
     fun isExternalEmbedUrl(url: String): Boolean {
         val text = url.trim()
         if (!(text.startsWith("http://") || text.startsWith("https://"))) return false

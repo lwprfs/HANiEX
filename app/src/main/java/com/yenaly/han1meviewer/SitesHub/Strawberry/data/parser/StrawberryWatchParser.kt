@@ -23,9 +23,6 @@ object StrawberryWatchParser {
 
     private val durationAttrRegex = Regex("""data-duration=["']([\d.]+)["']""")
 
-    // Strawberry's current watch markup uses the misspelled `.video_palyer`
-    // class, but mirrors may expose the same player with a renamed class or
-    // lazy-loaded source attributes. Keep the specific selector first.
     private val PLAYER_SELECTORS = listOf(
         "video.video_palyer", "video.video_player", "video#watch-video",
         "video[class*=video]", "video[data-hls-src]", "video[src]", "video",
@@ -49,8 +46,6 @@ object StrawberryWatchParser {
     fun parseWatchPage(html: String, baseUrl: String): StrawberryVideoDetail? {
         val doc = Jsoup.parse(html, baseUrl)
         val fileBlock = doc.selectFirst(".file_block")
-        // A file URL can return the sign-in form with HTTP 200. Never turn that
-        // document into a malformed/locked video detail.
         if (isLoginPage(doc)) return null
         val videoEl = mainVideo(doc)
         val sourceSrc = videoEl?.select("source")?.firstNotNullOfOrNull(::sourceUrl)

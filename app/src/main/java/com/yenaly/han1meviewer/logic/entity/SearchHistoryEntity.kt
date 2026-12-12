@@ -8,7 +8,6 @@ data class SearchHistoryEntity(
     val query: String,
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
-    /** 最近一次搜索该词的时刻；history.db v6 之前的记录为 null。 */
     val searchTime: Long? = null,
 )
 

@@ -48,10 +48,6 @@ class StrawberryAuthProbe @Inject constructor(
     )
 
     suspend fun probe(context: Context): StrawberryProbeResult = withContext(Dispatchers.IO) {
-        // Strawberry exposes public listings (including its explicit "Free category")
-        // without an account. Missing login cookies must not block public browsing.
-        // Keep track of whether a session was expected so we can still report a genuinely
-        // expired saved session when authenticated cookies exist but the site rejects them.
         val hasSession = strawberryCookieManager.get().hasCookies &&
             strawberryCookieManager.get().hasSessionCookie()
         try {
@@ -136,14 +132,10 @@ class StrawberryAuthProbe @Inject constructor(
                     )
 
                     hasSession && !hasAuthMarker -> {
-                        // The public homepage can be served even when a saved login has
-                        // expired. Drop the stale session, but do not block free browsing.
                         strawberryCookieManager.get().clearCookies()
                         StrawberryProbeResult(ok = true)
                     }
 
-                    // A successful public homepage is sufficient to enter the site.
-                    // Login-only actions can still request authentication when used.
                     else -> StrawberryProbeResult(ok = true)
                 }
             }

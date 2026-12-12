@@ -563,7 +563,6 @@ class VideoViewModel @Inject constructor(
 
     fun appendHKeyframe(videoCode: String, title: String, hKeyframe: HKeyframeEntity.Keyframe) {
         viewModelScope.launch(Dispatchers.IO) {
-            // 串行化并以数据库最新数据校验，避免快速连点产生重复/过近的关键帧（侧栏重复 key 崩溃）
             hKeyframeMutex.withLock {
                 val latest = DatabaseRepo.HKeyframe.findBy(videoCode) ?: this@VideoViewModel.hKeyframes
                 val conflict = latest?.keyframes?.any { keyframeInDb ->

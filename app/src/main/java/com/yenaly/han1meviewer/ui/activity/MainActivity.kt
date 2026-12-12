@@ -161,7 +161,6 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
     var showLogoutConfirm by mutableStateOf(false)
         private set
 
-    /** 检测到 Hanime1 站点域名轮换时的新站点地址，非空即弹确认框；见 [SiteRotationMonitor]。 */
     var rotatedSite by mutableStateOf<String?>(null)
         private set
     private var logoutCloseCurrentPage = false
@@ -403,7 +402,6 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
         showSiteSwitchConfirm = false
     }
 
-    /** 站点域名探测轮换：镜像站会 302 跳转到最新域名，提示用户确认后再切换。 */
     private fun observeSiteRotation() {
         lifecycleScope.launch {
             SiteRotationMonitor.proposedSite.collect { rotatedSite = it }
@@ -412,10 +410,6 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
 
     fun dismissSiteRotation() = SiteRotationMonitor.dismiss()
 
-    /**
-     * 确认更换到轮换后的新域名：写入 Hanime1 的镜像设置并登出（登录态绑在旧域名的 cookie 上，
-     * 换域名后无法延续），再重启进程让新地址生效。
-     */
     fun confirmSiteRotation() {
         val newSite = rotatedSite ?: return
         SiteRotationMonitor.dismiss()
@@ -425,7 +419,6 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
             FirebaseConstants.PARAM_TO_URL to newSite,
         )
         lifecycleScope.launch {
-            // commit = true 的写入是同步落盘的，写完再重启，避免新域名来不及保存
             if (SiteNetworkPrefs.useCustomMirror(SiteType.HANIME)) {
                 SiteNetworkPrefs.setCustomMirror(
                     SiteType.HANIME,

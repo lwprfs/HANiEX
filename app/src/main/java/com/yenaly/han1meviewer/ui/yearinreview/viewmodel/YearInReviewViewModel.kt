@@ -36,11 +36,6 @@ import java.time.LocalDate
 import java.time.ZoneId
 import javax.inject.Inject
 
-/**
- * 年度总结 ViewModel：并行读取本机各张表，交给 [YearInReviewCalculator] 计算后暴露页面状态。
- *
- * 全部数据来自本机，不走网络；埋点只记录「打开了年度总结 / 切换了年份」，不带任何统计数值。
- */
 @HiltViewModel
 class YearInReviewViewModel @Inject constructor() : ViewModel() {
 
@@ -50,14 +45,12 @@ class YearInReviewViewModel @Inject constructor() : ViewModel() {
     private val _uiState = MutableStateFlow<YearInReviewUiState>(YearInReviewUiState.Loading)
     val uiState: StateFlow<YearInReviewUiState> = _uiState.asStateFlow()
 
-    /** 可切换的年份：安装年 ～ 今年，按年份倒序。 */
     private val _availableYears = MutableStateFlow<List<Int>>(emptyList())
     val availableYears: StateFlow<List<Int>> = _availableYears.asStateFlow()
 
     private val _effects = MutableSharedFlow<UiEffect>(extraBufferCapacity = 8)
     val effects: SharedFlow<UiEffect> = _effects.asSharedFlow()
 
-    /** 封面续链：只服务于本页用到的封面资源。 */
     private val coverRefresher = CoverLinkRefresher()
 
     private companion object {
@@ -84,13 +77,6 @@ class YearInReviewViewModel @Inject constructor() : ViewModel() {
         }
     }
 
-    /**
-     * 封面加载失败（CDN 返回 410）时由页面回调。
-     *
-     * 只有令牌确实已过期才去影片页换新地址并原地刷新；未过期时的失败不是令牌问题（站点返回的还是
-     * 同一个令牌），刷新没有意义，留给图片组件自身的重试和下次进入页面（失败响应不会被缓存）。
-     * 近期已尝试过的影片由续链器去重，不会反复请求。
-     */
     fun refreshCover(videoCode: String) {
         val current = _uiState.value as? YearInReviewUiState.Ready ?: return
         val staleUrl = current.report.coverUrlOf(videoCode) ?: return
@@ -108,7 +94,6 @@ class YearInReviewViewModel @Inject constructor() : ViewModel() {
         }
     }
 
-    /** 只记录真正失败的续链（带原因）；命中冷却的重复回调不记录。 */
     private fun logRefreshFailures(outcomes: List<Pair<String, CoverRefreshOutcome>>) {
         val failures = outcomes.mapNotNull { (code, outcome) -> outcome.error?.let { "$code -> $it" } }
         if (failures.isNotEmpty()) Log.w(TAG, "cover refresh failed: ${failures.joinToString("; ")}")

@@ -1002,7 +1002,6 @@ private fun updateSubtitleForPosition(
     }
 }
 
-
 private tailrec fun android.content.Context.findHostActivityCompat(): Activity? = when (this) {
     is Activity -> this
     is android.content.ContextWrapper -> baseContext.findHostActivityCompat()

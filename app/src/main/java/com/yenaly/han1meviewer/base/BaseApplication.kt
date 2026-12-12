@@ -14,8 +14,6 @@ open class BaseApplication : Application(), Application.ActivityLifecycleCallbac
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(newBase)
-        // 全局 Context 兜底：崩溃收集页运行在独立进程，androidx.startup 可能尚未执行，
-        // 此时 Preferences / ScreenSecurity 取不到 Context 会让崩溃页自己先崩溃
         globalApplicationContext = this
     }
 
@@ -25,7 +23,6 @@ open class BaseApplication : Application(), Application.ActivityLifecycleCallbac
     }
 
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
-        // 崩溃页所在进程可能没有完成设置初始化，防窥屏失败不应连累崩溃页
         runCatching { ScreenSecurity.apply(activity) }
     }
 

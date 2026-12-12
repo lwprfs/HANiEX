@@ -124,8 +124,6 @@ fun MainActivityContent(
         var showUsageNotice by remember { mutableStateOf(!Preferences.usageNoticeAccepted) }
         val updateDownloadBackground = stringResource(R.string.update_download_background)
 
-        // 年度总结启动引导：上线季内每天最多一次；等使用须知与更新弹窗都结束再出现，避免叠两层弹窗。
-        // 统计数据来自 Hanime1 的本地记录，因此只在 Hanime1 站点下出现。
         val yearReviewPromptDecided = rememberSaveable { mutableStateOf(false) }
         var yearReviewPromptVisible by rememberSaveable { mutableStateOf(false) }
         LaunchedEffect(showUsageNotice, pendingUpdate, activeSite) {
@@ -348,7 +346,6 @@ fun MainActivityContent(
             }
         }
 
-        // 域名轮换提示只对 Hanime1 站点有意义（监视器挂在 Hanime1 的网络客户端上）
         if (activeSite == SiteType.HANIME) {
             activity.rotatedSite?.let { newSite ->
                 ConfirmDialog(

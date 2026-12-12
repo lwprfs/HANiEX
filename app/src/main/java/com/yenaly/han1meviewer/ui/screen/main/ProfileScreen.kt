@@ -205,9 +205,6 @@ private data class ProfileEntry(
     val onClick: () -> Unit,
 )
 
-/**
- * 年度总结上线季（12/10 ～ 1/31）展示在「我的」页顶部的引导横幅。
- */
 @Composable
 private fun YearInReviewBanner(year: Int, onClick: () -> Unit) {
     val shape = RoundedCornerShape(28.dp)

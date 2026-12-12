@@ -32,10 +32,8 @@ import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.ui.screen.RetryableImage
 import com.yenaly.han1meviewer.ui.yearinreview.model.CoverRef
 
-/** 封面加载失败（重试耗尽）时的回调，参数为影片代码；由年度总结页提供，用于续链。 */
 val LocalCoverLoadFailed = compositionLocalOf<((String) -> Unit)?> { null }
 
-/** 单张封面：网络地址或本地路径均可。 */
 @Composable
 private fun CoverTile(
     cover: CoverRef,
@@ -86,10 +84,6 @@ private fun CoverTile(
     }
 }
 
-/**
- * 封面墙：[columns] 列的 16:9 封面网格，逐张错开入场；点按跳转影片。
- * 最多 12 张，直接用 Column/Row 布局而非 LazyGrid。
- */
 @Composable
 fun CoverWall(
     covers: List<CoverRef>,
@@ -117,14 +111,12 @@ fun CoverWall(
                         onClick = { onOpen(cover.videoCode) },
                     )
                 }
-                // 最后一行不满时补空位，保持封面等宽
                 repeat(columns - rowCovers.size) { Spacer(modifier = Modifier.weight(1f)) }
             }
         }
     }
 }
 
-/** 带标题的横向封面行（下载仓库页用）。 */
 @Composable
 fun CoverRow(
     covers: List<CoverRef>,
@@ -160,10 +152,6 @@ fun CoverRow(
     }
 }
 
-/**
- * 一张放大的封面（年度配菜用）。标题由调用方在下方用完整句子呈现，这里不再重复，
- * 封面的 contentDescription 仍保留标题供读屏使用。
- */
 @Composable
 fun HeroCover(
     cover: CoverRef,
