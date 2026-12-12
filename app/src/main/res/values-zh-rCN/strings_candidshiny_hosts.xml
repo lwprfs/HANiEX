@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="candidshiny_err_host_down">%1$s 没有响应（HTTP %2$d），视频主机可能已宕机或过载，请稍后再试，或用浏览器打开。</string>
+    <string name="candidshiny_err_host_blocked">%1$s 拒绝了请求（HTTP %2$d），可能需要浏览器验证，请改用浏览器打开。</string>
+    <string name="candidshiny_err_host_http">%1$s 返回错误（HTTP %2$d）。</string>
+    <string name="candidshiny_err_host_network">无法连接到 %1$s（%2$s）。</string>
+    <string name="candidshiny_err_host_unsupported">此视频托管在 %1$s，但读取不到可播放的链接，请从下方备用链接用浏览器打开。</string>
+    <string name="candidshiny_err_host_message">%1$s：%2$s</string>
+    <string name="candidshiny_err_host_check">视频主机要求先通过验证才能播放。</string>
+    <string name="candidshiny_err_playback">%1$s 播放失败（%2$s）。</string>
+</resources>

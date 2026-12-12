@@ -5,8 +5,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
+import android.content.res.Configuration
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
@@ -38,7 +42,8 @@ fun Modifier.inlinePlayerSize(videoAspect: Float): Modifier {
 }
 
 class VideoFitState {
-    var aspect: Float = 0f
+    // Observable so the stretch button can appear/disappear once the real video size is known.
+    var aspect by mutableFloatStateOf(0f)
     var stretched: Boolean = false
 
     fun updateFrom(size: VideoSize) {
@@ -49,6 +54,24 @@ class VideoFitState {
     }
 }
 
+/** A video is "portrait" when it is taller than wide. Square and wider videos count as landscape. */
+fun isPortraitVideo(aspect: Float): Boolean = aspect > 0f && aspect < 1f
+
+/**
+ * Stretch only makes sense when the video and the screen share the same orientation:
+ * landscape video in landscape fullscreen, portrait video in portrait fullscreen.
+ * A landscape video in portrait fullscreen (or the reverse) is never stretched.
+ */
+fun isStretchApplicable(aspect: Float, screenPortrait: Boolean): Boolean =
+    aspect > 0f && isPortraitVideo(aspect) == screenPortrait
+
+/** Whether the stretch control should be offered right now (fullscreen + matching orientation). */
+@Composable
+fun VideoFitState.canStretch(isFullscreen: Boolean): Boolean {
+    val screenPortrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
+    return isFullscreen && isStretchApplicable(aspect, screenPortrait)
+}
+
 fun fitVideoSurface(parent: ViewGroup, surface: View, state: VideoFitState) {
     val w = parent.width
     val h = parent.height
@@ -56,23 +79,20 @@ fun fitVideoSurface(parent: ViewGroup, surface: View, state: VideoFitState) {
     var targetW = w
     var targetH = h
     val aspect = state.aspect
-    // "Stretch to fill" crops the video; never apply it inside the PiP window.
-    val stretched = state.stretched && !PipSupport.instance().inPip
-    if (aspect > 0f) {
+    // Stretch never applies inside the PiP window, nor when the video and screen orientations differ.
+    val stretched = state.stretched && !PipSupport.instance().inPip &&
+        isStretchApplicable(aspect, screenPortrait = h > w)
+    if (aspect > 0f && !stretched) {
+        // Normal "fit": keep the aspect ratio, letterbox/pillarbox the rest.
         val parentIsWider = w.toFloat() / h > aspect
-        if (stretched) {
-            if (parentIsWider) {
-                targetH = Math.ceil((w / aspect).toDouble()).toInt()
-            } else {
-                targetW = Math.ceil((h * aspect).toDouble()).toInt()
-            }
-            parent.clipChildren = true
-        } else if (parentIsWider) {
+        if (parentIsWider) {
             targetW = (h * aspect).toInt()
         } else {
             targetH = (w / aspect).toInt()
         }
     }
+    // When stretched the surface simply fills the whole container (target = w x h), so the picture is
+    // stretched to the screen edges instead of being zoomed in and cropped.
     val lp = (surface.layoutParams as? FrameLayout.LayoutParams)
         ?: FrameLayout.LayoutParams(targetW, targetH)
     if (lp.width != targetW || lp.height != targetH || lp.gravity != Gravity.CENTER) {

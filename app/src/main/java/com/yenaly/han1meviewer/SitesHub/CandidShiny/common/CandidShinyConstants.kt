@@ -123,6 +123,47 @@ object CandidShinyConstants {
 
     fun hlsUrl(id: String): String = "https://cdn.$EMBED_HOST/videos/$id/index.m3u8"
 
+    val IGNORED_MEDIA_HOSTS: List<String> = listOf(
+        "acscdn.com", "magsrv.com", "pemsrv.com", "carwheelcn.com", "nresystems.com",
+        "show-sb.com", "cloudpiko.com", "bkcdn.net", "auctionr.org", "g2288.com", "u5s5.com",
+        "intelligenceadx.com", "usrpubtrck.com", "adsco.re", "rm358.com", "yandex.ru",
+        "googlesyndication.com", "googletagservices.com", "cloudflareinsights.com",
+        "coruftuiov.com", "rirki.com", "webls.net", "facebook.com", "realsrv.com",
+        "loridiansed.com", "exoclick", "juicyads", "trafficjunky", "doubleclick",
+    )
+
+    private val EXTERNAL_EMBED_PATH_REGEX = Regex(
+        """^/(?:e|embed|v|d|f|player|play|watch)/[A-Za-z0-9_-]{4,}""",
+        RegexOption.IGNORE_CASE,
+    )
+
+    fun hostOf(url: String): String =
+        runCatching { java.net.URI(url.trim()).host }.getOrNull().orEmpty().lowercase()
+
+    fun isSiteUrl(url: String): Boolean {
+        val host = hostOf(url)
+        return host.isNotEmpty() && HOSTNAME.any { host == it || host.endsWith(".$it") }
+    }
+
+    fun isIgnoredMediaHost(url: String): Boolean {
+        val host = hostOf(url)
+        return IGNORED_MEDIA_HOSTS.any { host.contains(it) }
+    }
+
+    /**
+     * True for a link to a video host other than streamcash, e.g. `https://bysevepoin.com/e/abc123`
+     * or `https://playmogo.com/e/abc123`.
+     */
+    fun isExternalEmbedUrl(url: String): Boolean {
+        val text = url.trim()
+        if (!(text.startsWith("http://") || text.startsWith("https://"))) return false
+        val host = hostOf(text)
+        if (host.isEmpty() || isSiteUrl(text) || isIgnoredMediaHost(text)) return false
+        if (host == EMBED_HOST || host.endsWith(".$EMBED_HOST")) return false
+        val path = runCatching { java.net.URI(text).rawPath }.getOrNull().orEmpty()
+        return EXTERNAL_EMBED_PATH_REGEX.containsMatchIn(path)
+    }
+
     fun findEmbedUrls(html: String): List<String> {
         val text = html.replace("\\/", "/")
             .replace("%3A", ":", ignoreCase = true)

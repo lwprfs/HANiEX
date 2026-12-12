@@ -123,7 +123,7 @@ fun OnAirVideoScreen(
     DisposableEffect(playerState.isFullscreen) {
         val activity = context.findActivity()
         if (playerState.isFullscreen) {
-            activity?.requestedOrientation = PlayerOrientation.instance().fullscreenRequest()
+            PlayerOrientation.instance().enterFullscreen(activity)
         }
         onDispose {
             if (playerState.isFullscreen) {

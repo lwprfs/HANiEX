@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="candidshiny_err_host_down">%1$s is not responding (HTTP %2$d). The video host is down or overloaded. Try again later, or open it in the browser.</string>
+    <string name="candidshiny_err_host_blocked">%1$s refused the request (HTTP %2$d). The host may require a browser check. Try opening it in the browser.</string>
+    <string name="candidshiny_err_host_http">%1$s returned an error (HTTP %2$d).</string>
+    <string name="candidshiny_err_host_network">Could not reach %1$s (%2$s).</string>
+    <string name="candidshiny_err_host_unsupported">This video is hosted on %1$s, and no playable link could be read from it. Open it in the browser from the mirrors below.</string>
+    <string name="candidshiny_err_host_message">%1$s: %2$s</string>
+    <string name="candidshiny_err_host_check">The host asks for a verification check before playing.</string>
+    <string name="candidshiny_err_playback">Playback from %1$s failed (%2$s).</string>
+</resources>

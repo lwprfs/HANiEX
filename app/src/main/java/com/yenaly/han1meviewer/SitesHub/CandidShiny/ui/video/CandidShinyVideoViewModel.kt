@@ -90,8 +90,9 @@ class CandidShinyVideoViewModel @Inject constructor(
     private fun applySources(detail: CandidShinyDetail) {
         val chosen = pick(detail.sources)
         if (chosen == null) {
-            _streamState.value =
-                CandidShinyStreamState.Failed(applicationContext.getString(R.string.candidshiny_err_no_link))
+            _streamState.value = CandidShinyStreamState.Failed(
+                detail.streamError.ifBlank { applicationContext.getString(R.string.candidshiny_err_no_link) }
+            )
             return
         }
         currentSources = detail.sources
@@ -109,9 +110,24 @@ class CandidShinyVideoViewModel @Inject constructor(
 
     fun retry() = load(currentCode, force = true)
 
+    /** Called when the player itself fails, e.g. the video host answers 502 for the stream. */
+    fun reportPlaybackError(host: String, httpCode: Int, detail: String) {
+        val ctx = applicationContext
+        val message = when {
+            httpCode in 500..599 -> ctx.getString(R.string.candidshiny_err_host_down, host, httpCode)
+            httpCode == 401 || httpCode == 403 || httpCode == 429 ->
+                ctx.getString(R.string.candidshiny_err_host_blocked, host, httpCode)
+            httpCode > 0 -> ctx.getString(R.string.candidshiny_err_host_http, host, httpCode)
+            else -> ctx.getString(R.string.candidshiny_err_playback, host, detail)
+        }
+        _playerState.update { it.copy(isPlaying = false) }
+        _streamState.value = CandidShinyStreamState.Failed(message)
+    }
+
     fun setQuality(quality: String) {
         val url = _playerState.value.qualityOptions[quality] ?: return
         currentSources.firstOrNull { it.label == quality }?.let { _referer.value = it.referer }
+        _streamState.value = CandidShinyStreamState.Success
         _playerState.update { it.copy(quality = quality, url = url) }
     }
 

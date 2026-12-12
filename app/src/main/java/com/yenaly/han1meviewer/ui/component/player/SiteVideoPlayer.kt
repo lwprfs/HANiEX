@@ -4,6 +4,7 @@ import com.yenaly.han1meviewer.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.yenaly.han1meviewer.ui.component.VideoFitState
+import com.yenaly.han1meviewer.ui.component.canStretch
 import com.yenaly.han1meviewer.ui.component.fitVideoSurface
 import com.yenaly.han1meviewer.ui.component.inlinePlayerSize
 import com.yenaly.han1meviewer.ui.component.installVideoFit
@@ -395,7 +396,7 @@ fun SiteVideoPlayer(
                     qualityOptions = state.qualityOptions.keys.toList(),
                     onQualitySelect = onQualitySelect,
                     stretched = stretched,
-                    onToggleStretch = { stretched = !stretched },
+                    onToggleStretch = if (fitState.canStretch(isFullscreen)) ({ stretched = !stretched }) else null,
                     onTemporarySpeed = { tempSpeed = it },
                 )
             }

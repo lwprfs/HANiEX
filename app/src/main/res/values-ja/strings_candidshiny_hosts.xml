@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="candidshiny_err_host_down">%1$s が応答しません（HTTP %2$d）。動画ホストがダウンまたは過負荷の可能性があります。後で再試行するか、ブラウザで開いてください。</string>
+    <string name="candidshiny_err_host_blocked">%1$s がリクエストを拒否しました（HTTP %2$d）。ブラウザでの確認が必要な可能性があります。ブラウザで開いてください。</string>
+    <string name="candidshiny_err_host_http">%1$s がエラーを返しました（HTTP %2$d）。</string>
+    <string name="candidshiny_err_host_network">%1$s に接続できません（%2$s）。</string>
+    <string name="candidshiny_err_host_unsupported">この動画は %1$s でホストされていますが、再生可能なリンクを取得できませんでした。下のミラーからブラウザで開いてください。</string>
+    <string name="candidshiny_err_host_message">%1$s：%2$s</string>
+    <string name="candidshiny_err_host_check">再生前に動画ホストの確認が求められています。</string>
+    <string name="candidshiny_err_playback">%1$s からの再生に失敗しました（%2$s）。</string>
+</resources>

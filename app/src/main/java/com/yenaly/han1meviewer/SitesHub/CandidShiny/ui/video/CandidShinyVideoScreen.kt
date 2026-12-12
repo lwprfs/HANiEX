@@ -110,6 +110,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.source.MediaSource
@@ -309,10 +310,24 @@ fun CandidShinyVideoScreen(
                     Log.e(PLAYER_TAG, "Playback failed: code=${error.errorCode}, name=${error.errorCodeName}, message=${error.message}", error)
                     var cause = error.cause
                     var depth = 0
+                    var httpCode = 0
+                    var failedHost = ""
                     while (cause != null && depth++ < 5) {
                         Log.e(PLAYER_TAG, "Playback cause[$depth]: ${cause.javaClass.simpleName}: ${cause.message}")
+                        if (cause is HttpDataSource.InvalidResponseCodeException && httpCode == 0) {
+                            httpCode = cause.responseCode
+                            failedHost = cause.dataSpec.uri.host.orEmpty()
+                        }
                         cause = cause.cause
                     }
+                    if (failedHost.isBlank()) {
+                        failedHost = runCatching { android.net.Uri.parse(url).host }.getOrNull().orEmpty()
+                    }
+                    viewModel.reportPlaybackError(
+                        host = failedHost.ifBlank { "video host" },
+                        httpCode = httpCode,
+                        detail = error.errorCodeName,
+                    )
                 }
             })
             player.setMediaSource(buildCandidShinyMediaSource(context, url, referer))
@@ -403,7 +418,7 @@ fun CandidShinyVideoScreen(
     }
 
     fun enterFullscreen() {
-        activity?.requestedOrientation = PlayerOrientation.instance().fullscreenRequest()
+        PlayerOrientation.instance().enterFullscreen(activity)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             activity?.window?.insetsController?.hide(
                 android.view.WindowInsets.Type.statusBars() or

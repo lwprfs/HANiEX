@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="candidshiny_err_host_down">%1$s 沒有回應（HTTP %2$d），影片主機可能已當機或過載，請稍後再試，或用瀏覽器開啟。</string>
+    <string name="candidshiny_err_host_blocked">%1$s 拒絕了請求（HTTP %2$d），可能需要瀏覽器驗證，請改用瀏覽器開啟。</string>
+    <string name="candidshiny_err_host_http">%1$s 回傳錯誤（HTTP %2$d）。</string>
+    <string name="candidshiny_err_host_network">無法連線到 %1$s（%2$s）。</string>
+    <string name="candidshiny_err_host_unsupported">此影片託管在 %1$s，但讀不到可播放的連結，請從下方備用連結用瀏覽器開啟。</string>
+    <string name="candidshiny_err_host_message">%1$s：%2$s</string>
+    <string name="candidshiny_err_host_check">影片主機要求先通過驗證才能播放。</string>
+    <string name="candidshiny_err_playback">%1$s 播放失敗（%2$s）。</string>
+</resources>

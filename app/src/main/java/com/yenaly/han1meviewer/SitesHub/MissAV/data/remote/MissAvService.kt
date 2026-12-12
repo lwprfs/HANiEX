@@ -35,10 +35,18 @@ interface MissAvService {
         @Query("filter") filter: String? = null,
     ): Response<ResponseBody>
 
+    // The page HTML is edge-cached by Cloudflare. Forcing "no-cache" makes every request hit the
+    // (often overloaded) origin, which answers 502. The marker header tells MissAvNetwork to send
+    // the request like a normal browser navigation instead.
+    @Headers("X-Allow-Edge-Cache: 1")
     @GET("{path}")
     suspend fun getVideoDetail(
         @Path("path", encoded = true) path: String,
     ): Response<ResponseBody>
+
+    @Headers("X-Allow-Edge-Cache: 1")
+    @GET
+    suspend fun getVideoDetailFromUrl(@Url url: String): Response<ResponseBody>
 
     @POST
     suspend fun searchApi(

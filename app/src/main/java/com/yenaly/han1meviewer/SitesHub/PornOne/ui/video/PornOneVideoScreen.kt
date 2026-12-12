@@ -363,7 +363,7 @@ fun PornOneVideoScreen(
     }
 
     fun enterFullscreen() {
-        activity?.requestedOrientation = PlayerOrientation.instance().fullscreenRequest()
+        PlayerOrientation.instance().enterFullscreen(activity)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             activity?.window?.insetsController?.hide(
                 android.view.WindowInsets.Type.statusBars() or

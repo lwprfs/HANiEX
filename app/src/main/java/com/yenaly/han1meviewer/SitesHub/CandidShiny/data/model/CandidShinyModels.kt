@@ -43,4 +43,6 @@ data class CandidShinyDetail(
     val mirrors: List<CandidShinyLink>,
     val sources: List<CandidShinySource>,
     val related: List<HanimeInfo>,
+
+    val streamError: String = "",
 )

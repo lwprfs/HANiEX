@@ -127,7 +127,12 @@ class CandidShinyRepo @Inject constructor(
                         return@use response.request.url.resolve(location)?.toString()
                             ?: throw IOException("Bad redirect")
                     }
-                    if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
+                    if (!response.isSuccessful) {
+                        throw CandidShinyHostException(
+                            CandidShinyConstants.hostOf(current),
+                            response.code,
+                        )
+                    }
                     val body = response.body.string()
                     if (isSiteHost(current) || embedIdIn(current) != null) {
                         return@withContext body to current
@@ -143,6 +148,10 @@ class CandidShinyRepo @Inject constructor(
                     Log.i(TAG, "detail: embed found via ${hops}")
                     return@withContext "" to embed
                 }
+                if (CandidShinyConstants.isExternalEmbedUrl(next)) {
+                    Log.i(TAG, "detail: external embed found via ${hops}")
+                    return@withContext "" to next
+                }
                 referer = if (isSiteHost(next)) current else current.substringBefore('?').let {
                     it.toHttpUrlOrNull()?.let { u -> "${u.scheme}://${u.host}/" } ?: it
                 }
@@ -155,20 +164,26 @@ class CandidShinyRepo @Inject constructor(
     }
 
     suspend fun detail(code: String): Result<CandidShinyDetail> = runCatching {
-        val (html, finalUrl) = fetchDetailPage(code)
+        val resolver = candidShinyStreamResolver.get()
+        val (html, finalUrl) = try {
+            fetchDetailPage(code)
+        } catch (e: CandidShinyHostException) {
+            throw IOException(resolver.describe(e), e)
+        }
         val parsed = withContext(Dispatchers.Default) {
             CandidShinyParser.parseDetail(html, code, finalUrl)
                 ?: throw IOException("Could not read video page")
         }
         Log.i(TAG, "detail: final=${finalUrl.logHost()} embeds=${parsed.embeds.size}")
-        val sources = withContext(Dispatchers.IO) {
-            candidShinyStreamResolver.get().resolve(parsed.embeds, parsed.pageUrl)
+        val resolved = withContext(Dispatchers.IO) {
+            resolver.resolve(parsed.embeds, parsed.pageUrl)
         }
-        Log.i(TAG, "detail: sources=${sources.size}")
+        val sources = resolved.sources
+        Log.i(TAG, "detail: sources=${sources.size} error=${resolved.error.isNotEmpty()}")
         sources.firstOrNull()?.referer?.takeIf { it.isNotBlank() }?.let {
             candidShinyNetwork.get().rememberStreamReferer(code, it)
         }
-        parsed.copy(sources = sources)
+        parsed.copy(sources = sources, streamError = resolved.error)
     }
 
     companion object {

@@ -13,6 +13,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.saveable.rememberSaveable
 import android.widget.FrameLayout
 import com.yenaly.han1meviewer.ui.component.VideoFitState
+import com.yenaly.han1meviewer.ui.component.canStretch
 import com.yenaly.han1meviewer.ui.component.fitVideoSurface
 import com.yenaly.han1meviewer.ui.component.inlinePlayerSize
 import com.yenaly.han1meviewer.ui.component.installVideoFit
@@ -182,7 +183,7 @@ fun FapFolderVideoPlayerScreen(
 ) {
     val historyRepo = hiltViewModel<FapFolderHistoryViewModel>().fapFolderHistoryRepo
     val context = LocalContext.current
-    val activity = context as? Activity
+    val activity = remember(context) { context.findHostActivityCompat() }
     val scope = rememberCoroutineScope()
 
     val playerKey = video.videoId?.toString() ?: video.playUrl
@@ -816,7 +817,7 @@ fun FapFolderVideoPlayerScreen(
                         exoPlayer?.setPlaybackSpeed(it)
                     },
                     stretched = stretched,
-                    onToggleStretch = { stretched = !stretched },
+                    onToggleStretch = if (fitState.canStretch(isFullscreen)) ({ stretched = !stretched }) else null,
                     onTemporarySpeed = { exoPlayer?.setPlaybackSpeed(it ?: playbackSpeed) },
                     extraActions = {
                         if (onPrevious != null) {
@@ -1155,3 +1156,10 @@ private fun safePosition(player: ExoPlayer?): Long {
 private fun formatSpeed(speed: Float): String =
     if (speed == speed.toInt().toFloat()) "${speed.toInt()}.0x"
     else "${speed}x"
+
+
+private tailrec fun android.content.Context.findHostActivityCompat(): Activity? = when (this) {
+    is Activity -> this
+    is android.content.ContextWrapper -> baseContext.findHostActivityCompat()
+    else -> null
+}

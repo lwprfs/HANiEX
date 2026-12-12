@@ -134,7 +134,7 @@ fun MissAvVideoScreen(
     var historyInitialized by remember { mutableStateOf(false) }
 
     val context = LocalContext.current
-    val activity = context as? Activity
+    val activity = remember(context) { context.findHostActivityCompat() }
 
     val qualityMap: Map<String, String> = remember(streams, capturedUrl, isExtractingUrl) {
         streams?.qualityMap
@@ -310,7 +310,7 @@ fun MissAvVideoScreen(
 
     fun enterFullscreen() {
         if (isFullscreen) return
-        activity?.requestedOrientation = PlayerOrientation.instance().fullscreenRequest()
+        PlayerOrientation.instance().enterFullscreen(activity)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             activity?.window?.insetsController?.hide(
                 android.view.WindowInsets.Type.statusBars() or
@@ -1000,4 +1000,11 @@ private fun updateSubtitleForPosition(
             android.view.View.VISIBLE else android.view.View.GONE
         tv?.invalidate()
     }
+}
+
+
+private tailrec fun android.content.Context.findHostActivityCompat(): Activity? = when (this) {
+    is Activity -> this
+    is android.content.ContextWrapper -> baseContext.findHostActivityCompat()
+    else -> null
 }

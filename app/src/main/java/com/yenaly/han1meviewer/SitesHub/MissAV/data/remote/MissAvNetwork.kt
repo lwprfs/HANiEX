@@ -15,6 +15,7 @@ import retrofit2.Retrofit
 import java.util.concurrent.TimeUnit
 
 import com.yenaly.han1meviewer.SitesHub.MissAV.cloudflare.MissAvCloudflareInterceptor
+import com.yenaly.han1meviewer.SitesHub.MissAV.common.MissAvConstants
 @Singleton
 class MissAvNetwork @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -58,17 +59,23 @@ class MissAvNetwork @Inject constructor(
             .addInterceptor(MissAvCloudflareInterceptor(context))
             .addInterceptor { chain ->
                 val original = chain.request()
-                val builder = original.newBuilder()
-                    .addHeader("Origin", baseUrl)
-                    .addHeader("Referer", baseUrl)
+                val edgeCacheOk = original.header("X-Allow-Edge-Cache") != null
+                val builder = original.newBuilder().removeHeader("X-Allow-Edge-Cache")
+                val host = original.url.host
+                val isSiteHost = MissAvConstants.MISSAV_HOSTNAME.any { host == it || host.endsWith(".$it") }
+                // Mirror requests must carry their own origin, API hosts (recombee) the main site's.
+                val siteOrigin = if (isSiteHost) "${original.url.scheme}://$host" else baseUrl.trimEnd('/')
+                val sameSiteGet = original.method == "GET" && isSiteHost
+                // Browsers don't send Origin on same-origin GET navigations; sending it (together
+                // with no-cache) makes page requests look like bot traffic and bypass the edge cache.
+                if (!sameSiteGet) builder.addHeader("Origin", siteOrigin)
+                builder.addHeader("Referer", "$siteOrigin/")
                 if (original.header("Accept") == null) {
                     builder.addHeader("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
                 }
-                val request = builder
-                    .addHeader("Accept-Language", "en-US,en;q=0.9")
-                    .addHeader("Cache-Control", "no-cache")
-                    .build()
-                chain.proceed(request)
+                builder.addHeader("Accept-Language", "en-US,en;q=0.9")
+                if (!edgeCacheOk) builder.addHeader("Cache-Control", "no-cache")
+                chain.proceed(builder.build())
             }
             .cookieJar(MissAvCookieJar())
             .dns(HDns())

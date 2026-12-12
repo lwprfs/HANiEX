@@ -32,6 +32,7 @@ import javax.crypto.spec.SecretKeySpec
 
 import com.yenaly.han1meviewer.SitesHub.MissAV.common.MissAvConstants
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.parser.MissAvParser
+import com.yenaly.han1meviewer.SitesHub.MissAV.data.model.MissAvVideoInfo
 import com.yenaly.han1meviewer.SitesHub.MissAV.data.model.RecommendationsResponse
 import dagger.Lazy
 @Singleton
@@ -340,30 +341,63 @@ class MissAvNetworkRepo @Inject constructor(
         }
     }.flowOn(Dispatchers.IO)
 
+    /**
+     * Loads the video page. Cloudflare answers 5xx (502 "origin overloaded", 520-524) when the
+     * origin hiccups; those are transient, so instead of failing straight away we retry and also
+     * try the other known mirrors of the site before giving up.
+     */
+    private suspend fun fetchVideoPage(path: String): VideoLoadingState<MissAvVideoInfo> {
+        val service = missAvNetwork.get().missAvService
+        val response = service.getVideoDetail(path)
+        if (response.isSuccessful) {
+            return MissAvParser.parseVideoDetail(response.body()?.string() ?: EMPTY_STRING)
+        }
+        val code = response.code()
+        when {
+            code == 403 -> {
+                val errorBody = response.errorBody()?.string() ?: ""
+                if (errorBody.contains("Just a moment") || errorBody.contains("Cloudflare")) {
+                    throw CloudFlareBlockedException("Cloudflare challenge detected for MissAV")
+                }
+                throw IllegalStateException("HTTP $code: ${response.message()}")
+            }
+            code == 404 -> return VideoLoadingState.NoContent
+            code >= 500 -> {
+                response.errorBody()?.close()
+                val current = Preferences.missAvBaseUrl.trimEnd('/')
+                for (mirror in MissAvConstants.MISSAV_URL) {
+                    val mirrorBase = mirror.trimEnd('/')
+                    if (mirrorBase.equals(current, ignoreCase = true)) continue
+                    val mirrored = try {
+                        service.getVideoDetailFromUrl(mirrorBase + path)
+                    } catch (e: Exception) {
+                        if (e is CancellationException) throw e
+                        Log.w(TAG, "Mirror $mirrorBase failed: ${e.message}")
+                        continue
+                    }
+                    if (mirrored.isSuccessful) {
+                        val parsed = MissAvParser.parseVideoDetail(mirrored.body()?.string() ?: EMPTY_STRING)
+                        if (parsed is VideoLoadingState.Success) return parsed
+                    } else {
+                        mirrored.errorBody()?.close()
+                    }
+                }
+                throw ServerBusyException(code)
+            }
+            else -> throw IllegalStateException("HTTP $code: ${response.message()}")
+        }
+    }
+
+    class ServerBusyException(code: Int) : IllegalStateException(
+        "MissAV server is temporarily unavailable (HTTP $code). Please try again in a minute."
+    )
+
     fun getVideoDetail(path: String) = flow {
         emit(VideoLoadingState.Loading)
         try {
             val result = retryWithBackoff(
-                operation = {
-                    val response = missAvNetwork.get().missAvService.getVideoDetail(path)
-                    if (response.isSuccessful) {
-                        val body = response.body()?.string() ?: EMPTY_STRING
-                        MissAvParser.parseVideoDetail(body)
-                    } else {
-                        when (response.code()) {
-                            403 -> {
-                                val errorBody = response.errorBody()?.string() ?: ""
-                                if (errorBody.contains("Just a moment") ||
-                                    errorBody.contains("Cloudflare")) {
-                                    throw CloudFlareBlockedException("Cloudflare challenge detected for MissAV")
-                                }
-                                throw IllegalStateException("HTTP ${response.code()}: ${response.message()}")
-                            }
-                            404 -> VideoLoadingState.NoContent
-                            else -> throw IllegalStateException("HTTP ${response.code()}: ${response.message()}")
-                        }
-                    }
-                }
+                maxRetries = VIDEO_PAGE_RETRY_COUNT,
+                operation = { fetchVideoPage(path) },
             )
             emit(result)
         } catch (e: Exception) {
@@ -421,6 +455,7 @@ class MissAvNetworkRepo @Inject constructor(
     companion object {
         private const val TAG = "MissAvNetworkRepo"
         private const val MAX_RETRY_COUNT = 3
+        private const val VIDEO_PAGE_RETRY_COUNT = 4
         private const val RETRY_DELAY_MS = 2000L
 
         fun instance(): MissAvNetworkRepo = SiteObjectsEntryPoint.get(applicationContext).missAvNetworkRepo()

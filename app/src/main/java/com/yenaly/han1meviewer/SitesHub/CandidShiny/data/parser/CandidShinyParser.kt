@@ -84,7 +84,10 @@ object CandidShinyParser {
     }
 
     fun parseDetail(html: String, code: String, finalUrl: String = ""): CandidShinyDetail? {
-        if (html.isBlank() && CandidShinyConstants.streamIdOf(finalUrl) == null) return null
+        if (html.isBlank() &&
+            CandidShinyConstants.streamIdOf(finalUrl) == null &&
+            !CandidShinyConstants.isExternalEmbedUrl(finalUrl)
+        ) return null
         val doc = Jsoup.parse(html, CandidShinyConstants.BASE_URL)
 
         val embeds = LinkedHashSet<String>()
@@ -94,6 +97,15 @@ object CandidShinyParser {
             val src = f.absUrl("src")
             if (CandidShinyConstants.findEmbedUrls(src).isNotEmpty()) embeds.add(src)
         }
+
+        val external = LinkedHashSet<String>()
+        if (CandidShinyConstants.isExternalEmbedUrl(finalUrl)) external.add(finalUrl)
+        doc.select("iframe[src], div.player a[href], div.player-container a[href], .player a[href]")
+            .forEach { el ->
+                val url = if (el.tagName() == "iframe") el.absUrl("src") else el.absUrl("href")
+                if (CandidShinyConstants.isExternalEmbedUrl(url)) external.add(url)
+            }
+        embeds.addAll(external)
 
         val title = doc.selectFirst("h1")?.text().orEmpty().trim()
             .ifBlank {
@@ -125,7 +137,7 @@ object CandidShinyParser {
             categories = categories,
             tags = emptyList(),
             embeds = embeds.toList(),
-            mirrors = emptyList(),
+            mirrors = external.map { CandidShinyLink(CandidShinyConstants.hostOf(it), it) },
             sources = emptyList(),
             related = related,
         )
