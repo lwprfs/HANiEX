@@ -120,6 +120,38 @@ class OnAirStreamFetcher @Inject constructor(
             if (parsed != null && probeMediaUrl(parsed.url)) {
                 return parsed
             }
+
+            // Updated OnAir media routes observed from request metadata:
+            // master HLS: /hls/{id}/master.m3u8
+            // quality HLS: /hls/{id}/{quality}/index.m3u8
+            // direct MP4: /v/{id}/{quality}.mp4
+            val candidates = when (quality) {
+                OnAirQuality.HLS, OnAirQuality.ORIGINAL -> listOf(
+                    "/hls/$videoId/master.m3u8",
+                )
+                else -> listOf(
+                    // The current site uses a quality directory such as /240p/.
+                    "/hls/$videoId/${quality}p/index.m3u8",
+                    // The direct-file route omits the trailing p: /v/{id}/240.mp4.
+                    "/v/$videoId/$quality.mp4",
+                )
+            }
+            for (path in candidates) {
+                val candidate = base.trimEnd('/') + path
+                if (probeMediaUrl(candidate)) {
+                    val hls = candidate.contains(".m3u8", ignoreCase = true)
+                    return StreamResult(
+                        quality = quality,
+                        url = candidate,
+                        mediaType = if (hls) {
+                            "application/vnd.apple.mpegurl"
+                        } else {
+                            "video/mp4"
+                        },
+                        isHls = hls,
+                    )
+                }
+            }
             null
         } catch (e: Exception) {
             Log.e(TAG, "fetchOnce(${videoId.logId()}, $quality) failed", e)
@@ -200,6 +232,10 @@ class OnAirStreamFetcher @Inject constructor(
 
     private fun qualityOf(url: String): String? {
         streamQualityRegex.find(url)?.let { return it.groupValues[1] }
+        Regex("""/hls/\d+/(\d+)p/index\.m3u8""", RegexOption.IGNORE_CASE)
+            .find(url)?.let { return it.groupValues[1] }
+        Regex("""/v/\d+/(\d+)\.mp4""", RegexOption.IGNORE_CASE)
+            .find(url)?.let { return it.groupValues[1] }
         if (originalStreamRegex.containsMatchIn(url)) return "original"
         if (hlsQualityRegex.containsMatchIn(url) ||
             url.contains(".m3u8", ignoreCase = true)

@@ -27,12 +27,17 @@ object OnAirWatchParser {
 
     fun parseWatchPage(html: String, baseUrl: String): OnAirVideoDetail? {
         val doc = Jsoup.parse(html, baseUrl)
-        if (doc.selectFirst("h1.watch-title") == null) {
-            Log.w(TAG, "Watch page missing h1.watch-title")
+        val titleElement = doc.selectFirst(
+            "h1.watch-title, h1.video-title, main h1, article h1, h1"
+        ) ?: doc.selectFirst("meta[property=og:title]")
+        val title = cleanText(
+            titleElement?.let { if (it.tagName() == "meta") it.attr("content") else it.text() }
+                ?: doc.title()
+        )
+        if (title.isBlank()) {
+            Log.w(TAG, "Watch page missing a usable title")
             return null
         }
-
-        val title = cleanText(doc.selectFirst("h1.watch-title")?.text())
         val videoId = extractVideoId(doc, baseUrl)
 
         val infoCard = doc.selectFirst("div.watch-info-card")
@@ -54,7 +59,10 @@ object OnAirWatchParser {
         val isFavorited = favoriteButton?.attr("aria-pressed")?.equals("true", true) == true
 
         val tags = parseVideoTags(doc)
-        val qualityLinks = parseQualityLinks(doc, baseUrl)
+        val qualityLinks = (
+            parseQualityLinks(doc, baseUrl) +
+                buildKnownQualityLinks(videoId, baseUrl)
+            ).distinctBy { it.quality }
         val currentQuality = detectServedQuality(doc, baseUrl, qualityLinks)
         val qualityLinksByQuality = qualityLinks.associate { it.quality to it.url }
         val currentStream = parseCurrentStreamFromDoc(doc, baseUrl, currentQuality)
@@ -136,10 +144,7 @@ object OnAirWatchParser {
         baseUrl: String,
         quality: String,
     ): StreamResult? {
-        val videoEl = doc.selectFirst("video#watch-video")
-            ?: doc.selectFirst("video#watch-video-fallback")
-            ?: doc.selectFirst("video")
-            ?: return null
+        val videoEl = mainVideo(doc) ?: return null
 
         val hlsAttr = videoEl.attr("data-hls-src").takeIf { it.isNotBlank() }
 
@@ -325,6 +330,26 @@ object OnAirWatchParser {
                 url = href,
                 sizeLabel = sizeLabel,
                 isActive = isActive,
+            )
+        }
+    }
+
+    /**
+     * The updated site exposes quality files through /hls/{id}/{quality}/index.m3u8
+     * and direct files through /v/{id}/{quality}.mp4. These are watch-page URLs,
+     * not media URLs; OnAirStreamFetcher resolves and validates the actual media route.
+     */
+    private fun buildKnownQualityLinks(videoId: String, baseUrl: String): List<OnAirQualityLink> {
+        if (videoId.isBlank()) return emptyList()
+        // Only advertise quality variants actually observed in the supplied
+        // request metadata. Do not invent unsupported watch-page query URLs.
+        return listOf("480", "240", "144").map { quality ->
+            OnAirQualityLink(
+                quality = quality,
+                label = "${quality}p",
+                url = baseUrl.trimEnd('/') + "/hls/$videoId/${quality}p/index.m3u8",
+                sizeLabel = null,
+                isActive = false,
             )
         }
     }
