@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.VideoSize
+import com.yenaly.han1meviewer.ui.component.player.PipSupport
 import kotlin.math.roundToInt
 
 private const val INLINE_DEFAULT_ASPECT = 16f / 9f
@@ -20,10 +21,17 @@ private const val INLINE_MAX_SCREEN_FRACTION = 0.6f
 fun Modifier.inlinePlayerSize(videoAspect: Float): Modifier {
     val maxHeight = (LocalConfiguration.current.screenHeightDp * INLINE_MAX_SCREEN_FRACTION).dp
     val aspect = videoAspect.takeIf { it.isFinite() && it > 0f } ?: INLINE_DEFAULT_ASPECT
+    val inPip = PipSupport.instance().inPip
     return layout { measurable, constraints ->
         val width = constraints.maxWidth
-        val height = minOf((width / aspect).roundToInt(), maxHeight.roundToPx())
-            .coerceIn(constraints.minHeight, constraints.maxHeight)
+        val height = when {
+            // In PiP the player must use the whole PiP window (width AND height).
+            // The 60%-of-screen cap would otherwise shrink/crop it, because in PiP
+            // the "screen" is the PiP window itself.
+            inPip && constraints.hasBoundedHeight -> constraints.maxHeight
+            inPip -> (width / aspect).roundToInt()
+            else -> minOf((width / aspect).roundToInt(), maxHeight.roundToPx())
+        }.coerceIn(constraints.minHeight, constraints.maxHeight)
         val placeable = measurable.measure(Constraints.fixed(width, height))
         layout(width, height) { placeable.place(0, 0) }
     }
@@ -37,6 +45,7 @@ class VideoFitState {
         aspect = if (size.width > 0 && size.height > 0) {
             size.width * size.pixelWidthHeightRatio / size.height
         } else 0f
+        if (aspect > 0f) PipSupport.instance().updateVideoAspect(aspect)
     }
 }
 
@@ -47,9 +56,11 @@ fun fitVideoSurface(parent: ViewGroup, surface: View, state: VideoFitState) {
     var targetW = w
     var targetH = h
     val aspect = state.aspect
+    // "Stretch to fill" crops the video; never apply it inside the PiP window.
+    val stretched = state.stretched && !PipSupport.instance().inPip
     if (aspect > 0f) {
         val parentIsWider = w.toFloat() / h > aspect
-        if (state.stretched) {
+        if (stretched) {
             if (parentIsWider) {
                 targetH = Math.ceil((w / aspect).toDouble()).toInt()
             } else {

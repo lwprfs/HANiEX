@@ -899,8 +899,17 @@ fun VideoRouteHostScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(Color.Black),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    playerSurface(Modifier.fillMaxSize(), null)
+                    // Size the surface to the video's real aspect ratio inside the PiP window
+                    // (which itself uses that ratio), so it fills the PiP window edge to edge
+                    // without being stretched or cropped.
+                    val pipSurfaceModifier = if (videoRatio > 0f) {
+                        Modifier.aspectRatio(videoRatio, matchHeightConstraintsFirst = videoRatio < 1f)
+                    } else {
+                        Modifier.fillMaxSize()
+                    }
+                    playerSurface(pipSurfaceModifier, null)
                 }
             }
 

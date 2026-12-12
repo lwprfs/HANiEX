@@ -202,6 +202,8 @@ class MpvKernel(
 
     private var reportedVideoWidth = 0
     private var reportedVideoHeight = 0
+    private var reportedDisplayWidth = 0
+    private var reportedDisplayHeight = 0
     private var lastReportedSizeW = 0
     private var lastReportedSizeH = 0
 
@@ -211,11 +213,21 @@ class MpvKernel(
     @Volatile
     private var fileActive = false
 
+    // Use the *display* size (pixel aspect ratio and rotation applied) so portrait / rotated /
+    // anamorphic videos fit the screen instead of being zoomed and cropped.
     override val videoWidth: Int
-        get() = MPVLib.getPropertyInt("video-params/w") ?: 0
+        get() = displaySize().first
 
     override val videoHeight: Int
-        get() = MPVLib.getPropertyInt("video-params/h") ?: 0
+        get() = displaySize().second
+
+    private fun displaySize(): Pair<Int, Int> {
+        val dw = MPVLib.getPropertyInt("video-params/dw") ?: 0
+        val dh = MPVLib.getPropertyInt("video-params/dh") ?: 0
+        if (dw > 0 && dh > 0) return dw to dh
+        return (MPVLib.getPropertyInt("video-params/w") ?: 0) to
+                (MPVLib.getPropertyInt("video-params/h") ?: 0)
+    }
 
     private val mpvOptions: Map<String, String>
         get() = buildMap {
@@ -284,6 +296,8 @@ class MpvKernel(
         "playback-active" to MPVLib.mpvFormat.MPV_FORMAT_FLAG,
         "video-params/w" to MPVLib.mpvFormat.MPV_FORMAT_INT64,
         "video-params/h" to MPVLib.mpvFormat.MPV_FORMAT_INT64,
+        "video-params/dw" to MPVLib.mpvFormat.MPV_FORMAT_INT64,
+        "video-params/dh" to MPVLib.mpvFormat.MPV_FORMAT_INT64,
         "demuxer-cache-duration" to MPVLib.mpvFormat.MPV_FORMAT_DOUBLE,
         "paused-for-cache" to MPVLib.mpvFormat.MPV_FORMAT_FLAG,
     )
@@ -538,9 +552,12 @@ class MpvKernel(
             when (property) {
                 "video-params/w" -> reportedVideoWidth = value.toInt()
                 "video-params/h" -> reportedVideoHeight = value.toInt()
+                "video-params/dw" -> reportedDisplayWidth = value.toInt()
+                "video-params/dh" -> reportedDisplayHeight = value.toInt()
             }
-            val w = reportedVideoWidth
-            val h = reportedVideoHeight
+            val useDisplay = reportedDisplayWidth > 0 && reportedDisplayHeight > 0
+            val w = if (useDisplay) reportedDisplayWidth else reportedVideoWidth
+            val h = if (useDisplay) reportedDisplayHeight else reportedVideoHeight
             if (w > 0 && h > 0 && (w != lastReportedSizeW || h != lastReportedSizeH)) {
                 lastReportedSizeW = w
                 lastReportedSizeH = h

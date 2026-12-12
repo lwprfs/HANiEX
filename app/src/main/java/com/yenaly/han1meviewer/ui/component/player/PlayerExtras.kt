@@ -66,6 +66,19 @@ class PipSupport @Inject constructor() {
         if (inPip != value) inPip = value
     }
 
+    /**
+     * Aspect ratio (width / height) of the video currently being played by a site player.
+     * Used so the PiP window matches the real video instead of a fixed 16:9 box,
+     * which otherwise letterboxes or crops the picture inside the PiP window.
+     */
+    var videoAspect by mutableFloatStateOf(0f)
+        private set
+
+    fun updateVideoAspect(aspect: Float) {
+        val value = if (aspect.isFinite() && aspect > 0f) aspect else 0f
+        if (videoAspect != value) videoAspect = value
+    }
+
     fun isSupported(context: Context): Boolean =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
                 context.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
@@ -186,11 +199,17 @@ fun SitePipEffect(
     val context = LocalContext.current
     val activity = remember(context) { context.findMainActivity() }
     val config = SitePlayerSettings.config(site)
-    val enabled = config.autoPip && PipSupport.instance().isSupported(context)
+    val pipSupport = PipSupport.instance()
+    val enabled = config.autoPip && pipSupport.isSupported(context)
+
+    // Prefer the real size of the playing video; fall back to the caller's value.
+    val reportedAspect = pipSupport.videoAspect
+    val effectiveAspect = if (reportedAspect > 0f) reportedAspect else aspectRatio
+    val inPip = pipSupport.inPip
 
     val currentEnabled by rememberUpdatedState(enabled)
     val currentPlaying by rememberUpdatedState(isPlaying)
-    val currentAspect by rememberUpdatedState(aspectRatio)
+    val currentAspect by rememberUpdatedState(effectiveAspect)
 
     val host = remember(activity) {
         object : VideoPageHost {
@@ -213,6 +232,7 @@ fun SitePipEffect(
         activity?.registerCurrentVideoHost(host)
         onDispose {
             if (activity != null && activity.unregisterCurrentVideoHost(host)) {
+                PipSupport.instance().updateVideoAspect(0f)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     ignoreErrors {
                         activity.setPictureInPictureParams(
@@ -225,19 +245,19 @@ fun SitePipEffect(
     }
 
     val autoEnter = enabled && isPlaying
-    LaunchedEffect(activity, autoEnter, aspectRatio) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            activity != null &&
-            !activity.isInPictureInPictureMode
-        ) {
-            ignoreErrors {
-                activity.setPictureInPictureParams(
-                    PipSupport.instance().buildParams(
-                        aspectRatio,
-                        autoEnter = autoEnter && PipSupport.instance().isPermissionGranted(activity),
-                    )
+    LaunchedEffect(activity, autoEnter, effectiveAspect, inPip) {
+        if (activity == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return@LaunchedEffect
+        val inPipNow = activity.isInPictureInPictureMode
+        // Outside PiP, params only need to be pre-set for auto-enter (Android 12+).
+        // Inside PiP, always push the latest aspect so the window resizes to the video.
+        if (!inPipNow && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return@LaunchedEffect
+        ignoreErrors {
+            activity.setPictureInPictureParams(
+                pipSupport.buildParams(
+                    effectiveAspect,
+                    autoEnter = autoEnter && pipSupport.isPermissionGranted(activity),
                 )
-            }
+            )
         }
     }
 }
@@ -319,11 +339,16 @@ fun Modifier.pinchZoomGestures(state: PinchZoomState, enabled: Boolean): Modifie
         }
 }
 
-fun Modifier.pinchZoomLayer(state: PinchZoomState): Modifier = graphicsLayer {
-    scaleX = state.scale
-    scaleY = state.scale
-    translationX = state.offsetX
-    translationY = state.offsetY
+fun Modifier.pinchZoomLayer(state: PinchZoomState): Modifier {
+    val pip = PipSupport.instance()
+    return graphicsLayer {
+        // Never keep a fullscreen zoom/pan while in PiP: it would crop the picture.
+        val inPip = pip.inPip
+        scaleX = if (inPip) 1f else state.scale
+        scaleY = if (inPip) 1f else state.scale
+        translationX = if (inPip) 0f else state.offsetX
+        translationY = if (inPip) 0f else state.offsetY
+    }
 }
 
 @Composable
