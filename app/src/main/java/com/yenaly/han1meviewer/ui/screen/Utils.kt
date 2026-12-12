@@ -1,5 +1,6 @@
 package com.yenaly.han1meviewer.ui.screen
 
+import com.yenaly.han1meviewer.util.net.CoverUrls
 import com.yenaly.han1meviewer.util.logHost
 
 import android.util.Log
@@ -47,6 +48,8 @@ fun RetryableImage(
     error: Painter,
     contentScale: ContentScale? = ContentScale.Fit,
     imageLoader: ImageLoader? = null,
+    /** 重试耗尽仍失败时回调一次（例如 CDN 返回 410），供调用方做续链等兜底。 */
+    onLoadFailed: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val resolvedLoader = imageLoader ?: SingletonImageLoader.get(context)
@@ -72,6 +75,8 @@ fun RetryableImage(
         onPauseOrDispose { }
     }
 
+    // 签名封面的缓存键只取路径：令牌刷新后仍能命中之前加载过的图；失败响应不入缓存（NoFailureCacheStrategy）
+    val stableKey = remember(model) { CoverUrls.stableCacheKey(model as? String) }
     val request = remember(model, retryCount, reloadNonce, contentScale, fade, reduced) {
         ImageRequest.Builder(context)
             .data(model)
@@ -81,8 +86,11 @@ fun RetryableImage(
                     size(Size(SiteImageSettings.REDUCED_EDGE_PX, SiteImageSettings.REDUCED_EDGE_PX))
                 }
             }
-            .memoryCacheKey("$model#r$retryCount#n$reloadNonce${if (reduced) "#s" else ""}")
-            .diskCacheKey("$model#r$retryCount")
+            .memoryCacheKey(
+                if (stableKey != null) "$stableKey#n$reloadNonce${if (reduced) "#s" else ""}"
+                else "$model#r$retryCount#n$reloadNonce${if (reduced) "#s" else ""}"
+            )
+            .diskCacheKey(stableKey ?: "$model#r$retryCount")
             .listener(
                 onError = { _, result ->
                     Log.e("CoilError", "Image load failed for ${model.logHost()}", result.throwable)
@@ -103,6 +111,7 @@ fun RetryableImage(
             if (retryCount < limit) {
                 retryCount++
             } else {
+                if (!gaveUp) onLoadFailed?.invoke()
                 gaveUp = true
             }
         },

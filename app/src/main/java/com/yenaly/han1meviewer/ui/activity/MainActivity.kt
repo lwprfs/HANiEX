@@ -91,6 +91,8 @@ import com.yenaly.han1meviewer.SitesHub.Strawberry.data.remote.StrawberryNetwork
 import com.yenaly.han1meviewer.PermissionRequester
 import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.FirebaseConstants
+import com.yenaly.han1meviewer.logic.network.SiteNetworkPrefs
+import com.yenaly.han1meviewer.logic.network.SiteRotationMonitor
 import com.yenaly.han1meviewer.R
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.base.BaseFragmentActivity
@@ -158,6 +160,10 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
         private set
     var showLogoutConfirm by mutableStateOf(false)
         private set
+
+    /** 检测到 Hanime1 站点域名轮换时的新站点地址，非空即弹确认框；见 [SiteRotationMonitor]。 */
+    var rotatedSite by mutableStateOf<String?>(null)
+        private set
     private var logoutCloseCurrentPage = false
 
     private var showSiteSelectDialog by mutableStateOf(false)
@@ -205,6 +211,7 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
     }
 
     private fun initData() {
+        observeSiteRotation()
         setContent {
 
             LaunchedEffect(siteSwitchState, _siteChanged) {
@@ -394,6 +401,46 @@ class MainActivity : BaseFragmentActivity(), PermissionRequester {
 
     fun dismissSiteSwitch() {
         showSiteSwitchConfirm = false
+    }
+
+    /** 站点域名探测轮换：镜像站会 302 跳转到最新域名，提示用户确认后再切换。 */
+    private fun observeSiteRotation() {
+        lifecycleScope.launch {
+            SiteRotationMonitor.proposedSite.collect { rotatedSite = it }
+        }
+    }
+
+    fun dismissSiteRotation() = SiteRotationMonitor.dismiss()
+
+    /**
+     * 确认更换到轮换后的新域名：写入 Hanime1 的镜像设置并登出（登录态绑在旧域名的 cookie 上，
+     * 换域名后无法延续），再重启进程让新地址生效。
+     */
+    fun confirmSiteRotation() {
+        val newSite = rotatedSite ?: return
+        SiteRotationMonitor.dismiss()
+        HAnalytics.logEvent(
+            FirebaseConstants.EVENT_SITE_SWITCH,
+            FirebaseConstants.PARAM_FROM_URL to SiteNetworkPrefs.baseUrl(SiteType.HANIME),
+            FirebaseConstants.PARAM_TO_URL to newSite,
+        )
+        lifecycleScope.launch {
+            // commit = true 的写入是同步落盘的，写完再重启，避免新域名来不及保存
+            if (SiteNetworkPrefs.useCustomMirror(SiteType.HANIME)) {
+                SiteNetworkPrefs.setCustomMirror(
+                    SiteType.HANIME,
+                    enabled = true,
+                    url = newSite,
+                    appendPath = SiteNetworkPrefs.appendCustomPath(SiteType.HANIME),
+                )
+            } else {
+                SiteNetworkPrefs.setSelectedMirrorUrl(SiteType.HANIME, newSite)
+            }
+            logout()
+            Handler(Looper.getMainLooper()).postDelayed({
+                ActivityManager.restart(killProcess = true)
+            }, 500)
+        }
     }
 
     fun confirmSiteSwitch() {

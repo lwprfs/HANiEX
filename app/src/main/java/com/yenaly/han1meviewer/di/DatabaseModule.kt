@@ -37,7 +37,8 @@ object DatabaseModule {
             HistoryDatabase.Migration1To2,
             HistoryDatabase.Migration2To3,
             HistoryDatabase.Migration3To4,
-            HistoryDatabase.Migration4To5
+            HistoryDatabase.Migration4To5,
+            HistoryDatabase.Migration5To6
         ).build()
 
     @Provides

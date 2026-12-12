@@ -34,6 +34,7 @@ import com.yenaly.han1meviewer.ui.navigation.screen
 import com.yenaly.han1meviewer.ui.navigation.topKey
 import com.yenaly.han1meviewer.ui.navigation.settings.settingsEntries
 import com.yenaly.han1meviewer.ui.navigation.settings.unifiedHistoryEntries
+import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.SiteType
 import com.yenaly.han1meviewer.ui.navigation.settings.LocalPlaylistsRoute
 import com.yenaly.han1meviewer.ui.navigation.settings.MediaControlsSettingsRoute
@@ -83,6 +84,7 @@ import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.viewmodel.UserAccountViewMode
 import com.yenaly.han1meviewer.util.HAnalytics
 import kotlinx.serialization.json.Json
 import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.navigation.main.DailyCheckInRouteScreen
+import com.yenaly.han1meviewer.ui.yearinreview.YearInReviewRouteScreen
 import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.navigation.main.DownloadRouteScreen
 import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.navigation.main.FavVideoRouteScreen
 import com.yenaly.han1meviewer.SitesHub.Hanime1.ui.navigation.main.GetchuPreviewDetailRouteScreen
@@ -172,6 +174,8 @@ fun MainNavHost(
                 },
                 onAvatarLongClick = onLogoutClick,
                 onDailyCheckInClick = { navigator.navigateSafely(DailyCheckInRoute) },
+                onYearInReviewClick = { navigator.navigateSafely(YearInReviewRoute) },
+                showYearInReview = Preferences.siteType == SiteType.HANIME,
                 onCreatorCenterClick = {
                     if (isLoggedIn) {
                         navigator.navigateSafely(CreatorCenterRoute)
@@ -220,6 +224,14 @@ fun MainNavHost(
                 activity = activity,
                 onBack = onBack,
                 onNavigateToVideo = onNavigateToVideo,
+            )
+        }
+        screen<YearInReviewRoute> {
+            YearInReviewRouteScreen(
+                onBack = onBack,
+                onNavigateToVideo = onNavigateToVideo,
+                onGoHome = { navigator.goHome() },
+                userName = username,
             )
         }
         screen<DownloadRoute> {

@@ -199,6 +199,7 @@ fun VideoGridScreen(
                     onOpenVideo = onOpenVideo,
                     onDeleteItem = { pendingDelete = it },
                     onGoToPage = onGoToPage,
+                    onLoadMore = onLoadMore,
                 )
             }
         }

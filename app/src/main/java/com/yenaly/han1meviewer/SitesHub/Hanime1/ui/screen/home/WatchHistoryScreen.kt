@@ -542,6 +542,7 @@ private fun OnlineWatchHistoryScreen(
                     totalPages = totalPages,
                     onGoToPage = onGoToPage,
                     contentPaddingTop = contentPaddingTop,
+                    onLoadMore = onLoadMore,
                 )
             }
         }
@@ -561,6 +562,7 @@ private fun OnlineWatchHistoryGrid(
     totalPages: Int,
     onGoToPage: (Int) -> Unit,
     contentPaddingTop: Dp = 0.dp,
+    onLoadMore: () -> Unit = {},
 ) {
     val videoColumns = rememberVideoGridColumns()
     val scope = rememberCoroutineScope()
@@ -609,6 +611,7 @@ private fun OnlineWatchHistoryGrid(
                             state = state,
                             loadedPage = loadedPageCount,
                             isLoadingMore = isLoadingMore,
+                            onRetry = onLoadMore,
                         )
                     }
                 }

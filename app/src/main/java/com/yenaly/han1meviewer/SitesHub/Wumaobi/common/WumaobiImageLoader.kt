@@ -1,3 +1,5 @@
+@file:OptIn(coil3.annotation.ExperimentalCoilApi::class)
+
 package com.yenaly.han1meviewer.SitesHub.Wumaobi.common
 
 import javax.inject.Inject
@@ -11,6 +13,7 @@ import android.util.Log
 import coil3.ImageLoader
 import coil3.disk.DiskCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
+import com.yenaly.han1meviewer.logic.network.NoFailureCacheStrategy
 import coil3.request.crossfade
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.cloudflare.WumaobiCloudflareCookieManager
 import com.yenaly.han1meviewer.SitesHub.Wumaobi.cloudflare.WumaobiCloudflareInterceptor
@@ -86,7 +89,7 @@ class WumaobiImageLoader @Inject constructor(
     private fun build(context: Context, cacheDirName: String): ImageLoader {
         val builder = ImageLoader.Builder(context)
             .components {
-                add(OkHttpNetworkFetcherFactory(callFactory = { callFactory }))
+                add(OkHttpNetworkFetcherFactory(callFactory = { callFactory }, cacheStrategy = { NoFailureCacheStrategy }))
             }
             .crossfade(true)
         builder.diskCache(

@@ -61,6 +61,11 @@ class Preferences @Inject constructor(
         get() = preferenceSp.getBoolean(USAGE_NOTICE_ACCEPTED, false)
         set(value) = preferenceSp.edit { putBoolean(USAGE_NOTICE_ACCEPTED, value) }
 
+    /** 年度总结启动引导最近一次弹出的日期（yyyy-MM-dd），每天最多提示一次。 */
+    var yearReviewPromptDate: String
+        get() = preferenceSp.getString(YEAR_REVIEW_PROMPT_DATE, "") ?: ""
+        set(value) = preferenceSp.edit { putString(YEAR_REVIEW_PROMPT_DATE, value) }
+
     var lastHandledClipboard: String
         get() = LegacyFilePrefs.getString(packageFile, LAST_HANDLED_CLIPBOARD, EMPTY_STRING)
         set(value) = LegacyFilePrefs.putString(packageFile, LAST_HANDLED_CLIPBOARD, value)
@@ -643,6 +648,7 @@ class Preferences @Inject constructor(
 
     companion object {
         private const val USAGE_NOTICE_ACCEPTED = "usage_notice_accepted"
+        private const val YEAR_REVIEW_PROMPT_DATE = "year_review_prompt_date"
         private const val LAST_HANDLED_CLIPBOARD = "last_handled_clipboard"
         private const val UPDATE_NODE_ID = "update_node_id"
         private const val DISABLED_SITES = "disabled_sites"
@@ -665,6 +671,10 @@ class Preferences @Inject constructor(
         var usageNoticeAccepted: Boolean
             get() = get().usageNoticeAccepted
             set(value) { get().usageNoticeAccepted = value }
+
+        var yearReviewPromptDate: String
+            get() = get().yearReviewPromptDate
+            set(value) { get().yearReviewPromptDate = value }
 
         var lastHandledClipboard: String
             get() = get().lastHandledClipboard

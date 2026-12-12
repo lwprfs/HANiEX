@@ -141,6 +141,10 @@ abstract class HanimeDownloadDao {
     @Query("UPDATE HanimeDownloadEntity SET coverUri = :coverUri WHERE (`videoCode` = :videoCode AND `quality` = :quality)")
     abstract suspend fun updateCoverUri(videoCode: String, quality: String, coverUri: String)
 
+    /** 续链：只换远端封面地址（本地封面 [HanimeDownloadEntity.coverUri] 不受影响）。 */
+    @Query("UPDATE HanimeDownloadEntity SET coverUrl = :coverUrl WHERE (`videoCode` = :videoCode)")
+    abstract suspend fun updateCoverUrl(videoCode: String, coverUrl: String)
+
     @Query(
         "SELECT groupId FROM HanimeDownloadEntity WHERE videoCode IN (:videoCodes) " +
                 "AND groupId != ${DownloadGroupEntity.DEFAULT_GROUP_ID} " +

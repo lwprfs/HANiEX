@@ -1,11 +1,13 @@
 package com.yenaly.han1meviewer.ui.component
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -18,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -36,6 +39,8 @@ fun LoadMoreFooter(
     textColor: Color = MaterialTheme.colorScheme.onSurface,
     loadedPage: Int? = null,
     isLoadingMore: Boolean = false,
+    /** 加载失败后点击页脚重试原请求；为 null 时失败提示不可点击。 */
+    onRetry: (() -> Unit)? = null,
 ) {
     Box(
         modifier = modifier
@@ -77,7 +82,15 @@ fun LoadMoreFooter(
                 Text(
                     text = stringResource(R.string.load_failed_retry),
                     color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = if (onRetry != null) {
+                        Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable(onClick = onRetry)
+                            .padding(horizontal = 12.dp, vertical = 6.dp)
+                    } else {
+                        Modifier
+                    },
                 )
             }
         }

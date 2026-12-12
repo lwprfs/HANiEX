@@ -1,3 +1,5 @@
+@file:OptIn(coil3.annotation.ExperimentalCoilApi::class)
+
 package com.yenaly.han1meviewer.SitesHub.Hanime1.ui.screen.home.preview.getchupreview
 
 import android.content.Context
@@ -5,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import coil3.ImageLoader
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
+import com.yenaly.han1meviewer.logic.network.NoFailureCacheStrategy
 import coil3.request.ImageRequest
 import com.yenaly.han1meviewer.DESKTOP_USER_AGENT
 import com.yenaly.han1meviewer.logic.network.HDns
@@ -68,7 +71,7 @@ internal fun createGetchuImageLoader(context: Context): ImageLoader {
         .build()
     return ImageLoader.Builder(context)
         .components {
-            add(OkHttpNetworkFetcherFactory(callFactory = { imageClient }))
+            add(OkHttpNetworkFetcherFactory(callFactory = { imageClient }, cacheStrategy = { NoFailureCacheStrategy }))
         }
         .build()
 }

@@ -1,3 +1,5 @@
+@file:OptIn(coil3.annotation.ExperimentalCoilApi::class)
+
 package com.yenaly.han1meviewer.SitesHub.Cosplayboobs.common
 
 import javax.inject.Inject
@@ -10,6 +12,7 @@ import android.content.Context
 import coil3.ImageLoader
 import coil3.disk.DiskCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
+import com.yenaly.han1meviewer.logic.network.NoFailureCacheStrategy
 import coil3.request.crossfade
 import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.cloudflare.CosplayboobsCloudflareCookieManager
 import com.yenaly.han1meviewer.SitesHub.Cosplayboobs.cloudflare.CosplayboobsCloudflareInterceptor
@@ -83,7 +86,7 @@ class CosplayboobsImageLoader @Inject constructor(
 
     private fun build(context: Context): ImageLoader =
         ImageLoader.Builder(context)
-            .components { add(OkHttpNetworkFetcherFactory(callFactory = { callFactory })) }
+            .components { add(OkHttpNetworkFetcherFactory(callFactory = { callFactory }, cacheStrategy = { NoFailureCacheStrategy })) }
             .crossfade(true)
             .diskCache(
                 DiskCache.Builder()

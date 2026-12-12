@@ -11,6 +11,7 @@ import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.memory.MemoryCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
+import com.yenaly.han1meviewer.logic.network.NoFailureCacheStrategy
 import com.developer.crashx.config.CrashConfig
 import com.google.firebase.Firebase
 import com.google.firebase.analytics.analytics
@@ -67,6 +68,7 @@ class HanimeApplication : BaseApplication(), SingletonImageLoader.Factory, Confi
         private const val IMAGE_MEMORY_CACHE_BYTES = 32L * 1024 * 1024
     }
 
+    @OptIn(coil3.annotation.ExperimentalCoilApi::class)
     override fun newImageLoader(context: Context): ImageLoader {
         return ImageLoader.Builder(context)
             .memoryCache {
@@ -78,10 +80,14 @@ class HanimeApplication : BaseApplication(), SingletonImageLoader.Factory, Confi
             .components {
                 add(
                     OkHttpNetworkFetcherFactory(
-                        OkHttpClient.Builder()
-                            .connectTimeout(5, TimeUnit.SECONDS)
-                            .dns(HDns())
-                            .build()
+                        callFactory = {
+                            OkHttpClient.Builder()
+                                .connectTimeout(5, TimeUnit.SECONDS)
+                                .dns(HDns())
+                                .build()
+                        },
+                        // 失败响应（410 等）不写盘，避免封面一次失败后永久加载不出
+                        cacheStrategy = { NoFailureCacheStrategy },
                     )
                 )
             }

@@ -467,6 +467,8 @@ fun VideoRouteHostScreen(
                             posterUrl = state.info.coverUrl,
                         )
                         if (!viewModel.fromDownload) {
+                            // 标签 / 类型 / 作者 / 时长随观看记录落库，供年度总结统计「年度标签」等
+                            val version = state.info.currentVersion ?: state.info.versions.firstOrNull()
                             viewModel.insertWatchHistoryWithCover(
                                 WatchHistoryEntity(
                                     state.info.coverUrl,
@@ -474,6 +476,10 @@ fun VideoRouteHostScreen(
                                     state.info.uploadTimeMillis,
                                     Clock.System.now().toEpochMilliseconds(),
                                     route.videoCode,
+                                    tags = state.info.tags.joinToString(",").ifBlank { null },
+                                    genre = state.info.artist?.genre?.ifBlank { null },
+                                    artist = state.info.artist?.name?.ifBlank { null },
+                                    durationMs = WatchHistoryEntity.durationTextToMillis(version?.durationText),
                                 )
                             )
                         }

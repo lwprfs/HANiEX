@@ -7,12 +7,15 @@ import com.yenaly.han1meviewer.Preferences
 import com.yenaly.han1meviewer.SiteType
 import android.content.Context
 import com.yenaly.han1meviewer.di.ServicesEntryPoint
+import com.yenaly.han1meviewer.logic.dao.CheckInRecordDao
 import com.yenaly.han1meviewer.logic.dao.DownloadGroupDao
 import com.yenaly.han1meviewer.logic.dao.HKeyframeDao
 import com.yenaly.han1meviewer.logic.dao.HanimeAdvancedSearchHistoryDao
 import com.yenaly.han1meviewer.logic.dao.SearchHistoryDao
+import com.yenaly.han1meviewer.logic.dao.SideDishDao
 import com.yenaly.han1meviewer.logic.dao.WatchHistoryDao
 import com.yenaly.han1meviewer.logic.dao.download.HanimeDownloadDao
+import com.yenaly.han1meviewer.logic.entity.CheckInRecordEntity
 import com.yenaly.han1meviewer.logic.entity.HKeyframeEntity
 import com.yenaly.han1meviewer.logic.entity.HKeyframeHeader
 import com.yenaly.han1meviewer.logic.entity.HKeyframeType
@@ -56,6 +59,8 @@ class DatabaseRepo @Inject constructor(
     watchHistoryDao: WatchHistoryDao,
     hanimeDownloadDao: HanimeDownloadDao,
     downloadGroupDao: DownloadGroupDao,
+    checkInRecordDao: CheckInRecordDao,
+    sideDishDao: SideDishDao,
 ) {
 
     val hKeyframe = HKeyframeRepo(context, preferences, hKeyframeDao)
@@ -65,6 +70,7 @@ class DatabaseRepo @Inject constructor(
     val hanimeDownload = HanimeDownloadRepo(
         preferences, hanimeDownloadDao, downloadGroupDao,
     )
+    val checkInRecord = CheckInRecordRepo(checkInRecordDao, sideDishDao)
 
     class HKeyframeRepo(
         private val context: Context,
@@ -148,6 +154,9 @@ class DatabaseRepo @Inject constructor(
         suspend fun delete(entity: HKeyframeEntity) =
             hKeyframeDao.delete(entity)
 
+        /** 全量、一次性读取（年度总结统计用）。 */
+        suspend fun getAll() = hKeyframeDao.getAll()
+
         suspend fun modifyKeyframe(
             videoCode: String,
             oldKeyframe: HKeyframeEntity.Keyframe, keyframe: HKeyframeEntity.Keyframe,
@@ -182,6 +191,9 @@ class DatabaseRepo @Inject constructor(
         suspend fun deleteByKeyword(query: String) =
             searchHistoryDao.deleteByKeyword(query)
 
+        /** 全量、一次性读取（年度总结统计用）。 */
+        suspend fun getAllOnce() = searchHistoryDao.loadAllOnce()
+
     }
 
     class AdvancedSearchRepo(
@@ -212,6 +224,9 @@ class DatabaseRepo @Inject constructor(
 
         fun getSearchHistories(limit: Int = 20) = dao.loadHistories(limit)
         suspend fun deleteHistory(id: Long) = dao.deleteHistory(id)
+
+        /** 全量、一次性读取（年度总结统计用）。 */
+        suspend fun getAllOnce() = dao.getAllOnce()
 
     }
 
@@ -245,6 +260,33 @@ class DatabaseRepo @Inject constructor(
         suspend fun markWatched(videoCode: String) =
             watchHistoryDao.markWatched(videoCode)
 
+        /** 全量、一次性读取（年度总结统计用）。 */
+        suspend fun getAll() = watchHistoryDao.getAll()
+
+        suspend fun updateCoverUrl(videoCode: String, coverUrl: String) =
+            watchHistoryDao.updateCoverUrl(videoCode, coverUrl)
+
+        suspend fun getRecentWatches(limit: Int) =
+            watchHistoryDao.getRecentWatches(limit)
+
+        suspend fun findByVideoCodes(videoCodes: List<String>) =
+            watchHistoryDao.findByVideoCodes(videoCodes)
+
+    }
+
+    /**
+     * 签到记录库（年度总结只读 + 封面续链）。写入仍走 [SiteCheckIn] 与各站点自己的页面。
+     */
+    class CheckInRecordRepo(
+        private val checkInDao: CheckInRecordDao,
+        private val sideDishDao: SideDishDao,
+    ) {
+        suspend fun getAllRecords(): List<CheckInRecordEntity> = checkInDao.getAllRecords()
+        suspend fun getAllSideDishes() = sideDishDao.getAll()
+        suspend fun updateSideDishCoverUrl(videoCode: String, coverUrl: String) =
+            sideDishDao.updateCoverUrl(videoCode, coverUrl)
+        suspend fun findSideDishesByVideoCodes(videoCodes: List<String>) =
+            sideDishDao.findByVideoCodes(videoCodes)
     }
 
     class HanimeDownloadRepo(
@@ -291,6 +333,13 @@ class DatabaseRepo @Inject constructor(
 
         suspend fun updateCoverUri(id: Int, coverUri: String?) =
             hanimeDownloadDao.updateCoverUri(id, coverUri)
+
+        /** 全量、一次性读取（年度总结统计用）。 */
+        suspend fun getAll() = hanimeDownloadDao.getAll()
+
+        /** 续链：只换远端封面地址。 */
+        suspend fun updateCoverUrl(videoCode: String, coverUrl: String) =
+            hanimeDownloadDao.updateCoverUrl(videoCode, coverUrl)
 
         suspend fun updateProgress(id: Int, downloaded: Long, length: Long) =
             hanimeDownloadDao.updateProgress(id, downloaded, length)
@@ -399,5 +448,6 @@ class DatabaseRepo @Inject constructor(
         val HanimeAdvancedSearchRepo: AdvancedSearchRepo get() = get().advancedSearch
         val WatchHistory: WatchHistoryRepo get() = get().watchHistory
         val HanimeDownload: HanimeDownloadRepo get() = get().hanimeDownload
+        val CheckInRecord: CheckInRecordRepo get() = get().checkInRecord
     }
 }

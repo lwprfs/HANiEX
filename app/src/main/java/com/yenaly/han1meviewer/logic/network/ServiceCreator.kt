@@ -125,6 +125,8 @@ class ServiceCreator @Inject constructor(
             .addInterceptor(UserAgentInterceptor)
             .addInterceptor(UrlLoggingInterceptor())
             .addInterceptor(CloudflareInterceptor(context))
+            // 观察跳转后的最终域名，站点轮换时提示用户更换（见 SiteRotationMonitor）
+            .addInterceptor(SiteRotationMonitor)
             .cache(cache)
             .cookieJar(HCookieJar())
             .proxySelector(HProxySelector())

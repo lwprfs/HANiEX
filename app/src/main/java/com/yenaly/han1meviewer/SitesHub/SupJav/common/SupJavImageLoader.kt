@@ -12,6 +12,7 @@ import coil3.ImageLoader
 import coil3.disk.DiskCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.crossfade
+import com.yenaly.han1meviewer.logic.network.NoFailureCacheStrategy
 import com.yenaly.han1meviewer.SitesHub.SupJav.cloudflare.SupJavCloudflareCookieManager
 import com.yenaly.han1meviewer.SitesHub.SupJav.cloudflare.SupJavCloudflareInterceptor
 import com.yenaly.han1meviewer.SitesHub.SupJav.data.remote.SupJavNetwork
@@ -128,10 +129,17 @@ class SupJavImageLoader @Inject constructor(
 
     fun buildGlobal(context: Context): ImageLoader = build(context.applicationContext, null)
 
+    @OptIn(coil3.annotation.ExperimentalCoilApi::class)
     private fun build(context: Context, cacheDirName: String?): ImageLoader {
         val builder = ImageLoader.Builder(context)
             .components {
-                add(OkHttpNetworkFetcherFactory(callFactory = { callFactory }))
+                // 失败响应（410 / 404 等）不写盘，避免一次失败后封面永久加载不出
+                add(
+                    OkHttpNetworkFetcherFactory(
+                        callFactory = { callFactory },
+                        cacheStrategy = { NoFailureCacheStrategy },
+                    )
+                )
             }
             .crossfade(true)
         if (cacheDirName != null) {

@@ -1,6 +1,14 @@
 package com.yenaly.han1meviewer.ui.screen.main
 
 import androidx.compose.foundation.combinedClickable
+import java.time.LocalDate
+import com.yenaly.han1meviewer.ui.yearinreview.YearInReviewSeason
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -61,6 +69,8 @@ fun ProfileScreen(
     onAccountClick: () -> Unit,
     onAvatarLongClick: () -> Unit,
     onDailyCheckInClick: () -> Unit,
+    onYearInReviewClick: () -> Unit,
+    showYearInReview: Boolean = true,
     onCreatorCenterClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onSwitchSiteClick: () -> Unit,
@@ -70,6 +80,10 @@ fun ProfileScreen(
 ) {
     val displayName = username?.takeIf { it.isNotBlank() }
         ?: stringResource(if (isLoggedIn) R.string.refresh_page_or_login_expired else R.string.login)
+
+    val today = remember { LocalDate.now() }
+    val reportYear = remember(today) { YearInReviewSeason.defaultReportYear(today) }
+    val inSeason = showYearInReview && remember(today) { YearInReviewSeason.isSeason(today) }
 
     val entries = listOf(
         ProfileEntry(
@@ -145,6 +159,14 @@ fun ProfileScreen(
                         onLongClick = onAvatarLongClick,
                     )
                 }
+                if (inSeason) {
+                    item(
+                        key = "year_in_review_banner",
+                        span = { GridItemSpan(maxLineSpan) },
+                    ) {
+                        YearInReviewBanner(year = reportYear, onClick = onYearInReviewClick)
+                    }
+                }
                 item(
                     key = "profile_section",
                     span = { GridItemSpan(maxLineSpan) },
@@ -182,6 +204,68 @@ private data class ProfileEntry(
     val subtitle: String? = null,
     val onClick: () -> Unit,
 )
+
+/**
+ * 年度总结上线季（12/10 ～ 1/31）展示在「我的」页顶部的引导横幅。
+ */
+@Composable
+private fun YearInReviewBanner(year: Int, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(28.dp)
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .clickable(onClick = onClick),
+        shape = shape,
+        color = Color.Transparent,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(
+                            MaterialTheme.colorScheme.primaryContainer,
+                            MaterialTheme.colorScheme.tertiaryContainer,
+                        )
+                    )
+                )
+                .padding(start = 20.dp, top = 16.dp, bottom = 16.dp, end = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.yr_banner_title, year),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+                Text(
+                    text = stringResource(R.string.yr_banner_sub),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
+                )
+                Text(
+                    text = stringResource(R.string.yr_banner_cta) + " →",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            Image(
+                painter = painterResource(R.drawable.yr_handheld_report),
+                contentDescription = null,
+                modifier = Modifier
+                    .size(104.dp)
+                    .clip(RoundedCornerShape(20.dp)),
+                contentScale = ContentScale.Crop,
+            )
+        }
+    }
+}
 
 @Composable
 private fun ProfileHeaderCard(

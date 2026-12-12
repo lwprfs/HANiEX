@@ -30,6 +30,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import com.yenaly.han1meviewer.ui.component.ConfirmDialog
+import java.time.LocalDate
+import com.yenaly.han1meviewer.ui.navigation.main.YearInReviewRoute
+import com.yenaly.han1meviewer.ui.yearinreview.YearInReviewSeason
+import com.yenaly.han1meviewer.ui.yearinreview.YearInReviewPromptDialog
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -117,6 +123,21 @@ fun MainActivityContent(
         var pendingUpdate by remember { mutableStateOf<Latest?>(null) }
         var showUsageNotice by remember { mutableStateOf(!Preferences.usageNoticeAccepted) }
         val updateDownloadBackground = stringResource(R.string.update_download_background)
+
+        // 年度总结启动引导：上线季内每天最多一次；等使用须知与更新弹窗都结束再出现，避免叠两层弹窗。
+        // 统计数据来自 Hanime1 的本地记录，因此只在 Hanime1 站点下出现。
+        val yearReviewPromptDecided = rememberSaveable { mutableStateOf(false) }
+        var yearReviewPromptVisible by rememberSaveable { mutableStateOf(false) }
+        LaunchedEffect(showUsageNotice, pendingUpdate, activeSite) {
+            if (yearReviewPromptDecided.value || showUsageNotice || pendingUpdate != null) return@LaunchedEffect
+            if (activeSite != SiteType.HANIME) return@LaunchedEffect
+            yearReviewPromptDecided.value = true
+            val today = LocalDate.now()
+            if (YearInReviewSeason.isSeason(today) && Preferences.yearReviewPromptDate != today.toString()) {
+                Preferences.yearReviewPromptDate = today.toString()
+                yearReviewPromptVisible = true
+            }
+        }
 
         val homeState by viewModel.homePageFlow.collectAsStateWithLifecycle()
         val isLoggedIn by Preferences.loginStateFlow.collectAsStateWithLifecycle()
@@ -305,6 +326,17 @@ fun MainActivityContent(
                     )
                 }
 
+                YearInReviewPromptDialog(
+                    visible = yearReviewPromptVisible,
+                    year = YearInReviewSeason.defaultReportYear(LocalDate.now()),
+                    onConfirm = {
+                        yearReviewPromptVisible = false
+                        appNavigator.navigateSafely(YearInReviewRoute)
+                    },
+                    onDismiss = { yearReviewPromptVisible = false },
+                    userName = headerUsername,
+                )
+
                 UsageNoticeDialog(
                     visible = showUsageNotice,
                     onAccepted = {
@@ -312,6 +344,21 @@ fun MainActivityContent(
                         showUsageNotice = false
                     },
                     onDeclined = { activity.finish() },
+                )
+            }
+        }
+
+        // 域名轮换提示只对 Hanime1 站点有意义（监视器挂在 Hanime1 的网络客户端上）
+        if (activeSite == SiteType.HANIME) {
+            activity.rotatedSite?.let { newSite ->
+                ConfirmDialog(
+                    visible = true,
+                    title = stringResource(R.string.site_rotation_title),
+                    message = stringResource(R.string.site_rotation_message, newSite),
+                    confirmText = stringResource(R.string.sure),
+                    dismissText = stringResource(R.string.no),
+                    onConfirm = { activity.confirmSiteRotation() },
+                    onDismiss = { activity.dismissSiteRotation() },
                 )
             }
         }

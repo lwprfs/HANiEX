@@ -346,7 +346,7 @@ internal fun KeyframesSheet(
     }
 
     LazyColumn {
-        itemsIndexed(list, key = { _, item -> item.position }) { index, item ->
+        itemsIndexed(list, key = { index, item -> "${item.position}_$index" }) { index, item ->
             Row(
                 modifier = Modifier
                     .fillMaxWidth()

@@ -51,6 +51,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlin.math.abs
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -557,20 +559,25 @@ class VideoViewModel @Inject constructor(
                 DatabaseRepo.HKeyframe.observe(videoCode).flowOn(Dispatchers.IO)
             }
     }
+    private val hKeyframeMutex = Mutex()
+
     fun appendHKeyframe(videoCode: String, title: String, hKeyframe: HKeyframeEntity.Keyframe) {
         viewModelScope.launch(Dispatchers.IO) {
-            run {
-                this@VideoViewModel.hKeyframes?.keyframes?.forEach { keyframeInDb ->
-                    if (abs(keyframeInDb.position - hKeyframe.position) < MIN_H_KEYFRAME_SAVE_INTERVAL) {
-                        Log.d("HKeyframe", "append_hkeyframe:time conflict")
-                        _modifyHKeyframeFlow.emit(
-                            false to application.getString(
-                                R.string.interval_must_greater_than_d,
-                                MIN_H_KEYFRAME_SAVE_INTERVAL / 1_000L
-                            )
+            // 串行化并以数据库最新数据校验，避免快速连点产生重复/过近的关键帧（侧栏重复 key 崩溃）
+            hKeyframeMutex.withLock {
+                val latest = DatabaseRepo.HKeyframe.findBy(videoCode) ?: this@VideoViewModel.hKeyframes
+                val conflict = latest?.keyframes?.any { keyframeInDb ->
+                    abs(keyframeInDb.position - hKeyframe.position) < MIN_H_KEYFRAME_SAVE_INTERVAL
+                } == true
+                if (conflict) {
+                    Log.d("HKeyframe", "append_hkeyframe:time conflict")
+                    _modifyHKeyframeFlow.emit(
+                        false to application.getString(
+                            R.string.interval_must_greater_than_d,
+                            MIN_H_KEYFRAME_SAVE_INTERVAL / 1_000L
                         )
-                        return@run
-                    }
+                    )
+                    return@withLock
                 }
                 DatabaseRepo.HKeyframe.appendKeyframe(videoCode, title, hKeyframe)
                 Log.d("HKeyframe", "append_hkeyframe DONE!")
