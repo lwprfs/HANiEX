@@ -376,6 +376,9 @@ fun StatTileRow(
     }
 }
 
+/** TagLocalizer 为实例类（Hilt 单例），Composable 中无注入点，这里持有一个懒加载实例；映射按语言自行缓存。 */
+private val yearReviewTagLocalizer by lazy { TagLocalizer() }
+
 /** 带次数角标的标签胶囊。[localize] 为 true 时把站点原文（搜索键）映射为当前语言的显示名。 */
 @Composable
 fun CountChip(
@@ -384,7 +387,7 @@ fun CountChip(
     countText: String? = null,
     localize: Boolean = false,
 ) {
-    val label = if (localize) TagLocalizer.localizeTag(item.name) else item.name
+    val label = if (localize) yearReviewTagLocalizer.localizeTag(item.name) else item.name
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(50),

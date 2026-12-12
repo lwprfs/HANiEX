@@ -2,7 +2,7 @@ package com.yenaly.han1meviewer.ui.yearinreview
 
 import com.yenaly.han1meviewer.logic.DatabaseRepo
 import com.yenaly.han1meviewer.SitesHub.Hanime1.logic.NetworkRepo
-import com.yenaly.han1meviewer.logic.state.PageState
+import com.yenaly.han1meviewer.logic.state.VideoLoadingState
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
@@ -87,11 +87,11 @@ class CoverLinkRefresher(
         private suspend fun fetchFromSite(videoCode: String): CoverFetchResult {
             // 签到配菜里可能混有其它站点的影片（带 `站点:` 前缀），这些不是 Hanime1 影片页，不去续链
             if (videoCode.contains(':')) return CoverFetchResult.Failed("not a hanime video code")
-            val state = NetworkRepo.getHanimeVideo(videoCode).first { it !is PageState.Loading }
+            val state = NetworkRepo.getHanimeVideo(videoCode).first { it !is VideoLoadingState.Loading }
             return when (state) {
-                is PageState.Success -> CoverFetchResult.Fresh(state.info.coverUrl)
+                is VideoLoadingState.Success -> CoverFetchResult.Fresh(state.info.coverUrl)
 
-                is PageState.Error -> CoverFetchResult.Failed(
+                is VideoLoadingState.Error -> CoverFetchResult.Failed(
                     "${state.throwable.javaClass.simpleName}: ${state.throwable.message}",
                 )
 
