@@ -67,14 +67,18 @@ class StrawberryStreamFetcher @Inject constructor(
             }
             val videoEl = doc.selectFirst("video.video_palyer")
                 ?: doc.selectFirst("video.video_player")
+                ?: doc.selectFirst("video#watch-video")
+                ?: doc.selectFirst("video[class*=video]")
+                ?: doc.selectFirst("video[data-hls-src]")
                 ?: doc.selectFirst("video")
 
             if (videoEl != null) {
                 val sources = videoEl.select("source")
                 for (source in sources) {
-                    val raw = source.attr("src").takeIf { it.isNotBlank() }
-                        ?: source.attr("data-savepage-src").takeIf { it.isNotBlank() }
-                        ?: continue
+                    val raw = listOf("src", "data-src", "data-url", "data-file", "data-savepage-src")
+                        .firstNotNullOfOrNull { attr ->
+                            source.attr(attr).takeIf { it.isNotBlank() }
+                        } ?: continue
 
                     val fromUrl = qualityOf(raw)
                     val matches = when (quality) {

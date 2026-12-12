@@ -23,9 +23,24 @@ object StrawberryWatchParser {
 
     private val durationAttrRegex = Regex("""data-duration=["']([\d.]+)["']""")
 
+    // Strawberry's current watch markup uses the misspelled `.video_palyer`
+    // class, but mirrors may expose the same player with a renamed class or
+    // lazy-loaded source attributes. Keep the specific selector first.
     private val PLAYER_SELECTORS = listOf(
-        "video.video_palyer", "video.video_player", "video#watch-video", "video",
+        "video.video_palyer", "video.video_player", "video#watch-video",
+        "video[class*=video]", "video[data-hls-src]", "video[src]", "video",
     )
+
+    private val SOURCE_ATTRIBUTES = listOf(
+        "src", "data-src", "data-url", "data-file", "data-savepage-src",
+    )
+
+    private fun sourceUrl(element: Element?): String? {
+        element ?: return null
+        return SOURCE_ATTRIBUTES.firstNotNullOfOrNull { attr ->
+            element.attr(attr).takeIf { it.isNotBlank() }
+        }
+    }
 
     private fun counterOf(el: Element?): Int? =
         el?.text()?.let { Regex("""\d[\d,]*""").find(it)?.value }
@@ -34,11 +49,12 @@ object StrawberryWatchParser {
     fun parseWatchPage(html: String, baseUrl: String): StrawberryVideoDetail? {
         val doc = Jsoup.parse(html, baseUrl)
         val fileBlock = doc.selectFirst(".file_block")
+        // A file URL can return the sign-in form with HTTP 200. Never turn that
+        // document into a malformed/locked video detail.
+        if (isLoginPage(doc)) return null
         val videoEl = mainVideo(doc)
-        val sourceSrc = videoEl?.select("source")?.firstNotNullOfOrNull { source ->
-            source.attr("src").takeIf { it.isNotBlank() }
-                ?: source.attr("data-savepage-src").takeIf { it.isNotBlank() }
-        } ?: videoEl?.attr("src")?.takeIf { it.isNotBlank() }
+        val sourceSrc = videoEl?.select("source")?.firstNotNullOfOrNull(::sourceUrl)
+            ?: sourceUrl(videoEl)
         val downloadHref = doc.selectFirst("a.file_load[href*=load_files_load.php]")
             ?.absUrl("href")?.takeIf { it.isNotBlank() }
 
@@ -55,7 +71,8 @@ object StrawberryWatchParser {
 
         val videoId = extractVideoId(doc, baseUrl)
         val lockedMarker = fileBlock?.selectFirst(
-            ".file_locked, .file_premium, .file_paid, img[src*=locked]"
+            ".file_locked, .file_premium, .file_paid, .locked, .premium, " +
+                "img[src*=locked], img[src*=diamond], [class*=premium]"
         ) != null
         val resolvedSource = sourceSrc?.let { resolveUrl(it, baseUrl) }
         val isLocked = lockedMarker || resolvedSource == null
@@ -143,7 +160,10 @@ object StrawberryWatchParser {
             )
         }.orEmpty()
 
-        val notice = doc.selectFirst(".info_notif")?.text()?.let(::cleanText)?.takeIf { it.isNotBlank() }
+        val notice = listOf(".info_notif", ".file_min_info", ".notic_red")
+            .firstNotNullOfOrNull { selector ->
+                doc.selectFirst(selector)?.text()?.let(::cleanText)?.takeIf { it.isNotBlank() }
+            }
 
         val recommended = parseRecommended(doc, baseUrl).filter { it.videoId != videoId }
 
@@ -235,9 +255,7 @@ object StrawberryWatchParser {
 
         val sources = videoEl.select("source")
         for (source in sources) {
-            val raw = source.attr("src").takeIf { it.isNotBlank() }
-                ?: source.attr("data-savepage-src").takeIf { it.isNotBlank() }
-                ?: continue
+            val raw = sourceUrl(source) ?: continue
             val abs = resolveUrl(raw, baseUrl) ?: continue
             val fromUrl = qualityOfStreamUrl(abs)
             if (fromUrl == quality || (quality == "original" && fromUrl == null)) {
@@ -268,13 +286,23 @@ object StrawberryWatchParser {
     private fun mainVideo(doc: Document): Element? =
         PLAYER_SELECTORS.firstNotNullOfOrNull { doc.selectFirst(it) }
 
+    private fun isLoginPage(doc: Document): Boolean {
+        if (doc.selectFirst(".menu_user a[href*=exit.php]") != null) return false
+        return doc.select("form").any { form ->
+            val action = form.attr("action")
+            val hasPassword = form.selectFirst("input[type=password]") != null
+            hasPassword && (
+                action.contains("login", ignoreCase = true) ||
+                    form.selectFirst("input[name=login], input[name=username]") != null
+                )
+        }
+    }
+
     fun parseHlsFromDoc(doc: Document, baseUrl: String): StreamResult? {
         val videoEl = mainVideo(doc) ?: return null
         val raw = videoEl.attr("data-hls-src").takeIf { it.isNotBlank() }
             ?: videoEl.select("source").firstNotNullOfOrNull { s ->
-                (s.attr("src").takeIf { it.isNotBlank() }
-                    ?: s.attr("data-savepage-src").takeIf { it.isNotBlank() })
-                    ?.takeIf { it.contains(".m3u8", true) || it.contains("/hls/", true) }
+                sourceUrl(s)?.takeIf { it.contains(".m3u8", true) || it.contains("/hls/", true) }
             } ?: return null
         val abs = resolveUrl(raw, baseUrl) ?: return null
         return StreamResult(
