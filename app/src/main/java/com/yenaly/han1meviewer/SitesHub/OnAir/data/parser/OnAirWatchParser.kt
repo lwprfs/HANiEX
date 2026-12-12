@@ -128,6 +128,38 @@ object OnAirWatchParser {
         return resolveUrl(value, baseUrl)
     }
 
+    /** Parses quality renditions advertised by the site's HLS master playlist. */
+    fun parseHlsVariants(manifest: String, manifestUrl: String): List<OnAirQualityLink> {
+        if (!manifest.trimStart().startsWith("#EXTM3U")) return emptyList()
+        val lines = manifest.lineSequence().map { it.trim() }.toList()
+        val variants = linkedMapOf<String, OnAirQualityLink>()
+        val streamInfo = Regex("""RESOLUTION=\d+x(\d+)""", RegexOption.IGNORE_CASE)
+        for (index in lines.indices) {
+            val info = lines[index]
+            if (!info.startsWith("#EXT-X-STREAM-INF:", ignoreCase = true)) continue
+            val uri = lines.drop(index + 1).firstOrNull { it.isNotBlank() && !it.startsWith("#") }
+                ?: continue
+            val height = streamInfo.find(info)?.groupValues?.getOrNull(1)?.toIntOrNull()
+                ?: Regex("""/(\d+)p(?:/|$)""", RegexOption.IGNORE_CASE)
+                    .find(uri)?.groupValues?.getOrNull(1)?.toIntOrNull()
+                ?: continue
+            if (height <= 0) continue
+            val absolute = resolveUrl(uri, manifestUrl) ?: continue
+            val quality = height.toString()
+            variants.putIfAbsent(
+                quality,
+                OnAirQualityLink(
+                    quality = quality,
+                    label = "${quality}p",
+                    url = absolute,
+                    sizeLabel = null,
+                    isActive = false,
+                ),
+            )
+        }
+        return variants.values.sortedByDescending { it.quality.toIntOrNull() ?: 0 }
+    }
+
     fun parseStreamFromPage(
         html: String,
         baseUrl: String,
@@ -171,6 +203,7 @@ object OnAirWatchParser {
             }
         }
 
+        // The current site places the MP4 URL in a fallback anchor inside the video element.
         val fallbackLinks = videoEl.select("a[href]") + doc.select(".w-main p.qual a[href], .w-main .qual a[href]")
         for (anchor in fallbackLinks) {
             val raw = anchor.attr("href").takeIf { it.isNotBlank() } ?: continue
@@ -226,6 +259,12 @@ object OnAirWatchParser {
     private fun collectAllStreams(doc: Document, baseUrl: String): Map<String, String> {
         val out = linkedMapOf<String, String>()
         val videoEl = mainVideo(doc) ?: return out
+        val fallback = videoEl.attr("data-fallback").takeIf { it.isNotBlank() }
+        if (fallback != null) {
+            val absolute = resolveUrl(fallback, baseUrl)
+            val quality = absolute?.let(::qualityOfStreamUrl)
+            if (absolute != null && quality != null) out.putIfAbsent(quality, absolute)
+        }
         for (source in videoEl.select("source")) {
             val raw = source.attr("src").takeIf { it.isNotBlank() }
                 ?: source.attr("data-savepage-src").takeIf { it.isNotBlank() }

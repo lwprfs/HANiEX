@@ -76,19 +76,28 @@ class OnAirNetwork @Inject constructor(
                 val isNavigation = request.method == "GET" &&
                         (request.header("Accept")?.contains("text/html") == true)
                 val builder = request.newBuilder()
-                    .addHeader("Origin", base.trimEnd('/'))
-                    .addHeader("Referer", base)
-                    .addHeader(
+                    .header("Origin", base.trimEnd('/'))
+                    .header("Referer", base)
+                    // The old interceptor forced an HTML Accept header onto HLS manifests,
+                    // MP4 files and TS segments as well as normal page requests. The site
+                    // serves media with */*, matching the requests made by its own player.
+                    .header(
                         "Accept",
-                        "text/html,application/xhtml+xml,application/xml;q=0.9," +
-                                "image/avif,image/webp,image/apng,*/*;q=0.8",
+                        if (isNavigation) {
+                            "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+                        } else {
+                            "*/*"
+                        },
                     )
-                    .addHeader("Accept-Language", "en-US,en;q=0.9")
-                    .addHeader("Upgrade-Insecure-Requests", "1")
-                    .addHeader("Sec-Fetch-Dest", if (isNavigation) "document" else "empty")
-                    .addHeader("Sec-Fetch-Mode", if (isNavigation) "navigate" else "cors")
-                    .addHeader("Sec-Fetch-Site", "same-origin")
-                    .addHeader("Cache-Control", "no-cache")
+                    .header("Accept-Language", "en-US,en;q=0.9")
+                    .header("Sec-Fetch-Dest", if (isNavigation) "document" else "empty")
+                    .header("Sec-Fetch-Mode", if (isNavigation) "navigate" else "cors")
+                    .header("Sec-Fetch-Site", "same-origin")
+                    .header("Cache-Control", "no-cache")
+                    .apply {
+                        if (isNavigation) header("Upgrade-Insecure-Requests", "1")
+                        else removeHeader("Upgrade-Insecure-Requests")
+                    }
                     .build()
                 chain.proceed(builder)
             }

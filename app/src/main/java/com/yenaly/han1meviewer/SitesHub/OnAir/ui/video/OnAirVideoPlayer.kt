@@ -7,7 +7,6 @@ import com.yenaly.han1meviewer.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.yenaly.han1meviewer.ui.component.VideoFitState
-import com.yenaly.han1meviewer.ui.component.canStretch
 import com.yenaly.han1meviewer.ui.component.fitVideoSurface
 import com.yenaly.han1meviewer.ui.component.inlinePlayerSize
 import com.yenaly.han1meviewer.ui.component.installVideoFit
@@ -242,6 +241,10 @@ fun OnAirVideoPlayer(
 
         val baseHost = runCatching { java.net.URI(base).host }.getOrNull()
         val httpFactory = DefaultHttpDataSource.Factory()
+            // Tor segment downloads in the supplied HAR took 8-14 seconds; Media3's
+            // short defaults can abort otherwise healthy HLS/MP4 requests.
+            .setConnectTimeoutMs(45_000)
+            .setReadTimeoutMs(90_000)
             .setDefaultRequestProperties(mediaHeaders)
         val cookieAwareFactory = androidx.media3.datasource.ResolvingDataSource.Factory(
             httpFactory,
@@ -484,7 +487,7 @@ fun OnAirVideoPlayer(
                         }
                     },
                     stretched = stretched,
-                    onToggleStretch = if (fitState.canStretch(isFullscreen)) ({ stretched = !stretched }) else null,
+                    onToggleStretch = { stretched = !stretched },
                     onTemporarySpeed = { player.setPlaybackSpeed(it ?: state.speed) },
                     extraActions = {
                         IconButton(onClick = onToggleMute, modifier = Modifier.size(32.dp)) {

@@ -115,7 +115,7 @@ fun OnAirVideoScreen(
     )
 
     val context = LocalContext.current
-    val exoPlayer = remember { com.yenaly.han1meviewer.ui.component.player.createSitePlayer(context) }
+    val exoPlayer = remember { com.yenaly.han1meviewer.ui.component.player.createOnAirPlayer(context) }
     DisposableEffect(exoPlayer) {
         onDispose { exoPlayer.release() }
     }
@@ -123,7 +123,7 @@ fun OnAirVideoScreen(
     DisposableEffect(playerState.isFullscreen) {
         val activity = context.findActivity()
         if (playerState.isFullscreen) {
-            PlayerOrientation.instance().enterFullscreen(activity)
+            activity?.requestedOrientation = PlayerOrientation.instance().fullscreenRequest()
         }
         onDispose {
             if (playerState.isFullscreen) {

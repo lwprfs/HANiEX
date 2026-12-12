@@ -33,9 +33,11 @@ object OnAirQuality {
         if (available.isEmpty() || wanted in available) return wanted
         val numeric = available.mapNotNull { q -> q.toIntOrNull()?.let { q to it } }
         if (wanted == HLS) {
+            if (HLS in available) return HLS
             if (ORIGINAL in available) return ORIGINAL
             return numeric.maxByOrNull { it.second }?.first ?: available.first()
         }
+        if (wanted == ORIGINAL && ORIGINAL !in available && HLS in available) return HLS
         val h = height(wanted)
         numeric.filter { it.second <= h }.maxByOrNull { it.second }?.let { return it.first }
         numeric.filter { it.second > h }.minByOrNull { it.second }?.let { return it.first }

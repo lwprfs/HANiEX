@@ -14,6 +14,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
 import com.yenaly.han1meviewer.ui.activity.MainActivity
 import com.yenaly.han1meviewer.ui.navigation.main.VideoRoute
 import com.yenaly.han1meviewer.ui.player.kernel.PlayerTuning
@@ -29,6 +30,22 @@ fun createSitePlayer(context: Context): ExoPlayer {
     return ExoPlayer.Builder(context, renderers)
         .setLoadControl(PlayerTuning.createLoadControl(context))
         .setBandwidthMeter(PlayerTuning.bandwidthMeter(context))
+        .build()
+        .also { PlayerTuning.attachPlaybackPriority(it) }
+}
+
+/** OnAir's HLS master is tuned for Tor: begin at a conservative bitrate and let ABR climb. */
+@OptIn(UnstableApi::class)
+fun createOnAirPlayer(context: Context): ExoPlayer {
+    val renderers = DefaultRenderersFactory(context)
+        .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
+        .setEnableDecoderFallback(true)
+    val bandwidthMeter = DefaultBandwidthMeter.Builder(context)
+        .setInitialBitrateEstimate(180_000L)
+        .build()
+    return ExoPlayer.Builder(context, renderers)
+        .setLoadControl(PlayerTuning.createLoadControl(context))
+        .setBandwidthMeter(bandwidthMeter)
         .build()
         .also { PlayerTuning.attachPlaybackPriority(it) }
 }

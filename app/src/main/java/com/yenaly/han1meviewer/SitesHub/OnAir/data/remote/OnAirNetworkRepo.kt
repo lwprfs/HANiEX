@@ -379,7 +379,7 @@ class OnAirNetworkRepo @Inject constructor(
                 } else {
                     detail
                 }
-                VideoLoadingState.Success(normalized)
+                VideoLoadingState.Success(enrichWithHlsQualities(normalized))
             }
             emit(result)
         } catch (e: Exception) {
@@ -388,6 +388,31 @@ class OnAirNetworkRepo @Inject constructor(
             emit(VideoLoadingState.Error(e))
         }
     }.flowOn(Dispatchers.IO)
+
+    private suspend fun enrichWithHlsQualities(detail: OnAirVideoDetail): OnAirVideoDetail {
+        val masterUrl = detail.streamUrlByQuality[com.yenaly.han1meviewer.SitesHub.OnAir.common.OnAirQuality.HLS]
+            ?: return detail
+        return try {
+            val response = onAirNetwork.get().service.getRaw(masterUrl)
+            if (!response.isSuccessful) return detail
+            val manifest = response.body()?.string().orEmpty()
+            val variants = OnAirWatchParser.parseHlsVariants(manifest, masterUrl)
+            if (variants.isEmpty()) return detail
+
+            val qualityLinks = (detail.qualityLinks + variants).distinctBy { it.quality }
+            val streamUrls = detail.streamUrlByQuality + variants.associate { it.quality to it.url }
+            detail.copy(
+                qualityLinks = qualityLinks,
+                qualityLinksByQuality = qualityLinks.associate { it.quality to it.url },
+                streamUrlByQuality = streamUrls,
+            )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not read OnAir HLS quality variants", e)
+            detail
+        }
+    }
 
     suspend fun fetchStreamUrlForQuality(
         videoId: String,
